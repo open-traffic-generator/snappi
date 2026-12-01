@@ -276,8 +276,8 @@ type CollectiveCommunicationsRankSet interface {
 	setDefault()
 	// Choice returns CollectiveCommunicationsRankSetChoiceEnum, set in CollectiveCommunicationsRankSet
 	Choice() CollectiveCommunicationsRankSetChoiceEnum
-	// setChoice assigns CollectiveCommunicationsRanksetChoiceEnum provided by user to CollectiveCommunicationsRankSet
-	setChoice(value CollectiveCommunicationsRanksetChoiceEnum) CollectiveCommunicationsRankSet
+	// setChoice assigns CollectiveCommunicationsRankSetChoiceEnum provided by user to CollectiveCommunicationsRankSet
+	setChoice(value CollectiveCommunicationsRankSetChoiceEnum) CollectiveCommunicationsRankSet
 	// List returns []uint32, set in CollectiveCommunicationsRankSet.
 	List() []uint32
 	// SetList assigns []uint32 provided by user to CollectiveCommunicationsRankSet
@@ -460,16 +460,16 @@ func (obj *collectiveCommunicationsRankSet) validateObj(vObj *validation, set_de
 
 func (obj *collectiveCommunicationsRankSet) setDefault() {
 	var choices_set int = 0
-	var choice CollectiveCommunicationsRanksetChoiceEnum
+	var choice CollectiveCommunicationsRankSetChoiceEnum
 
 	if len(obj.obj.List) > 0 {
 		choices_set += 1
-		choice = CollectiveCommunicationsRanksetChoice.LIST
+		choice = CollectiveCommunicationsRankSetChoice.LIST
 	}
 
 	if len(obj.obj.Ranges) > 0 {
 		choices_set += 1
-		choice = CollectiveCommunicationsRanksetChoice.RANGES
+		choice = CollectiveCommunicationsRankSetChoice.RANGES
 	}
 	if choices_set == 1 && choice != "" {
 		if obj.obj.Choice != nil {
