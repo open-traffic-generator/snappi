@@ -344,6 +344,18 @@ type Layer1 interface {
 	SetMode(value Layer1ModeEnum) Layer1
 	// HasMode checks if Mode has been set in Layer1
 	HasMode() bool
+	// Signaling returns Layer1SignalingEnum, set in Layer1
+	Signaling() Layer1SignalingEnum
+	// SetSignaling assigns Layer1SignalingEnum provided by user to Layer1
+	SetSignaling(value Layer1SignalingEnum) Layer1
+	// HasSignaling checks if Signaling has been set in Layer1
+	HasSignaling() bool
+	// FecMode returns Layer1FecModeEnum, set in Layer1
+	FecMode() Layer1FecModeEnum
+	// SetFecMode assigns Layer1FecModeEnum provided by user to Layer1
+	SetFecMode(value Layer1FecModeEnum) Layer1
+	// HasFecMode checks if FecMode has been set in Layer1
+	HasFecMode() bool
 	setNil()
 }
 
@@ -528,8 +540,8 @@ func (obj *layer1) SetMtu(value uint32) Layer1 {
 
 // Under Review: This field is currently under review for pending exploration on use cases
 //
-// Set to true to override the auto_negotiate, link_training
-// and rs_fec settings for gigabit ethernet interfaces.
+// Set to true to override the auto_negotiate, link_training,
+// rs_fec and fec_mode settings for gigabit ethernet interfaces.
 // IeeeMediaDefaults returns a bool
 func (obj *layer1) IeeeMediaDefaults() bool {
 
@@ -539,8 +551,8 @@ func (obj *layer1) IeeeMediaDefaults() bool {
 
 // Under Review: This field is currently under review for pending exploration on use cases
 //
-// Set to true to override the auto_negotiate, link_training
-// and rs_fec settings for gigabit ethernet interfaces.
+// Set to true to override the auto_negotiate, link_training,
+// rs_fec and fec_mode settings for gigabit ethernet interfaces.
 // IeeeMediaDefaults returns a bool
 func (obj *layer1) HasIeeeMediaDefaults() bool {
 	return obj.obj.IeeeMediaDefaults != nil
@@ -548,8 +560,8 @@ func (obj *layer1) HasIeeeMediaDefaults() bool {
 
 // Under Review: This field is currently under review for pending exploration on use cases
 //
-// Set to true to override the auto_negotiate, link_training
-// and rs_fec settings for gigabit ethernet interfaces.
+// Set to true to override the auto_negotiate, link_training,
+// rs_fec and fec_mode settings for gigabit ethernet interfaces.
 // SetIeeeMediaDefaults sets the bool value in the Layer1 object
 func (obj *layer1) SetIeeeMediaDefaults(value bool) Layer1 {
 
@@ -730,6 +742,96 @@ func (obj *layer1) SetMode(value Layer1ModeEnum) Layer1 {
 	return obj
 }
 
+type Layer1SignalingEnum string
+
+// Enum of Signaling on Layer1
+var Layer1Signaling = struct {
+	AUTO          Layer1SignalingEnum
+	NRZ           Layer1SignalingEnum
+	PAM4_53_GBPS  Layer1SignalingEnum
+	PAM4_106_GBPS Layer1SignalingEnum
+}{
+	AUTO:          Layer1SignalingEnum("auto"),
+	NRZ:           Layer1SignalingEnum("nrz"),
+	PAM4_53_GBPS:  Layer1SignalingEnum("pam4_53_gbps"),
+	PAM4_106_GBPS: Layer1SignalingEnum("pam4_106_gbps"),
+}
+
+func (obj *layer1) Signaling() Layer1SignalingEnum {
+	return Layer1SignalingEnum(obj.obj.Signaling.Enum().String())
+}
+
+// Physical lane signaling for the configured speed. Combined with
+// 'speed' this determines the number of lanes and the per-lane rate,
+// e.g. speed_400_gbps with pam4_106_gbps implies 4 lanes at
+// 106.25 Gbps each.
+// Signaling returns a string
+func (obj *layer1) HasSignaling() bool {
+	return obj.obj.Signaling != nil
+}
+
+func (obj *layer1) SetSignaling(value Layer1SignalingEnum) Layer1 {
+	intValue, ok := otg.Layer1_Signaling_Enum_value[string(value)]
+	if !ok {
+		obj.validationErrors = append(obj.validationErrors, fmt.Sprintf(
+			"%s is not a valid choice on Layer1SignalingEnum", string(value)))
+		return obj
+	}
+	enumValue := otg.Layer1_Signaling_Enum(intValue)
+	obj.obj.Signaling = &enumValue
+
+	return obj
+}
+
+type Layer1FecModeEnum string
+
+// Enum of FecMode on Layer1
+var Layer1FecMode = struct {
+	DEFAULT    Layer1FecModeEnum
+	NO_FEC     Layer1FecModeEnum
+	RS_FEC     Layer1FecModeEnum
+	RS_FEC_KP4 Layer1FecModeEnum
+}{
+	DEFAULT:    Layer1FecModeEnum("default"),
+	NO_FEC:     Layer1FecModeEnum("no_fec"),
+	RS_FEC:     Layer1FecModeEnum("rs_fec"),
+	RS_FEC_KP4: Layer1FecModeEnum("rs_fec_kp4"),
+}
+
+func (obj *layer1) FecMode() Layer1FecModeEnum {
+	return Layer1FecModeEnum(obj.obj.FecMode.Enum().String())
+}
+
+// The Forward Error Correction mode set or advertised.
+//
+// If any mode except for `default` is selected, the mode will either be
+// advertised and requested during negotiation (if `auto_negotiate` is True),
+// or set directly without negotiation (if `auto_negotiate` is False).
+//
+// Setting the mode to `default` lets the FEC mode be selected via the
+// deprecated `auto_negotiation.rs_fec` field. This option enables preserving
+// behavior for clients which are not yet using this field.
+//
+// Implementations should reject with an error FEC settings that are incompatible
+// with the other parameters (speed etc).
+// FecMode returns a string
+func (obj *layer1) HasFecMode() bool {
+	return obj.obj.FecMode != nil
+}
+
+func (obj *layer1) SetFecMode(value Layer1FecModeEnum) Layer1 {
+	intValue, ok := otg.Layer1_FecMode_Enum_value[string(value)]
+	if !ok {
+		obj.validationErrors = append(obj.validationErrors, fmt.Sprintf(
+			"%s is not a valid choice on Layer1FecModeEnum", string(value)))
+		return obj
+	}
+	enumValue := otg.Layer1_FecMode_Enum(intValue)
+	obj.obj.FecMode = &enumValue
+
+	return obj
+}
+
 func (obj *layer1) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -780,6 +882,14 @@ func (obj *layer1) setDefault() {
 	}
 	if obj.obj.Mode == nil {
 		obj.SetMode(Layer1Mode.MODE_NO_CHANGE)
+
+	}
+	if obj.obj.Signaling == nil {
+		obj.SetSignaling(Layer1Signaling.AUTO)
+
+	}
+	if obj.obj.FecMode == nil {
+		obj.SetFecMode(Layer1FecMode.DEFAULT)
 
 	}
 

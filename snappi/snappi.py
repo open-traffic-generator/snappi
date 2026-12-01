@@ -1,4 +1,4 @@
-# Open Traffic Generator API 1.67.0
+# Open Traffic Generator API 1.68.0
 # License: MIT
 
 import importlib
@@ -1289,6 +1289,7 @@ class Config(OpenApiObject):
         "lldp": {"type": "LldpIter"},
         "stateful_flows": {"type": "StatefulFlow"},
         "egress_only_tracking": {"type": "EgressOnlyTrackingIter"},
+        "collective_communications": {"type": "CollectiveCommunications"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -1423,6 +1424,17 @@ class Config(OpenApiObject):
         return self._get_property(
             "egress_only_tracking", EgressOnlyTrackingIter, self._parent, self._choice
         )
+
+    @property
+    def collective_communications(self):
+        # type: () -> CollectiveCommunications
+        """collective_communications getter
+
+        Collective Communications configuration.. The configuration consists of high-level configuration objects that describe an AI workload and the infrastructure it is running on. In addition there is transport section with transport parameters that are unique to collective communications.Collective Communications configuration.. The configuration consists of high-level configuration objects that describe an AI workload and the infrastructure it is running on. In addition there is transport section with transport parameters that are unique to collective communications.Collective Communications configuration.. The configuration consists of high-level configuration objects that describe an AI workload and the infrastructure it is running on. In addition there is transport section with transport parameters that are unique to collective communications.A Collective Communication benchmark configuration
+
+        Returns: CollectiveCommunications
+        """
+        return self._get_property("collective_communications", CollectiveCommunications)
 
 
 class Port(OpenApiObject):
@@ -6443,6 +6455,24 @@ class Layer1(OpenApiObject):
                 "mode_rocev2",
             ],
         },
+        "signaling": {
+            "type": str,
+            "enum": [
+                "auto",
+                "nrz",
+                "pam4_53_gbps",
+                "pam4_106_gbps",
+            ],
+        },
+        "fec_mode": {
+            "type": str,
+            "enum": [
+                "default",
+                "no_fec",
+                "rs_fec",
+                "rs_fec_kp4",
+            ],
+        },
     }  # type: Dict[str, str]
 
     _REQUIRED = ("port_names", "name")  # type: tuple(str)
@@ -6451,6 +6481,8 @@ class Layer1(OpenApiObject):
         "promiscuous": True,
         "mtu": 1500,
         "mode": "mode_no_change",
+        "signaling": "auto",
+        "fec_mode": "default",
     }  # type: Dict[str, Union(type)]
 
     SPEED_10_FD_MBPS = "speed_10_fd_mbps"  # type: str
@@ -6478,6 +6510,16 @@ class Layer1(OpenApiObject):
     MODE_HIGH_STREAM = "mode_high_stream"  # type: str
     MODE_ROCEV2 = "mode_rocev2"  # type: str
 
+    AUTO = "auto"  # type: str
+    NRZ = "nrz"  # type: str
+    PAM4_53_GBPS = "pam4_53_gbps"  # type: str
+    PAM4_106_GBPS = "pam4_106_gbps"  # type: str
+
+    DEFAULT = "default"  # type: str
+    NO_FEC = "no_fec"  # type: str
+    RS_FEC = "rs_fec"  # type: str
+    RS_FEC_KP4 = "rs_fec_kp4"  # type: str
+
     _STATUS = {
         "ieee_media_defaults": "ieee_media_defaults property in schema Layer1 is under_review, This field is currently under review for pending exploration on use cases",
         "auto_negotiate": "auto_negotiate property in schema Layer1 is under_review, This field is currently under review for pending exploration on use cases, given that a separate configuration called `AutoNegotiation` already exists.",
@@ -6495,6 +6537,8 @@ class Layer1(OpenApiObject):
         auto_negotiate=None,
         name=None,
         mode="mode_no_change",
+        signaling="auto",
+        fec_mode="default",
     ):
         super(Layer1, self).__init__()
         self._parent = parent
@@ -6507,6 +6551,8 @@ class Layer1(OpenApiObject):
         self._set_property("auto_negotiate", auto_negotiate)
         self._set_property("name", name)
         self._set_property("mode", mode)
+        self._set_property("signaling", signaling)
+        self._set_property("fec_mode", fec_mode)
 
     def set(
         self,
@@ -6519,6 +6565,8 @@ class Layer1(OpenApiObject):
         auto_negotiate=None,
         name=None,
         mode=None,
+        signaling=None,
+        fec_mode=None,
     ):
         for property_name, property_value in locals().items():
             if property_name != "self" and property_value is not None:
@@ -6636,7 +6684,7 @@ class Layer1(OpenApiObject):
         # type: () -> bool
         """ieee_media_defaults getter
 
-        Under Review: This field is currently under review for pending exploration on use cases. Set to true to override the auto_negotiate, link_training. and rs_fec settings for gigabit ethernet interfaces.
+        Under Review: This field is currently under review for pending exploration on use cases. Set to true to override the auto_negotiate, link_training,. rs_fec and fec_mode settings for gigabit ethernet interfaces.
 
         Returns: bool
         """
@@ -6646,7 +6694,7 @@ class Layer1(OpenApiObject):
     def ieee_media_defaults(self, value):
         """ieee_media_defaults setter
 
-        Under Review: This field is currently under review for pending exploration on use cases. Set to true to override the auto_negotiate, link_training. and rs_fec settings for gigabit ethernet interfaces.
+        Under Review: This field is currently under review for pending exploration on use cases. Set to true to override the auto_negotiate, link_training,. rs_fec and fec_mode settings for gigabit ethernet interfaces.
 
         value: bool
         """
@@ -6739,6 +6787,48 @@ class Layer1(OpenApiObject):
         """
         self._set_property("mode", value)
 
+    @property
+    def signaling(self):
+        # type: () -> Union[Literal["auto"], Literal["nrz"], Literal["pam4_106_gbps"], Literal["pam4_53_gbps"]]
+        """signaling getter
+
+        Physical lane signaling for the configured speed. Combined with. 'speed' this determines the number of lanes and the per-lane rate,. e.g. speed_400_gbps with pam4_106_gbps implies lanes at. 106.25 Gbps each.
+
+        Returns: Union[Literal["auto"], Literal["nrz"], Literal["pam4_106_gbps"], Literal["pam4_53_gbps"]]
+        """
+        return self._get_property("signaling")
+
+    @signaling.setter
+    def signaling(self, value):
+        """signaling setter
+
+        Physical lane signaling for the configured speed. Combined with. 'speed' this determines the number of lanes and the per-lane rate,. e.g. speed_400_gbps with pam4_106_gbps implies lanes at. 106.25 Gbps each.
+
+        value: Union[Literal["auto"], Literal["nrz"], Literal["pam4_106_gbps"], Literal["pam4_53_gbps"]]
+        """
+        self._set_property("signaling", value)
+
+    @property
+    def fec_mode(self):
+        # type: () -> Union[Literal["default"], Literal["no_fec"], Literal["rs_fec"], Literal["rs_fec_kp4"]]
+        """fec_mode getter
+
+        The Forward Error Correction mode set or advertised.. If any mode except for `default` is selected, the mode will either be. advertised and requested during negotiation (if `auto_negotiate` is True),. or set directly without negotiation (if `auto_negotiate` is False).. Setting the mode to `default` lets the FEC mode be selected via the. deprecated `auto_negotiation.rs_fec` field. This option enables preserving. behavior for clients which are not yet using this field.. Implementations should reject with an error FEC settings that are incompatible. with the other parameters (speed etc).
+
+        Returns: Union[Literal["default"], Literal["no_fec"], Literal["rs_fec"], Literal["rs_fec_kp4"]]
+        """
+        return self._get_property("fec_mode")
+
+    @fec_mode.setter
+    def fec_mode(self, value):
+        """fec_mode setter
+
+        The Forward Error Correction mode set or advertised.. If any mode except for `default` is selected, the mode will either be. advertised and requested during negotiation (if `auto_negotiate` is True),. or set directly without negotiation (if `auto_negotiate` is False).. Setting the mode to `default` lets the FEC mode be selected via the. deprecated `auto_negotiation.rs_fec` field. This option enables preserving. behavior for clients which are not yet using this field.. Implementations should reject with an error FEC settings that are incompatible. with the other parameters (speed etc).
+
+        value: Union[Literal["default"], Literal["no_fec"], Literal["rs_fec"], Literal["rs_fec_kp4"]]
+        """
+        self._set_property("fec_mode", value)
+
 
 class Layer1AutoNegotiation(OpenApiObject):
     __slots__ = "_parent"
@@ -6765,7 +6855,9 @@ class Layer1AutoNegotiation(OpenApiObject):
         "rs_fec": False,
     }  # type: Dict[str, Union(type)]
 
-    _STATUS = {}  # type: Dict[str, Union(type)]
+    _STATUS = {
+        "rs_fec": "rs_fec property in schema Layer1AutoNegotiation is deprecated, This property is deprecated in favor of the `fec_mode` field",
+    }  # type: Dict[str, Union(type)]
 
     def __init__(
         self,
@@ -6807,7 +6899,7 @@ class Layer1AutoNegotiation(OpenApiObject):
         # type: () -> bool
         """advertise_1000_mbps getter
 
-        If auto_negotiate is true and the interface supports this option. then this speed will be advertised.
+        If auto_negotiate is true and the interface supports. 1000 megabits per second, then this speed will be advertised.
 
         Returns: bool
         """
@@ -6817,7 +6909,7 @@ class Layer1AutoNegotiation(OpenApiObject):
     def advertise_1000_mbps(self, value):
         """advertise_1000_mbps setter
 
-        If auto_negotiate is true and the interface supports this option. then this speed will be advertised.
+        If auto_negotiate is true and the interface supports. 1000 megabits per second, then this speed will be advertised.
 
         value: bool
         """
@@ -6828,7 +6920,7 @@ class Layer1AutoNegotiation(OpenApiObject):
         # type: () -> bool
         """advertise_100_fd_mbps getter
 
-        If auto_negotiate is true and the interface supports this option. then this speed will be advertised.
+        If auto_negotiate is true and the interface supports. 100 megabits per second full-duplex, then this speed will be advertised.
 
         Returns: bool
         """
@@ -6838,7 +6930,7 @@ class Layer1AutoNegotiation(OpenApiObject):
     def advertise_100_fd_mbps(self, value):
         """advertise_100_fd_mbps setter
 
-        If auto_negotiate is true and the interface supports this option. then this speed will be advertised.
+        If auto_negotiate is true and the interface supports. 100 megabits per second full-duplex, then this speed will be advertised.
 
         value: bool
         """
@@ -6849,7 +6941,7 @@ class Layer1AutoNegotiation(OpenApiObject):
         # type: () -> bool
         """advertise_100_hd_mbps getter
 
-        If auto_negotiate is true and the interface supports this option. then this speed will be advertised.
+        If auto_negotiate is true and the interface supports. 100 megabits per second, half-duplex, then this speed will be advertised.
 
         Returns: bool
         """
@@ -6859,7 +6951,7 @@ class Layer1AutoNegotiation(OpenApiObject):
     def advertise_100_hd_mbps(self, value):
         """advertise_100_hd_mbps setter
 
-        If auto_negotiate is true and the interface supports this option. then this speed will be advertised.
+        If auto_negotiate is true and the interface supports. 100 megabits per second, half-duplex, then this speed will be advertised.
 
         value: bool
         """
@@ -6870,7 +6962,7 @@ class Layer1AutoNegotiation(OpenApiObject):
         # type: () -> bool
         """advertise_10_fd_mbps getter
 
-        If auto_negotiate is true and the interface supports this option. then this speed will be advertised.
+        If auto_negotiate is true and the interface supports. 10 megabits per second, full-duplex, then this speed will be advertised.
 
         Returns: bool
         """
@@ -6880,7 +6972,7 @@ class Layer1AutoNegotiation(OpenApiObject):
     def advertise_10_fd_mbps(self, value):
         """advertise_10_fd_mbps setter
 
-        If auto_negotiate is true and the interface supports this option. then this speed will be advertised.
+        If auto_negotiate is true and the interface supports. 10 megabits per second, full-duplex, then this speed will be advertised.
 
         value: bool
         """
@@ -6891,7 +6983,7 @@ class Layer1AutoNegotiation(OpenApiObject):
         # type: () -> bool
         """advertise_10_hd_mbps getter
 
-        If auto_negotiate is true and the interface supports this option. then this speed will be advertised.
+        If auto_negotiate is true and the interface supports. 10 megabits per second, half-duplex, then this speed will be advertised.
 
         Returns: bool
         """
@@ -6901,7 +6993,7 @@ class Layer1AutoNegotiation(OpenApiObject):
     def advertise_10_hd_mbps(self, value):
         """advertise_10_hd_mbps setter
 
-        If auto_negotiate is true and the interface supports this option. then this speed will be advertised.
+        If auto_negotiate is true and the interface supports. 10 megabits per second, half-duplex, then this speed will be advertised.
 
         value: bool
         """
@@ -6933,7 +7025,7 @@ class Layer1AutoNegotiation(OpenApiObject):
         # type: () -> bool
         """rs_fec getter
 
-        Enable/disable gigabit ethernet reed solomon forward error correction (RS FEC).
+        Deprecated: This property is deprecated in favor of the `fec_mode` field. Enables setting the Forward Error Correction mode for the link through. auto-negotiation.. If both this field and `auto_negotiate` are set, the Clause 91 Reed-Solomon. FEC mode will be advertised and requested during negotiation. Otherwise, FEC. will remain disabled, unless specific mode is mandated by the link speed,. in which case that one will be applied.. This field is deprecated in favor of the `fec_mode` field and will be ignored. if the latter is set to anything other than `default`.
 
         Returns: bool
         """
@@ -6943,7 +7035,7 @@ class Layer1AutoNegotiation(OpenApiObject):
     def rs_fec(self, value):
         """rs_fec setter
 
-        Enable/disable gigabit ethernet reed solomon forward error correction (RS FEC).
+        Deprecated: This property is deprecated in favor of the `fec_mode` field. Enables setting the Forward Error Correction mode for the link through. auto-negotiation.. If both this field and `auto_negotiate` are set, the Clause 91 Reed-Solomon. FEC mode will be advertised and requested during negotiation. Otherwise, FEC. will remain disabled, unless specific mode is mandated by the link speed,. in which case that one will be applied.. This field is deprecated in favor of the `fec_mode` field and will be ignored. if the latter is set to anything other than `default`.
 
         value: bool
         """
@@ -7115,6 +7207,13 @@ class Layer1Ieee8021qbb(OpenApiObject):
             "format": "uint32",
             "maximum": 7,
         },
+        "enabled_pfc_priorities": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+            "minimum": 0,
+            "maximum": 7,
+        },
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -7129,6 +7228,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         "pfc_class_5": 5,
         "pfc_class_6": 6,
         "pfc_class_7": 7,
+        "enabled_pfc_priorities": [0, 1, 2, 3, 4, 5, 6, 7],
     }  # type: Dict[str, Union(type)]
 
     _STATUS = {}  # type: Dict[str, Union(type)]
@@ -7145,6 +7245,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         pfc_class_5=5,
         pfc_class_6=6,
         pfc_class_7=7,
+        enabled_pfc_priorities=[0, 1, 2, 3, 4, 5, 6, 7],
     ):
         super(Layer1Ieee8021qbb, self).__init__()
         self._parent = parent
@@ -7157,6 +7258,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         self._set_property("pfc_class_5", pfc_class_5)
         self._set_property("pfc_class_6", pfc_class_6)
         self._set_property("pfc_class_7", pfc_class_7)
+        self._set_property("enabled_pfc_priorities", enabled_pfc_priorities)
 
     def set(
         self,
@@ -7169,6 +7271,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         pfc_class_5=None,
         pfc_class_6=None,
         pfc_class_7=None,
+        enabled_pfc_priorities=None,
     ):
         for property_name, property_value in locals().items():
             if property_name != "self" and property_value is not None:
@@ -7179,7 +7282,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         # type: () -> int
         """pfc_delay getter
 
-        The upper limit on the transmit time of queue after receiving . message to pause specified priority.. value of or null indicates that pfc delay will not be enabled.
+        The upper limit on the transmit time of queue after receiving . message to pause specified priority.. value of indicates that PFC delay will not be enabled.
 
         Returns: int
         """
@@ -7189,7 +7292,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
     def pfc_delay(self, value):
         """pfc_delay setter
 
-        The upper limit on the transmit time of queue after receiving . message to pause specified priority.. value of or null indicates that pfc delay will not be enabled.
+        The upper limit on the transmit time of queue after receiving . message to pause specified priority.. value of indicates that PFC delay will not be enabled.
 
         value: int
         """
@@ -7200,7 +7303,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         # type: () -> int
         """pfc_class_0 getter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 0.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         Returns: int
         """
@@ -7210,7 +7313,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
     def pfc_class_0(self, value):
         """pfc_class_0 setter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 0.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         value: int
         """
@@ -7221,7 +7324,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         # type: () -> int
         """pfc_class_1 getter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 1.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         Returns: int
         """
@@ -7231,7 +7334,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
     def pfc_class_1(self, value):
         """pfc_class_1 setter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 1.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         value: int
         """
@@ -7242,7 +7345,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         # type: () -> int
         """pfc_class_2 getter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 2.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         Returns: int
         """
@@ -7252,7 +7355,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
     def pfc_class_2(self, value):
         """pfc_class_2 setter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 2.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         value: int
         """
@@ -7263,7 +7366,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         # type: () -> int
         """pfc_class_3 getter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 3.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         Returns: int
         """
@@ -7273,7 +7376,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
     def pfc_class_3(self, value):
         """pfc_class_3 setter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 3.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         value: int
         """
@@ -7284,7 +7387,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         # type: () -> int
         """pfc_class_4 getter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 4.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         Returns: int
         """
@@ -7294,7 +7397,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
     def pfc_class_4(self, value):
         """pfc_class_4 setter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 4.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         value: int
         """
@@ -7305,7 +7408,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         # type: () -> int
         """pfc_class_5 getter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 5.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         Returns: int
         """
@@ -7315,7 +7418,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
     def pfc_class_5(self, value):
         """pfc_class_5 setter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 5.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         value: int
         """
@@ -7326,7 +7429,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         # type: () -> int
         """pfc_class_6 getter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 6.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         Returns: int
         """
@@ -7336,7 +7439,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
     def pfc_class_6(self, value):
         """pfc_class_6 setter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 6.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         value: int
         """
@@ -7347,7 +7450,7 @@ class Layer1Ieee8021qbb(OpenApiObject):
         # type: () -> int
         """pfc_class_7 getter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 7.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         Returns: int
         """
@@ -7357,11 +7460,32 @@ class Layer1Ieee8021qbb(OpenApiObject):
     def pfc_class_7(self, value):
         """pfc_class_7 setter
 
-        The valid values are null, - 7.. null value indicates there is no setting for this pfc class.
+        The priority group assigned to priority 7.. All priorities mapped to the same group will be treated as if they were one. priority, i.e. pause/resume request received for any of the priorities in. the group will pause/resume traffic for all of the priorities in the group.. Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 
         value: int
         """
         self._set_property("pfc_class_7", value)
+
+    @property
+    def enabled_pfc_priorities(self):
+        # type: () -> List[int]
+        """enabled_pfc_priorities getter
+
+        The list of priorities for which PFC is enabled.. By default PFC is enabled for all priorities.. Disabled priorities will not be considered to be part of priority group. regardless of their pfc_class_X setting.
+
+        Returns: List[int]
+        """
+        return self._get_property("enabled_pfc_priorities")
+
+    @enabled_pfc_priorities.setter
+    def enabled_pfc_priorities(self, value):
+        """enabled_pfc_priorities setter
+
+        The list of priorities for which PFC is enabled.. By default PFC is enabled for all priorities.. Disabled priorities will not be considered to be part of priority group. regardless of their pfc_class_X setting.
+
+        value: List[int]
+        """
+        self._set_property("enabled_pfc_priorities", value)
 
 
 class Layer1Ieee8023x(OpenApiObject):
@@ -7421,8 +7545,10 @@ class Layer1Iter(OpenApiIter):
         auto_negotiate=None,
         name=None,
         mode="mode_no_change",
+        signaling="auto",
+        fec_mode="default",
     ):
-        # type: (List[str],Union[Literal["speed_100_fd_mbps"], Literal["speed_100_gbps"], Literal["speed_100_hd_mbps"], Literal["speed_10_fd_mbps"], Literal["speed_10_gbps"], Literal["speed_10_hd_mbps"], Literal["speed_1_gbps"], Literal["speed_200_gbps"], Literal["speed_25_gbps"], Literal["speed_400_gbps"], Literal["speed_40_gbps"], Literal["speed_50_gbps"], Literal["speed_800_gbps"]],Union[Literal["copper"], Literal["fiber"], Literal["sgmii"]],bool,int,bool,bool,str,Union[Literal["mode_default"], Literal["mode_high_stream"], Literal["mode_macsec_128"], Literal["mode_macsec_256"], Literal["mode_no_change"], Literal["mode_rocev2"]]) -> Layer1Iter
+        # type: (List[str],Union[Literal["speed_100_fd_mbps"], Literal["speed_100_gbps"], Literal["speed_100_hd_mbps"], Literal["speed_10_fd_mbps"], Literal["speed_10_gbps"], Literal["speed_10_hd_mbps"], Literal["speed_1_gbps"], Literal["speed_200_gbps"], Literal["speed_25_gbps"], Literal["speed_400_gbps"], Literal["speed_40_gbps"], Literal["speed_50_gbps"], Literal["speed_800_gbps"]],Union[Literal["copper"], Literal["fiber"], Literal["sgmii"]],bool,int,bool,bool,str,Union[Literal["mode_default"], Literal["mode_high_stream"], Literal["mode_macsec_128"], Literal["mode_macsec_256"], Literal["mode_no_change"], Literal["mode_rocev2"]],Union[Literal["auto"], Literal["nrz"], Literal["pam4_106_gbps"], Literal["pam4_53_gbps"]],Union[Literal["default"], Literal["no_fec"], Literal["rs_fec"], Literal["rs_fec_kp4"]]) -> Layer1Iter
         """Factory method that creates an instance of the Layer1 class
 
         A container for layer1 settings.
@@ -7440,6 +7566,8 @@ class Layer1Iter(OpenApiIter):
             auto_negotiate=auto_negotiate,
             name=name,
             mode=mode,
+            signaling=signaling,
+            fec_mode=fec_mode,
         )
         self._add(item)
         return self
@@ -7455,8 +7583,10 @@ class Layer1Iter(OpenApiIter):
         auto_negotiate=None,
         name=None,
         mode="mode_no_change",
+        signaling="auto",
+        fec_mode="default",
     ):
-        # type: (List[str],Union[Literal["speed_100_fd_mbps"], Literal["speed_100_gbps"], Literal["speed_100_hd_mbps"], Literal["speed_10_fd_mbps"], Literal["speed_10_gbps"], Literal["speed_10_hd_mbps"], Literal["speed_1_gbps"], Literal["speed_200_gbps"], Literal["speed_25_gbps"], Literal["speed_400_gbps"], Literal["speed_40_gbps"], Literal["speed_50_gbps"], Literal["speed_800_gbps"]],Union[Literal["copper"], Literal["fiber"], Literal["sgmii"]],bool,int,bool,bool,str,Union[Literal["mode_default"], Literal["mode_high_stream"], Literal["mode_macsec_128"], Literal["mode_macsec_256"], Literal["mode_no_change"], Literal["mode_rocev2"]]) -> Layer1
+        # type: (List[str],Union[Literal["speed_100_fd_mbps"], Literal["speed_100_gbps"], Literal["speed_100_hd_mbps"], Literal["speed_10_fd_mbps"], Literal["speed_10_gbps"], Literal["speed_10_hd_mbps"], Literal["speed_1_gbps"], Literal["speed_200_gbps"], Literal["speed_25_gbps"], Literal["speed_400_gbps"], Literal["speed_40_gbps"], Literal["speed_50_gbps"], Literal["speed_800_gbps"]],Union[Literal["copper"], Literal["fiber"], Literal["sgmii"]],bool,int,bool,bool,str,Union[Literal["mode_default"], Literal["mode_high_stream"], Literal["mode_macsec_128"], Literal["mode_macsec_256"], Literal["mode_no_change"], Literal["mode_rocev2"]],Union[Literal["auto"], Literal["nrz"], Literal["pam4_106_gbps"], Literal["pam4_53_gbps"]],Union[Literal["default"], Literal["no_fec"], Literal["rs_fec"], Literal["rs_fec_kp4"]]) -> Layer1
         """Add method that creates and returns an instance of the Layer1 class
 
         A container for layer1 settings.
@@ -7474,6 +7604,8 @@ class Layer1Iter(OpenApiIter):
             auto_negotiate=auto_negotiate,
             name=name,
             mode=mode,
+            signaling=signaling,
+            fec_mode=fec_mode,
         )
         self._add(item)
         return item
@@ -7502,6 +7634,10 @@ class Capture(OpenApiObject):
             ],
         },
         "name": {"type": str},
+        "max_file_size": {
+            "type": int,
+            "format": "uint64",
+        },
     }  # type: Dict[str, str]
 
     _REQUIRED = ("port_names", "name")  # type: tuple(str)
@@ -7509,6 +7645,7 @@ class Capture(OpenApiObject):
     _DEFAULTS = {
         "overwrite": True,
         "format": "pcap",
+        "max_file_size": 0,
     }  # type: Dict[str, Union(type)]
 
     PCAP = "pcap"  # type: str
@@ -7524,6 +7661,7 @@ class Capture(OpenApiObject):
         packet_size=None,
         format="pcap",
         name=None,
+        max_file_size=0,
     ):
         super(Capture, self).__init__()
         self._parent = parent
@@ -7532,9 +7670,16 @@ class Capture(OpenApiObject):
         self._set_property("packet_size", packet_size)
         self._set_property("format", format)
         self._set_property("name", name)
+        self._set_property("max_file_size", max_file_size)
 
     def set(
-        self, port_names=None, overwrite=None, packet_size=None, format=None, name=None
+        self,
+        port_names=None,
+        overwrite=None,
+        packet_size=None,
+        format=None,
+        name=None,
+        max_file_size=None,
     ):
         for property_name, property_value in locals().items():
             if property_name != "self" and property_value is not None:
@@ -7661,6 +7806,27 @@ class Capture(OpenApiObject):
         if value is None:
             raise TypeError("Cannot set required property name as None")
         self._set_property("name", value)
+
+    @property
+    def max_file_size(self):
+        # type: () -> int
+        """max_file_size getter
+
+        Maximum capture file size in bytes. value of means no explicit limit.
+
+        Returns: int
+        """
+        return self._get_property("max_file_size")
+
+    @max_file_size.setter
+    def max_file_size(self, value):
+        """max_file_size setter
+
+        Maximum capture file size in bytes. value of means no explicit limit.
+
+        value: int
+        """
+        self._set_property("max_file_size", value)
 
 
 class CaptureFilter(OpenApiObject):
@@ -8640,8 +8806,9 @@ class CaptureIter(OpenApiIter):
         packet_size=None,
         format="pcap",
         name=None,
+        max_file_size=0,
     ):
-        # type: (List[str],bool,int,Union[Literal["pcap"], Literal["pcapng"]],str) -> CaptureIter
+        # type: (List[str],bool,int,Union[Literal["pcap"], Literal["pcapng"]],str,int) -> CaptureIter
         """Factory method that creates an instance of the Capture class
 
         Configuration for capture settings.
@@ -8655,6 +8822,7 @@ class CaptureIter(OpenApiIter):
             packet_size=packet_size,
             format=format,
             name=name,
+            max_file_size=max_file_size,
         )
         self._add(item)
         return self
@@ -8666,8 +8834,9 @@ class CaptureIter(OpenApiIter):
         packet_size=None,
         format="pcap",
         name=None,
+        max_file_size=0,
     ):
-        # type: (List[str],bool,int,Union[Literal["pcap"], Literal["pcapng"]],str) -> Capture
+        # type: (List[str],bool,int,Union[Literal["pcap"], Literal["pcapng"]],str,int) -> Capture
         """Add method that creates and returns an instance of the Capture class
 
         Configuration for capture settings.
@@ -8681,6 +8850,7 @@ class CaptureIter(OpenApiIter):
             packet_size=packet_size,
             format=format,
             name=name,
+            max_file_size=max_file_size,
         )
         self._add(item)
         return item
@@ -179400,17 +179570,26 @@ class Rocev2PerPortSettings(OpenApiObject):
         "cnp": {"type": "Rocev2CNP"},
         "connection_type": {"type": "Rocev2QPConnectionType"},
         "dcqcn_settings": {"type": "Rocev2DCQCN"},
+        "enable_rx_reordering": {"type": bool},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
 
-    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+    _DEFAULTS = {
+        "enable_rx_reordering": False,
+    }  # type: Dict[str, Union(type)]
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, enable_rx_reordering=False):
         super(Rocev2PerPortSettings, self).__init__()
         self._parent = parent
+        self._set_property("enable_rx_reordering", enable_rx_reordering)
+
+    def set(self, enable_rx_reordering=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
 
     @property
     def cnp(self):
@@ -179444,6 +179623,27 @@ class Rocev2PerPortSettings(OpenApiObject):
         Returns: Rocev2DCQCN
         """
         return self._get_property("dcqcn_settings", Rocev2DCQCN)
+
+    @property
+    def enable_rx_reordering(self):
+        # type: () -> bool
+        """enable_rx_reordering getter
+
+        Enable receive-side out-of-order packet handling for this port.
+
+        Returns: bool
+        """
+        return self._get_property("enable_rx_reordering")
+
+    @enable_rx_reordering.setter
+    def enable_rx_reordering(self, value):
+        """enable_rx_reordering setter
+
+        Enable receive-side out-of-order packet handling for this port.
+
+        value: bool
+        """
+        self._set_property("enable_rx_reordering", value)
 
 
 class Rocev2CNP(OpenApiObject):
@@ -179726,6 +179926,18 @@ class Rocev2AckAndNak(OpenApiObject):
             "minimum": 0,
             "maximum": 254,
         },
+        "rnr_nak_retry_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+            "maximum": 1021,
+        },
+        "ack_request_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+            "maximum": 128,
+        },
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -179734,6 +179946,8 @@ class Rocev2AckAndNak(OpenApiObject):
         "enable_retransmission_timeout": True,
         "retransmission_timeout_value": 1,
         "retransmission_retry_count": 3,
+        "rnr_nak_retry_count": 0,
+        "ack_request_interval": 32,
     }  # type: Dict[str, Union(type)]
 
     _STATUS = {}  # type: Dict[str, Union(type)]
@@ -179744,6 +179958,8 @@ class Rocev2AckAndNak(OpenApiObject):
         enable_retransmission_timeout=True,
         retransmission_timeout_value=1,
         retransmission_retry_count=3,
+        rnr_nak_retry_count=0,
+        ack_request_interval=32,
     ):
         super(Rocev2AckAndNak, self).__init__()
         self._parent = parent
@@ -179752,12 +179968,16 @@ class Rocev2AckAndNak(OpenApiObject):
         )
         self._set_property("retransmission_timeout_value", retransmission_timeout_value)
         self._set_property("retransmission_retry_count", retransmission_retry_count)
+        self._set_property("rnr_nak_retry_count", rnr_nak_retry_count)
+        self._set_property("ack_request_interval", ack_request_interval)
 
     def set(
         self,
         enable_retransmission_timeout=None,
         retransmission_timeout_value=None,
         retransmission_retry_count=None,
+        rnr_nak_retry_count=None,
+        ack_request_interval=None,
     ):
         for property_name, property_value in locals().items():
             if property_name != "self" and property_value is not None:
@@ -179847,6 +180067,48 @@ class Rocev2AckAndNak(OpenApiObject):
         value: int
         """
         self._set_property("retransmission_retry_count", value)
+
+    @property
+    def rnr_nak_retry_count(self):
+        # type: () -> int
+        """rnr_nak_retry_count getter
+
+        Number of retransmission attempts triggered by Receiver Not Ready (RNR) NAK.
+
+        Returns: int
+        """
+        return self._get_property("rnr_nak_retry_count")
+
+    @rnr_nak_retry_count.setter
+    def rnr_nak_retry_count(self, value):
+        """rnr_nak_retry_count setter
+
+        Number of retransmission attempts triggered by Receiver Not Ready (RNR) NAK.
+
+        value: int
+        """
+        self._set_property("rnr_nak_retry_count", value)
+
+    @property
+    def ack_request_interval(self):
+        # type: () -> int
+        """ack_request_interval getter
+
+        Request an ACK after every packets. disables the periodic request.
+
+        Returns: int
+        """
+        return self._get_property("ack_request_interval")
+
+    @ack_request_interval.setter
+    def ack_request_interval(self, value):
+        """ack_request_interval setter
+
+        Request an ACK after every packets. disables the periodic request.
+
+        value: int
+        """
+        self._set_property("ack_request_interval", value)
 
 
 class Rocev2ACK(OpenApiObject):
@@ -180141,6 +180403,12 @@ class Rocev2DCQCN(OpenApiObject):
             "minimum": 0,
             "maximum": 100,
         },
+        "rate_decrement_coefficient": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 10,
+            "maximum": 11,
+        },
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -180160,6 +180428,7 @@ class Rocev2DCQCN(OpenApiObject):
         "rate_increment_threshold": 25,
         "additive_increment_rate": 0.001,
         "hyper_increment_rate": 0.001,
+        "rate_decrement_coefficient": 11,
     }  # type: Dict[str, Union(type)]
 
     _STATUS = {}  # type: Dict[str, Union(type)]
@@ -180181,6 +180450,7 @@ class Rocev2DCQCN(OpenApiObject):
         rate_increment_threshold=25,
         additive_increment_rate=0.001,
         hyper_increment_rate=0.001,
+        rate_decrement_coefficient=11,
     ):
         super(Rocev2DCQCN, self).__init__()
         self._parent = parent
@@ -180200,6 +180470,7 @@ class Rocev2DCQCN(OpenApiObject):
         self._set_property("rate_increment_threshold", rate_increment_threshold)
         self._set_property("additive_increment_rate", additive_increment_rate)
         self._set_property("hyper_increment_rate", hyper_increment_rate)
+        self._set_property("rate_decrement_coefficient", rate_decrement_coefficient)
 
     def set(
         self,
@@ -180217,6 +180488,7 @@ class Rocev2DCQCN(OpenApiObject):
         rate_increment_threshold=None,
         additive_increment_rate=None,
         hyper_increment_rate=None,
+        rate_decrement_coefficient=None,
     ):
         for property_name, property_value in locals().items():
             if property_name != "self" and property_value is not None:
@@ -180515,6 +180787,27 @@ class Rocev2DCQCN(OpenApiObject):
         value: float
         """
         self._set_property("hyper_increment_rate", value)
+
+    @property
+    def rate_decrement_coefficient(self):
+        # type: () -> int
+        """rate_decrement_coefficient getter
+
+        The coefficient between alpha and the rate reduction factor.
+
+        Returns: int
+        """
+        return self._get_property("rate_decrement_coefficient")
+
+    @rate_decrement_coefficient.setter
+    def rate_decrement_coefficient(self, value):
+        """rate_decrement_coefficient setter
+
+        The coefficient between alpha and the rate reduction factor.
+
+        value: int
+        """
+        self._set_property("rate_decrement_coefficient", value)
 
 
 class MacsecPerPortSettings(OpenApiObject):
@@ -181108,8 +181401,8 @@ class PortProtocolIter(OpenApiIter):
         self._add(item)
         return item
 
-    def rocev2(self):
-        # type: () -> PortProtocolIter
+    def rocev2(self, enable_rx_reordering=False):
+        # type: (bool) -> PortProtocolIter
         """Factory method that creates an instance of the Rocev2PerPortSettings class
 
         Data plane traffic flow configuration for test port.
@@ -183738,6 +184031,3446 @@ class EgressOnlyTrackingIter(OpenApiIter):
         return item
 
 
+class CollectiveCommunications(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "workload": {"type": "CollectiveCommunicationsWorkload"},
+        "infrastructure": {"type": "CollectiveCommunicationsInfrastructure"},
+        "result_info": {"type": "CollectiveCommunicationsResultInfo"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None):
+        super(CollectiveCommunications, self).__init__()
+        self._parent = parent
+
+    @property
+    def workload(self):
+        # type: () -> CollectiveCommunicationsWorkload
+        """workload getter
+
+        Definition of the collective communications traffic to run. Selects the workload type (e.g. single collective, mix of collectives etc) and carries its configuration. The definition of what infrastructure it runs on is described by CollectiveCommunications.Infrastructure.Definition of the collective communications traffic to run. Selects the workload type (e.g. single collective, mix of collectives etc) and carries its configuration. The definition of what infrastructure it runs on is described by CollectiveCommunications.Infrastructure.Definition of the collective communications traffic to run. Selects the workload type (e.g. single collective, mix of collectives etc) and carries its configuration. The definition of what infrastructure it runs on is described by CollectiveCommunications.Infrastructure.Definition of the collective communications traffic to run.
+
+        Returns: CollectiveCommunicationsWorkload
+        """
+        return self._get_property("workload", CollectiveCommunicationsWorkload)
+
+    @property
+    def infrastructure(self):
+        # type: () -> CollectiveCommunicationsInfrastructure
+        """infrastructure getter
+
+        The declaration of the system testbed.The declaration of the system testbed.The declaration of the system testbed.The declaration of the system testbed.
+
+        Returns: CollectiveCommunicationsInfrastructure
+        """
+        return self._get_property(
+            "infrastructure", CollectiveCommunicationsInfrastructure
+        )
+
+    @property
+    def result_info(self):
+        # type: () -> CollectiveCommunicationsResultInfo
+        """result_info getter
+
+        General information about the collective benchmark ResultGeneral information about the collective benchmark ResultGeneral information about the collective benchmark ResultGeneral information about the collective benchmark Result to populate the collective benchmark Result with. These fields in the collective benchmark Result itself can be further edited after the test.
+
+        Returns: CollectiveCommunicationsResultInfo
+        """
+        return self._get_property("result_info", CollectiveCommunicationsResultInfo)
+
+
+class CollectiveCommunicationsWorkload(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "single_collective",
+                "mix_of_collectives",
+            ],
+        },
+        "single_collective": {"type": "CollectiveCommunicationsSingleCollective"},
+        "mix_of_collectives": {"type": "CollectiveCommunicationsMixOfCollectives"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    SINGLE_COLLECTIVE = "single_collective"  # type: str
+    MIX_OF_COLLECTIVES = "mix_of_collectives"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsWorkload, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def single_collective(self):
+        # type: () -> CollectiveCommunicationsSingleCollective
+        """Factory property that returns an instance of the CollectiveCommunicationsSingleCollective class
+
+        Single collective communication configuration.
+
+        Returns: CollectiveCommunicationsSingleCollective
+        """
+        return self._get_property(
+            "single_collective",
+            CollectiveCommunicationsSingleCollective,
+            self,
+            "single_collective",
+        )
+
+    @property
+    def mix_of_collectives(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectives
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectives class
+
+        Multiple collective communication configuration.
+
+        Returns: CollectiveCommunicationsMixOfCollectives
+        """
+        return self._get_property(
+            "mix_of_collectives",
+            CollectiveCommunicationsMixOfCollectives,
+            self,
+            "mix_of_collectives",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["mix_of_collectives"], Literal["single_collective"]]
+        """choice getter
+
+        Selects the workload type.
+
+        Returns: Union[Literal["mix_of_collectives"], Literal["single_collective"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects the workload type.
+
+        value: Union[Literal["mix_of_collectives"], Literal["single_collective"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsSingleCollective(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "collective_algorithm": {"type": "CollectiveCommunicationsAlgorithm"},
+        "datasizes": {"type": "CollectiveCommunicationsDatasizes"},
+        "transport": {"type": "CollectiveCommunicationsTransport"},
+        "iterations": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "iteration_delay": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+            "maximum": 100000000,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "iterations": 1,
+        "iteration_delay": 0,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, iterations=1, iteration_delay=0):
+        super(CollectiveCommunicationsSingleCollective, self).__init__()
+        self._parent = parent
+        self._set_property("iterations", iterations)
+        self._set_property("iteration_delay", iteration_delay)
+
+    def set(self, iterations=None, iteration_delay=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def collective_algorithm(self):
+        # type: () -> CollectiveCommunicationsAlgorithm
+        """collective_algorithm getter
+
+        Specifies collective communication algorithm.. Currently only the type can be specified, but more parameters may be added in the future to support e.g. parameters for certain algorithms.. For algorithms that are influenced by the order in which the ranks in the collective are specified, the order is taken from the definition of the corresponding process group. If the process group is not specified explicitly (e.g. the world), the default order is simply the list of ranks in ascending numerical order, e.g. from to N-1 for the world.. For tree-based algorithms that feature root rank, the default root rank is the first one in the rank ordering (either the default or explicit one).Specifies collective communication algorithm.. Currently only the type can be specified, but more parameters may be added in the future to support e.g. parameters for certain algorithms.. For algorithms that are influenced by the order in which the ranks in the collective are specified, the order is taken from the definition of the corresponding process group. If the process group is not specified explicitly (e.g. the world), the default order is simply the list of ranks in ascending numerical order, e.g. from to N-1 for the world.. For tree-based algorithms that feature root rank, the default root rank is the first one in the rank ordering (either the default or explicit one).Specifies collective communication algorithm.. Currently only the type can be specified, but more parameters may be added in the future to support e.g. parameters for certain algorithms.. For algorithms that are influenced by the order in which the ranks in the collective are specified, the order is taken from the definition of the corresponding process group. If the process group is not specified explicitly (e.g. the world), the default order is simply the list of ranks in ascending numerical order, e.g. from to N-1 for the world.. For tree-based algorithms that feature root rank, the default root rank is the first one in the rank ordering (either the default or explicit one).Specifies collective communication algorithm.. Currently only the type can be specified, but more parameters may be added in the future to support e.g. parameters for certain algorithms.. For algorithms that are influenced by the order in which the ranks in the collective are specified, the order is taken from the definition of the corresponding process group. If the process group is not specified explicitly (e.g. the world), the default order is simply the list of ranks in ascending numerical order, e.g. from to N-1 for the world.. For tree-based algorithms that feature root rank, the default root rank is the first one in the rank ordering (either the default or explicit one).The collective communication algorithm to use.
+
+        Returns: CollectiveCommunicationsAlgorithm
+        """
+        return self._get_property(
+            "collective_algorithm", CollectiveCommunicationsAlgorithm
+        )
+
+    @property
+    def datasizes(self):
+        # type: () -> CollectiveCommunicationsDatasizes
+        """datasizes getter
+
+        Data size specification for each benchmark collective run either an explicit list of sizes or multiplier-based range.Data size specification for each benchmark collective run either an explicit list of sizes or multiplier-based range.Data size specification for each benchmark collective run either an explicit list of sizes or multiplier-based range.Data size specification for each benchmark collective run either an explicit list of sizes or multiplier-based range.Data size specification for each benchmark collective run.
+
+        Returns: CollectiveCommunicationsDatasizes
+        """
+        return self._get_property("datasizes", CollectiveCommunicationsDatasizes)
+
+    @property
+    def transport(self):
+        # type: () -> CollectiveCommunicationsTransport
+        """transport getter
+
+        Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Collective-communications-specific transport settings that apply to the traffic generated for this collective.
+
+        Returns: CollectiveCommunicationsTransport
+        """
+        return self._get_property("transport", CollectiveCommunicationsTransport)
+
+    @property
+    def iterations(self):
+        # type: () -> int
+        """iterations getter
+
+        Number of collective executions per data size.
+
+        Returns: int
+        """
+        return self._get_property("iterations")
+
+    @iterations.setter
+    def iterations(self, value):
+        """iterations setter
+
+        Number of collective executions per data size.
+
+        value: int
+        """
+        self._set_property("iterations", value)
+
+    @property
+    def iteration_delay(self):
+        # type: () -> int
+        """iteration_delay getter
+
+        Delay between iterations, in microseconds.
+
+        Returns: int
+        """
+        return self._get_property("iteration_delay")
+
+    @iteration_delay.setter
+    def iteration_delay(self, value):
+        """iteration_delay setter
+
+        Delay between iterations, in microseconds.
+
+        value: int
+        """
+        self._set_property("iteration_delay", value)
+
+
+class CollectiveCommunicationsAlgorithm(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "algorithm_type": {
+            "type": str,
+            "enum": [
+                "all_to_all_parallel",
+                "all_to_all_pxn",
+                "all_reduce_unidirectional_ring",
+                "all_reduce_bidirectional_ring",
+                "all_reduce_vector_halving_doubling",
+                "all_reduce_double_binary_tree",
+                "all_gather_ring",
+                "reduce_scatter_ring",
+                "broadcast_parallel",
+                "gather_parallel",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "algorithm_type": "all_to_all_parallel",
+    }  # type: Dict[str, Union(type)]
+
+    ALL_TO_ALL_PARALLEL = "all_to_all_parallel"  # type: str
+    ALL_TO_ALL_PXN = "all_to_all_pxn"  # type: str
+    ALL_REDUCE_UNIDIRECTIONAL_RING = "all_reduce_unidirectional_ring"  # type: str
+    ALL_REDUCE_BIDIRECTIONAL_RING = "all_reduce_bidirectional_ring"  # type: str
+    ALL_REDUCE_VECTOR_HALVING_DOUBLING = (
+        "all_reduce_vector_halving_doubling"
+    )  # type: str
+    ALL_REDUCE_DOUBLE_BINARY_TREE = "all_reduce_double_binary_tree"  # type: str
+    ALL_GATHER_RING = "all_gather_ring"  # type: str
+    REDUCE_SCATTER_RING = "reduce_scatter_ring"  # type: str
+    BROADCAST_PARALLEL = "broadcast_parallel"  # type: str
+    GATHER_PARALLEL = "gather_parallel"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, algorithm_type="all_to_all_parallel"):
+        super(CollectiveCommunicationsAlgorithm, self).__init__()
+        self._parent = parent
+        self._set_property("algorithm_type", algorithm_type)
+
+    def set(self, algorithm_type=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def algorithm_type(self):
+        # type: () -> Union[Literal["all_gather_ring"], Literal["all_reduce_bidirectional_ring"], Literal["all_reduce_double_binary_tree"], Literal["all_reduce_unidirectional_ring"], Literal["all_reduce_vector_halving_doubling"], Literal["all_to_all_parallel"], Literal["all_to_all_pxn"], Literal["broadcast_parallel"], Literal["gather_parallel"], Literal["reduce_scatter_ring"]]
+        """algorithm_type getter
+
+        The collective algorithm to use. Default is all_to_all_parallel.
+
+        Returns: Union[Literal["all_gather_ring"], Literal["all_reduce_bidirectional_ring"], Literal["all_reduce_double_binary_tree"], Literal["all_reduce_unidirectional_ring"], Literal["all_reduce_vector_halving_doubling"], Literal["all_to_all_parallel"], Literal["all_to_all_pxn"], Literal["broadcast_parallel"], Literal["gather_parallel"], Literal["reduce_scatter_ring"]]
+        """
+        return self._get_property("algorithm_type")
+
+    @algorithm_type.setter
+    def algorithm_type(self, value):
+        """algorithm_type setter
+
+        The collective algorithm to use. Default is all_to_all_parallel.
+
+        value: Union[Literal["all_gather_ring"], Literal["all_reduce_bidirectional_ring"], Literal["all_reduce_double_binary_tree"], Literal["all_reduce_unidirectional_ring"], Literal["all_reduce_vector_halving_doubling"], Literal["all_to_all_parallel"], Literal["all_to_all_pxn"], Literal["broadcast_parallel"], Literal["gather_parallel"], Literal["reduce_scatter_ring"]]
+        """
+        self._set_property("algorithm_type", value)
+
+
+class CollectiveCommunicationsDatasizes(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "multiplier",
+                "list",
+            ],
+        },
+        "multiplier": {"type": "CollectiveCommunicationsDatasize"},
+        "list": {"type": "CollectiveCommunicationsDatasizeList"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "list",
+    }  # type: Dict[str, Union(type)]
+
+    MULTIPLIER = "multiplier"  # type: str
+    LIST = "list"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsDatasizes, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def multiplier(self):
+        # type: () -> CollectiveCommunicationsDatasize
+        """Factory property that returns an instance of the CollectiveCommunicationsDatasize class
+
+        Data size range specification for collective communications benchmark. Starting at start, each subsequent size is obtained by multiplying by multiplier, continuing until end is reached.
+
+        Returns: CollectiveCommunicationsDatasize
+        """
+        return self._get_property(
+            "multiplier", CollectiveCommunicationsDatasize, self, "multiplier"
+        )
+
+    @property
+    def list(self):
+        # type: () -> CollectiveCommunicationsDatasizeList
+        """Factory property that returns an instance of the CollectiveCommunicationsDatasizeList class
+
+        Explicit list of data sizes for collective communications benchmark.
+
+        Returns: CollectiveCommunicationsDatasizeList
+        """
+        return self._get_property(
+            "list", CollectiveCommunicationsDatasizeList, self, "list"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["list"], Literal["multiplier"]]
+        """choice getter
+
+        Selects the data size specification.
+
+        Returns: Union[Literal["list"], Literal["multiplier"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects the data size specification.
+
+        value: Union[Literal["list"], Literal["multiplier"]]
+        """
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsDatasize(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint64",
+            "minimum": 1,
+        },
+        "multiplier": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 2,
+        },
+        "end": {
+            "type": int,
+            "format": "uint64",
+            "minimum": 1,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 134217728,
+        "multiplier": 2,
+        "end": 4294967296,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=134217728, multiplier=2, end=4294967296):
+        super(CollectiveCommunicationsDatasize, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("multiplier", multiplier)
+        self._set_property("end", end)
+
+    def set(self, start=None, multiplier=None, end=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        Initial data size in bytes. Default 134217728 (128 MiB).
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        Initial data size in bytes. Default 134217728 (128 MiB).
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def multiplier(self):
+        # type: () -> int
+        """multiplier getter
+
+        Factor by which the data size is multiplied at each step.
+
+        Returns: int
+        """
+        return self._get_property("multiplier")
+
+    @multiplier.setter
+    def multiplier(self, value):
+        """multiplier setter
+
+        Factor by which the data size is multiplied at each step.
+
+        value: int
+        """
+        self._set_property("multiplier", value)
+
+    @property
+    def end(self):
+        # type: () -> int
+        """end getter
+
+        Maximum data size in bytes. The last size run is the largest value not exceeding end. Default 4294967296 (4 GiB).
+
+        Returns: int
+        """
+        return self._get_property("end")
+
+    @end.setter
+    def end(self, value):
+        """end setter
+
+        Maximum data size in bytes. The last size run is the largest value not exceeding end. Default 4294967296 (4 GiB).
+
+        value: int
+        """
+        self._set_property("end", value)
+
+
+class CollectiveCommunicationsDatasizeList(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "size_bytes": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint64",
+            "minimum": 1,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "size_bytes": [1073741824],
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, size_bytes=[1073741824]):
+        super(CollectiveCommunicationsDatasizeList, self).__init__()
+        self._parent = parent
+        self._set_property("size_bytes", size_bytes)
+
+    def set(self, size_bytes=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def size_bytes(self):
+        # type: () -> List[int]
+        """size_bytes getter
+
+        List of data sizes in bytes. Default [1073741824] (1 GiB).
+
+        Returns: List[int]
+        """
+        return self._get_property("size_bytes")
+
+    @size_bytes.setter
+    def size_bytes(self, value):
+        """size_bytes setter
+
+        List of data sizes in bytes. Default [1073741824] (1 GiB).
+
+        value: List[int]
+        """
+        self._set_property("size_bytes", value)
+
+
+class CollectiveCommunicationsTransport(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "rocev2",
+            ],
+        },
+        "rocev2": {"type": "CollectiveCommunicationsRocev2TransportSettings"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "rocev2",
+    }  # type: Dict[str, Union(type)]
+
+    ROCEV2 = "rocev2"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsTransport, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def rocev2(self):
+        # type: () -> CollectiveCommunicationsRocev2TransportSettings
+        """Factory property that returns an instance of the CollectiveCommunicationsRocev2TransportSettings class
+
+        Workload-level RoCEv2 transport settings, applied uniformly across every rank pair using this transport.
+
+        Returns: CollectiveCommunicationsRocev2TransportSettings
+        """
+        return self._get_property(
+            "rocev2", CollectiveCommunicationsRocev2TransportSettings, self, "rocev2"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["rocev2"]]
+        """choice getter
+
+        Selects the network transport.
+
+        Returns: Union[Literal["rocev2"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects the network transport.
+
+        value: Union[Literal["rocev2"]]
+        """
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsRocev2TransportSettings(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "rdma_message_size": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "qps_per_rankpair": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 128,
+        },
+        "verb": {
+            "type": str,
+            "enum": [
+                "send",
+                "write",
+            ],
+        },
+        "reuse_qps": {"type": bool},
+        "qp_negotiation": {"type": "CollectiveCommunicationsQpNegotiation"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "rdma_message_size": 131072,
+        "qps_per_rankpair": 1,
+        "verb": "write",
+        "reuse_qps": True,
+    }  # type: Dict[str, Union(type)]
+
+    SEND = "send"  # type: str
+    WRITE = "write"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        rdma_message_size=131072,
+        qps_per_rankpair=1,
+        verb="write",
+        reuse_qps=True,
+    ):
+        super(CollectiveCommunicationsRocev2TransportSettings, self).__init__()
+        self._parent = parent
+        self._set_property("rdma_message_size", rdma_message_size)
+        self._set_property("qps_per_rankpair", qps_per_rankpair)
+        self._set_property("verb", verb)
+        self._set_property("reuse_qps", reuse_qps)
+
+    def set(
+        self, rdma_message_size=None, qps_per_rankpair=None, verb=None, reuse_qps=None
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def rdma_message_size(self):
+        # type: () -> int
+        """rdma_message_size getter
+
+        (Maximum) RDMA message size in bytes.
+
+        Returns: int
+        """
+        return self._get_property("rdma_message_size")
+
+    @rdma_message_size.setter
+    def rdma_message_size(self, value):
+        """rdma_message_size setter
+
+        (Maximum) RDMA message size in bytes.
+
+        value: int
+        """
+        self._set_property("rdma_message_size", value)
+
+    @property
+    def qps_per_rankpair(self):
+        # type: () -> int
+        """qps_per_rankpair getter
+
+        Number of Queue Pairs per rank pair.
+
+        Returns: int
+        """
+        return self._get_property("qps_per_rankpair")
+
+    @qps_per_rankpair.setter
+    def qps_per_rankpair(self, value):
+        """qps_per_rankpair setter
+
+        Number of Queue Pairs per rank pair.
+
+        value: int
+        """
+        self._set_property("qps_per_rankpair", value)
+
+    @property
+    def verb(self):
+        # type: () -> Union[Literal["send"], Literal["write"]]
+        """verb getter
+
+        RDMA verb used for data transfers in collective communication operations. Default is write.
+
+        Returns: Union[Literal["send"], Literal["write"]]
+        """
+        return self._get_property("verb")
+
+    @verb.setter
+    def verb(self, value):
+        """verb setter
+
+        RDMA verb used for data transfers in collective communication operations. Default is write.
+
+        value: Union[Literal["send"], Literal["write"]]
+        """
+        self._set_property("verb", value)
+
+    @property
+    def reuse_qps(self):
+        # type: () -> bool
+        """reuse_qps getter
+
+        Enable reuse of Queue Pairs (QPs) for RDMA messages between rank pair, rather than opening new QP per message.
+
+        Returns: bool
+        """
+        return self._get_property("reuse_qps")
+
+    @reuse_qps.setter
+    def reuse_qps(self, value):
+        """reuse_qps setter
+
+        Enable reuse of Queue Pairs (QPs) for RDMA messages between rank pair, rather than opening new QP per message.
+
+        value: bool
+        """
+        self._set_property("reuse_qps", value)
+
+    @property
+    def qp_negotiation(self):
+        # type: () -> CollectiveCommunicationsQpNegotiation
+        """qp_negotiation getter
+
+        Selects the method used to negotiate Queue Pairs across ranks.Selects the method used to negotiate Queue Pairs across ranks.Selects the method used to negotiate Queue Pairs across ranks.Selects the method used to negotiate Queue Pairs across ranks.Queue Pair negotiation method.
+
+        Returns: CollectiveCommunicationsQpNegotiation
+        """
+        return self._get_property(
+            "qp_negotiation", CollectiveCommunicationsQpNegotiation
+        )
+
+
+class CollectiveCommunicationsQpNegotiation(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "automatic",
+                "custom",
+                "tcp_store",
+                "rdma_cm",
+            ],
+        },
+        "custom": {"type": "CollectiveCommunicationsCustomQpNegotiation"},
+        "tcp_store": {"type": "CollectiveCommunicationsTcpStore"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "automatic",
+    }  # type: Dict[str, Union(type)]
+
+    AUTOMATIC = "automatic"  # type: str
+    CUSTOM = "custom"  # type: str
+    TCP_STORE = "tcp_store"  # type: str
+    RDMA_CM = "rdma_cm"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsQpNegotiation, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def custom(self):
+        # type: () -> CollectiveCommunicationsCustomQpNegotiation
+        """Factory property that returns an instance of the CollectiveCommunicationsCustomQpNegotiation class
+
+        Vendor/Implementation-specific queue pair negotiation method.
+
+        Returns: CollectiveCommunicationsCustomQpNegotiation
+        """
+        return self._get_property(
+            "custom", CollectiveCommunicationsCustomQpNegotiation, self, "custom"
+        )
+
+    @property
+    def tcp_store(self):
+        # type: () -> CollectiveCommunicationsTcpStore
+        """Factory property that returns an instance of the CollectiveCommunicationsTcpStore class
+
+        Rendezvous endpoint for TCP-store-based Queue Pair negotiation. Shared by every rank in the scope to which the transport applies (e.g. workload, operation etc)
+
+        Returns: CollectiveCommunicationsTcpStore
+        """
+        return self._get_property(
+            "tcp_store", CollectiveCommunicationsTcpStore, self, "tcp_store"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["automatic"], Literal["custom"], Literal["rdma_cm"], Literal["tcp_store"]]
+        """choice getter
+
+        Selects the QP negotiation method.
+
+        Returns: Union[Literal["automatic"], Literal["custom"], Literal["rdma_cm"], Literal["tcp_store"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects the QP negotiation method.
+
+        value: Union[Literal["automatic"], Literal["custom"], Literal["rdma_cm"], Literal["tcp_store"]]
+        """
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsCustomQpNegotiation(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "negotiation_type": {"type": str},
+        "custom_settings": {"type": "CustomSettings"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("negotiation_type",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, negotiation_type=None):
+        super(CollectiveCommunicationsCustomQpNegotiation, self).__init__()
+        self._parent = parent
+        self._set_property("negotiation_type", negotiation_type)
+
+    def set(self, negotiation_type=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def negotiation_type(self):
+        # type: () -> str
+        """negotiation_type getter
+
+        Name of the custom QP negotiation method. Used by the implementation to determine which custom_settings apply.
+
+        Returns: str
+        """
+        return self._get_property("negotiation_type")
+
+    @negotiation_type.setter
+    def negotiation_type(self, value):
+        """negotiation_type setter
+
+        Name of the custom QP negotiation method. Used by the implementation to determine which custom_settings apply.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property negotiation_type as None")
+        self._set_property("negotiation_type", value)
+
+    @property
+    def custom_settings(self):
+        # type: () -> CustomSettings
+        """custom_settings getter
+
+        A list of implementation-specific settings, as key/value pairs. Values are strings for simplicity; setting of any other type is carried in its string form, and the implementation that supports the key defines how to parse it.. It is recommended that keys have the form "<implementation id>.<property>", where the implementation prefix is reverse domain name owned by the implementation author/publisher, e.g. "com.example.app.custom_setting". This prevents key collisions. But implementations are free to handle keys that don't conform to this style, e.g. keys with different or missing implementation id.. Each implementation is expected to document, outside of the model, the settings it supports. An implementation should ignore keys with unrecognized implementation ids, but should return an error for unrecognized keys with matching implementation id.. Implementations should return an error for duplicate keys unless it intentionally accepts duplicate keys.A list of implementation-specific settings, as key/value pairs. Values are strings for simplicity; setting of any other type is carried in its string form, and the implementation that supports the key defines how to parse it.. It is recommended that keys have the form "<implementation id>.<property>", where the implementation prefix is reverse domain name owned by the implementation author/publisher, e.g. "com.example.app.custom_setting". This prevents key collisions. But implementations are free to handle keys that don't conform to this style, e.g. keys with different or missing implementation id.. Each implementation is expected to document, outside of the model, the settings it supports. An implementation should ignore keys with unrecognized implementation ids, but should return an error for unrecognized keys with matching implementation id.. Implementations should return an error for duplicate keys unless it intentionally accepts duplicate keys.A list of implementation-specific settings, as key/value pairs. Values are strings for simplicity; setting of any other type is carried in its string form, and the implementation that supports the key defines how to parse it.. It is recommended that keys have the form "<implementation id>.<property>", where the implementation prefix is reverse domain name owned by the implementation author/publisher, e.g. "com.example.app.custom_setting". This prevents key collisions. But implementations are free to handle keys that don't conform to this style, e.g. keys with different or missing implementation id.. Each implementation is expected to document, outside of the model, the settings it supports. An implementation should ignore keys with unrecognized implementation ids, but should return an error for unrecognized keys with matching implementation id.. Implementations should return an error for duplicate keys unless it intentionally accepts duplicate keys.A list of implementation-specific settings, as key/value pairs. Values are strings for simplicity; setting of any other type is carried in its string form, and the implementation that supports the key defines how to parse it.. It is recommended that keys have the form "<implementation id>.<property>", where the implementation prefix is reverse domain name owned by the implementation author/publisher, e.g. "com.example.app.custom_setting". This prevents key collisions. But implementations are free to handle keys that don't conform to this style, e.g. keys with different or missing implementation id.. Each implementation is expected to document, outside of the model, the settings it supports. An implementation should ignore keys with unrecognized implementation ids, but should return an error for unrecognized keys with matching implementation id.. Implementations should return an error for duplicate keys unless it intentionally accepts duplicate keys.Custom properties for the specified Vendor/Implementation and negotiation_type to control qp negotiations, keyed as described under CustomSettings
+
+        Returns: CustomSettings
+        """
+        return self._get_property("custom_settings", CustomSettings)
+
+
+class CustomSettings(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "items": {"type": "KeyValuePairIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "items": [],
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None):
+        super(CustomSettings, self).__init__()
+        self._parent = parent
+
+    @property
+    def items(self):
+        # type: () -> KeyValuePairIter
+        """items getter
+
+        TBD
+
+        Returns: KeyValuePairIter
+        """
+        return self._get_property("items", KeyValuePairIter, self._parent, self._choice)
+
+
+class KeyValuePair(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "key": {"type": str},
+        "value": {"type": str},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("key", "value")  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, key=None, value=None):
+        super(KeyValuePair, self).__init__()
+        self._parent = parent
+        self._set_property("key", key)
+        self._set_property("value", value)
+
+    def set(self, key=None, value=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def key(self):
+        # type: () -> str
+        """key getter
+
+        TBD
+
+        Returns: str
+        """
+        return self._get_property("key")
+
+    @key.setter
+    def key(self, value):
+        """key setter
+
+        TBD
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property key as None")
+        self._set_property("key", value)
+
+    @property
+    def value(self):
+        # type: () -> str
+        """value getter
+
+        TBD
+
+        Returns: str
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property value as None")
+        self._set_property("value", value)
+
+
+class KeyValuePairIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(KeyValuePairIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[KeyValuePair]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> KeyValuePairIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> KeyValuePair
+        return self._next()
+
+    def next(self):
+        # type: () -> KeyValuePair
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, KeyValuePair):
+            raise Exception("Item is not an instance of KeyValuePair")
+
+    def keyvaluepair(self, key=None, value=None):
+        # type: (str,str) -> KeyValuePairIter
+        """Factory method that creates an instance of the KeyValuePair class
+
+        One key/value pair.
+
+        Returns: KeyValuePairIter
+        """
+        item = KeyValuePair(parent=self._parent, key=key, value=value)
+        self._add(item)
+        return self
+
+    def add(self, key=None, value=None):
+        # type: (str,str) -> KeyValuePair
+        """Add method that creates and returns an instance of the KeyValuePair class
+
+        One key/value pair.
+
+        Returns: KeyValuePair
+        """
+        item = KeyValuePair(parent=self._parent, key=key, value=value)
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsTcpStore(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "address": {"type": str},
+        "port": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1024,
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "address": "localhost",
+        "port": 12345,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, address="localhost", port=12345):
+        super(CollectiveCommunicationsTcpStore, self).__init__()
+        self._parent = parent
+        self._set_property("address", address)
+        self._set_property("port", port)
+
+    def set(self, address=None, port=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def address(self):
+        # type: () -> str
+        """address getter
+
+        TCP store hostname or IP address.
+
+        Returns: str
+        """
+        return self._get_property("address")
+
+    @address.setter
+    def address(self, value):
+        """address setter
+
+        TCP store hostname or IP address.
+
+        value: str
+        """
+        self._set_property("address", value)
+
+    @property
+    def port(self):
+        # type: () -> int
+        """port getter
+
+        TCP store port number.
+
+        Returns: int
+        """
+        return self._get_property("port")
+
+    @port.setter
+    def port(self, value):
+        """port setter
+
+        TCP store port number.
+
+        value: int
+        """
+        self._set_property("port", value)
+
+
+class CollectiveCommunicationsMixOfCollectives(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "workload_sets": {
+            "type": "CollectiveCommunicationsMixOfCollectivesWorkloadSetIter"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("workload_sets",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None):
+        super(CollectiveCommunicationsMixOfCollectives, self).__init__()
+        self._parent = parent
+
+    @property
+    def workload_sets(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadSetIter
+        """workload_sets getter
+
+        The workload sets that form this run. Workload sets are executed in parallel and are intended to model independent jobs or spaces within run (e.g. coming from different tenants).
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadSetIter
+        """
+        return self._get_property(
+            "workload_sets",
+            CollectiveCommunicationsMixOfCollectivesWorkloadSetIter,
+            self._parent,
+            self._choice,
+        )
+
+
+class CollectiveCommunicationsMixOfCollectivesWorkloadSet(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {
+            "type": str,
+            "minLength": 1,
+            "maxLength": 35,
+        },
+        "workloads": {"type": "CollectiveCommunicationsMixOfCollectivesWorkloadIter"},
+        "process_groups": {"type": "CollectiveCommunicationsProcessGroupIter"},
+        "repeat_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "repeat_delay": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+            "maximum": 100000000,
+        },
+        "background_traffic": {"type": "CollectiveCommunicationsBackgroundTraffic"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "workloads", "process_groups")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "repeat_count": 1,
+        "repeat_delay": 0,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, name=None, repeat_count=1, repeat_delay=0):
+        super(CollectiveCommunicationsMixOfCollectivesWorkloadSet, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("repeat_count", repeat_count)
+        self._set_property("repeat_delay", repeat_delay)
+
+    def set(self, name=None, repeat_count=None, repeat_delay=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        A unique name for this workload set.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        A unique name for this workload set.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def workloads(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadIter
+        """workloads getter
+
+        The workloads in the set, executed sequentially.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadIter
+        """
+        return self._get_property(
+            "workloads",
+            CollectiveCommunicationsMixOfCollectivesWorkloadIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def process_groups(self):
+        # type: () -> CollectiveCommunicationsProcessGroupIter
+        """process_groups getter
+
+        Definitions for the process groups over which collective operations will be executed.. Process group names must be distinct within workload set.
+
+        Returns: CollectiveCommunicationsProcessGroupIter
+        """
+        return self._get_property(
+            "process_groups",
+            CollectiveCommunicationsProcessGroupIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def repeat_count(self):
+        # type: () -> int
+        """repeat_count getter
+
+        Number of times to repeat the execution of workloads in this set. Each repeat executes all of the configured workloads.
+
+        Returns: int
+        """
+        return self._get_property("repeat_count")
+
+    @repeat_count.setter
+    def repeat_count(self, value):
+        """repeat_count setter
+
+        Number of times to repeat the execution of workloads in this set. Each repeat executes all of the configured workloads.
+
+        value: int
+        """
+        self._set_property("repeat_count", value)
+
+    @property
+    def repeat_delay(self):
+        # type: () -> int
+        """repeat_delay getter
+
+        Delay between repeats, in microseconds.
+
+        Returns: int
+        """
+        return self._get_property("repeat_delay")
+
+    @repeat_delay.setter
+    def repeat_delay(self, value):
+        """repeat_delay setter
+
+        Delay between repeats, in microseconds.
+
+        value: int
+        """
+        self._set_property("repeat_delay", value)
+
+    @property
+    def background_traffic(self):
+        # type: () -> CollectiveCommunicationsBackgroundTraffic
+        """background_traffic getter
+
+        Specification for generating background traffic.Specification for generating background traffic.Specification for generating background traffic.Optional specification for generating background traffic while this workload is executing.
+
+        Returns: CollectiveCommunicationsBackgroundTraffic
+        """
+        return self._get_property(
+            "background_traffic", CollectiveCommunicationsBackgroundTraffic
+        )
+
+
+class CollectiveCommunicationsMixOfCollectivesWorkload(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {
+            "type": str,
+            "minLength": 1,
+            "maxLength": 35,
+        },
+        "execution_mode": {
+            "type": str,
+            "enum": [
+                "sequential",
+                "parallel",
+            ],
+        },
+        "operations": {"type": "CollectiveCommunicationsMixOfCollectivesOperationIter"},
+        "repeat_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "repeat_delay": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+            "maximum": 100000000,
+        },
+        "transport": {"type": "CollectiveCommunicationsTransport"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "operations")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "execution_mode": "sequential",
+        "repeat_count": 1,
+        "repeat_delay": 0,
+    }  # type: Dict[str, Union(type)]
+
+    SEQUENTIAL = "sequential"  # type: str
+    PARALLEL = "parallel"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        execution_mode="sequential",
+        repeat_count=1,
+        repeat_delay=0,
+    ):
+        super(CollectiveCommunicationsMixOfCollectivesWorkload, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("execution_mode", execution_mode)
+        self._set_property("repeat_count", repeat_count)
+        self._set_property("repeat_delay", repeat_delay)
+
+    def set(self, name=None, execution_mode=None, repeat_count=None, repeat_delay=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        A unique name for this workload.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        A unique name for this workload.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def execution_mode(self):
+        # type: () -> Union[Literal["parallel"], Literal["sequential"]]
+        """execution_mode getter
+
+        Selects whether the operations in this workload are executed sequentially or in parallel.
+
+        Returns: Union[Literal["parallel"], Literal["sequential"]]
+        """
+        return self._get_property("execution_mode")
+
+    @execution_mode.setter
+    def execution_mode(self, value):
+        """execution_mode setter
+
+        Selects whether the operations in this workload are executed sequentially or in parallel.
+
+        value: Union[Literal["parallel"], Literal["sequential"]]
+        """
+        self._set_property("execution_mode", value)
+
+    @property
+    def operations(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesOperationIter
+        """operations getter
+
+        The operations executed as part of this workload.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesOperationIter
+        """
+        return self._get_property(
+            "operations",
+            CollectiveCommunicationsMixOfCollectivesOperationIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def repeat_count(self):
+        # type: () -> int
+        """repeat_count getter
+
+        Number of times to repeat the execution of this workload.
+
+        Returns: int
+        """
+        return self._get_property("repeat_count")
+
+    @repeat_count.setter
+    def repeat_count(self, value):
+        """repeat_count setter
+
+        Number of times to repeat the execution of this workload.
+
+        value: int
+        """
+        self._set_property("repeat_count", value)
+
+    @property
+    def repeat_delay(self):
+        # type: () -> int
+        """repeat_delay getter
+
+        Delay between repeats, in microseconds.
+
+        Returns: int
+        """
+        return self._get_property("repeat_delay")
+
+    @repeat_delay.setter
+    def repeat_delay(self, value):
+        """repeat_delay setter
+
+        Delay between repeats, in microseconds.
+
+        value: int
+        """
+        self._set_property("repeat_delay", value)
+
+    @property
+    def transport(self):
+        # type: () -> CollectiveCommunicationsTransport
+        """transport getter
+
+        Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Collective-communications-specific transport settings that apply to traffic generated for this workload.
+
+        Returns: CollectiveCommunicationsTransport
+        """
+        return self._get_property("transport", CollectiveCommunicationsTransport)
+
+
+class CollectiveCommunicationsMixOfCollectivesOperation(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "name": {
+            "type": str,
+            "minLength": 1,
+            "maxLength": 35,
+        },
+        "choice": {
+            "type": str,
+            "enum": [
+                "collective",
+                "point_to_point",
+            ],
+        },
+        "collective": {
+            "type": "CollectiveCommunicationsMixOfCollectivesCollectiveOperation"
+        },
+        "point_to_point": {
+            "type": "CollectiveCommunicationsMixOfCollectivesPointToPointOperation"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "choice")  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    COLLECTIVE = "collective"  # type: str
+    POINT_TO_POINT = "point_to_point"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, name=None):
+        super(CollectiveCommunicationsMixOfCollectivesOperation, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, name=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def collective(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesCollectiveOperation
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesCollectiveOperation class
+
+        A collective operation, executed as part of CollectiveCommunications.MixOfCollectives.Workload.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesCollectiveOperation
+        """
+        return self._get_property(
+            "collective",
+            CollectiveCommunicationsMixOfCollectivesCollectiveOperation,
+            self,
+            "collective",
+        )
+
+    @property
+    def point_to_point(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesPointToPointOperation
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesPointToPointOperation class
+
+        A point-to-point (send/recv) operation, executed as part of CollectiveCommunications.MixOfCollectives.Workload.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesPointToPointOperation
+        """
+        return self._get_property(
+            "point_to_point",
+            CollectiveCommunicationsMixOfCollectivesPointToPointOperation,
+            self,
+            "point_to_point",
+        )
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        A name for this operation, unique within its workload set.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        A name for this operation, unique within its workload set.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["collective"], Literal["point_to_point"]]
+        """choice getter
+
+        Selects the type of operation to execute.
+
+        Returns: Union[Literal["collective"], Literal["point_to_point"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects the type of operation to execute.
+
+        value: Union[Literal["collective"], Literal["point_to_point"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesCollectiveOperation(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "collective_algorithm": {"type": "CollectiveCommunicationsAlgorithm"},
+        "data_size": {
+            "type": int,
+            "format": "uint64",
+            "minimum": 1,
+        },
+        "process_group": {"type": str},
+        "repeat_count": {"type": "CollectiveCommunicationsMixOfCollectivesRepeatCount"},
+        "repeat_delay": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+            "maximum": 100000000,
+        },
+        "transport": {"type": "CollectiveCommunicationsTransport"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("collective_algorithm", "process_group")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "data_size": 1073741824,
+        "repeat_delay": 0,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self, parent=None, data_size=1073741824, process_group=None, repeat_delay=0
+    ):
+        super(
+            CollectiveCommunicationsMixOfCollectivesCollectiveOperation, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("data_size", data_size)
+        self._set_property("process_group", process_group)
+        self._set_property("repeat_delay", repeat_delay)
+
+    def set(self, data_size=None, process_group=None, repeat_delay=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def collective_algorithm(self):
+        # type: () -> CollectiveCommunicationsAlgorithm
+        """collective_algorithm getter
+
+        Specifies collective communication algorithm.. Currently only the type can be specified, but more parameters may be added in the future to support e.g. parameters for certain algorithms.. For algorithms that are influenced by the order in which the ranks in the collective are specified, the order is taken from the definition of the corresponding process group. If the process group is not specified explicitly (e.g. the world), the default order is simply the list of ranks in ascending numerical order, e.g. from to N-1 for the world.. For tree-based algorithms that feature root rank, the default root rank is the first one in the rank ordering (either the default or explicit one).Specifies collective communication algorithm.. Currently only the type can be specified, but more parameters may be added in the future to support e.g. parameters for certain algorithms.. For algorithms that are influenced by the order in which the ranks in the collective are specified, the order is taken from the definition of the corresponding process group. If the process group is not specified explicitly (e.g. the world), the default order is simply the list of ranks in ascending numerical order, e.g. from to N-1 for the world.. For tree-based algorithms that feature root rank, the default root rank is the first one in the rank ordering (either the default or explicit one).Specifies collective communication algorithm.. Currently only the type can be specified, but more parameters may be added in the future to support e.g. parameters for certain algorithms.. For algorithms that are influenced by the order in which the ranks in the collective are specified, the order is taken from the definition of the corresponding process group. If the process group is not specified explicitly (e.g. the world), the default order is simply the list of ranks in ascending numerical order, e.g. from to N-1 for the world.. For tree-based algorithms that feature root rank, the default root rank is the first one in the rank ordering (either the default or explicit one).Specifies collective communication algorithm.. Currently only the type can be specified, but more parameters may be added in the future to support e.g. parameters for certain algorithms.. For algorithms that are influenced by the order in which the ranks in the collective are specified, the order is taken from the definition of the corresponding process group. If the process group is not specified explicitly (e.g. the world), the default order is simply the list of ranks in ascending numerical order, e.g. from to N-1 for the world.. For tree-based algorithms that feature root rank, the default root rank is the first one in the rank ordering (either the default or explicit one).The collective communication operation and algorithm to execute.
+
+        Returns: CollectiveCommunicationsAlgorithm
+        """
+        return self._get_property(
+            "collective_algorithm", CollectiveCommunicationsAlgorithm
+        )
+
+    @property
+    def data_size(self):
+        # type: () -> int
+        """data_size getter
+
+        Total data size of this collective operation in bytes across all ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size")
+
+    @data_size.setter
+    def data_size(self, value):
+        """data_size setter
+
+        Total data size of this collective operation in bytes across all ranks.
+
+        value: int
+        """
+        self._set_property("data_size", value)
+
+    @property
+    def process_group(self):
+        # type: () -> str
+        """process_group getter
+
+        The name of the process group (defined in the enclosing WorkloadSet's process_groups) over which this collective operation executes.. x-constraint:. /components/schemas/CollectiveCommunications.ProcessGroup/properties/name.
+
+        Returns: str
+        """
+        return self._get_property("process_group")
+
+    @process_group.setter
+    def process_group(self, value):
+        """process_group setter
+
+        The name of the process group (defined in the enclosing WorkloadSet's process_groups) over which this collective operation executes.. x-constraint:. /components/schemas/CollectiveCommunications.ProcessGroup/properties/name.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property process_group as None")
+        self._set_property("process_group", value)
+
+    @property
+    def repeat_count(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesRepeatCount
+        """repeat_count getter
+
+        A description for how many times to execute an operation.A description for how many times to execute an operation.A description for how many times to execute an operation.A description for how many times to execute an operation.A description for how many times to execute this operation
+
+        Returns: CollectiveCommunicationsMixOfCollectivesRepeatCount
+        """
+        return self._get_property(
+            "repeat_count", CollectiveCommunicationsMixOfCollectivesRepeatCount
+        )
+
+    @property
+    def repeat_delay(self):
+        # type: () -> int
+        """repeat_delay getter
+
+        Delay between repeats, in microseconds.
+
+        Returns: int
+        """
+        return self._get_property("repeat_delay")
+
+    @repeat_delay.setter
+    def repeat_delay(self, value):
+        """repeat_delay setter
+
+        Delay between repeats, in microseconds.
+
+        value: int
+        """
+        self._set_property("repeat_delay", value)
+
+    @property
+    def transport(self):
+        # type: () -> CollectiveCommunicationsTransport
+        """transport getter
+
+        Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Collective-communications-specific transport settings for the traffic generated for this operation. If set, they replace the workload's transport as whole for this operation (there is no field-by-field merge). If not set, the workload's transport is used.
+
+        Returns: CollectiveCommunicationsTransport
+        """
+        return self._get_property("transport", CollectiveCommunicationsTransport)
+
+
+class CollectiveCommunicationsMixOfCollectivesRepeatCount(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "exact_count",
+                "fill_time",
+            ],
+        },
+        "exact_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "fill_time": {
+            "type": float,
+            "format": "double",
+            "minimum": 0,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "exact_count",
+        "exact_count": 1,
+        "fill_time": 0.0,
+    }  # type: Dict[str, Union(type)]
+
+    EXACT_COUNT = "exact_count"  # type: str
+    FILL_TIME = "fill_time"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, exact_count=1, fill_time=0):
+        super(CollectiveCommunicationsMixOfCollectivesRepeatCount, self).__init__()
+        self._parent = parent
+        self._set_property("exact_count", exact_count)
+        self._set_property("fill_time", fill_time)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, exact_count=None, fill_time=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["exact_count"], Literal["fill_time"]]
+        """choice getter
+
+        Selects the way in which the repeat count is specified.
+
+        Returns: Union[Literal["exact_count"], Literal["fill_time"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects the way in which the repeat count is specified.
+
+        value: Union[Literal["exact_count"], Literal["fill_time"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def exact_count(self):
+        # type: () -> int
+        """exact_count getter
+
+        The exact number of repeats
+
+        Returns: int
+        """
+        return self._get_property("exact_count")
+
+    @exact_count.setter
+    def exact_count(self, value):
+        """exact_count setter
+
+        The exact number of repeats
+
+        value: int
+        """
+        self._set_property("exact_count", value, "exact_count")
+
+    @property
+    def fill_time(self):
+        # type: () -> float
+        """fill_time getter
+
+        The amount of time to fill, in seconds. The total time taken may be slightly longer, to give the last repeat time to finish in full.
+
+        Returns: float
+        """
+        return self._get_property("fill_time")
+
+    @fill_time.setter
+    def fill_time(self, value):
+        """fill_time setter
+
+        The amount of time to fill, in seconds. The total time taken may be slightly longer, to give the last repeat time to finish in full.
+
+        value: float
+        """
+        self._set_property("fill_time", value, "fill_time")
+
+
+class CollectiveCommunicationsMixOfCollectivesPointToPointOperation(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "flows": {"type": "CollectiveCommunicationsPointToPointFlows"},
+        "data_size": {
+            "type": int,
+            "format": "uint64",
+            "minimum": 1,
+        },
+        "repeat_count": {"type": "CollectiveCommunicationsMixOfCollectivesRepeatCount"},
+        "repeat_delay": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+            "maximum": 100000000,
+        },
+        "transport": {"type": "CollectiveCommunicationsTransport"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("flows",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "data_size": 1073741824,
+        "repeat_delay": 0,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, data_size=1073741824, repeat_delay=0):
+        super(
+            CollectiveCommunicationsMixOfCollectivesPointToPointOperation, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("data_size", data_size)
+        self._set_property("repeat_delay", repeat_delay)
+
+    def set(self, data_size=None, repeat_delay=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def flows(self):
+        # type: () -> CollectiveCommunicationsPointToPointFlows
+        """flows getter
+
+        A collection of point-to-point flows, specified either explicitly or implicitly.A collection of point-to-point flows, specified either explicitly or implicitly.A collection of point-to-point flows, specified either explicitly or implicitly.A collection of point-to-point flows, specified either explicitly or implicitly.A collection of point-to-point flows, specified either explicitly or implicitly.
+
+        Returns: CollectiveCommunicationsPointToPointFlows
+        """
+        return self._get_property("flows", CollectiveCommunicationsPointToPointFlows)
+
+    @property
+    def data_size(self):
+        # type: () -> int
+        """data_size getter
+
+        Data size for each point-to-point flow, in bytes.
+
+        Returns: int
+        """
+        return self._get_property("data_size")
+
+    @data_size.setter
+    def data_size(self, value):
+        """data_size setter
+
+        Data size for each point-to-point flow, in bytes.
+
+        value: int
+        """
+        self._set_property("data_size", value)
+
+    @property
+    def repeat_count(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesRepeatCount
+        """repeat_count getter
+
+        A description for how many times to execute an operation.A description for how many times to execute an operation.A description for how many times to execute an operation.A description for how many times to execute an operation.A description for how many times to execute this operation
+
+        Returns: CollectiveCommunicationsMixOfCollectivesRepeatCount
+        """
+        return self._get_property(
+            "repeat_count", CollectiveCommunicationsMixOfCollectivesRepeatCount
+        )
+
+    @property
+    def repeat_delay(self):
+        # type: () -> int
+        """repeat_delay getter
+
+        Delay between repeats, in microseconds.
+
+        Returns: int
+        """
+        return self._get_property("repeat_delay")
+
+    @repeat_delay.setter
+    def repeat_delay(self, value):
+        """repeat_delay setter
+
+        Delay between repeats, in microseconds.
+
+        value: int
+        """
+        self._set_property("repeat_delay", value)
+
+    @property
+    def transport(self):
+        # type: () -> CollectiveCommunicationsTransport
+        """transport getter
+
+        Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Selects the network transport used to carry the workload's traffic and provides additional settings for that transport, if any.Collective-communications-specific transport settings for the traffic generated for this operation. If set, they replace the workload's transport as whole for this operation (there is no field-by-field merge). If not set, the workload's transport is used.
+
+        Returns: CollectiveCommunicationsTransport
+        """
+        return self._get_property("transport", CollectiveCommunicationsTransport)
+
+
+class CollectiveCommunicationsPointToPointFlows(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "endpoints",
+                "auto_fill",
+            ],
+        },
+        "endpoints": {"type": "CollectiveCommunicationsPointToPointFlowIter"},
+        "auto_fill": {"type": "CollectiveCommunicationsPointToPointFlowsAutoFill"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    ENDPOINTS = "endpoints"  # type: str
+    AUTO_FILL = "auto_fill"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsPointToPointFlows, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def auto_fill(self):
+        # type: () -> CollectiveCommunicationsPointToPointFlowsAutoFill
+        """Factory property that returns an instance of the CollectiveCommunicationsPointToPointFlowsAutoFill class
+
+        A specification for automatically generating flows between ranks in given scope.
+
+        Returns: CollectiveCommunicationsPointToPointFlowsAutoFill
+        """
+        return self._get_property(
+            "auto_fill",
+            CollectiveCommunicationsPointToPointFlowsAutoFill,
+            self,
+            "auto_fill",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["auto_fill"], Literal["endpoints"]]
+        """choice getter
+
+        Selects the representation of point-to-point flows.
+
+        Returns: Union[Literal["auto_fill"], Literal["endpoints"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects the representation of point-to-point flows.
+
+        value: Union[Literal["auto_fill"], Literal["endpoints"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+    @property
+    def endpoints(self):
+        # type: () -> CollectiveCommunicationsPointToPointFlowIter
+        """endpoints getter
+
+        A list of the sender/receiver rank pairs for each point-to-point flow in the collection.
+
+        Returns: CollectiveCommunicationsPointToPointFlowIter
+        """
+        return self._get_property(
+            "endpoints",
+            CollectiveCommunicationsPointToPointFlowIter,
+            self._parent,
+            self._choice,
+        )
+
+
+class CollectiveCommunicationsPointToPointFlow(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "sender": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+        },
+        "receiver": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("sender", "receiver")  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, sender=None, receiver=None):
+        super(CollectiveCommunicationsPointToPointFlow, self).__init__()
+        self._parent = parent
+        self._set_property("sender", sender)
+        self._set_property("receiver", receiver)
+
+    def set(self, sender=None, receiver=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def sender(self):
+        # type: () -> int
+        """sender getter
+
+        Rank that sends on this flow.
+
+        Returns: int
+        """
+        return self._get_property("sender")
+
+    @sender.setter
+    def sender(self, value):
+        """sender setter
+
+        Rank that sends on this flow.
+
+        value: int
+        """
+        if value is None:
+            raise TypeError("Cannot set required property sender as None")
+        self._set_property("sender", value)
+
+    @property
+    def receiver(self):
+        # type: () -> int
+        """receiver getter
+
+        Rank that receives on this flow.
+
+        Returns: int
+        """
+        return self._get_property("receiver")
+
+    @receiver.setter
+    def receiver(self, value):
+        """receiver setter
+
+        Rank that receives on this flow.
+
+        value: int
+        """
+        if value is None:
+            raise TypeError("Cannot set required property receiver as None")
+        self._set_property("receiver", value)
+
+
+class CollectiveCommunicationsPointToPointFlowIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsPointToPointFlowIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsPointToPointFlow]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsPointToPointFlowIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsPointToPointFlow
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsPointToPointFlow
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsPointToPointFlow):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsPointToPointFlow"
+            )
+
+    def flow(self, sender=None, receiver=None):
+        # type: (int,int) -> CollectiveCommunicationsPointToPointFlowIter
+        """Factory method that creates an instance of the CollectiveCommunicationsPointToPointFlow class
+
+        A single directed point-to-point flow: sender transmits to receiver.
+
+        Returns: CollectiveCommunicationsPointToPointFlowIter
+        """
+        item = CollectiveCommunicationsPointToPointFlow(
+            parent=self._parent, sender=sender, receiver=receiver
+        )
+        self._add(item)
+        return self
+
+    def add(self, sender=None, receiver=None):
+        # type: (int,int) -> CollectiveCommunicationsPointToPointFlow
+        """Add method that creates and returns an instance of the CollectiveCommunicationsPointToPointFlow class
+
+        A single directed point-to-point flow: sender transmits to receiver.
+
+        Returns: CollectiveCommunicationsPointToPointFlow
+        """
+        item = CollectiveCommunicationsPointToPointFlow(
+            parent=self._parent, sender=sender, receiver=receiver
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsPointToPointFlowsAutoFill(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "scope": {"type": "CollectiveCommunicationsFlowGenerationScope"},
+        "algorithm": {
+            "type": str,
+            "enum": [
+                "bidi_consecutive_pairs",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("scope",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "algorithm": "bidi_consecutive_pairs",
+    }  # type: Dict[str, Union(type)]
+
+    BIDI_CONSECUTIVE_PAIRS = "bidi_consecutive_pairs"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, algorithm="bidi_consecutive_pairs"):
+        super(CollectiveCommunicationsPointToPointFlowsAutoFill, self).__init__()
+        self._parent = parent
+        self._set_property("algorithm", algorithm)
+
+    def set(self, algorithm=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def scope(self):
+        # type: () -> CollectiveCommunicationsFlowGenerationScope
+        """scope getter
+
+        Selects the set of ranks for which flows will be generated as part of an automatic flow generation algorithm.Selects the set of ranks for which flows will be generated as part of an automatic flow generation algorithm.Selects the set of ranks for which flows will be generated as part of an automatic flow generation algorithm.Selects the set of ranks for which flows will be generated as part of an automatic flow generation algorithm.The set of ranks between which flows will be generated.
+
+        Returns: CollectiveCommunicationsFlowGenerationScope
+        """
+        return self._get_property("scope", CollectiveCommunicationsFlowGenerationScope)
+
+    @property
+    def algorithm(self):
+        # type: () -> Union[Literal["bidi_consecutive_pairs"]]
+        """algorithm getter
+
+        Selects the algorithm used to generate flows between ranks.
+
+        Returns: Union[Literal["bidi_consecutive_pairs"]]
+        """
+        return self._get_property("algorithm")
+
+    @algorithm.setter
+    def algorithm(self, value):
+        """algorithm setter
+
+        Selects the algorithm used to generate flows between ranks.
+
+        value: Union[Literal["bidi_consecutive_pairs"]]
+        """
+        self._set_property("algorithm", value)
+
+
+class CollectiveCommunicationsFlowGenerationScope(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "maximal",
+                "process_group",
+            ],
+        },
+        "process_group": {"type": str},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    MAXIMAL = "maximal"  # type: str
+    PROCESS_GROUP = "process_group"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, process_group=None):
+        super(CollectiveCommunicationsFlowGenerationScope, self).__init__()
+        self._parent = parent
+        self._set_property("process_group", process_group)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, process_group=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["maximal"], Literal["process_group"]]
+        """choice getter
+
+        Selects the type of scope.
+
+        Returns: Union[Literal["maximal"], Literal["process_group"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects the type of scope.
+
+        value: Union[Literal["maximal"], Literal["process_group"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+    @property
+    def process_group(self):
+        # type: () -> str
+        """process_group getter
+
+        The name of process group. Flows will be generated only between ranks in this process group.. The implementation will validate whether the selected process group is allowed in context (e.g. tenant may be forbidden from using another tenant's process group).. x-constraint:. /components/schemas/CollectiveCommunications.ProcessGroup/properties/name.
+
+        Returns: str
+        """
+        return self._get_property("process_group")
+
+    @process_group.setter
+    def process_group(self, value):
+        """process_group setter
+
+        The name of process group. Flows will be generated only between ranks in this process group.. The implementation will validate whether the selected process group is allowed in context (e.g. tenant may be forbidden from using another tenant's process group).. x-constraint:. /components/schemas/CollectiveCommunications.ProcessGroup/properties/name.
+
+        value: str
+        """
+        self._set_property("process_group", value, "process_group")
+
+
+class CollectiveCommunicationsMixOfCollectivesOperationIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsMixOfCollectivesOperationIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesCollectiveOperation, CollectiveCommunicationsMixOfCollectivesOperation, CollectiveCommunicationsMixOfCollectivesPointToPointOperation]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesOperationIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesOperation
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesOperation
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsMixOfCollectivesOperation):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesOperation"
+            )
+
+    def operation(self, name=None):
+        # type: (str) -> CollectiveCommunicationsMixOfCollectivesOperationIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesOperation class
+
+        An operation, executed as part of CollectiveCommunications.MixOfCollectives.Workload.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesOperationIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesOperation(
+            parent=self._parent, choice=self._choice, name=name
+        )
+        self._add(item)
+        return self
+
+    def add(self, name=None):
+        # type: (str) -> CollectiveCommunicationsMixOfCollectivesOperation
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesOperation class
+
+        An operation, executed as part of CollectiveCommunications.MixOfCollectives.Workload.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesOperation
+        """
+        item = CollectiveCommunicationsMixOfCollectivesOperation(
+            parent=self._parent, choice=self._choice, name=name
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsMixOfCollectivesWorkloadIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsMixOfCollectivesWorkloadIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesWorkload]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkload
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkload
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsMixOfCollectivesWorkload):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesWorkload"
+            )
+
+    def workload(
+        self, name=None, execution_mode="sequential", repeat_count=1, repeat_delay=0
+    ):
+        # type: (str,Union[Literal["parallel"], Literal["sequential"]],int,int) -> CollectiveCommunicationsMixOfCollectivesWorkloadIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesWorkload class
+
+        A workload that consists of one or more operations, executed in sequence or in parallel.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesWorkload(
+            parent=self._parent,
+            name=name,
+            execution_mode=execution_mode,
+            repeat_count=repeat_count,
+            repeat_delay=repeat_delay,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self, name=None, execution_mode="sequential", repeat_count=1, repeat_delay=0
+    ):
+        # type: (str,Union[Literal["parallel"], Literal["sequential"]],int,int) -> CollectiveCommunicationsMixOfCollectivesWorkload
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesWorkload class
+
+        A workload that consists of one or more operations, executed in sequence or in parallel.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkload
+        """
+        item = CollectiveCommunicationsMixOfCollectivesWorkload(
+            parent=self._parent,
+            name=name,
+            execution_mode=execution_mode,
+            repeat_count=repeat_count,
+            repeat_delay=repeat_delay,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsProcessGroup(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {
+            "type": str,
+            "minLength": 1,
+            "maxLength": 35,
+        },
+        "ranks": {"type": "CollectiveCommunicationsRankSet"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "ranks")  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, name=None):
+        super(CollectiveCommunicationsProcessGroup, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+
+    def set(self, name=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        A unique name for this process group.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        A unique name for this process group.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def ranks(self):
+        # type: () -> CollectiveCommunicationsRankSet
+        """ranks getter
+
+        A set of ranks that form communication group.. The order in which the ranks are supplied is significant and may be used by the implementation to inform the way in which flows are created for e.g. ring and tree-based collective operations.. If an implementation does not support specific order but rather requires the ranks to be sorted, it can reject non-sorted rank sets with an error.A set of ranks that form communication group.. The order in which the ranks are supplied is significant and may be used by the implementation to inform the way in which flows are created for e.g. ring and tree-based collective operations.. If an implementation does not support specific order but rather requires the ranks to be sorted, it can reject non-sorted rank sets with an error.A set of ranks that form communication group.. The order in which the ranks are supplied is significant and may be used by the implementation to inform the way in which flows are created for e.g. ring and tree-based collective operations.. If an implementation does not support specific order but rather requires the ranks to be sorted, it can reject non-sorted rank sets with an error.The ranks that form this process group.. Whether rank can participate in multiple process groups depends on the specifics of the benchmark being run. Implementations will validate whether process groups are non-overlapping when they are required to be so.
+
+        Returns: CollectiveCommunicationsRankSet
+        """
+        return self._get_property("ranks", CollectiveCommunicationsRankSet)
+
+
+class CollectiveCommunicationsRankSet(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "list",
+                "ranges",
+            ],
+        },
+        "list": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+        },
+        "ranges": {"type": "CollectiveCommunicationsRankRangeIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    LIST = "list"  # type: str
+    RANGES = "ranges"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, list=None):
+        super(CollectiveCommunicationsRankSet, self).__init__()
+        self._parent = parent
+        self._set_property("list", list)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, list=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["list"], Literal["ranges"]]
+        """choice getter
+
+        Selects the representation of the rank set.
+
+        Returns: Union[Literal["list"], Literal["ranges"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects the representation of the rank set.
+
+        value: Union[Literal["list"], Literal["ranges"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+    @property
+    def list(self):
+        # type: () -> List[int]
+        """list getter
+
+        A list of distinct ranks.
+
+        Returns: List[int]
+        """
+        return self._get_property("list")
+
+    @list.setter
+    def list(self, value):
+        """list setter
+
+        A list of distinct ranks.
+
+        value: List[int]
+        """
+        self._set_property("list", value, "list")
+
+    @property
+    def ranges(self):
+        # type: () -> CollectiveCommunicationsRankRangeIter
+        """ranges getter
+
+        A collection of non-overlapping rank ranges.
+
+        Returns: CollectiveCommunicationsRankRangeIter
+        """
+        return self._get_property(
+            "ranges", CollectiveCommunicationsRankRangeIter, self._parent, self._choice
+        )
+
+
+class CollectiveCommunicationsRankRange(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+        },
+        "step": {
+            "type": int,
+            "format": "int32",
+        },
+        "length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("start", "length")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "step": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=None, step=1, length=None):
+        super(CollectiveCommunicationsRankRange, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("length", length)
+
+    def set(self, start=None, step=None, length=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        The first rank in the range.
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        The first rank in the range.
+
+        value: int
+        """
+        if value is None:
+            raise TypeError("Cannot set required property start as None")
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        The increment between successive ranks in the range. May not be 0.
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        The increment between successive ranks in the range. May not be 0.
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def length(self):
+        # type: () -> int
+        """length getter
+
+        The number of ranks in the range.
+
+        Returns: int
+        """
+        return self._get_property("length")
+
+    @length.setter
+    def length(self, value):
+        """length setter
+
+        The number of ranks in the range.
+
+        value: int
+        """
+        if value is None:
+            raise TypeError("Cannot set required property length as None")
+        self._set_property("length", value)
+
+
+class CollectiveCommunicationsRankRangeIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsRankRangeIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsRankRange]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsRankRangeIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsRankRange
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsRankRange
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsRankRange):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsRankRange"
+            )
+
+    def rankrange(self, start=None, step=1, length=None):
+        # type: (int,int,int) -> CollectiveCommunicationsRankRangeIter
+        """Factory method that creates an instance of the CollectiveCommunicationsRankRange class
+
+        A range of ranks, starting at `start` and advancing by `step`, up to total of `length` ranks.
+
+        Returns: CollectiveCommunicationsRankRangeIter
+        """
+        item = CollectiveCommunicationsRankRange(
+            parent=self._parent, start=start, step=step, length=length
+        )
+        self._add(item)
+        return self
+
+    def add(self, start=None, step=1, length=None):
+        # type: (int,int,int) -> CollectiveCommunicationsRankRange
+        """Add method that creates and returns an instance of the CollectiveCommunicationsRankRange class
+
+        A range of ranks, starting at `start` and advancing by `step`, up to total of `length` ranks.
+
+        Returns: CollectiveCommunicationsRankRange
+        """
+        item = CollectiveCommunicationsRankRange(
+            parent=self._parent, start=start, step=step, length=length
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsProcessGroupIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsProcessGroupIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsProcessGroup]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsProcessGroupIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsProcessGroup
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsProcessGroup
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsProcessGroup):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsProcessGroup"
+            )
+
+    def processgroup(self, name=None):
+        # type: (str) -> CollectiveCommunicationsProcessGroupIter
+        """Factory method that creates an instance of the CollectiveCommunicationsProcessGroup class
+
+        Description of process group over which collective communications are run.
+
+        Returns: CollectiveCommunicationsProcessGroupIter
+        """
+        item = CollectiveCommunicationsProcessGroup(parent=self._parent, name=name)
+        self._add(item)
+        return self
+
+    def add(self, name=None):
+        # type: (str) -> CollectiveCommunicationsProcessGroup
+        """Add method that creates and returns an instance of the CollectiveCommunicationsProcessGroup class
+
+        Description of process group over which collective communications are run.
+
+        Returns: CollectiveCommunicationsProcessGroup
+        """
+        item = CollectiveCommunicationsProcessGroup(parent=self._parent, name=name)
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsBackgroundTraffic(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "flows",
+                "line_rate_percentage",
+            ],
+        },
+        "flows": {
+            "type": list,
+            "itemtype": str,
+        },
+        "line_rate_percentage": {
+            "type": "CollectiveCommunicationsBackgroundTrafficLineRatePercentage"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    FLOWS = "flows"  # type: str
+    LINE_RATE_PERCENTAGE = "line_rate_percentage"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, flows=None):
+        super(CollectiveCommunicationsBackgroundTraffic, self).__init__()
+        self._parent = parent
+        self._set_property("flows", flows)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, flows=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def line_rate_percentage(self):
+        # type: () -> CollectiveCommunicationsBackgroundTrafficLineRatePercentage
+        """Factory property that returns an instance of the CollectiveCommunicationsBackgroundTrafficLineRatePercentage class
+
+        Specification for generating background traffic such that given percentage of the line rate is consumed.. The server will automatically set up flows timed and sized appropriately to achieve the target line rate usage percentage.
+
+        Returns: CollectiveCommunicationsBackgroundTrafficLineRatePercentage
+        """
+        return self._get_property(
+            "line_rate_percentage",
+            CollectiveCommunicationsBackgroundTrafficLineRatePercentage,
+            self,
+            "line_rate_percentage",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["flows"], Literal["line_rate_percentage"]]
+        """choice getter
+
+        Selects how the background traffic is generated.
+
+        Returns: Union[Literal["flows"], Literal["line_rate_percentage"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects how the background traffic is generated.
+
+        value: Union[Literal["flows"], Literal["line_rate_percentage"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+    @property
+    def flows(self):
+        # type: () -> List[str]
+        """flows getter
+
+        The names of the flows (configured in Config.flows) to activate.. x-constraint:. /components/schemas/Flow/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("flows")
+
+    @flows.setter
+    def flows(self, value):
+        """flows setter
+
+        The names of the flows (configured in Config.flows) to activate.. x-constraint:. /components/schemas/Flow/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("flows", value, "flows")
+
+
+class CollectiveCommunicationsBackgroundTrafficLineRatePercentage(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "line_rate_percentage": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 100,
+        },
+        "scope": {"type": "CollectiveCommunicationsFlowGenerationScope"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "line_rate_percentage": 5,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, line_rate_percentage=5):
+        super(
+            CollectiveCommunicationsBackgroundTrafficLineRatePercentage, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("line_rate_percentage", line_rate_percentage)
+
+    def set(self, line_rate_percentage=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def line_rate_percentage(self):
+        # type: () -> int
+        """line_rate_percentage getter
+
+        Target average percentage of line rate used by the background traffic. The remaining line rate is available to other operations.
+
+        Returns: int
+        """
+        return self._get_property("line_rate_percentage")
+
+    @line_rate_percentage.setter
+    def line_rate_percentage(self, value):
+        """line_rate_percentage setter
+
+        Target average percentage of line rate used by the background traffic. The remaining line rate is available to other operations.
+
+        value: int
+        """
+        self._set_property("line_rate_percentage", value)
+
+    @property
+    def scope(self):
+        # type: () -> CollectiveCommunicationsFlowGenerationScope
+        """scope getter
+
+        Selects the set of ranks for which flows will be generated as part of an automatic flow generation algorithm.Selects the set of ranks for which flows will be generated as part of an automatic flow generation algorithm.Selects the set of ranks for which flows will be generated as part of an automatic flow generation algorithm.Selects the set of ranks for which flows will be generated as part of an automatic flow generation algorithm.The set of ranks between which background traffic flows will be generated, for optionally restricting the background traffic effect to only section of the world. The target percentage will apply to the communication within this scope.. If the scope is not specified, default scope is applied corresponding to the maximal set of ranks that is allowed in the context of the enclosing object (e.g. the world, tenant etc)
+
+        Returns: CollectiveCommunicationsFlowGenerationScope
+        """
+        return self._get_property("scope", CollectiveCommunicationsFlowGenerationScope)
+
+
+class CollectiveCommunicationsMixOfCollectivesWorkloadSetIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsMixOfCollectivesWorkloadSetIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesWorkloadSet]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadSetIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadSet
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadSet
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsMixOfCollectivesWorkloadSet):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesWorkloadSet"
+            )
+
+    def workloadset(self, name=None, repeat_count=1, repeat_delay=0):
+        # type: (str,int,int) -> CollectiveCommunicationsMixOfCollectivesWorkloadSetIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesWorkloadSet class
+
+        A workload set consisting of number of workloads, executed on distinct subset of the infrastructure, as part of Mix of Collectives run.. The workloads run sequentially, each with potentially different mix of process groups carrying out collective communications. The entire set of workloads can be repeated configurable number of times.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadSetIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesWorkloadSet(
+            parent=self._parent,
+            name=name,
+            repeat_count=repeat_count,
+            repeat_delay=repeat_delay,
+        )
+        self._add(item)
+        return self
+
+    def add(self, name=None, repeat_count=1, repeat_delay=0):
+        # type: (str,int,int) -> CollectiveCommunicationsMixOfCollectivesWorkloadSet
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesWorkloadSet class
+
+        A workload set consisting of number of workloads, executed on distinct subset of the infrastructure, as part of Mix of Collectives run.. The workloads run sequentially, each with potentially different mix of process groups carrying out collective communications. The entire set of workloads can be repeated configurable number of times.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadSet
+        """
+        item = CollectiveCommunicationsMixOfCollectivesWorkloadSet(
+            parent=self._parent,
+            name=name,
+            repeat_count=repeat_count,
+            repeat_delay=repeat_delay,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsInfrastructure(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "simple_implicit",
+            ],
+        },
+        "simple_implicit": {
+            "type": "CollectiveCommunicationsSimpleImplicitInfrastructure"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "simple_implicit",
+    }  # type: Dict[str, Union(type)]
+
+    SIMPLE_IMPLICIT = "simple_implicit"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsInfrastructure, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def simple_implicit(self):
+        # type: () -> CollectiveCommunicationsSimpleImplicitInfrastructure
+        """Factory property that returns an instance of the CollectiveCommunicationsSimpleImplicitInfrastructure class
+
+        A simple infrastructure consisting of number of generic hosts, each with number of XPUs, each XPU. connected 1:1 to NIC.. To set up number of hosts, the user will declare as many devices as there are hosts. For each host, they. will add as many ethernets as there are XPUs in that host, with the understanding that one NIC maps to. one XPU. The ethernets can then be connected to declared test ports.. Ranks are automatically mapped to the implicitly defined XPUs as per the order of definition of devices and. their ethernets: for each device in the order of definition, we go over each ethernet in the device, in their. order of definition, and assign the next rank in order (0, 1, etc.) to the XPU corresponding to the ethernet.. With this simple mapping option, the user may not declare devices for any other purpose, as they will be. taken to be host.. Specific implementations may introduce extra restrictions, such as requiring that all hosts define the same. number of XPUs.
+
+        Returns: CollectiveCommunicationsSimpleImplicitInfrastructure
+        """
+        return self._get_property(
+            "simple_implicit",
+            CollectiveCommunicationsSimpleImplicitInfrastructure,
+            self,
+            "simple_implicit",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["simple_implicit"]]
+        """choice getter
+
+        Selects how the infrastructure is specified.
+
+        Returns: Union[Literal["simple_implicit"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects how the infrastructure is specified.
+
+        value: Union[Literal["simple_implicit"]]
+        """
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsSimpleImplicitInfrastructure(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "xpu_interconnect_bandwidth_gbps": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 0,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "xpu_interconnect_bandwidth_gbps": 1600,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, xpu_interconnect_bandwidth_gbps=1600):
+        super(CollectiveCommunicationsSimpleImplicitInfrastructure, self).__init__()
+        self._parent = parent
+        self._set_property(
+            "xpu_interconnect_bandwidth_gbps", xpu_interconnect_bandwidth_gbps
+        )
+
+    def set(self, xpu_interconnect_bandwidth_gbps=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def xpu_interconnect_bandwidth_gbps(self):
+        # type: () -> int
+        """xpu_interconnect_bandwidth_gbps getter
+
+        If non-zero, XPUs within the same host will be linked with generic interconnect of the specified bandwidth, in gigabits per second. If 0, XPU interconnect will be disabled and XPUs within the same host will only communicate via the network.
+
+        Returns: int
+        """
+        return self._get_property("xpu_interconnect_bandwidth_gbps")
+
+    @xpu_interconnect_bandwidth_gbps.setter
+    def xpu_interconnect_bandwidth_gbps(self, value):
+        """xpu_interconnect_bandwidth_gbps setter
+
+        If non-zero, XPUs within the same host will be linked with generic interconnect of the specified bandwidth, in gigabits per second. If 0, XPU interconnect will be disabled and XPUs within the same host will only communicate via the network.
+
+        value: int
+        """
+        self._set_property("xpu_interconnect_bandwidth_gbps", value)
+
+
+class CollectiveCommunicationsResultInfo(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "tags": {
+            "type": list,
+            "itemtype": str,
+        },
+        "description": {"type": str},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "tags": [],
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, tags=[], description=None):
+        super(CollectiveCommunicationsResultInfo, self).__init__()
+        self._parent = parent
+        self._set_property("tags", tags)
+        self._set_property("description", description)
+
+    def set(self, tags=None, description=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def tags(self):
+        # type: () -> List[str]
+        """tags getter
+
+        The list of tags associated with the collective benchmark.. List of tags associated with this object.
+
+        Returns: List[str]
+        """
+        return self._get_property("tags")
+
+    @tags.setter
+    def tags(self, value):
+        """tags setter
+
+        The list of tags associated with the collective benchmark.. List of tags associated with this object.
+
+        value: List[str]
+        """
+        self._set_property("tags", value)
+
+    @property
+    def description(self):
+        # type: () -> str
+        """description getter
+
+        A detailed description of the collective benchmark.. detailed description of the object.
+
+        Returns: str
+        """
+        return self._get_property("description")
+
+    @description.setter
+    def description(self, value):
+        """description setter
+
+        A detailed description of the collective benchmark.. detailed description of the object.
+
+        value: str
+        """
+        self._set_property("description", value)
+
+
 class Warning(OpenApiObject):
     __slots__ = "_parent"
 
@@ -185060,11 +188793,13 @@ class ControlState(OpenApiObject):
                 "port",
                 "protocol",
                 "traffic",
+                "collective_communications",
             ],
         },
         "port": {"type": "StatePort"},
         "protocol": {"type": "StateProtocol"},
         "traffic": {"type": "StateTraffic"},
+        "collective_communications": {"type": "StateCollectiveCommunications"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ("choice",)  # type: tuple(str)
@@ -185074,6 +188809,7 @@ class ControlState(OpenApiObject):
     PORT = "port"  # type: str
     PROTOCOL = "protocol"  # type: str
     TRAFFIC = "traffic"  # type: str
+    COLLECTIVE_COMMUNICATIONS = "collective_communications"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -185123,13 +188859,29 @@ class ControlState(OpenApiObject):
         return self._get_property("traffic", StateTraffic, self, "traffic")
 
     @property
+    def collective_communications(self):
+        # type: () -> StateCollectiveCommunications
+        """Factory property that returns an instance of the StateCollectiveCommunications class
+
+        Execution/runtime control for the AI workload. Set the desired state to request transition; the runtime engine automatically transitions through any intermediate states to reach it.
+
+        Returns: StateCollectiveCommunications
+        """
+        return self._get_property(
+            "collective_communications",
+            StateCollectiveCommunications,
+            self,
+            "collective_communications",
+        )
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["port"], Literal["protocol"], Literal["traffic"]]
+        # type: () -> Union[Literal["collective_communications"], Literal["port"], Literal["protocol"], Literal["traffic"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["port"], Literal["protocol"], Literal["traffic"]]
+        Returns: Union[Literal["collective_communications"], Literal["port"], Literal["protocol"], Literal["traffic"]]
         """
         return self._get_property("choice")
 
@@ -185139,7 +188891,7 @@ class ControlState(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["port"], Literal["protocol"], Literal["traffic"]]
+        value: Union[Literal["collective_communications"], Literal["port"], Literal["protocol"], Literal["traffic"]]
         """
         if value is None:
             raise TypeError("Cannot set required property choice as None")
@@ -187038,6 +190790,132 @@ class StateTrafficFlowTransmit(OpenApiObject):
         The transmit state.. If the value of the state property is 'start' then all flows defined by the 'flow_names' property will be started and the metric counters MUST be cleared prior to starting the flow(s).. If the value of the state property is 'stop' then all flows defined by the 'flow_names' property will be stopped and the metric counters MUST NOT be cleared.. If the value of the state property is 'pause' then all flows defined by the 'flow_names' property will be paused and the metric counters MUST NOT be cleared.. If the value of the state property is 'resume' then any paused flows defined by the 'flow_names' property will start transmit at the point at which they were paused. Any flow that is stopped will start transmit at the beginning of the flow. The flow(s) MUST NOT have their metric counters cleared.
 
         value: Union[Literal["pause"], Literal["resume"], Literal["start"], Literal["stop"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property state as None")
+        self._set_property("state", value)
+
+
+class StateCollectiveCommunications(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "execution",
+            ],
+        },
+        "execution": {"type": "StateCollectiveCommunicationsExecution"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    EXECUTION = "execution"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(StateCollectiveCommunications, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def execution(self):
+        # type: () -> StateCollectiveCommunicationsExecution
+        """Factory property that returns an instance of the StateCollectiveCommunicationsExecution class
+
+        Provides state control of AI Workload executions. AI workloads typically run through number of states until they reach terminal state, but can end prematurely if an error is encountered, or if the user requests stop.
+
+        Returns: StateCollectiveCommunicationsExecution
+        """
+        return self._get_property(
+            "execution", StateCollectiveCommunicationsExecution, self, "execution"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["execution"]]
+        """choice getter
+
+        Selects the aspect of the collective benchmark to control.
+
+        Returns: Union[Literal["execution"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects the aspect of the collective benchmark to control.
+
+        value: Union[Literal["execution"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class StateCollectiveCommunicationsExecution(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "state": {
+            "type": str,
+            "enum": [
+                "start",
+                "stop",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("state",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    START = "start"  # type: str
+    STOP = "stop"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, state=None):
+        super(StateCollectiveCommunicationsExecution, self).__init__()
+        self._parent = parent
+        self._set_property("state", state)
+
+    def set(self, state=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def state(self):
+        # type: () -> Union[Literal["start"], Literal["stop"]]
+        """state getter
+
+        The requested AI workload execution state.. If the value of the state property is 'start' then the AI workload will be run, if possible.. If the value of the state property is 'stop' then the AI workload will be stopped before automatically. completing. Normally the AI workload will automatically stop when all the requested combinations have. been executed, so this is not normally needed.
+
+        Returns: Union[Literal["start"], Literal["stop"]]
+        """
+        return self._get_property("state")
+
+    @state.setter
+    def state(self, value):
+        """state setter
+
+        The requested AI workload execution state.. If the value of the state property is 'start' then the AI workload will be run, if possible.. If the value of the state property is 'stop' then the AI workload will be stopped before automatically. completing. Normally the AI workload will automatically stop when all the requested combinations have. been executed, so this is not normally needed.
+
+        value: Union[Literal["start"], Literal["stop"]]
         """
         if value is None:
             raise TypeError("Cannot set required property state as None")
@@ -190023,6 +193901,7 @@ class MetricsRequest(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
     _TYPES = {
+        "pagination": {"type": "MetricsPagination"},
         "choice": {
             "type": str,
             "enum": [
@@ -190049,6 +193928,7 @@ class MetricsRequest(OpenApiObject):
                 "rocev2_flow",
                 "egress_only_tracking",
                 "bmp_server",
+                "collective_communications",
             ],
         },
         "port": {"type": "PortMetricsRequest"},
@@ -190074,6 +193954,7 @@ class MetricsRequest(OpenApiObject):
         "rocev2_flow": {"type": "Rocev2FlowMetricsRequest"},
         "egress_only_tracking": {"type": "EgressOnlyTrackingMetricsRequest"},
         "bmp_server": {"type": "BmpServerMetricsRequest"},
+        "collective_communications": {"type": "CollectiveCommunicationsMetricsRequest"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -190105,6 +193986,7 @@ class MetricsRequest(OpenApiObject):
     ROCEV2_FLOW = "rocev2_flow"  # type: str
     EGRESS_ONLY_TRACKING = "egress_only_tracking"  # type: str
     BMP_SERVER = "bmp_server"  # type: str
+    COLLECTIVE_COMMUNICATIONS = "collective_communications"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -190397,13 +194279,40 @@ class MetricsRequest(OpenApiObject):
         )
 
     @property
+    def collective_communications(self):
+        # type: () -> CollectiveCommunicationsMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsMetricsRequest class
+
+        Request to the traffic generator for Collective Communications metrics of chosen type.
+
+        Returns: CollectiveCommunicationsMetricsRequest
+        """
+        return self._get_property(
+            "collective_communications",
+            CollectiveCommunicationsMetricsRequest,
+            self,
+            "collective_communications",
+        )
+
+    @property
+    def pagination(self):
+        # type: () -> MetricsPagination
+        """pagination getter
+
+        Controls which slice of result rows is returned for metrics request. If omitted, all rows are returned. row is one entry of the metrics list selected by the request's choice. The order of rows is deterministic by index. An implementation that does not support pagination returns an error when this object is provided.Controls which slice of result rows is returned for metrics request. If omitted, all rows are returned. row is one entry of the metrics list selected by the request's choice. The order of rows is deterministic by index. An implementation that does not support pagination returns an error when this object is provided.Controls which slice of result rows is returned for metrics request. If omitted, all rows are returned. row is one entry of the metrics list selected by the request's choice. The order of rows is deterministic by index. An implementation that does not support pagination returns an error when this object is provided.
+
+        Returns: MetricsPagination
+        """
+        return self._get_property("pagination", MetricsPagination)
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
+        # type: () -> Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
+        Returns: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
         """
         return self._get_property("choice")
 
@@ -190413,9 +194322,88 @@ class MetricsRequest(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
+        value: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
         """
         self._set_property("choice", value)
+
+
+class MetricsPagination(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("count",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, count=None):
+        super(MetricsPagination, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("count", count)
+
+    def set(self, start=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        Zero-based index of the first row to return from the full result set.
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        Zero-based index of the first row to return from the full result set.
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        Maximum number of rows to return starting at `start`.
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        Maximum number of rows to return starting at `start`.
+
+        value: int
+        """
+        if value is None:
+            raise TypeError("Cannot set required property count as None")
+        self._set_property("count", value)
 
 
 class PortMetricsRequest(OpenApiObject):
@@ -193473,10 +197461,1961 @@ class BmpServerMetricsRequest(OpenApiObject):
         self._set_property("column_names", value)
 
 
+class CollectiveCommunicationsMetricsRequest(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "single_collective",
+                "mix_of_collectives",
+            ],
+        },
+        "single_collective": {
+            "type": "CollectiveCommunicationsSingleCollectiveMetricsRequest"
+        },
+        "mix_of_collectives": {
+            "type": "CollectiveCommunicationsMixOfCollectivesMetricsRequest"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    SINGLE_COLLECTIVE = "single_collective"  # type: str
+    MIX_OF_COLLECTIVES = "mix_of_collectives"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsMetricsRequest, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def single_collective(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsSingleCollectiveMetricsRequest class
+
+        Request for metrics from Collective Communication Benchmark run with single collective.
+
+        Returns: CollectiveCommunicationsSingleCollectiveMetricsRequest
+        """
+        return self._get_property(
+            "single_collective",
+            CollectiveCommunicationsSingleCollectiveMetricsRequest,
+            self,
+            "single_collective",
+        )
+
+    @property
+    def mix_of_collectives(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesMetricsRequest class
+
+        Request for metrics from Collective Communication Benchmark run with mix of collectives.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesMetricsRequest
+        """
+        return self._get_property(
+            "mix_of_collectives",
+            CollectiveCommunicationsMixOfCollectivesMetricsRequest,
+            self,
+            "mix_of_collectives",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["mix_of_collectives"], Literal["single_collective"]]
+        """choice getter
+
+        The Collective Communications type to fetch metrics for.
+
+        Returns: Union[Literal["mix_of_collectives"], Literal["single_collective"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The Collective Communications type to fetch metrics for.
+
+        value: Union[Literal["mix_of_collectives"], Literal["single_collective"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsSingleCollectiveMetricsRequest(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "summary",
+                "data_chunks",
+                "flows",
+                "qpairs",
+                "ports",
+                "aggregation_of_iterations",
+                "iteration",
+            ],
+        },
+        "summary": {
+            "type": "CollectiveCommunicationsSingleCollectiveSummaryMetricsRequest"
+        },
+        "data_chunks": {
+            "type": "CollectiveCommunicationsSingleCollectiveDataChunkMetricsRequest"
+        },
+        "flows": {"type": "CollectiveCommunicationsSingleCollectiveFlowMetricsRequest"},
+        "qpairs": {"type": "CollectiveCommunicationsSingleCollectiveQpMetricsRequest"},
+        "ports": {
+            "type": "CollectiveCommunicationsSingleCollectivePortsMetricsRequest"
+        },
+        "aggregation_of_iterations": {
+            "type": "CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricsRequest"
+        },
+        "iteration": {
+            "type": "CollectiveCommunicationsSingleCollectiveIterationMetricsRequest"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    SUMMARY = "summary"  # type: str
+    DATA_CHUNKS = "data_chunks"  # type: str
+    FLOWS = "flows"  # type: str
+    QPAIRS = "qpairs"  # type: str
+    PORTS = "ports"  # type: str
+    AGGREGATION_OF_ITERATIONS = "aggregation_of_iterations"  # type: str
+    ITERATION = "iteration"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsSingleCollectiveMetricsRequest, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def summary(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveSummaryMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsSingleCollectiveSummaryMetricsRequest class
+
+        Request for summary metrics. Summarizes the completion times and throughput rates per collective datasize.
+
+        Returns: CollectiveCommunicationsSingleCollectiveSummaryMetricsRequest
+        """
+        return self._get_property(
+            "summary",
+            CollectiveCommunicationsSingleCollectiveSummaryMetricsRequest,
+            self,
+            "summary",
+        )
+
+    @property
+    def data_chunks(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveDataChunkMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsSingleCollectiveDataChunkMetricsRequest class
+
+        Request for data-chunk-transfer metrics. Contains payload size and timing information for each logical transfer from rank to rank.
+
+        Returns: CollectiveCommunicationsSingleCollectiveDataChunkMetricsRequest
+        """
+        return self._get_property(
+            "data_chunks",
+            CollectiveCommunicationsSingleCollectiveDataChunkMetricsRequest,
+            self,
+            "data_chunks",
+        )
+
+    @property
+    def flows(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveFlowMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsSingleCollectiveFlowMetricsRequest class
+
+        Request for flow metrics. Contains flow size and timing statistics for each queue pair per logical transfer from rank to rank.
+
+        Returns: CollectiveCommunicationsSingleCollectiveFlowMetricsRequest
+        """
+        return self._get_property(
+            "flows",
+            CollectiveCommunicationsSingleCollectiveFlowMetricsRequest,
+            self,
+            "flows",
+        )
+
+    @property
+    def qpairs(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveQpMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsSingleCollectiveQpMetricsRequest class
+
+        Request for queue-pair (QP) metrics. Contains detailed message statistics for each queue-pair used in the collective.
+
+        Returns: CollectiveCommunicationsSingleCollectiveQpMetricsRequest
+        """
+        return self._get_property(
+            "qpairs",
+            CollectiveCommunicationsSingleCollectiveQpMetricsRequest,
+            self,
+            "qpairs",
+        )
+
+    @property
+    def ports(self):
+        # type: () -> CollectiveCommunicationsSingleCollectivePortsMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsSingleCollectivePortsMetricsRequest class
+
+        Request for port metrics. Contains byte, frame, and congestion packet counts for each port.
+
+        Returns: CollectiveCommunicationsSingleCollectivePortsMetricsRequest
+        """
+        return self._get_property(
+            "ports",
+            CollectiveCommunicationsSingleCollectivePortsMetricsRequest,
+            self,
+            "ports",
+        )
+
+    @property
+    def aggregation_of_iterations(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricsRequest class
+
+        Request for aggregated iteration metrics. Each row summarizes the iterations per collective datasize.
+
+        Returns: CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricsRequest
+        """
+        return self._get_property(
+            "aggregation_of_iterations",
+            CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricsRequest,
+            self,
+            "aggregation_of_iterations",
+        )
+
+    @property
+    def iteration(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveIterationMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsSingleCollectiveIterationMetricsRequest class
+
+        Request for detailed iteration metrics. Contains completion time and throughput details for each iteration of each collective datasize.
+
+        Returns: CollectiveCommunicationsSingleCollectiveIterationMetricsRequest
+        """
+        return self._get_property(
+            "iteration",
+            CollectiveCommunicationsSingleCollectiveIterationMetricsRequest,
+            self,
+            "iteration",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["aggregation_of_iterations"], Literal["data_chunks"], Literal["flows"], Literal["iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"]]
+        """choice getter
+
+        The type of Single Collective metrics to fetch.
+
+        Returns: Union[Literal["aggregation_of_iterations"], Literal["data_chunks"], Literal["flows"], Literal["iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The type of Single Collective metrics to fetch.
+
+        value: Union[Literal["aggregation_of_iterations"], Literal["data_chunks"], Literal["flows"], Literal["iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsSingleCollectiveSummaryMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "algo_bw_gbps",
+                "avg_collective_time_ms",
+                "bus_bw_gbps",
+                "collective",
+                "data_size_bytes",
+                "duty_cycle_percentage",
+                "ecn_ce_rx",
+                "frames_retx",
+                "ideal_percentage",
+                "iterations",
+                "pfc_rx",
+                "total_time_s",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    ALGO_BW_GBPS = "algo_bw_gbps"  # type: str
+    AVG_COLLECTIVE_TIME_MS = "avg_collective_time_ms"  # type: str
+    BUS_BW_GBPS = "bus_bw_gbps"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DUTY_CYCLE_PERCENTAGE = "duty_cycle_percentage"  # type: str
+    ECN_CE_RX = "ecn_ce_rx"  # type: str
+    FRAMES_RETX = "frames_retx"  # type: str
+    IDEAL_PERCENTAGE = "ideal_percentage"  # type: str
+    ITERATIONS = "iterations"  # type: str
+    PFC_RX = "pfc_rx"  # type: str
+    TOTAL_TIME_S = "total_time_s"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsSingleCollectiveSummaryMetricsRequest, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["algo_bw_gbps"], Literal["avg_collective_time_ms"], Literal["bus_bw_gbps"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["ideal_percentage"], Literal["iterations"], Literal["pfc_rx"], Literal["total_time_s"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["algo_bw_gbps"], Literal["avg_collective_time_ms"], Literal["bus_bw_gbps"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["ideal_percentage"], Literal["iterations"], Literal["pfc_rx"], Literal["total_time_s"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["algo_bw_gbps"], Literal["avg_collective_time_ms"], Literal["bus_bw_gbps"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["ideal_percentage"], Literal["iterations"], Literal["pfc_rx"], Literal["total_time_s"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsSingleCollectiveDataChunkMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "buffer_offset",
+                "channel_id",
+                "chunk_count",
+                "chunk_size_bytes",
+                "collective",
+                "completion_time_ms",
+                "data_chunk_transfer_id",
+                "data_size_bytes",
+                "destination_rank",
+                "emulated_tx_component",
+                "end_ms",
+                "iteration",
+                "payload_bytes",
+                "source_rank",
+                "start_ms",
+                "transmit_type",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    BUFFER_OFFSET = "buffer_offset"  # type: str
+    CHANNEL_ID = "channel_id"  # type: str
+    CHUNK_COUNT = "chunk_count"  # type: str
+    CHUNK_SIZE_BYTES = "chunk_size_bytes"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    COMPLETION_TIME_MS = "completion_time_ms"  # type: str
+    DATA_CHUNK_TRANSFER_ID = "data_chunk_transfer_id"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DESTINATION_RANK = "destination_rank"  # type: str
+    EMULATED_TX_COMPONENT = "emulated_tx_component"  # type: str
+    END_MS = "end_ms"  # type: str
+    ITERATION = "iteration"  # type: str
+    PAYLOAD_BYTES = "payload_bytes"  # type: str
+    SOURCE_RANK = "source_rank"  # type: str
+    START_MS = "start_ms"  # type: str
+    TRANSMIT_TYPE = "transmit_type"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsSingleCollectiveDataChunkMetricsRequest, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["chunk_size_bytes"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["iteration"], Literal["payload_bytes"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["chunk_size_bytes"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["iteration"], Literal["payload_bytes"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["chunk_size_bytes"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["iteration"], Literal["payload_bytes"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsSingleCollectiveFlowMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "buffer_offset",
+                "channel_id",
+                "chunk_count",
+                "collective",
+                "completion_time_ms",
+                "data_chunk_transfer_id",
+                "data_size_bytes",
+                "destination_qp_id",
+                "destination_rank",
+                "emulated_tx_component",
+                "end_ms",
+                "flow_size_bytes",
+                "iteration",
+                "source_rank",
+                "start_ms",
+                "transmit_type",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    BUFFER_OFFSET = "buffer_offset"  # type: str
+    CHANNEL_ID = "channel_id"  # type: str
+    CHUNK_COUNT = "chunk_count"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    COMPLETION_TIME_MS = "completion_time_ms"  # type: str
+    DATA_CHUNK_TRANSFER_ID = "data_chunk_transfer_id"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DESTINATION_QP_ID = "destination_qp_id"  # type: str
+    DESTINATION_RANK = "destination_rank"  # type: str
+    EMULATED_TX_COMPONENT = "emulated_tx_component"  # type: str
+    END_MS = "end_ms"  # type: str
+    FLOW_SIZE_BYTES = "flow_size_bytes"  # type: str
+    ITERATION = "iteration"  # type: str
+    SOURCE_RANK = "source_rank"  # type: str
+    START_MS = "start_ms"  # type: str
+    TRANSMIT_TYPE = "transmit_type"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsSingleCollectiveFlowMetricsRequest, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_qp_id"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["flow_size_bytes"], Literal["iteration"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_qp_id"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["flow_size_bytes"], Literal["iteration"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_qp_id"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["flow_size_bytes"], Literal["iteration"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsSingleCollectiveQpMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "ack_rx",
+                "ack_tx",
+                "avg_latency_ns",
+                "bytes_rx",
+                "bytes_tx",
+                "cnp_rx",
+                "cnp_tx",
+                "collective",
+                "data_size_bytes",
+                "destination_qp_id",
+                "destination_rank",
+                "duplicate_rx",
+                "ecn_ce_rx",
+                "frames_delta",
+                "frames_retx",
+                "frames_rx",
+                "frames_seq_error",
+                "frames_tx",
+                "max_latency_ns",
+                "messages_failed",
+                "messages_received",
+                "messages_sent",
+                "min_latency_ns",
+                "nack_rnr_rx",
+                "nack_rx",
+                "nack_tx",
+                "reordered_rx",
+                "source_qp_id",
+                "source_rank",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    ACK_RX = "ack_rx"  # type: str
+    ACK_TX = "ack_tx"  # type: str
+    AVG_LATENCY_NS = "avg_latency_ns"  # type: str
+    BYTES_RX = "bytes_rx"  # type: str
+    BYTES_TX = "bytes_tx"  # type: str
+    CNP_RX = "cnp_rx"  # type: str
+    CNP_TX = "cnp_tx"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DESTINATION_QP_ID = "destination_qp_id"  # type: str
+    DESTINATION_RANK = "destination_rank"  # type: str
+    DUPLICATE_RX = "duplicate_rx"  # type: str
+    ECN_CE_RX = "ecn_ce_rx"  # type: str
+    FRAMES_DELTA = "frames_delta"  # type: str
+    FRAMES_RETX = "frames_retx"  # type: str
+    FRAMES_RX = "frames_rx"  # type: str
+    FRAMES_SEQ_ERROR = "frames_seq_error"  # type: str
+    FRAMES_TX = "frames_tx"  # type: str
+    MAX_LATENCY_NS = "max_latency_ns"  # type: str
+    MESSAGES_FAILED = "messages_failed"  # type: str
+    MESSAGES_RECEIVED = "messages_received"  # type: str
+    MESSAGES_SENT = "messages_sent"  # type: str
+    MIN_LATENCY_NS = "min_latency_ns"  # type: str
+    NACK_RNR_RX = "nack_rnr_rx"  # type: str
+    NACK_RX = "nack_rx"  # type: str
+    NACK_TX = "nack_tx"  # type: str
+    REORDERED_RX = "reordered_rx"  # type: str
+    SOURCE_QP_ID = "source_qp_id"  # type: str
+    SOURCE_RANK = "source_rank"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(CollectiveCommunicationsSingleCollectiveQpMetricsRequest, self).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency_ns"], Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["collective"], Literal["data_size_bytes"], Literal["destination_qp_id"], Literal["destination_rank"], Literal["duplicate_rx"], Literal["ecn_ce_rx"], Literal["frames_delta"], Literal["frames_retx"], Literal["frames_rx"], Literal["frames_seq_error"], Literal["frames_tx"], Literal["max_latency_ns"], Literal["messages_failed"], Literal["messages_received"], Literal["messages_sent"], Literal["min_latency_ns"], Literal["nack_rnr_rx"], Literal["nack_rx"], Literal["nack_tx"], Literal["reordered_rx"], Literal["source_qp_id"], Literal["source_rank"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency_ns"], Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["collective"], Literal["data_size_bytes"], Literal["destination_qp_id"], Literal["destination_rank"], Literal["duplicate_rx"], Literal["ecn_ce_rx"], Literal["frames_delta"], Literal["frames_retx"], Literal["frames_rx"], Literal["frames_seq_error"], Literal["frames_tx"], Literal["max_latency_ns"], Literal["messages_failed"], Literal["messages_received"], Literal["messages_sent"], Literal["min_latency_ns"], Literal["nack_rnr_rx"], Literal["nack_rx"], Literal["nack_tx"], Literal["reordered_rx"], Literal["source_qp_id"], Literal["source_rank"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency_ns"], Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["collective"], Literal["data_size_bytes"], Literal["destination_qp_id"], Literal["destination_rank"], Literal["duplicate_rx"], Literal["ecn_ce_rx"], Literal["frames_delta"], Literal["frames_retx"], Literal["frames_rx"], Literal["frames_seq_error"], Literal["frames_tx"], Literal["max_latency_ns"], Literal["messages_failed"], Literal["messages_received"], Literal["messages_sent"], Literal["min_latency_ns"], Literal["nack_rnr_rx"], Literal["nack_rx"], Literal["nack_tx"], Literal["reordered_rx"], Literal["source_qp_id"], Literal["source_rank"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsSingleCollectivePortsMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "bytes_rx",
+                "bytes_tx",
+                "cnp_rx",
+                "cnp_tx",
+                "crc_errors",
+                "ecn_ce_rx",
+                "frames_retx",
+                "frames_rx",
+                "frames_tx",
+                "location",
+                "name",
+                "pause_frames_rx",
+                "ranks",
+                "roce_v2_ack_rx",
+                "roce_v2_ack_tx",
+                "roce_v2_data_frames_rx",
+                "roce_v2_data_frames_tx",
+                "roce_v2_frame_sequence_errors",
+                "roce_v2_nack_rx",
+                "roce_v2_nack_tx",
+                "roce_v2_qps_configured",
+                "roce_v2_qps_ready",
+                "speed",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    BYTES_RX = "bytes_rx"  # type: str
+    BYTES_TX = "bytes_tx"  # type: str
+    CNP_RX = "cnp_rx"  # type: str
+    CNP_TX = "cnp_tx"  # type: str
+    CRC_ERRORS = "crc_errors"  # type: str
+    ECN_CE_RX = "ecn_ce_rx"  # type: str
+    FRAMES_RETX = "frames_retx"  # type: str
+    FRAMES_RX = "frames_rx"  # type: str
+    FRAMES_TX = "frames_tx"  # type: str
+    LOCATION = "location"  # type: str
+    NAME = "name"  # type: str
+    PAUSE_FRAMES_RX = "pause_frames_rx"  # type: str
+    RANKS = "ranks"  # type: str
+    ROCE_V2_ACK_RX = "roce_v2_ack_rx"  # type: str
+    ROCE_V2_ACK_TX = "roce_v2_ack_tx"  # type: str
+    ROCE_V2_DATA_FRAMES_RX = "roce_v2_data_frames_rx"  # type: str
+    ROCE_V2_DATA_FRAMES_TX = "roce_v2_data_frames_tx"  # type: str
+    ROCE_V2_FRAME_SEQUENCE_ERRORS = "roce_v2_frame_sequence_errors"  # type: str
+    ROCE_V2_NACK_RX = "roce_v2_nack_rx"  # type: str
+    ROCE_V2_NACK_TX = "roce_v2_nack_tx"  # type: str
+    ROCE_V2_QPS_CONFIGURED = "roce_v2_qps_configured"  # type: str
+    ROCE_V2_QPS_READY = "roce_v2_qps_ready"  # type: str
+    SPEED = "speed"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsSingleCollectivePortsMetricsRequest, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["crc_errors"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["frames_rx"], Literal["frames_tx"], Literal["location"], Literal["name"], Literal["pause_frames_rx"], Literal["ranks"], Literal["roce_v2_ack_rx"], Literal["roce_v2_ack_tx"], Literal["roce_v2_data_frames_rx"], Literal["roce_v2_data_frames_tx"], Literal["roce_v2_frame_sequence_errors"], Literal["roce_v2_nack_rx"], Literal["roce_v2_nack_tx"], Literal["roce_v2_qps_configured"], Literal["roce_v2_qps_ready"], Literal["speed"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["crc_errors"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["frames_rx"], Literal["frames_tx"], Literal["location"], Literal["name"], Literal["pause_frames_rx"], Literal["ranks"], Literal["roce_v2_ack_rx"], Literal["roce_v2_ack_tx"], Literal["roce_v2_data_frames_rx"], Literal["roce_v2_data_frames_tx"], Literal["roce_v2_frame_sequence_errors"], Literal["roce_v2_nack_rx"], Literal["roce_v2_nack_tx"], Literal["roce_v2_qps_configured"], Literal["roce_v2_qps_ready"], Literal["speed"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["crc_errors"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["frames_rx"], Literal["frames_tx"], Literal["location"], Literal["name"], Literal["pause_frames_rx"], Literal["ranks"], Literal["roce_v2_ack_rx"], Literal["roce_v2_ack_tx"], Literal["roce_v2_data_frames_rx"], Literal["roce_v2_data_frames_tx"], Literal["roce_v2_frame_sequence_errors"], Literal["roce_v2_nack_rx"], Literal["roce_v2_nack_tx"], Literal["roce_v2_qps_configured"], Literal["roce_v2_qps_ready"], Literal["speed"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricsRequest(
+    OpenApiObject
+):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "avg_algo_bw_gbps",
+                "avg_bus_bw_gbps",
+                "avg_collective_time_ms",
+                "avg_ideal_percentage",
+                "collective",
+                "data_size_bytes",
+                "duty_cycle_percentage",
+                "ecn_ce_rx",
+                "frames_retx",
+                "iterations",
+                "max_algo_bw_gbps",
+                "max_bus_bw_gbps",
+                "max_collective_time_ms",
+                "max_ideal_percentage",
+                "min_algo_bw_gbps",
+                "min_bus_bw_gbps",
+                "min_collective_time_ms",
+                "min_ideal_percentage",
+                "pfc_rx",
+                "total_time_s",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    AVG_ALGO_BW_GBPS = "avg_algo_bw_gbps"  # type: str
+    AVG_BUS_BW_GBPS = "avg_bus_bw_gbps"  # type: str
+    AVG_COLLECTIVE_TIME_MS = "avg_collective_time_ms"  # type: str
+    AVG_IDEAL_PERCENTAGE = "avg_ideal_percentage"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DUTY_CYCLE_PERCENTAGE = "duty_cycle_percentage"  # type: str
+    ECN_CE_RX = "ecn_ce_rx"  # type: str
+    FRAMES_RETX = "frames_retx"  # type: str
+    ITERATIONS = "iterations"  # type: str
+    MAX_ALGO_BW_GBPS = "max_algo_bw_gbps"  # type: str
+    MAX_BUS_BW_GBPS = "max_bus_bw_gbps"  # type: str
+    MAX_COLLECTIVE_TIME_MS = "max_collective_time_ms"  # type: str
+    MAX_IDEAL_PERCENTAGE = "max_ideal_percentage"  # type: str
+    MIN_ALGO_BW_GBPS = "min_algo_bw_gbps"  # type: str
+    MIN_BUS_BW_GBPS = "min_bus_bw_gbps"  # type: str
+    MIN_COLLECTIVE_TIME_MS = "min_collective_time_ms"  # type: str
+    MIN_IDEAL_PERCENTAGE = "min_ideal_percentage"  # type: str
+    PFC_RX = "pfc_rx"  # type: str
+    TOTAL_TIME_S = "total_time_s"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricsRequest,
+            self,
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["avg_algo_bw_gbps"], Literal["avg_bus_bw_gbps"], Literal["avg_collective_time_ms"], Literal["avg_ideal_percentage"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["iterations"], Literal["max_algo_bw_gbps"], Literal["max_bus_bw_gbps"], Literal["max_collective_time_ms"], Literal["max_ideal_percentage"], Literal["min_algo_bw_gbps"], Literal["min_bus_bw_gbps"], Literal["min_collective_time_ms"], Literal["min_ideal_percentage"], Literal["pfc_rx"], Literal["total_time_s"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["avg_algo_bw_gbps"], Literal["avg_bus_bw_gbps"], Literal["avg_collective_time_ms"], Literal["avg_ideal_percentage"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["iterations"], Literal["max_algo_bw_gbps"], Literal["max_bus_bw_gbps"], Literal["max_collective_time_ms"], Literal["max_ideal_percentage"], Literal["min_algo_bw_gbps"], Literal["min_bus_bw_gbps"], Literal["min_collective_time_ms"], Literal["min_ideal_percentage"], Literal["pfc_rx"], Literal["total_time_s"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["avg_algo_bw_gbps"], Literal["avg_bus_bw_gbps"], Literal["avg_collective_time_ms"], Literal["avg_ideal_percentage"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["iterations"], Literal["max_algo_bw_gbps"], Literal["max_bus_bw_gbps"], Literal["max_collective_time_ms"], Literal["max_ideal_percentage"], Literal["min_algo_bw_gbps"], Literal["min_bus_bw_gbps"], Literal["min_collective_time_ms"], Literal["min_ideal_percentage"], Literal["pfc_rx"], Literal["total_time_s"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsSingleCollectiveIterationMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "algo_bw_gbps",
+                "bus_bw_gbps",
+                "collective",
+                "collective_completion_time_ms",
+                "collective_end_time_ms",
+                "collective_start_time_ms",
+                "data_size_bytes",
+                "ideal_percentage",
+                "iteration",
+                "max_fct_ms",
+                "min_fct_ms",
+                "p50_fct_ms",
+                "p95_fct_ms",
+                "p99_99_fct_ms",
+                "p99_fct_ms",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    ALGO_BW_GBPS = "algo_bw_gbps"  # type: str
+    BUS_BW_GBPS = "bus_bw_gbps"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    COLLECTIVE_COMPLETION_TIME_MS = "collective_completion_time_ms"  # type: str
+    COLLECTIVE_END_TIME_MS = "collective_end_time_ms"  # type: str
+    COLLECTIVE_START_TIME_MS = "collective_start_time_ms"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    IDEAL_PERCENTAGE = "ideal_percentage"  # type: str
+    ITERATION = "iteration"  # type: str
+    MAX_FCT_MS = "max_fct_ms"  # type: str
+    MIN_FCT_MS = "min_fct_ms"  # type: str
+    P50_FCT_MS = "p50_fct_ms"  # type: str
+    P95_FCT_MS = "p95_fct_ms"  # type: str
+    P99_99_FCT_MS = "p99_99_fct_ms"  # type: str
+    P99_FCT_MS = "p99_fct_ms"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsSingleCollectiveIterationMetricsRequest, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["algo_bw_gbps"], Literal["bus_bw_gbps"], Literal["collective"], Literal["collective_completion_time_ms"], Literal["collective_end_time_ms"], Literal["collective_start_time_ms"], Literal["data_size_bytes"], Literal["ideal_percentage"], Literal["iteration"], Literal["max_fct_ms"], Literal["min_fct_ms"], Literal["p50_fct_ms"], Literal["p95_fct_ms"], Literal["p99_99_fct_ms"], Literal["p99_fct_ms"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["algo_bw_gbps"], Literal["bus_bw_gbps"], Literal["collective"], Literal["collective_completion_time_ms"], Literal["collective_end_time_ms"], Literal["collective_start_time_ms"], Literal["data_size_bytes"], Literal["ideal_percentage"], Literal["iteration"], Literal["max_fct_ms"], Literal["min_fct_ms"], Literal["p50_fct_ms"], Literal["p95_fct_ms"], Literal["p99_99_fct_ms"], Literal["p99_fct_ms"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["algo_bw_gbps"], Literal["bus_bw_gbps"], Literal["collective"], Literal["collective_completion_time_ms"], Literal["collective_end_time_ms"], Literal["collective_start_time_ms"], Literal["data_size_bytes"], Literal["ideal_percentage"], Literal["iteration"], Literal["max_fct_ms"], Literal["min_fct_ms"], Literal["p50_fct_ms"], Literal["p95_fct_ms"], Literal["p99_99_fct_ms"], Literal["p99_fct_ms"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesMetricsRequest(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "summary",
+                "workload_set_iteration",
+                "workload_iteration",
+                "qpairs",
+                "operation_iteration",
+                "ports",
+                "flows",
+                "data_chunks",
+            ],
+        },
+        "summary": {
+            "type": "CollectiveCommunicationsMixOfCollectivesSummaryMetricsRequest"
+        },
+        "workload_set_iteration": {
+            "type": "CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricsRequest"
+        },
+        "workload_iteration": {
+            "type": "CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricsRequest"
+        },
+        "qpairs": {"type": "CollectiveCommunicationsMixOfCollectivesQpMetricsRequest"},
+        "operation_iteration": {
+            "type": "CollectiveCommunicationsMixOfCollectivesOperationIterationMetricsRequest"
+        },
+        "ports": {
+            "type": "CollectiveCommunicationsMixOfCollectivesPortsMetricsRequest"
+        },
+        "flows": {"type": "CollectiveCommunicationsMixOfCollectivesFlowMetricsRequest"},
+        "data_chunks": {
+            "type": "CollectiveCommunicationsMixOfCollectivesDataChunkMetricsRequest"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    SUMMARY = "summary"  # type: str
+    WORKLOAD_SET_ITERATION = "workload_set_iteration"  # type: str
+    WORKLOAD_ITERATION = "workload_iteration"  # type: str
+    QPAIRS = "qpairs"  # type: str
+    OPERATION_ITERATION = "operation_iteration"  # type: str
+    PORTS = "ports"  # type: str
+    FLOWS = "flows"  # type: str
+    DATA_CHUNKS = "data_chunks"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsMixOfCollectivesMetricsRequest, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def summary(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesSummaryMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesSummaryMetricsRequest class
+
+        Request for summary metrics. Summarizes the completion times and throughput rates per collective datasize.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesSummaryMetricsRequest
+        """
+        return self._get_property(
+            "summary",
+            CollectiveCommunicationsMixOfCollectivesSummaryMetricsRequest,
+            self,
+            "summary",
+        )
+
+    @property
+    def workload_set_iteration(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricsRequest class
+
+        Request for workload set iteration metrics. Contains details timing and throughput statistics for each collective in each workload set iteration.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricsRequest
+        """
+        return self._get_property(
+            "workload_set_iteration",
+            CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricsRequest,
+            self,
+            "workload_set_iteration",
+        )
+
+    @property
+    def workload_iteration(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricsRequest class
+
+        Request for workload iteration metrics. Contains timing and throughput statistics for each collective in each workload iteration.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricsRequest
+        """
+        return self._get_property(
+            "workload_iteration",
+            CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricsRequest,
+            self,
+            "workload_iteration",
+        )
+
+    @property
+    def qpairs(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesQpMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesQpMetricsRequest class
+
+        Request for queue-pair (QP) metrics. Contains detailed message statistics for each queue-pair used in the collective.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesQpMetricsRequest
+        """
+        return self._get_property(
+            "qpairs",
+            CollectiveCommunicationsMixOfCollectivesQpMetricsRequest,
+            self,
+            "qpairs",
+        )
+
+    @property
+    def operation_iteration(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesOperationIterationMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesOperationIterationMetricsRequest class
+
+        Request for operation iteration metrics. Contains completion time and throughput details for each operation iteration of each collective datasize.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesOperationIterationMetricsRequest
+        """
+        return self._get_property(
+            "operation_iteration",
+            CollectiveCommunicationsMixOfCollectivesOperationIterationMetricsRequest,
+            self,
+            "operation_iteration",
+        )
+
+    @property
+    def ports(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesPortsMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesPortsMetricsRequest class
+
+        Request for port metrics. Contains byte, frame, and congestion packet counts for each port.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesPortsMetricsRequest
+        """
+        return self._get_property(
+            "ports",
+            CollectiveCommunicationsMixOfCollectivesPortsMetricsRequest,
+            self,
+            "ports",
+        )
+
+    @property
+    def flows(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesFlowMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesFlowMetricsRequest class
+
+        Request for flow metrics. Contains flow size and timing statistics for each queue pair per logical transfer from rank to rank.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesFlowMetricsRequest
+        """
+        return self._get_property(
+            "flows",
+            CollectiveCommunicationsMixOfCollectivesFlowMetricsRequest,
+            self,
+            "flows",
+        )
+
+    @property
+    def data_chunks(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesDataChunkMetricsRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesDataChunkMetricsRequest class
+
+        Request for data-chunk-transfer metrics. Contains payload size and timing information for each logical transfer from rank to rank.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesDataChunkMetricsRequest
+        """
+        return self._get_property(
+            "data_chunks",
+            CollectiveCommunicationsMixOfCollectivesDataChunkMetricsRequest,
+            self,
+            "data_chunks",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["data_chunks"], Literal["flows"], Literal["operation_iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"], Literal["workload_iteration"], Literal["workload_set_iteration"]]
+        """choice getter
+
+        The type of Mix of Collectives metrics to fetch.
+
+        Returns: Union[Literal["data_chunks"], Literal["flows"], Literal["operation_iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"], Literal["workload_iteration"], Literal["workload_set_iteration"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The type of Mix of Collectives metrics to fetch.
+
+        value: Union[Literal["data_chunks"], Literal["flows"], Literal["operation_iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"], Literal["workload_iteration"], Literal["workload_set_iteration"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesSummaryMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "algo_bw_gbps",
+                "avg_collective_time_ms",
+                "bus_bw_gbps",
+                "collective",
+                "data_size_bytes",
+                "duty_cycle_percentage",
+                "ecn_ce_rx",
+                "frames_retx",
+                "ideal_percentage",
+                "operation",
+                "pfc_rx",
+                "process_group",
+                "total_time_s",
+                "workload_set",
+                "workload_set_iterations",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    ALGO_BW_GBPS = "algo_bw_gbps"  # type: str
+    AVG_COLLECTIVE_TIME_MS = "avg_collective_time_ms"  # type: str
+    BUS_BW_GBPS = "bus_bw_gbps"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DUTY_CYCLE_PERCENTAGE = "duty_cycle_percentage"  # type: str
+    ECN_CE_RX = "ecn_ce_rx"  # type: str
+    FRAMES_RETX = "frames_retx"  # type: str
+    IDEAL_PERCENTAGE = "ideal_percentage"  # type: str
+    OPERATION = "operation"  # type: str
+    PFC_RX = "pfc_rx"  # type: str
+    PROCESS_GROUP = "process_group"  # type: str
+    TOTAL_TIME_S = "total_time_s"  # type: str
+    WORKLOAD_SET = "workload_set"  # type: str
+    WORKLOAD_SET_ITERATIONS = "workload_set_iterations"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesSummaryMetricsRequest, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["algo_bw_gbps"], Literal["avg_collective_time_ms"], Literal["bus_bw_gbps"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["ideal_percentage"], Literal["operation"], Literal["pfc_rx"], Literal["process_group"], Literal["total_time_s"], Literal["workload_set"], Literal["workload_set_iterations"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["algo_bw_gbps"], Literal["avg_collective_time_ms"], Literal["bus_bw_gbps"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["ideal_percentage"], Literal["operation"], Literal["pfc_rx"], Literal["process_group"], Literal["total_time_s"], Literal["workload_set"], Literal["workload_set_iterations"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["algo_bw_gbps"], Literal["avg_collective_time_ms"], Literal["bus_bw_gbps"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["ideal_percentage"], Literal["operation"], Literal["pfc_rx"], Literal["process_group"], Literal["total_time_s"], Literal["workload_set"], Literal["workload_set_iterations"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricsRequest(
+    OpenApiObject
+):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "avg_algo_bw_gbps",
+                "avg_bus_bw_gbps",
+                "avg_collective_time_ms",
+                "avg_ideal_percentage",
+                "collective",
+                "data_size_bytes",
+                "duty_cycle_percentage",
+                "max_algo_bw_gbps",
+                "max_bus_bw_gbps",
+                "max_collective_time_ms",
+                "max_ideal_percentage",
+                "min_algo_bw_gbps",
+                "min_bus_bw_gbps",
+                "min_collective_time_ms",
+                "min_ideal_percentage",
+                "operation",
+                "operation_iterations",
+                "process_group",
+                "total_time_s",
+                "workload_iterations",
+                "workload_set",
+                "workload_set_iteration",
+                "workload_set_iteration_end_time_ms",
+                "workload_set_iteration_start_time_ms",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    AVG_ALGO_BW_GBPS = "avg_algo_bw_gbps"  # type: str
+    AVG_BUS_BW_GBPS = "avg_bus_bw_gbps"  # type: str
+    AVG_COLLECTIVE_TIME_MS = "avg_collective_time_ms"  # type: str
+    AVG_IDEAL_PERCENTAGE = "avg_ideal_percentage"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DUTY_CYCLE_PERCENTAGE = "duty_cycle_percentage"  # type: str
+    MAX_ALGO_BW_GBPS = "max_algo_bw_gbps"  # type: str
+    MAX_BUS_BW_GBPS = "max_bus_bw_gbps"  # type: str
+    MAX_COLLECTIVE_TIME_MS = "max_collective_time_ms"  # type: str
+    MAX_IDEAL_PERCENTAGE = "max_ideal_percentage"  # type: str
+    MIN_ALGO_BW_GBPS = "min_algo_bw_gbps"  # type: str
+    MIN_BUS_BW_GBPS = "min_bus_bw_gbps"  # type: str
+    MIN_COLLECTIVE_TIME_MS = "min_collective_time_ms"  # type: str
+    MIN_IDEAL_PERCENTAGE = "min_ideal_percentage"  # type: str
+    OPERATION = "operation"  # type: str
+    OPERATION_ITERATIONS = "operation_iterations"  # type: str
+    PROCESS_GROUP = "process_group"  # type: str
+    TOTAL_TIME_S = "total_time_s"  # type: str
+    WORKLOAD_ITERATIONS = "workload_iterations"  # type: str
+    WORKLOAD_SET = "workload_set"  # type: str
+    WORKLOAD_SET_ITERATION = "workload_set_iteration"  # type: str
+    WORKLOAD_SET_ITERATION_END_TIME_MS = (
+        "workload_set_iteration_end_time_ms"
+    )  # type: str
+    WORKLOAD_SET_ITERATION_START_TIME_MS = (
+        "workload_set_iteration_start_time_ms"
+    )  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricsRequest,
+            self,
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["avg_algo_bw_gbps"], Literal["avg_bus_bw_gbps"], Literal["avg_collective_time_ms"], Literal["avg_ideal_percentage"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["max_algo_bw_gbps"], Literal["max_bus_bw_gbps"], Literal["max_collective_time_ms"], Literal["max_ideal_percentage"], Literal["min_algo_bw_gbps"], Literal["min_bus_bw_gbps"], Literal["min_collective_time_ms"], Literal["min_ideal_percentage"], Literal["operation"], Literal["operation_iterations"], Literal["process_group"], Literal["total_time_s"], Literal["workload_iterations"], Literal["workload_set"], Literal["workload_set_iteration"], Literal["workload_set_iteration_end_time_ms"], Literal["workload_set_iteration_start_time_ms"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["avg_algo_bw_gbps"], Literal["avg_bus_bw_gbps"], Literal["avg_collective_time_ms"], Literal["avg_ideal_percentage"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["max_algo_bw_gbps"], Literal["max_bus_bw_gbps"], Literal["max_collective_time_ms"], Literal["max_ideal_percentage"], Literal["min_algo_bw_gbps"], Literal["min_bus_bw_gbps"], Literal["min_collective_time_ms"], Literal["min_ideal_percentage"], Literal["operation"], Literal["operation_iterations"], Literal["process_group"], Literal["total_time_s"], Literal["workload_iterations"], Literal["workload_set"], Literal["workload_set_iteration"], Literal["workload_set_iteration_end_time_ms"], Literal["workload_set_iteration_start_time_ms"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["avg_algo_bw_gbps"], Literal["avg_bus_bw_gbps"], Literal["avg_collective_time_ms"], Literal["avg_ideal_percentage"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["max_algo_bw_gbps"], Literal["max_bus_bw_gbps"], Literal["max_collective_time_ms"], Literal["max_ideal_percentage"], Literal["min_algo_bw_gbps"], Literal["min_bus_bw_gbps"], Literal["min_collective_time_ms"], Literal["min_ideal_percentage"], Literal["operation"], Literal["operation_iterations"], Literal["process_group"], Literal["total_time_s"], Literal["workload_iterations"], Literal["workload_set"], Literal["workload_set_iteration"], Literal["workload_set_iteration_end_time_ms"], Literal["workload_set_iteration_start_time_ms"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricsRequest(
+    OpenApiObject
+):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "avg_algo_bw_gbps",
+                "avg_bus_bw_gbps",
+                "avg_collective_time_ms",
+                "avg_ideal_percentage",
+                "collective",
+                "data_size_bytes",
+                "duty_cycle_percentage",
+                "max_algo_bw_gbps",
+                "max_bus_bw_gbps",
+                "max_collective_time_ms",
+                "max_ideal_percentage",
+                "min_algo_bw_gbps",
+                "min_bus_bw_gbps",
+                "min_collective_time_ms",
+                "min_ideal_percentage",
+                "operation",
+                "operation_iterations",
+                "process_group",
+                "total_time_s",
+                "workload",
+                "workload_iteration",
+                "workload_iteration_end_time_ms",
+                "workload_iteration_start_time_ms",
+                "workload_set",
+                "workload_set_iteration",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    AVG_ALGO_BW_GBPS = "avg_algo_bw_gbps"  # type: str
+    AVG_BUS_BW_GBPS = "avg_bus_bw_gbps"  # type: str
+    AVG_COLLECTIVE_TIME_MS = "avg_collective_time_ms"  # type: str
+    AVG_IDEAL_PERCENTAGE = "avg_ideal_percentage"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DUTY_CYCLE_PERCENTAGE = "duty_cycle_percentage"  # type: str
+    MAX_ALGO_BW_GBPS = "max_algo_bw_gbps"  # type: str
+    MAX_BUS_BW_GBPS = "max_bus_bw_gbps"  # type: str
+    MAX_COLLECTIVE_TIME_MS = "max_collective_time_ms"  # type: str
+    MAX_IDEAL_PERCENTAGE = "max_ideal_percentage"  # type: str
+    MIN_ALGO_BW_GBPS = "min_algo_bw_gbps"  # type: str
+    MIN_BUS_BW_GBPS = "min_bus_bw_gbps"  # type: str
+    MIN_COLLECTIVE_TIME_MS = "min_collective_time_ms"  # type: str
+    MIN_IDEAL_PERCENTAGE = "min_ideal_percentage"  # type: str
+    OPERATION = "operation"  # type: str
+    OPERATION_ITERATIONS = "operation_iterations"  # type: str
+    PROCESS_GROUP = "process_group"  # type: str
+    TOTAL_TIME_S = "total_time_s"  # type: str
+    WORKLOAD = "workload"  # type: str
+    WORKLOAD_ITERATION = "workload_iteration"  # type: str
+    WORKLOAD_ITERATION_END_TIME_MS = "workload_iteration_end_time_ms"  # type: str
+    WORKLOAD_ITERATION_START_TIME_MS = "workload_iteration_start_time_ms"  # type: str
+    WORKLOAD_SET = "workload_set"  # type: str
+    WORKLOAD_SET_ITERATION = "workload_set_iteration"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricsRequest,
+            self,
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["avg_algo_bw_gbps"], Literal["avg_bus_bw_gbps"], Literal["avg_collective_time_ms"], Literal["avg_ideal_percentage"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["max_algo_bw_gbps"], Literal["max_bus_bw_gbps"], Literal["max_collective_time_ms"], Literal["max_ideal_percentage"], Literal["min_algo_bw_gbps"], Literal["min_bus_bw_gbps"], Literal["min_collective_time_ms"], Literal["min_ideal_percentage"], Literal["operation"], Literal["operation_iterations"], Literal["process_group"], Literal["total_time_s"], Literal["workload"], Literal["workload_iteration"], Literal["workload_iteration_end_time_ms"], Literal["workload_iteration_start_time_ms"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["avg_algo_bw_gbps"], Literal["avg_bus_bw_gbps"], Literal["avg_collective_time_ms"], Literal["avg_ideal_percentage"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["max_algo_bw_gbps"], Literal["max_bus_bw_gbps"], Literal["max_collective_time_ms"], Literal["max_ideal_percentage"], Literal["min_algo_bw_gbps"], Literal["min_bus_bw_gbps"], Literal["min_collective_time_ms"], Literal["min_ideal_percentage"], Literal["operation"], Literal["operation_iterations"], Literal["process_group"], Literal["total_time_s"], Literal["workload"], Literal["workload_iteration"], Literal["workload_iteration_end_time_ms"], Literal["workload_iteration_start_time_ms"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["avg_algo_bw_gbps"], Literal["avg_bus_bw_gbps"], Literal["avg_collective_time_ms"], Literal["avg_ideal_percentage"], Literal["collective"], Literal["data_size_bytes"], Literal["duty_cycle_percentage"], Literal["max_algo_bw_gbps"], Literal["max_bus_bw_gbps"], Literal["max_collective_time_ms"], Literal["max_ideal_percentage"], Literal["min_algo_bw_gbps"], Literal["min_bus_bw_gbps"], Literal["min_collective_time_ms"], Literal["min_ideal_percentage"], Literal["operation"], Literal["operation_iterations"], Literal["process_group"], Literal["total_time_s"], Literal["workload"], Literal["workload_iteration"], Literal["workload_iteration_end_time_ms"], Literal["workload_iteration_start_time_ms"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesQpMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "ack_rx",
+                "ack_tx",
+                "avg_latency_ns",
+                "bytes_rx",
+                "bytes_tx",
+                "cnp_rx",
+                "cnp_tx",
+                "collective",
+                "data_size_bytes",
+                "destination_rank",
+                "dst_qp_id",
+                "duplicate_rx",
+                "ecn_ce_rx",
+                "frames_delta",
+                "frames_re_tx",
+                "frames_rx",
+                "frames_seq_error",
+                "frames_tx",
+                "max_latency_ns",
+                "messages_failed",
+                "messages_received",
+                "messages_sent",
+                "min_latency_ns",
+                "nack_rnr_rx",
+                "nack_rx",
+                "nack_tx",
+                "operation",
+                "process_group",
+                "reordered_rx",
+                "source_rank",
+                "src_qp_id",
+                "workload",
+                "workload_set",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    ACK_RX = "ack_rx"  # type: str
+    ACK_TX = "ack_tx"  # type: str
+    AVG_LATENCY_NS = "avg_latency_ns"  # type: str
+    BYTES_RX = "bytes_rx"  # type: str
+    BYTES_TX = "bytes_tx"  # type: str
+    CNP_RX = "cnp_rx"  # type: str
+    CNP_TX = "cnp_tx"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DESTINATION_RANK = "destination_rank"  # type: str
+    DST_QP_ID = "dst_qp_id"  # type: str
+    DUPLICATE_RX = "duplicate_rx"  # type: str
+    ECN_CE_RX = "ecn_ce_rx"  # type: str
+    FRAMES_DELTA = "frames_delta"  # type: str
+    FRAMES_RE_TX = "frames_re_tx"  # type: str
+    FRAMES_RX = "frames_rx"  # type: str
+    FRAMES_SEQ_ERROR = "frames_seq_error"  # type: str
+    FRAMES_TX = "frames_tx"  # type: str
+    MAX_LATENCY_NS = "max_latency_ns"  # type: str
+    MESSAGES_FAILED = "messages_failed"  # type: str
+    MESSAGES_RECEIVED = "messages_received"  # type: str
+    MESSAGES_SENT = "messages_sent"  # type: str
+    MIN_LATENCY_NS = "min_latency_ns"  # type: str
+    NACK_RNR_RX = "nack_rnr_rx"  # type: str
+    NACK_RX = "nack_rx"  # type: str
+    NACK_TX = "nack_tx"  # type: str
+    OPERATION = "operation"  # type: str
+    PROCESS_GROUP = "process_group"  # type: str
+    REORDERED_RX = "reordered_rx"  # type: str
+    SOURCE_RANK = "source_rank"  # type: str
+    SRC_QP_ID = "src_qp_id"  # type: str
+    WORKLOAD = "workload"  # type: str
+    WORKLOAD_SET = "workload_set"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(CollectiveCommunicationsMixOfCollectivesQpMetricsRequest, self).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency_ns"], Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["collective"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["dst_qp_id"], Literal["duplicate_rx"], Literal["ecn_ce_rx"], Literal["frames_delta"], Literal["frames_re_tx"], Literal["frames_rx"], Literal["frames_seq_error"], Literal["frames_tx"], Literal["max_latency_ns"], Literal["messages_failed"], Literal["messages_received"], Literal["messages_sent"], Literal["min_latency_ns"], Literal["nack_rnr_rx"], Literal["nack_rx"], Literal["nack_tx"], Literal["operation"], Literal["process_group"], Literal["reordered_rx"], Literal["source_rank"], Literal["src_qp_id"], Literal["workload"], Literal["workload_set"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency_ns"], Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["collective"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["dst_qp_id"], Literal["duplicate_rx"], Literal["ecn_ce_rx"], Literal["frames_delta"], Literal["frames_re_tx"], Literal["frames_rx"], Literal["frames_seq_error"], Literal["frames_tx"], Literal["max_latency_ns"], Literal["messages_failed"], Literal["messages_received"], Literal["messages_sent"], Literal["min_latency_ns"], Literal["nack_rnr_rx"], Literal["nack_rx"], Literal["nack_tx"], Literal["operation"], Literal["process_group"], Literal["reordered_rx"], Literal["source_rank"], Literal["src_qp_id"], Literal["workload"], Literal["workload_set"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency_ns"], Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["collective"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["dst_qp_id"], Literal["duplicate_rx"], Literal["ecn_ce_rx"], Literal["frames_delta"], Literal["frames_re_tx"], Literal["frames_rx"], Literal["frames_seq_error"], Literal["frames_tx"], Literal["max_latency_ns"], Literal["messages_failed"], Literal["messages_received"], Literal["messages_sent"], Literal["min_latency_ns"], Literal["nack_rnr_rx"], Literal["nack_rx"], Literal["nack_tx"], Literal["operation"], Literal["process_group"], Literal["reordered_rx"], Literal["source_rank"], Literal["src_qp_id"], Literal["workload"], Literal["workload_set"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesOperationIterationMetricsRequest(
+    OpenApiObject
+):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "algo_bw_gbps",
+                "bus_bw_gbps",
+                "collective",
+                "collective_completion_time_ms",
+                "collective_end_time_ms",
+                "collective_start_time_ms",
+                "data_size_bytes",
+                "ideal_percentage",
+                "max_fct_ms",
+                "min_fct_ms",
+                "operation",
+                "operation_iteration",
+                "p50_fct_ms",
+                "p95_fct_ms",
+                "p99_99_fct_ms",
+                "p99_fct_ms",
+                "process_group",
+                "workload",
+                "workload_iteration",
+                "workload_set",
+                "workload_set_iteration",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    ALGO_BW_GBPS = "algo_bw_gbps"  # type: str
+    BUS_BW_GBPS = "bus_bw_gbps"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    COLLECTIVE_COMPLETION_TIME_MS = "collective_completion_time_ms"  # type: str
+    COLLECTIVE_END_TIME_MS = "collective_end_time_ms"  # type: str
+    COLLECTIVE_START_TIME_MS = "collective_start_time_ms"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    IDEAL_PERCENTAGE = "ideal_percentage"  # type: str
+    MAX_FCT_MS = "max_fct_ms"  # type: str
+    MIN_FCT_MS = "min_fct_ms"  # type: str
+    OPERATION = "operation"  # type: str
+    OPERATION_ITERATION = "operation_iteration"  # type: str
+    P50_FCT_MS = "p50_fct_ms"  # type: str
+    P95_FCT_MS = "p95_fct_ms"  # type: str
+    P99_99_FCT_MS = "p99_99_fct_ms"  # type: str
+    P99_FCT_MS = "p99_fct_ms"  # type: str
+    PROCESS_GROUP = "process_group"  # type: str
+    WORKLOAD = "workload"  # type: str
+    WORKLOAD_ITERATION = "workload_iteration"  # type: str
+    WORKLOAD_SET = "workload_set"  # type: str
+    WORKLOAD_SET_ITERATION = "workload_set_iteration"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesOperationIterationMetricsRequest,
+            self,
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["algo_bw_gbps"], Literal["bus_bw_gbps"], Literal["collective"], Literal["collective_completion_time_ms"], Literal["collective_end_time_ms"], Literal["collective_start_time_ms"], Literal["data_size_bytes"], Literal["ideal_percentage"], Literal["max_fct_ms"], Literal["min_fct_ms"], Literal["operation"], Literal["operation_iteration"], Literal["p50_fct_ms"], Literal["p95_fct_ms"], Literal["p99_99_fct_ms"], Literal["p99_fct_ms"], Literal["process_group"], Literal["workload"], Literal["workload_iteration"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["algo_bw_gbps"], Literal["bus_bw_gbps"], Literal["collective"], Literal["collective_completion_time_ms"], Literal["collective_end_time_ms"], Literal["collective_start_time_ms"], Literal["data_size_bytes"], Literal["ideal_percentage"], Literal["max_fct_ms"], Literal["min_fct_ms"], Literal["operation"], Literal["operation_iteration"], Literal["p50_fct_ms"], Literal["p95_fct_ms"], Literal["p99_99_fct_ms"], Literal["p99_fct_ms"], Literal["process_group"], Literal["workload"], Literal["workload_iteration"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["algo_bw_gbps"], Literal["bus_bw_gbps"], Literal["collective"], Literal["collective_completion_time_ms"], Literal["collective_end_time_ms"], Literal["collective_start_time_ms"], Literal["data_size_bytes"], Literal["ideal_percentage"], Literal["max_fct_ms"], Literal["min_fct_ms"], Literal["operation"], Literal["operation_iteration"], Literal["p50_fct_ms"], Literal["p95_fct_ms"], Literal["p99_99_fct_ms"], Literal["p99_fct_ms"], Literal["process_group"], Literal["workload"], Literal["workload_iteration"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesPortsMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "bytes_rx",
+                "bytes_tx",
+                "cnp_rx",
+                "cnp_tx",
+                "crc_errors",
+                "ecn_ce_rx",
+                "frames_retx",
+                "frames_rx",
+                "frames_tx",
+                "location",
+                "name",
+                "pause_frames_rx",
+                "ranks",
+                "roce_v2_ack_rx",
+                "roce_v2_ack_tx",
+                "roce_v2_data_frames_rx",
+                "roce_v2_data_frames_tx",
+                "roce_v2_frame_sequence_errors",
+                "roce_v2_nack_rx",
+                "roce_v2_nack_tx",
+                "roce_v2_qps_configured",
+                "roce_v2_qps_ready",
+                "speed",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    BYTES_RX = "bytes_rx"  # type: str
+    BYTES_TX = "bytes_tx"  # type: str
+    CNP_RX = "cnp_rx"  # type: str
+    CNP_TX = "cnp_tx"  # type: str
+    CRC_ERRORS = "crc_errors"  # type: str
+    ECN_CE_RX = "ecn_ce_rx"  # type: str
+    FRAMES_RETX = "frames_retx"  # type: str
+    FRAMES_RX = "frames_rx"  # type: str
+    FRAMES_TX = "frames_tx"  # type: str
+    LOCATION = "location"  # type: str
+    NAME = "name"  # type: str
+    PAUSE_FRAMES_RX = "pause_frames_rx"  # type: str
+    RANKS = "ranks"  # type: str
+    ROCE_V2_ACK_RX = "roce_v2_ack_rx"  # type: str
+    ROCE_V2_ACK_TX = "roce_v2_ack_tx"  # type: str
+    ROCE_V2_DATA_FRAMES_RX = "roce_v2_data_frames_rx"  # type: str
+    ROCE_V2_DATA_FRAMES_TX = "roce_v2_data_frames_tx"  # type: str
+    ROCE_V2_FRAME_SEQUENCE_ERRORS = "roce_v2_frame_sequence_errors"  # type: str
+    ROCE_V2_NACK_RX = "roce_v2_nack_rx"  # type: str
+    ROCE_V2_NACK_TX = "roce_v2_nack_tx"  # type: str
+    ROCE_V2_QPS_CONFIGURED = "roce_v2_qps_configured"  # type: str
+    ROCE_V2_QPS_READY = "roce_v2_qps_ready"  # type: str
+    SPEED = "speed"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesPortsMetricsRequest, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["crc_errors"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["frames_rx"], Literal["frames_tx"], Literal["location"], Literal["name"], Literal["pause_frames_rx"], Literal["ranks"], Literal["roce_v2_ack_rx"], Literal["roce_v2_ack_tx"], Literal["roce_v2_data_frames_rx"], Literal["roce_v2_data_frames_tx"], Literal["roce_v2_frame_sequence_errors"], Literal["roce_v2_nack_rx"], Literal["roce_v2_nack_tx"], Literal["roce_v2_qps_configured"], Literal["roce_v2_qps_ready"], Literal["speed"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["crc_errors"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["frames_rx"], Literal["frames_tx"], Literal["location"], Literal["name"], Literal["pause_frames_rx"], Literal["ranks"], Literal["roce_v2_ack_rx"], Literal["roce_v2_ack_tx"], Literal["roce_v2_data_frames_rx"], Literal["roce_v2_data_frames_tx"], Literal["roce_v2_frame_sequence_errors"], Literal["roce_v2_nack_rx"], Literal["roce_v2_nack_tx"], Literal["roce_v2_qps_configured"], Literal["roce_v2_qps_ready"], Literal["speed"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["bytes_rx"], Literal["bytes_tx"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["crc_errors"], Literal["ecn_ce_rx"], Literal["frames_retx"], Literal["frames_rx"], Literal["frames_tx"], Literal["location"], Literal["name"], Literal["pause_frames_rx"], Literal["ranks"], Literal["roce_v2_ack_rx"], Literal["roce_v2_ack_tx"], Literal["roce_v2_data_frames_rx"], Literal["roce_v2_data_frames_tx"], Literal["roce_v2_frame_sequence_errors"], Literal["roce_v2_nack_rx"], Literal["roce_v2_nack_tx"], Literal["roce_v2_qps_configured"], Literal["roce_v2_qps_ready"], Literal["speed"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesFlowMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "buffer_offset",
+                "channel_id",
+                "chunk_count",
+                "collective",
+                "completion_time_ms",
+                "data_chunk_transfer_id",
+                "data_size_bytes",
+                "destination_rank",
+                "emulated_tx_component",
+                "end_ms",
+                "flow_size_bytes",
+                "operation",
+                "operation_iteration",
+                "process_group",
+                "qp_id",
+                "source_rank",
+                "start_ms",
+                "transmit_type",
+                "workload",
+                "workload_iteration",
+                "workload_set",
+                "workload_set_iteration",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    BUFFER_OFFSET = "buffer_offset"  # type: str
+    CHANNEL_ID = "channel_id"  # type: str
+    CHUNK_COUNT = "chunk_count"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    COMPLETION_TIME_MS = "completion_time_ms"  # type: str
+    DATA_CHUNK_TRANSFER_ID = "data_chunk_transfer_id"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DESTINATION_RANK = "destination_rank"  # type: str
+    EMULATED_TX_COMPONENT = "emulated_tx_component"  # type: str
+    END_MS = "end_ms"  # type: str
+    FLOW_SIZE_BYTES = "flow_size_bytes"  # type: str
+    OPERATION = "operation"  # type: str
+    OPERATION_ITERATION = "operation_iteration"  # type: str
+    PROCESS_GROUP = "process_group"  # type: str
+    QP_ID = "qp_id"  # type: str
+    SOURCE_RANK = "source_rank"  # type: str
+    START_MS = "start_ms"  # type: str
+    TRANSMIT_TYPE = "transmit_type"  # type: str
+    WORKLOAD = "workload"  # type: str
+    WORKLOAD_ITERATION = "workload_iteration"  # type: str
+    WORKLOAD_SET = "workload_set"  # type: str
+    WORKLOAD_SET_ITERATION = "workload_set_iteration"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesFlowMetricsRequest, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["flow_size_bytes"], Literal["operation"], Literal["operation_iteration"], Literal["process_group"], Literal["qp_id"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"], Literal["workload"], Literal["workload_iteration"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["flow_size_bytes"], Literal["operation"], Literal["operation_iteration"], Literal["process_group"], Literal["qp_id"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"], Literal["workload"], Literal["workload_iteration"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["flow_size_bytes"], Literal["operation"], Literal["operation_iteration"], Literal["process_group"], Literal["qp_id"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"], Literal["workload"], Literal["workload_iteration"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """
+        self._set_property("column_names", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesDataChunkMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "column_names": {
+            "type": list,
+            "enum": [
+                "buffer_offset",
+                "channel_id",
+                "chunk_count",
+                "chunk_size_bytes",
+                "collective",
+                "completion_time_ms",
+                "data_chunk_transfer_id",
+                "data_size_bytes",
+                "destination_rank",
+                "emulated_tx_component",
+                "end_ms",
+                "operation",
+                "operation_iteration",
+                "payload_bytes",
+                "process_group",
+                "source_rank",
+                "start_ms",
+                "transmit_type",
+                "workload",
+                "workload_iteration",
+                "workload_set",
+                "workload_set_iteration",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    BUFFER_OFFSET = "buffer_offset"  # type: str
+    CHANNEL_ID = "channel_id"  # type: str
+    CHUNK_COUNT = "chunk_count"  # type: str
+    CHUNK_SIZE_BYTES = "chunk_size_bytes"  # type: str
+    COLLECTIVE = "collective"  # type: str
+    COMPLETION_TIME_MS = "completion_time_ms"  # type: str
+    DATA_CHUNK_TRANSFER_ID = "data_chunk_transfer_id"  # type: str
+    DATA_SIZE_BYTES = "data_size_bytes"  # type: str
+    DESTINATION_RANK = "destination_rank"  # type: str
+    EMULATED_TX_COMPONENT = "emulated_tx_component"  # type: str
+    END_MS = "end_ms"  # type: str
+    OPERATION = "operation"  # type: str
+    OPERATION_ITERATION = "operation_iteration"  # type: str
+    PAYLOAD_BYTES = "payload_bytes"  # type: str
+    PROCESS_GROUP = "process_group"  # type: str
+    SOURCE_RANK = "source_rank"  # type: str
+    START_MS = "start_ms"  # type: str
+    TRANSMIT_TYPE = "transmit_type"  # type: str
+    WORKLOAD = "workload"  # type: str
+    WORKLOAD_ITERATION = "workload_iteration"  # type: str
+    WORKLOAD_SET = "workload_set"  # type: str
+    WORKLOAD_SET_ITERATION = "workload_set_iteration"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, column_names=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesDataChunkMetricsRequest, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("column_names", column_names)
+
+    def set(self, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["chunk_size_bytes"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["operation"], Literal["operation_iteration"], Literal["payload_bytes"], Literal["process_group"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"], Literal["workload"], Literal["workload_iteration"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        Returns: List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["chunk_size_bytes"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["operation"], Literal["operation_iteration"], Literal["payload_bytes"], Literal["process_group"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"], Literal["workload"], Literal["workload_iteration"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned.
+
+        value: List[Union[Literal["buffer_offset"], Literal["channel_id"], Literal["chunk_count"], Literal["chunk_size_bytes"], Literal["collective"], Literal["completion_time_ms"], Literal["data_chunk_transfer_id"], Literal["data_size_bytes"], Literal["destination_rank"], Literal["emulated_tx_component"], Literal["end_ms"], Literal["operation"], Literal["operation_iteration"], Literal["payload_bytes"], Literal["process_group"], Literal["source_rank"], Literal["start_ms"], Literal["transmit_type"], Literal["workload"], Literal["workload_iteration"], Literal["workload_set"], Literal["workload_set_iteration"]]]
+        """
+        self._set_property("column_names", value)
+
+
 class MetricsResponse(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
     _TYPES = {
+        "pagination": {"type": "MetricsPaginationResponse"},
         "choice": {
             "type": str,
             "enum": [
@@ -193503,6 +199442,7 @@ class MetricsResponse(OpenApiObject):
                 "rocev2_flow_per_qp_metrics",
                 "egress_only_tracking_metrics",
                 "bmp_server_metrics",
+                "collective_communications_metrics",
             ],
         },
         "port_metrics": {"type": "PortMetricIter"},
@@ -193528,6 +199468,9 @@ class MetricsResponse(OpenApiObject):
         "rocev2_flow_per_qp_metrics": {"type": "Rocev2FlowMetricPerQPIter"},
         "egress_only_tracking_metrics": {"type": "EgressOnlyTrackingMetricIter"},
         "bmp_server_metrics": {"type": "BmpServerMetricIter"},
+        "collective_communications_metrics": {
+            "type": "CollectiveCommunicationsMetricsResponse"
+        },
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -193559,6 +199502,7 @@ class MetricsResponse(OpenApiObject):
     ROCEV2_FLOW_PER_QP_METRICS = "rocev2_flow_per_qp_metrics"  # type: str
     EGRESS_ONLY_TRACKING_METRICS = "egress_only_tracking_metrics"  # type: str
     BMP_SERVER_METRICS = "bmp_server_metrics"  # type: str
+    COLLECTIVE_COMMUNICATIONS_METRICS = "collective_communications_metrics"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -193575,13 +199519,40 @@ class MetricsResponse(OpenApiObject):
             self._set_property("choice", choice)
 
     @property
+    def collective_communications_metrics(self):
+        # type: () -> CollectiveCommunicationsMetricsResponse
+        """Factory property that returns an instance of the CollectiveCommunicationsMetricsResponse class
+
+        Response containing Collective Communications metrics of the chosen type.
+
+        Returns: CollectiveCommunicationsMetricsResponse
+        """
+        return self._get_property(
+            "collective_communications_metrics",
+            CollectiveCommunicationsMetricsResponse,
+            self,
+            "collective_communications_metrics",
+        )
+
+    @property
+    def pagination(self):
+        # type: () -> MetricsPaginationResponse
+        """pagination getter
+
+        Metadata describing the rows returned for metrics request and how they relate to the full result set.Metadata describing the rows returned for metrics request and how they relate to the full result set.Metadata describing the rows returned for metrics request and how they relate to the full result set.
+
+        Returns: MetricsPaginationResponse
+        """
+        return self._get_property("pagination", MetricsPaginationResponse)
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
+        # type: () -> Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
+        Returns: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
         """
         return self._get_property("choice")
 
@@ -193591,7 +199562,7 @@ class MetricsResponse(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
+        value: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
         """
         self._set_property("choice", value)
 
@@ -193905,6 +199876,124 @@ class MetricsResponse(OpenApiObject):
         return self._get_property(
             "bmp_server_metrics", BmpServerMetricIter, self._parent, self._choice
         )
+
+
+class MetricsPaginationResponse(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "number_of_rows_returned": {
+            "type": int,
+            "format": "uint32",
+        },
+        "total_rows": {
+            "type": int,
+            "format": "uint32",
+        },
+        "start_index": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = (
+        "number_of_rows_returned",
+        "total_rows",
+        "start_index",
+    )  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        number_of_rows_returned=None,
+        total_rows=None,
+        start_index=None,
+    ):
+        super(MetricsPaginationResponse, self).__init__()
+        self._parent = parent
+        self._set_property("number_of_rows_returned", number_of_rows_returned)
+        self._set_property("total_rows", total_rows)
+        self._set_property("start_index", start_index)
+
+    def set(self, number_of_rows_returned=None, total_rows=None, start_index=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def number_of_rows_returned(self):
+        # type: () -> int
+        """number_of_rows_returned getter
+
+        The number of rows returned in this response.
+
+        Returns: int
+        """
+        return self._get_property("number_of_rows_returned")
+
+    @number_of_rows_returned.setter
+    def number_of_rows_returned(self, value):
+        """number_of_rows_returned setter
+
+        The number of rows returned in this response.
+
+        value: int
+        """
+        if value is None:
+            raise TypeError(
+                "Cannot set required property number_of_rows_returned as None"
+            )
+        self._set_property("number_of_rows_returned", value)
+
+    @property
+    def total_rows(self):
+        # type: () -> int
+        """total_rows getter
+
+        The total number of rows available for the request across all pages, before pagination is applied.
+
+        Returns: int
+        """
+        return self._get_property("total_rows")
+
+    @total_rows.setter
+    def total_rows(self, value):
+        """total_rows setter
+
+        The total number of rows available for the request across all pages, before pagination is applied.
+
+        value: int
+        """
+        if value is None:
+            raise TypeError("Cannot set required property total_rows as None")
+        self._set_property("total_rows", value)
+
+    @property
+    def start_index(self):
+        # type: () -> int
+        """start_index getter
+
+        The zero-based index of the first returned row within the full result set.
+
+        Returns: int
+        """
+        return self._get_property("start_index")
+
+    @start_index.setter
+    def start_index(self, value):
+        """start_index setter
+
+        The zero-based index of the first returned row within the full result set.
+
+        value: int
+        """
+        if value is None:
+            raise TypeError("Cannot set required property start_index as None")
+        self._set_property("start_index", value)
 
 
 class PortMetric(OpenApiObject):
@@ -210807,6 +216896,11637 @@ class BmpServerMetricIter(OpenApiIter):
         return item
 
 
+class CollectiveCommunicationsMetricsResponse(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "single_collective",
+                "mix_of_collectives",
+            ],
+        },
+        "single_collective": {
+            "type": "CollectiveCommunicationsSingleCollectiveMetricsResponse"
+        },
+        "mix_of_collectives": {
+            "type": "CollectiveCommunicationsMixOfCollectivesMetricsResponse"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    SINGLE_COLLECTIVE = "single_collective"  # type: str
+    MIX_OF_COLLECTIVES = "mix_of_collectives"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsMetricsResponse, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def single_collective(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveMetricsResponse
+        """Factory property that returns an instance of the CollectiveCommunicationsSingleCollectiveMetricsResponse class
+
+        Response containing Single Collective metrics of the chosen type.
+
+        Returns: CollectiveCommunicationsSingleCollectiveMetricsResponse
+        """
+        return self._get_property(
+            "single_collective",
+            CollectiveCommunicationsSingleCollectiveMetricsResponse,
+            self,
+            "single_collective",
+        )
+
+    @property
+    def mix_of_collectives(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesMetricsResponse
+        """Factory property that returns an instance of the CollectiveCommunicationsMixOfCollectivesMetricsResponse class
+
+        Response containing Mix of Collectives metrics of the chosen type.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesMetricsResponse
+        """
+        return self._get_property(
+            "mix_of_collectives",
+            CollectiveCommunicationsMixOfCollectivesMetricsResponse,
+            self,
+            "mix_of_collectives",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["mix_of_collectives"], Literal["single_collective"]]
+        """choice getter
+
+        The Collective Communications type the metrics in the response belong to.
+
+        Returns: Union[Literal["mix_of_collectives"], Literal["single_collective"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The Collective Communications type the metrics in the response belong to.
+
+        value: Union[Literal["mix_of_collectives"], Literal["single_collective"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsSingleCollectiveMetricsResponse(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "summary",
+                "data_chunks",
+                "flows",
+                "qpairs",
+                "ports",
+                "aggregation_of_iterations",
+                "iteration",
+            ],
+        },
+        "summary": {
+            "type": "CollectiveCommunicationsSingleCollectiveSummaryMetricIter"
+        },
+        "data_chunks": {
+            "type": "CollectiveCommunicationsSingleCollectiveDataChunkMetricIter"
+        },
+        "flows": {"type": "CollectiveCommunicationsSingleCollectiveFlowMetricIter"},
+        "qpairs": {"type": "CollectiveCommunicationsSingleCollectiveQpMetricIter"},
+        "ports": {"type": "CollectiveCommunicationsSingleCollectivePortsMetricIter"},
+        "aggregation_of_iterations": {
+            "type": "CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricIter"
+        },
+        "iteration": {
+            "type": "CollectiveCommunicationsSingleCollectiveIterationMetricIter"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    SUMMARY = "summary"  # type: str
+    DATA_CHUNKS = "data_chunks"  # type: str
+    FLOWS = "flows"  # type: str
+    QPAIRS = "qpairs"  # type: str
+    PORTS = "ports"  # type: str
+    AGGREGATION_OF_ITERATIONS = "aggregation_of_iterations"  # type: str
+    ITERATION = "iteration"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsSingleCollectiveMetricsResponse, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["aggregation_of_iterations"], Literal["data_chunks"], Literal["flows"], Literal["iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"]]
+        """choice getter
+
+        The type of Single Collective metrics contained in the response.
+
+        Returns: Union[Literal["aggregation_of_iterations"], Literal["data_chunks"], Literal["flows"], Literal["iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The type of Single Collective metrics contained in the response.
+
+        value: Union[Literal["aggregation_of_iterations"], Literal["data_chunks"], Literal["flows"], Literal["iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+    @property
+    def summary(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveSummaryMetricIter
+        """summary getter
+
+        The rows of summary metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveSummaryMetricIter
+        """
+        return self._get_property(
+            "summary",
+            CollectiveCommunicationsSingleCollectiveSummaryMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def data_chunks(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveDataChunkMetricIter
+        """data_chunks getter
+
+        The rows of data-chunk-transfer metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveDataChunkMetricIter
+        """
+        return self._get_property(
+            "data_chunks",
+            CollectiveCommunicationsSingleCollectiveDataChunkMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def flows(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveFlowMetricIter
+        """flows getter
+
+        The rows of flow metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveFlowMetricIter
+        """
+        return self._get_property(
+            "flows",
+            CollectiveCommunicationsSingleCollectiveFlowMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def qpairs(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveQpMetricIter
+        """qpairs getter
+
+        The rows of queue-pair (QP) metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveQpMetricIter
+        """
+        return self._get_property(
+            "qpairs",
+            CollectiveCommunicationsSingleCollectiveQpMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def ports(self):
+        # type: () -> CollectiveCommunicationsSingleCollectivePortsMetricIter
+        """ports getter
+
+        The rows of port metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectivePortsMetricIter
+        """
+        return self._get_property(
+            "ports",
+            CollectiveCommunicationsSingleCollectivePortsMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def aggregation_of_iterations(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricIter
+        """aggregation_of_iterations getter
+
+        The rows of aggregated iteration metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricIter
+        """
+        return self._get_property(
+            "aggregation_of_iterations",
+            CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def iteration(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveIterationMetricIter
+        """iteration getter
+
+        The rows of iteration metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveIterationMetricIter
+        """
+        return self._get_property(
+            "iteration",
+            CollectiveCommunicationsSingleCollectiveIterationMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+
+class CollectiveCommunicationsSingleCollectiveSummaryMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "iterations": {
+            "type": int,
+            "format": "uint32",
+        },
+        "avg_collective_time_ms": {"type": float},
+        "algo_bw_gbps": {"type": float},
+        "bus_bw_gbps": {"type": float},
+        "ideal_percentage": {"type": float},
+        "pfc_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ecn_ce_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_retx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "total_time_s": {"type": float},
+        "duty_cycle_percentage": {"type": float},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        data_size_bytes=None,
+        collective=None,
+        iterations=None,
+        avg_collective_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        super(CollectiveCommunicationsSingleCollectiveSummaryMetric, self).__init__()
+        self._parent = parent
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("iterations", iterations)
+        self._set_property("avg_collective_time_ms", avg_collective_time_ms)
+        self._set_property("algo_bw_gbps", algo_bw_gbps)
+        self._set_property("bus_bw_gbps", bus_bw_gbps)
+        self._set_property("ideal_percentage", ideal_percentage)
+        self._set_property("pfc_rx", pfc_rx)
+        self._set_property("ecn_ce_rx", ecn_ce_rx)
+        self._set_property("frames_retx", frames_retx)
+        self._set_property("total_time_s", total_time_s)
+        self._set_property("duty_cycle_percentage", duty_cycle_percentage)
+
+    def set(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iterations=None,
+        avg_collective_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        Collective operation name.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        Collective operation name.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def iterations(self):
+        # type: () -> int
+        """iterations getter
+
+        Number of benchmark runs per data size.
+
+        Returns: int
+        """
+        return self._get_property("iterations")
+
+    @iterations.setter
+    def iterations(self, value):
+        """iterations setter
+
+        Number of benchmark runs per data size.
+
+        value: int
+        """
+        self._set_property("iterations", value)
+
+    @property
+    def avg_collective_time_ms(self):
+        # type: () -> float
+        """avg_collective_time_ms getter
+
+        Average time over all iterations to complete one collective operation, in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("avg_collective_time_ms")
+
+    @avg_collective_time_ms.setter
+    def avg_collective_time_ms(self, value):
+        """avg_collective_time_ms setter
+
+        Average time over all iterations to complete one collective operation, in milliseconds.
+
+        value: float
+        """
+        self._set_property("avg_collective_time_ms", value)
+
+    @property
+    def algo_bw_gbps(self):
+        # type: () -> float
+        """algo_bw_gbps getter
+
+        Algorithm bandwidth, calculated as Collective Size Time (in 1e9 Bytes/sec).
+
+        Returns: float
+        """
+        return self._get_property("algo_bw_gbps")
+
+    @algo_bw_gbps.setter
+    def algo_bw_gbps(self, value):
+        """algo_bw_gbps setter
+
+        Algorithm bandwidth, calculated as Collective Size Time (in 1e9 Bytes/sec).
+
+        value: float
+        """
+        self._set_property("algo_bw_gbps", value)
+
+    @property
+    def bus_bw_gbps(self):
+        # type: () -> float
+        """bus_bw_gbps getter
+
+        Bus bandwidth in GB/s. Equals algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("bus_bw_gbps")
+
+    @bus_bw_gbps.setter
+    def bus_bw_gbps(self, value):
+        """bus_bw_gbps setter
+
+        Bus bandwidth in GB/s. Equals algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("bus_bw_gbps", value)
+
+    @property
+    def ideal_percentage(self):
+        # type: () -> float
+        """ideal_percentage getter
+
+        Achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("ideal_percentage")
+
+    @ideal_percentage.setter
+    def ideal_percentage(self, value):
+        """ideal_percentage setter
+
+        Achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("ideal_percentage", value)
+
+    @property
+    def pfc_rx(self):
+        # type: () -> int
+        """pfc_rx getter
+
+        Total number of Priority Flow Control frames received.
+
+        Returns: int
+        """
+        return self._get_property("pfc_rx")
+
+    @pfc_rx.setter
+    def pfc_rx(self, value):
+        """pfc_rx setter
+
+        Total number of Priority Flow Control frames received.
+
+        value: int
+        """
+        self._set_property("pfc_rx", value)
+
+    @property
+    def ecn_ce_rx(self):
+        # type: () -> int
+        """ecn_ce_rx getter
+
+        Total number of frames received with ECN congestion encountered.
+
+        Returns: int
+        """
+        return self._get_property("ecn_ce_rx")
+
+    @ecn_ce_rx.setter
+    def ecn_ce_rx(self, value):
+        """ecn_ce_rx setter
+
+        Total number of frames received with ECN congestion encountered.
+
+        value: int
+        """
+        self._set_property("ecn_ce_rx", value)
+
+    @property
+    def frames_retx(self):
+        # type: () -> int
+        """frames_retx getter
+
+        Frames Retransmitted count.
+
+        Returns: int
+        """
+        return self._get_property("frames_retx")
+
+    @frames_retx.setter
+    def frames_retx(self, value):
+        """frames_retx setter
+
+        Frames Retransmitted count.
+
+        value: int
+        """
+        self._set_property("frames_retx", value)
+
+    @property
+    def total_time_s(self):
+        # type: () -> float
+        """total_time_s getter
+
+        Time to complete all iterations, in seconds.
+
+        Returns: float
+        """
+        return self._get_property("total_time_s")
+
+    @total_time_s.setter
+    def total_time_s(self, value):
+        """total_time_s setter
+
+        Time to complete all iterations, in seconds.
+
+        value: float
+        """
+        self._set_property("total_time_s", value)
+
+    @property
+    def duty_cycle_percentage(self):
+        # type: () -> float
+        """duty_cycle_percentage getter
+
+        Ratio of total execution time utilized for actual collective operation (as percentage).
+
+        Returns: float
+        """
+        return self._get_property("duty_cycle_percentage")
+
+    @duty_cycle_percentage.setter
+    def duty_cycle_percentage(self, value):
+        """duty_cycle_percentage setter
+
+        Ratio of total execution time utilized for actual collective operation (as percentage).
+
+        value: float
+        """
+        self._set_property("duty_cycle_percentage", value)
+
+
+class CollectiveCommunicationsSingleCollectiveSummaryMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(
+            CollectiveCommunicationsSingleCollectiveSummaryMetricIter, self
+        ).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsSingleCollectiveSummaryMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveSummaryMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveSummaryMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveSummaryMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsSingleCollectiveSummaryMetric):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsSingleCollectiveSummaryMetric"
+            )
+
+    def metric(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iterations=None,
+        avg_collective_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        # type: (int,str,int,float,float,float,float,int,int,int,float,float) -> CollectiveCommunicationsSingleCollectiveSummaryMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsSingleCollectiveSummaryMetric class
+
+        One row of summary metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveSummaryMetricIter
+        """
+        item = CollectiveCommunicationsSingleCollectiveSummaryMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            iterations=iterations,
+            avg_collective_time_ms=avg_collective_time_ms,
+            algo_bw_gbps=algo_bw_gbps,
+            bus_bw_gbps=bus_bw_gbps,
+            ideal_percentage=ideal_percentage,
+            pfc_rx=pfc_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            frames_retx=frames_retx,
+            total_time_s=total_time_s,
+            duty_cycle_percentage=duty_cycle_percentage,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iterations=None,
+        avg_collective_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        # type: (int,str,int,float,float,float,float,int,int,int,float,float) -> CollectiveCommunicationsSingleCollectiveSummaryMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsSingleCollectiveSummaryMetric class
+
+        One row of summary metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveSummaryMetric
+        """
+        item = CollectiveCommunicationsSingleCollectiveSummaryMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            iterations=iterations,
+            avg_collective_time_ms=avg_collective_time_ms,
+            algo_bw_gbps=algo_bw_gbps,
+            bus_bw_gbps=bus_bw_gbps,
+            ideal_percentage=ideal_percentage,
+            pfc_rx=pfc_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            frames_retx=frames_retx,
+            total_time_s=total_time_s,
+            duty_cycle_percentage=duty_cycle_percentage,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsSingleCollectiveDataChunkMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "source_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "destination_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "data_chunk_transfer_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "buffer_offset": {
+            "type": int,
+            "format": "uint64",
+        },
+        "chunk_count": {
+            "type": int,
+            "format": "uint32",
+        },
+        "channel_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "emulated_tx_component": {"type": str},
+        "transmit_type": {"type": str},
+        "chunk_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "payload_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "start_ms": {"type": float},
+        "end_ms": {"type": float},
+        "completion_time_ms": {"type": float},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        source_rank=None,
+        destination_rank=None,
+        data_chunk_transfer_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        channel_id=None,
+        emulated_tx_component=None,
+        transmit_type=None,
+        chunk_size_bytes=None,
+        payload_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+    ):
+        super(CollectiveCommunicationsSingleCollectiveDataChunkMetric, self).__init__()
+        self._parent = parent
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("iteration", iteration)
+        self._set_property("source_rank", source_rank)
+        self._set_property("destination_rank", destination_rank)
+        self._set_property("data_chunk_transfer_id", data_chunk_transfer_id)
+        self._set_property("buffer_offset", buffer_offset)
+        self._set_property("chunk_count", chunk_count)
+        self._set_property("channel_id", channel_id)
+        self._set_property("emulated_tx_component", emulated_tx_component)
+        self._set_property("transmit_type", transmit_type)
+        self._set_property("chunk_size_bytes", chunk_size_bytes)
+        self._set_property("payload_bytes", payload_bytes)
+        self._set_property("start_ms", start_ms)
+        self._set_property("end_ms", end_ms)
+        self._set_property("completion_time_ms", completion_time_ms)
+
+    def set(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        source_rank=None,
+        destination_rank=None,
+        data_chunk_transfer_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        channel_id=None,
+        emulated_tx_component=None,
+        transmit_type=None,
+        chunk_size_bytes=None,
+        payload_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        Collective operation name.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        Collective operation name.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def iteration(self):
+        # type: () -> int
+        """iteration getter
+
+        Iteration number.
+
+        Returns: int
+        """
+        return self._get_property("iteration")
+
+    @iteration.setter
+    def iteration(self, value):
+        """iteration setter
+
+        Iteration number.
+
+        value: int
+        """
+        self._set_property("iteration", value)
+
+    @property
+    def source_rank(self):
+        # type: () -> int
+        """source_rank getter
+
+        Source rank of the chunk transfer.
+
+        Returns: int
+        """
+        return self._get_property("source_rank")
+
+    @source_rank.setter
+    def source_rank(self, value):
+        """source_rank setter
+
+        Source rank of the chunk transfer.
+
+        value: int
+        """
+        self._set_property("source_rank", value)
+
+    @property
+    def destination_rank(self):
+        # type: () -> int
+        """destination_rank getter
+
+        Destination rank of the chunk transfer.
+
+        Returns: int
+        """
+        return self._get_property("destination_rank")
+
+    @destination_rank.setter
+    def destination_rank(self, value):
+        """destination_rank setter
+
+        Destination rank of the chunk transfer.
+
+        value: int
+        """
+        self._set_property("destination_rank", value)
+
+    @property
+    def data_chunk_transfer_id(self):
+        # type: () -> int
+        """data_chunk_transfer_id getter
+
+        Data Chunk Transfer ID.
+
+        Returns: int
+        """
+        return self._get_property("data_chunk_transfer_id")
+
+    @data_chunk_transfer_id.setter
+    def data_chunk_transfer_id(self, value):
+        """data_chunk_transfer_id setter
+
+        Data Chunk Transfer ID.
+
+        value: int
+        """
+        self._set_property("data_chunk_transfer_id", value)
+
+    @property
+    def buffer_offset(self):
+        # type: () -> int
+        """buffer_offset getter
+
+        Buffer offset where the chunk starts.
+
+        Returns: int
+        """
+        return self._get_property("buffer_offset")
+
+    @buffer_offset.setter
+    def buffer_offset(self, value):
+        """buffer_offset setter
+
+        Buffer offset where the chunk starts.
+
+        value: int
+        """
+        self._set_property("buffer_offset", value)
+
+    @property
+    def chunk_count(self):
+        # type: () -> int
+        """chunk_count getter
+
+        Number of chunks being transmitted.
+
+        Returns: int
+        """
+        return self._get_property("chunk_count")
+
+    @chunk_count.setter
+    def chunk_count(self, value):
+        """chunk_count setter
+
+        Number of chunks being transmitted.
+
+        value: int
+        """
+        self._set_property("chunk_count", value)
+
+    @property
+    def channel_id(self):
+        # type: () -> int
+        """channel_id getter
+
+        Communication channel ID.
+
+        Returns: int
+        """
+        return self._get_property("channel_id")
+
+    @channel_id.setter
+    def channel_id(self, value):
+        """channel_id setter
+
+        Communication channel ID.
+
+        value: int
+        """
+        self._set_property("channel_id", value)
+
+    @property
+    def emulated_tx_component(self):
+        # type: () -> str
+        """emulated_tx_component getter
+
+        Emulated infra component source of the chunk transfer.
+
+        Returns: str
+        """
+        return self._get_property("emulated_tx_component")
+
+    @emulated_tx_component.setter
+    def emulated_tx_component(self, value):
+        """emulated_tx_component setter
+
+        Emulated infra component source of the chunk transfer.
+
+        value: str
+        """
+        self._set_property("emulated_tx_component", value)
+
+    @property
+    def transmit_type(self):
+        # type: () -> str
+        """transmit_type getter
+
+        Whether via NPU interconnect or NIC network interconnects.
+
+        Returns: str
+        """
+        return self._get_property("transmit_type")
+
+    @transmit_type.setter
+    def transmit_type(self, value):
+        """transmit_type setter
+
+        Whether via NPU interconnect or NIC network interconnects.
+
+        value: str
+        """
+        self._set_property("transmit_type", value)
+
+    @property
+    def chunk_size_bytes(self):
+        # type: () -> int
+        """chunk_size_bytes getter
+
+        Chunk size in Bytes.
+
+        Returns: int
+        """
+        return self._get_property("chunk_size_bytes")
+
+    @chunk_size_bytes.setter
+    def chunk_size_bytes(self, value):
+        """chunk_size_bytes setter
+
+        Chunk size in Bytes.
+
+        value: int
+        """
+        self._set_property("chunk_size_bytes", value)
+
+    @property
+    def payload_bytes(self):
+        # type: () -> int
+        """payload_bytes getter
+
+        Payload bytes.
+
+        Returns: int
+        """
+        return self._get_property("payload_bytes")
+
+    @payload_bytes.setter
+    def payload_bytes(self, value):
+        """payload_bytes setter
+
+        Payload bytes.
+
+        value: int
+        """
+        self._set_property("payload_bytes", value)
+
+    @property
+    def start_ms(self):
+        # type: () -> float
+        """start_ms getter
+
+        Start time of the chunk transfer expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("start_ms")
+
+    @start_ms.setter
+    def start_ms(self, value):
+        """start_ms setter
+
+        Start time of the chunk transfer expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("start_ms", value)
+
+    @property
+    def end_ms(self):
+        # type: () -> float
+        """end_ms getter
+
+        End time of the chunk transfer expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("end_ms")
+
+    @end_ms.setter
+    def end_ms(self, value):
+        """end_ms setter
+
+        End time of the chunk transfer expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("end_ms", value)
+
+    @property
+    def completion_time_ms(self):
+        # type: () -> float
+        """completion_time_ms getter
+
+        Completion time of the chunk transfer expressed in ms.
+
+        Returns: float
+        """
+        return self._get_property("completion_time_ms")
+
+    @completion_time_ms.setter
+    def completion_time_ms(self, value):
+        """completion_time_ms setter
+
+        Completion time of the chunk transfer expressed in ms.
+
+        value: float
+        """
+        self._set_property("completion_time_ms", value)
+
+
+class CollectiveCommunicationsSingleCollectiveDataChunkMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(
+            CollectiveCommunicationsSingleCollectiveDataChunkMetricIter, self
+        ).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsSingleCollectiveDataChunkMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveDataChunkMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveDataChunkMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveDataChunkMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(
+            item, CollectiveCommunicationsSingleCollectiveDataChunkMetric
+        ):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsSingleCollectiveDataChunkMetric"
+            )
+
+    def metric(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        source_rank=None,
+        destination_rank=None,
+        data_chunk_transfer_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        channel_id=None,
+        emulated_tx_component=None,
+        transmit_type=None,
+        chunk_size_bytes=None,
+        payload_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+    ):
+        # type: (int,str,int,int,int,int,int,int,int,str,str,int,int,float,float,float) -> CollectiveCommunicationsSingleCollectiveDataChunkMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsSingleCollectiveDataChunkMetric class
+
+        One row of data-chunk-transfer metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveDataChunkMetricIter
+        """
+        item = CollectiveCommunicationsSingleCollectiveDataChunkMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            iteration=iteration,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            data_chunk_transfer_id=data_chunk_transfer_id,
+            buffer_offset=buffer_offset,
+            chunk_count=chunk_count,
+            channel_id=channel_id,
+            emulated_tx_component=emulated_tx_component,
+            transmit_type=transmit_type,
+            chunk_size_bytes=chunk_size_bytes,
+            payload_bytes=payload_bytes,
+            start_ms=start_ms,
+            end_ms=end_ms,
+            completion_time_ms=completion_time_ms,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        source_rank=None,
+        destination_rank=None,
+        data_chunk_transfer_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        channel_id=None,
+        emulated_tx_component=None,
+        transmit_type=None,
+        chunk_size_bytes=None,
+        payload_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+    ):
+        # type: (int,str,int,int,int,int,int,int,int,str,str,int,int,float,float,float) -> CollectiveCommunicationsSingleCollectiveDataChunkMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsSingleCollectiveDataChunkMetric class
+
+        One row of data-chunk-transfer metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveDataChunkMetric
+        """
+        item = CollectiveCommunicationsSingleCollectiveDataChunkMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            iteration=iteration,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            data_chunk_transfer_id=data_chunk_transfer_id,
+            buffer_offset=buffer_offset,
+            chunk_count=chunk_count,
+            channel_id=channel_id,
+            emulated_tx_component=emulated_tx_component,
+            transmit_type=transmit_type,
+            chunk_size_bytes=chunk_size_bytes,
+            payload_bytes=payload_bytes,
+            start_ms=start_ms,
+            end_ms=end_ms,
+            completion_time_ms=completion_time_ms,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsSingleCollectiveFlowMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "source_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "destination_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "channel_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "emulated_tx_component": {"type": str},
+        "transmit_type": {"type": str},
+        "data_chunk_transfer_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "destination_qp_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "buffer_offset": {
+            "type": int,
+            "format": "uint64",
+        },
+        "chunk_count": {
+            "type": int,
+            "format": "uint32",
+        },
+        "flow_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "start_ms": {"type": float},
+        "end_ms": {"type": float},
+        "completion_time_ms": {"type": float},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        source_rank=None,
+        destination_rank=None,
+        channel_id=None,
+        emulated_tx_component=None,
+        transmit_type=None,
+        data_chunk_transfer_id=None,
+        destination_qp_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        flow_size_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+    ):
+        super(CollectiveCommunicationsSingleCollectiveFlowMetric, self).__init__()
+        self._parent = parent
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("iteration", iteration)
+        self._set_property("source_rank", source_rank)
+        self._set_property("destination_rank", destination_rank)
+        self._set_property("channel_id", channel_id)
+        self._set_property("emulated_tx_component", emulated_tx_component)
+        self._set_property("transmit_type", transmit_type)
+        self._set_property("data_chunk_transfer_id", data_chunk_transfer_id)
+        self._set_property("destination_qp_id", destination_qp_id)
+        self._set_property("buffer_offset", buffer_offset)
+        self._set_property("chunk_count", chunk_count)
+        self._set_property("flow_size_bytes", flow_size_bytes)
+        self._set_property("start_ms", start_ms)
+        self._set_property("end_ms", end_ms)
+        self._set_property("completion_time_ms", completion_time_ms)
+
+    def set(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        source_rank=None,
+        destination_rank=None,
+        channel_id=None,
+        emulated_tx_component=None,
+        transmit_type=None,
+        data_chunk_transfer_id=None,
+        destination_qp_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        flow_size_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        Collective operation name.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        Collective operation name.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def iteration(self):
+        # type: () -> int
+        """iteration getter
+
+        Iteration number.
+
+        Returns: int
+        """
+        return self._get_property("iteration")
+
+    @iteration.setter
+    def iteration(self, value):
+        """iteration setter
+
+        Iteration number.
+
+        value: int
+        """
+        self._set_property("iteration", value)
+
+    @property
+    def source_rank(self):
+        # type: () -> int
+        """source_rank getter
+
+        Source rank of the flow.
+
+        Returns: int
+        """
+        return self._get_property("source_rank")
+
+    @source_rank.setter
+    def source_rank(self, value):
+        """source_rank setter
+
+        Source rank of the flow.
+
+        value: int
+        """
+        self._set_property("source_rank", value)
+
+    @property
+    def destination_rank(self):
+        # type: () -> int
+        """destination_rank getter
+
+        Destination rank of the flow.
+
+        Returns: int
+        """
+        return self._get_property("destination_rank")
+
+    @destination_rank.setter
+    def destination_rank(self, value):
+        """destination_rank setter
+
+        Destination rank of the flow.
+
+        value: int
+        """
+        self._set_property("destination_rank", value)
+
+    @property
+    def channel_id(self):
+        # type: () -> int
+        """channel_id getter
+
+        Communication channel ID.
+
+        Returns: int
+        """
+        return self._get_property("channel_id")
+
+    @channel_id.setter
+    def channel_id(self, value):
+        """channel_id setter
+
+        Communication channel ID.
+
+        value: int
+        """
+        self._set_property("channel_id", value)
+
+    @property
+    def emulated_tx_component(self):
+        # type: () -> str
+        """emulated_tx_component getter
+
+        Emulated infra component source of the flow transfer.
+
+        Returns: str
+        """
+        return self._get_property("emulated_tx_component")
+
+    @emulated_tx_component.setter
+    def emulated_tx_component(self, value):
+        """emulated_tx_component setter
+
+        Emulated infra component source of the flow transfer.
+
+        value: str
+        """
+        self._set_property("emulated_tx_component", value)
+
+    @property
+    def transmit_type(self):
+        # type: () -> str
+        """transmit_type getter
+
+        Whether via NPU interconnect or NIC network interconnects.
+
+        Returns: str
+        """
+        return self._get_property("transmit_type")
+
+    @transmit_type.setter
+    def transmit_type(self, value):
+        """transmit_type setter
+
+        Whether via NPU interconnect or NIC network interconnects.
+
+        value: str
+        """
+        self._set_property("transmit_type", value)
+
+    @property
+    def data_chunk_transfer_id(self):
+        # type: () -> int
+        """data_chunk_transfer_id getter
+
+        Data Chunk Transfer ID.
+
+        Returns: int
+        """
+        return self._get_property("data_chunk_transfer_id")
+
+    @data_chunk_transfer_id.setter
+    def data_chunk_transfer_id(self, value):
+        """data_chunk_transfer_id setter
+
+        Data Chunk Transfer ID.
+
+        value: int
+        """
+        self._set_property("data_chunk_transfer_id", value)
+
+    @property
+    def destination_qp_id(self):
+        # type: () -> int
+        """destination_qp_id getter
+
+        Destination Queue pair ID.
+
+        Returns: int
+        """
+        return self._get_property("destination_qp_id")
+
+    @destination_qp_id.setter
+    def destination_qp_id(self, value):
+        """destination_qp_id setter
+
+        Destination Queue pair ID.
+
+        value: int
+        """
+        self._set_property("destination_qp_id", value)
+
+    @property
+    def buffer_offset(self):
+        # type: () -> int
+        """buffer_offset getter
+
+        Buffer offset where the chunk starts.
+
+        Returns: int
+        """
+        return self._get_property("buffer_offset")
+
+    @buffer_offset.setter
+    def buffer_offset(self, value):
+        """buffer_offset setter
+
+        Buffer offset where the chunk starts.
+
+        value: int
+        """
+        self._set_property("buffer_offset", value)
+
+    @property
+    def chunk_count(self):
+        # type: () -> int
+        """chunk_count getter
+
+        Number of chunks being transmitted.
+
+        Returns: int
+        """
+        return self._get_property("chunk_count")
+
+    @chunk_count.setter
+    def chunk_count(self, value):
+        """chunk_count setter
+
+        Number of chunks being transmitted.
+
+        value: int
+        """
+        self._set_property("chunk_count", value)
+
+    @property
+    def flow_size_bytes(self):
+        # type: () -> int
+        """flow_size_bytes getter
+
+        Flow size in Bytes.
+
+        Returns: int
+        """
+        return self._get_property("flow_size_bytes")
+
+    @flow_size_bytes.setter
+    def flow_size_bytes(self, value):
+        """flow_size_bytes setter
+
+        Flow size in Bytes.
+
+        value: int
+        """
+        self._set_property("flow_size_bytes", value)
+
+    @property
+    def start_ms(self):
+        # type: () -> float
+        """start_ms getter
+
+        Start time of the flow expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("start_ms")
+
+    @start_ms.setter
+    def start_ms(self, value):
+        """start_ms setter
+
+        Start time of the flow expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("start_ms", value)
+
+    @property
+    def end_ms(self):
+        # type: () -> float
+        """end_ms getter
+
+        End time of the flow expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("end_ms")
+
+    @end_ms.setter
+    def end_ms(self, value):
+        """end_ms setter
+
+        End time of the flow expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("end_ms", value)
+
+    @property
+    def completion_time_ms(self):
+        # type: () -> float
+        """completion_time_ms getter
+
+        Completion time of the flow expressed in ms.
+
+        Returns: float
+        """
+        return self._get_property("completion_time_ms")
+
+    @completion_time_ms.setter
+    def completion_time_ms(self, value):
+        """completion_time_ms setter
+
+        Completion time of the flow expressed in ms.
+
+        value: float
+        """
+        self._set_property("completion_time_ms", value)
+
+
+class CollectiveCommunicationsSingleCollectiveFlowMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsSingleCollectiveFlowMetricIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsSingleCollectiveFlowMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveFlowMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveFlowMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveFlowMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsSingleCollectiveFlowMetric):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsSingleCollectiveFlowMetric"
+            )
+
+    def metric(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        source_rank=None,
+        destination_rank=None,
+        channel_id=None,
+        emulated_tx_component=None,
+        transmit_type=None,
+        data_chunk_transfer_id=None,
+        destination_qp_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        flow_size_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+    ):
+        # type: (int,str,int,int,int,int,str,str,int,int,int,int,int,float,float,float) -> CollectiveCommunicationsSingleCollectiveFlowMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsSingleCollectiveFlowMetric class
+
+        One row of flow metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveFlowMetricIter
+        """
+        item = CollectiveCommunicationsSingleCollectiveFlowMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            iteration=iteration,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            channel_id=channel_id,
+            emulated_tx_component=emulated_tx_component,
+            transmit_type=transmit_type,
+            data_chunk_transfer_id=data_chunk_transfer_id,
+            destination_qp_id=destination_qp_id,
+            buffer_offset=buffer_offset,
+            chunk_count=chunk_count,
+            flow_size_bytes=flow_size_bytes,
+            start_ms=start_ms,
+            end_ms=end_ms,
+            completion_time_ms=completion_time_ms,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        source_rank=None,
+        destination_rank=None,
+        channel_id=None,
+        emulated_tx_component=None,
+        transmit_type=None,
+        data_chunk_transfer_id=None,
+        destination_qp_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        flow_size_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+    ):
+        # type: (int,str,int,int,int,int,str,str,int,int,int,int,int,float,float,float) -> CollectiveCommunicationsSingleCollectiveFlowMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsSingleCollectiveFlowMetric class
+
+        One row of flow metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveFlowMetric
+        """
+        item = CollectiveCommunicationsSingleCollectiveFlowMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            iteration=iteration,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            channel_id=channel_id,
+            emulated_tx_component=emulated_tx_component,
+            transmit_type=transmit_type,
+            data_chunk_transfer_id=data_chunk_transfer_id,
+            destination_qp_id=destination_qp_id,
+            buffer_offset=buffer_offset,
+            chunk_count=chunk_count,
+            flow_size_bytes=flow_size_bytes,
+            start_ms=start_ms,
+            end_ms=end_ms,
+            completion_time_ms=completion_time_ms,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsSingleCollectiveQpMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "source_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "destination_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "source_qp_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "destination_qp_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "messages_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "messages_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "messages_failed": {
+            "type": int,
+            "format": "uint64",
+        },
+        "bytes_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "bytes_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_delta": {
+            "type": int,
+            "format": "int32",
+        },
+        "frames_seq_error": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_retx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ack_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ack_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "nack_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "nack_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "nack_rnr_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "reordered_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "duplicate_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ecn_ce_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "cnp_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "cnp_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "min_latency_ns": {
+            "type": int,
+            "format": "uint64",
+        },
+        "max_latency_ns": {
+            "type": int,
+            "format": "uint64",
+        },
+        "avg_latency_ns": {
+            "type": int,
+            "format": "uint64",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        data_size_bytes=None,
+        collective=None,
+        source_rank=None,
+        destination_rank=None,
+        source_qp_id=None,
+        destination_qp_id=None,
+        messages_sent=None,
+        messages_received=None,
+        messages_failed=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        frames_tx=None,
+        frames_rx=None,
+        frames_delta=None,
+        frames_seq_error=None,
+        frames_retx=None,
+        ack_tx=None,
+        ack_rx=None,
+        nack_tx=None,
+        nack_rx=None,
+        nack_rnr_rx=None,
+        reordered_rx=None,
+        duplicate_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        min_latency_ns=None,
+        max_latency_ns=None,
+        avg_latency_ns=None,
+    ):
+        super(CollectiveCommunicationsSingleCollectiveQpMetric, self).__init__()
+        self._parent = parent
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("source_rank", source_rank)
+        self._set_property("destination_rank", destination_rank)
+        self._set_property("source_qp_id", source_qp_id)
+        self._set_property("destination_qp_id", destination_qp_id)
+        self._set_property("messages_sent", messages_sent)
+        self._set_property("messages_received", messages_received)
+        self._set_property("messages_failed", messages_failed)
+        self._set_property("bytes_tx", bytes_tx)
+        self._set_property("bytes_rx", bytes_rx)
+        self._set_property("frames_tx", frames_tx)
+        self._set_property("frames_rx", frames_rx)
+        self._set_property("frames_delta", frames_delta)
+        self._set_property("frames_seq_error", frames_seq_error)
+        self._set_property("frames_retx", frames_retx)
+        self._set_property("ack_tx", ack_tx)
+        self._set_property("ack_rx", ack_rx)
+        self._set_property("nack_tx", nack_tx)
+        self._set_property("nack_rx", nack_rx)
+        self._set_property("nack_rnr_rx", nack_rnr_rx)
+        self._set_property("reordered_rx", reordered_rx)
+        self._set_property("duplicate_rx", duplicate_rx)
+        self._set_property("ecn_ce_rx", ecn_ce_rx)
+        self._set_property("cnp_tx", cnp_tx)
+        self._set_property("cnp_rx", cnp_rx)
+        self._set_property("min_latency_ns", min_latency_ns)
+        self._set_property("max_latency_ns", max_latency_ns)
+        self._set_property("avg_latency_ns", avg_latency_ns)
+
+    def set(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        source_rank=None,
+        destination_rank=None,
+        source_qp_id=None,
+        destination_qp_id=None,
+        messages_sent=None,
+        messages_received=None,
+        messages_failed=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        frames_tx=None,
+        frames_rx=None,
+        frames_delta=None,
+        frames_seq_error=None,
+        frames_retx=None,
+        ack_tx=None,
+        ack_rx=None,
+        nack_tx=None,
+        nack_rx=None,
+        nack_rnr_rx=None,
+        reordered_rx=None,
+        duplicate_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        min_latency_ns=None,
+        max_latency_ns=None,
+        avg_latency_ns=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        Collective operation name.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        Collective operation name.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def source_rank(self):
+        # type: () -> int
+        """source_rank getter
+
+        Source rank.
+
+        Returns: int
+        """
+        return self._get_property("source_rank")
+
+    @source_rank.setter
+    def source_rank(self, value):
+        """source_rank setter
+
+        Source rank.
+
+        value: int
+        """
+        self._set_property("source_rank", value)
+
+    @property
+    def destination_rank(self):
+        # type: () -> int
+        """destination_rank getter
+
+        Destination rank.
+
+        Returns: int
+        """
+        return self._get_property("destination_rank")
+
+    @destination_rank.setter
+    def destination_rank(self, value):
+        """destination_rank setter
+
+        Destination rank.
+
+        value: int
+        """
+        self._set_property("destination_rank", value)
+
+    @property
+    def source_qp_id(self):
+        # type: () -> int
+        """source_qp_id getter
+
+        Source QP ID.
+
+        Returns: int
+        """
+        return self._get_property("source_qp_id")
+
+    @source_qp_id.setter
+    def source_qp_id(self, value):
+        """source_qp_id setter
+
+        Source QP ID.
+
+        value: int
+        """
+        self._set_property("source_qp_id", value)
+
+    @property
+    def destination_qp_id(self):
+        # type: () -> int
+        """destination_qp_id getter
+
+        Destination QP ID.
+
+        Returns: int
+        """
+        return self._get_property("destination_qp_id")
+
+    @destination_qp_id.setter
+    def destination_qp_id(self, value):
+        """destination_qp_id setter
+
+        Destination QP ID.
+
+        value: int
+        """
+        self._set_property("destination_qp_id", value)
+
+    @property
+    def messages_sent(self):
+        # type: () -> int
+        """messages_sent getter
+
+        Messages sent.
+
+        Returns: int
+        """
+        return self._get_property("messages_sent")
+
+    @messages_sent.setter
+    def messages_sent(self, value):
+        """messages_sent setter
+
+        Messages sent.
+
+        value: int
+        """
+        self._set_property("messages_sent", value)
+
+    @property
+    def messages_received(self):
+        # type: () -> int
+        """messages_received getter
+
+        Messages received.
+
+        Returns: int
+        """
+        return self._get_property("messages_received")
+
+    @messages_received.setter
+    def messages_received(self, value):
+        """messages_received setter
+
+        Messages received.
+
+        value: int
+        """
+        self._set_property("messages_received", value)
+
+    @property
+    def messages_failed(self):
+        # type: () -> int
+        """messages_failed getter
+
+        Messages failed.
+
+        Returns: int
+        """
+        return self._get_property("messages_failed")
+
+    @messages_failed.setter
+    def messages_failed(self, value):
+        """messages_failed setter
+
+        Messages failed.
+
+        value: int
+        """
+        self._set_property("messages_failed", value)
+
+    @property
+    def bytes_tx(self):
+        # type: () -> int
+        """bytes_tx getter
+
+        Total bytes transmitted (this includes retransmitted bytes as well).
+
+        Returns: int
+        """
+        return self._get_property("bytes_tx")
+
+    @bytes_tx.setter
+    def bytes_tx(self, value):
+        """bytes_tx setter
+
+        Total bytes transmitted (this includes retransmitted bytes as well).
+
+        value: int
+        """
+        self._set_property("bytes_tx", value)
+
+    @property
+    def bytes_rx(self):
+        # type: () -> int
+        """bytes_rx getter
+
+        Total bytes received (this includes retransmitted bytes as well).
+
+        Returns: int
+        """
+        return self._get_property("bytes_rx")
+
+    @bytes_rx.setter
+    def bytes_rx(self, value):
+        """bytes_rx setter
+
+        Total bytes received (this includes retransmitted bytes as well).
+
+        value: int
+        """
+        self._set_property("bytes_rx", value)
+
+    @property
+    def frames_tx(self):
+        # type: () -> int
+        """frames_tx getter
+
+        Frames transmitted.
+
+        Returns: int
+        """
+        return self._get_property("frames_tx")
+
+    @frames_tx.setter
+    def frames_tx(self, value):
+        """frames_tx setter
+
+        Frames transmitted.
+
+        value: int
+        """
+        self._set_property("frames_tx", value)
+
+    @property
+    def frames_rx(self):
+        # type: () -> int
+        """frames_rx getter
+
+        Frames received.
+
+        Returns: int
+        """
+        return self._get_property("frames_rx")
+
+    @frames_rx.setter
+    def frames_rx(self, value):
+        """frames_rx setter
+
+        Frames received.
+
+        value: int
+        """
+        self._set_property("frames_rx", value)
+
+    @property
+    def frames_delta(self):
+        # type: () -> int
+        """frames_delta getter
+
+        Frames delta.
+
+        Returns: int
+        """
+        return self._get_property("frames_delta")
+
+    @frames_delta.setter
+    def frames_delta(self, value):
+        """frames_delta setter
+
+        Frames delta.
+
+        value: int
+        """
+        self._set_property("frames_delta", value)
+
+    @property
+    def frames_seq_error(self):
+        # type: () -> int
+        """frames_seq_error getter
+
+        Frames sequence error.
+
+        Returns: int
+        """
+        return self._get_property("frames_seq_error")
+
+    @frames_seq_error.setter
+    def frames_seq_error(self, value):
+        """frames_seq_error setter
+
+        Frames sequence error.
+
+        value: int
+        """
+        self._set_property("frames_seq_error", value)
+
+    @property
+    def frames_retx(self):
+        # type: () -> int
+        """frames_retx getter
+
+        Frames retransmitted.
+
+        Returns: int
+        """
+        return self._get_property("frames_retx")
+
+    @frames_retx.setter
+    def frames_retx(self, value):
+        """frames_retx setter
+
+        Frames retransmitted.
+
+        value: int
+        """
+        self._set_property("frames_retx", value)
+
+    @property
+    def ack_tx(self):
+        # type: () -> int
+        """ack_tx getter
+
+        ACK transmitted.
+
+        Returns: int
+        """
+        return self._get_property("ack_tx")
+
+    @ack_tx.setter
+    def ack_tx(self, value):
+        """ack_tx setter
+
+        ACK transmitted.
+
+        value: int
+        """
+        self._set_property("ack_tx", value)
+
+    @property
+    def ack_rx(self):
+        # type: () -> int
+        """ack_rx getter
+
+        ACK received.
+
+        Returns: int
+        """
+        return self._get_property("ack_rx")
+
+    @ack_rx.setter
+    def ack_rx(self, value):
+        """ack_rx setter
+
+        ACK received.
+
+        value: int
+        """
+        self._set_property("ack_rx", value)
+
+    @property
+    def nack_tx(self):
+        # type: () -> int
+        """nack_tx getter
+
+        NACK transmitted.
+
+        Returns: int
+        """
+        return self._get_property("nack_tx")
+
+    @nack_tx.setter
+    def nack_tx(self, value):
+        """nack_tx setter
+
+        NACK transmitted.
+
+        value: int
+        """
+        self._set_property("nack_tx", value)
+
+    @property
+    def nack_rx(self):
+        # type: () -> int
+        """nack_rx getter
+
+        NACK received.
+
+        Returns: int
+        """
+        return self._get_property("nack_rx")
+
+    @nack_rx.setter
+    def nack_rx(self, value):
+        """nack_rx setter
+
+        NACK received.
+
+        value: int
+        """
+        self._set_property("nack_rx", value)
+
+    @property
+    def nack_rnr_rx(self):
+        # type: () -> int
+        """nack_rnr_rx getter
+
+        NACK RNR received.
+
+        Returns: int
+        """
+        return self._get_property("nack_rnr_rx")
+
+    @nack_rnr_rx.setter
+    def nack_rnr_rx(self, value):
+        """nack_rnr_rx setter
+
+        NACK RNR received.
+
+        value: int
+        """
+        self._set_property("nack_rnr_rx", value)
+
+    @property
+    def reordered_rx(self):
+        # type: () -> int
+        """reordered_rx getter
+
+        Reordered frames received.
+
+        Returns: int
+        """
+        return self._get_property("reordered_rx")
+
+    @reordered_rx.setter
+    def reordered_rx(self, value):
+        """reordered_rx setter
+
+        Reordered frames received.
+
+        value: int
+        """
+        self._set_property("reordered_rx", value)
+
+    @property
+    def duplicate_rx(self):
+        # type: () -> int
+        """duplicate_rx getter
+
+        Duplicate frames received.
+
+        Returns: int
+        """
+        return self._get_property("duplicate_rx")
+
+    @duplicate_rx.setter
+    def duplicate_rx(self, value):
+        """duplicate_rx setter
+
+        Duplicate frames received.
+
+        value: int
+        """
+        self._set_property("duplicate_rx", value)
+
+    @property
+    def ecn_ce_rx(self):
+        # type: () -> int
+        """ecn_ce_rx getter
+
+        ECN-CE received.
+
+        Returns: int
+        """
+        return self._get_property("ecn_ce_rx")
+
+    @ecn_ce_rx.setter
+    def ecn_ce_rx(self, value):
+        """ecn_ce_rx setter
+
+        ECN-CE received.
+
+        value: int
+        """
+        self._set_property("ecn_ce_rx", value)
+
+    @property
+    def cnp_tx(self):
+        # type: () -> int
+        """cnp_tx getter
+
+        CNP transmitted.
+
+        Returns: int
+        """
+        return self._get_property("cnp_tx")
+
+    @cnp_tx.setter
+    def cnp_tx(self, value):
+        """cnp_tx setter
+
+        CNP transmitted.
+
+        value: int
+        """
+        self._set_property("cnp_tx", value)
+
+    @property
+    def cnp_rx(self):
+        # type: () -> int
+        """cnp_rx getter
+
+        CNP received.
+
+        Returns: int
+        """
+        return self._get_property("cnp_rx")
+
+    @cnp_rx.setter
+    def cnp_rx(self, value):
+        """cnp_rx setter
+
+        CNP received.
+
+        value: int
+        """
+        self._set_property("cnp_rx", value)
+
+    @property
+    def min_latency_ns(self):
+        # type: () -> int
+        """min_latency_ns getter
+
+        Minimum latency in nanoseconds.
+
+        Returns: int
+        """
+        return self._get_property("min_latency_ns")
+
+    @min_latency_ns.setter
+    def min_latency_ns(self, value):
+        """min_latency_ns setter
+
+        Minimum latency in nanoseconds.
+
+        value: int
+        """
+        self._set_property("min_latency_ns", value)
+
+    @property
+    def max_latency_ns(self):
+        # type: () -> int
+        """max_latency_ns getter
+
+        Maximum latency in nanoseconds.
+
+        Returns: int
+        """
+        return self._get_property("max_latency_ns")
+
+    @max_latency_ns.setter
+    def max_latency_ns(self, value):
+        """max_latency_ns setter
+
+        Maximum latency in nanoseconds.
+
+        value: int
+        """
+        self._set_property("max_latency_ns", value)
+
+    @property
+    def avg_latency_ns(self):
+        # type: () -> int
+        """avg_latency_ns getter
+
+        Average latency in nanoseconds.
+
+        Returns: int
+        """
+        return self._get_property("avg_latency_ns")
+
+    @avg_latency_ns.setter
+    def avg_latency_ns(self, value):
+        """avg_latency_ns setter
+
+        Average latency in nanoseconds.
+
+        value: int
+        """
+        self._set_property("avg_latency_ns", value)
+
+
+class CollectiveCommunicationsSingleCollectiveQpMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsSingleCollectiveQpMetricIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsSingleCollectiveQpMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveQpMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveQpMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveQpMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsSingleCollectiveQpMetric):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsSingleCollectiveQpMetric"
+            )
+
+    def metric(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        source_rank=None,
+        destination_rank=None,
+        source_qp_id=None,
+        destination_qp_id=None,
+        messages_sent=None,
+        messages_received=None,
+        messages_failed=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        frames_tx=None,
+        frames_rx=None,
+        frames_delta=None,
+        frames_seq_error=None,
+        frames_retx=None,
+        ack_tx=None,
+        ack_rx=None,
+        nack_tx=None,
+        nack_rx=None,
+        nack_rnr_rx=None,
+        reordered_rx=None,
+        duplicate_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        min_latency_ns=None,
+        max_latency_ns=None,
+        avg_latency_ns=None,
+    ):
+        # type: (int,str,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> CollectiveCommunicationsSingleCollectiveQpMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsSingleCollectiveQpMetric class
+
+        One row of queue-pair (QP) metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveQpMetricIter
+        """
+        item = CollectiveCommunicationsSingleCollectiveQpMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            source_qp_id=source_qp_id,
+            destination_qp_id=destination_qp_id,
+            messages_sent=messages_sent,
+            messages_received=messages_received,
+            messages_failed=messages_failed,
+            bytes_tx=bytes_tx,
+            bytes_rx=bytes_rx,
+            frames_tx=frames_tx,
+            frames_rx=frames_rx,
+            frames_delta=frames_delta,
+            frames_seq_error=frames_seq_error,
+            frames_retx=frames_retx,
+            ack_tx=ack_tx,
+            ack_rx=ack_rx,
+            nack_tx=nack_tx,
+            nack_rx=nack_rx,
+            nack_rnr_rx=nack_rnr_rx,
+            reordered_rx=reordered_rx,
+            duplicate_rx=duplicate_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            cnp_tx=cnp_tx,
+            cnp_rx=cnp_rx,
+            min_latency_ns=min_latency_ns,
+            max_latency_ns=max_latency_ns,
+            avg_latency_ns=avg_latency_ns,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        source_rank=None,
+        destination_rank=None,
+        source_qp_id=None,
+        destination_qp_id=None,
+        messages_sent=None,
+        messages_received=None,
+        messages_failed=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        frames_tx=None,
+        frames_rx=None,
+        frames_delta=None,
+        frames_seq_error=None,
+        frames_retx=None,
+        ack_tx=None,
+        ack_rx=None,
+        nack_tx=None,
+        nack_rx=None,
+        nack_rnr_rx=None,
+        reordered_rx=None,
+        duplicate_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        min_latency_ns=None,
+        max_latency_ns=None,
+        avg_latency_ns=None,
+    ):
+        # type: (int,str,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> CollectiveCommunicationsSingleCollectiveQpMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsSingleCollectiveQpMetric class
+
+        One row of queue-pair (QP) metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveQpMetric
+        """
+        item = CollectiveCommunicationsSingleCollectiveQpMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            source_qp_id=source_qp_id,
+            destination_qp_id=destination_qp_id,
+            messages_sent=messages_sent,
+            messages_received=messages_received,
+            messages_failed=messages_failed,
+            bytes_tx=bytes_tx,
+            bytes_rx=bytes_rx,
+            frames_tx=frames_tx,
+            frames_rx=frames_rx,
+            frames_delta=frames_delta,
+            frames_seq_error=frames_seq_error,
+            frames_retx=frames_retx,
+            ack_tx=ack_tx,
+            ack_rx=ack_rx,
+            nack_tx=nack_tx,
+            nack_rx=nack_rx,
+            nack_rnr_rx=nack_rnr_rx,
+            reordered_rx=reordered_rx,
+            duplicate_rx=duplicate_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            cnp_tx=cnp_tx,
+            cnp_rx=cnp_rx,
+            min_latency_ns=min_latency_ns,
+            max_latency_ns=max_latency_ns,
+            avg_latency_ns=avg_latency_ns,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsSingleCollectivePortsMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "location": {"type": str},
+        "ranks": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+        },
+        "speed": {
+            "type": float,
+            "format": "float",
+            "minimum": 0,
+        },
+        "frames_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "bytes_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "bytes_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "pause_frames_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ecn_ce_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "cnp_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "cnp_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "crc_errors": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_qps_configured": {
+            "type": int,
+            "format": "uint32",
+        },
+        "roce_v2_qps_ready": {
+            "type": int,
+            "format": "uint32",
+        },
+        "roce_v2_data_frames_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_data_frames_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_ack_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_ack_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_nack_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_nack_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_frame_sequence_errors": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_retx": {
+            "type": int,
+            "format": "uint64",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        location=None,
+        ranks=None,
+        speed=None,
+        frames_tx=None,
+        frames_rx=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        pause_frames_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        crc_errors=None,
+        roce_v2_qps_configured=None,
+        roce_v2_qps_ready=None,
+        roce_v2_data_frames_tx=None,
+        roce_v2_data_frames_rx=None,
+        roce_v2_ack_tx=None,
+        roce_v2_ack_rx=None,
+        roce_v2_nack_tx=None,
+        roce_v2_nack_rx=None,
+        roce_v2_frame_sequence_errors=None,
+        frames_retx=None,
+    ):
+        super(CollectiveCommunicationsSingleCollectivePortsMetric, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("location", location)
+        self._set_property("ranks", ranks)
+        self._set_property("speed", speed)
+        self._set_property("frames_tx", frames_tx)
+        self._set_property("frames_rx", frames_rx)
+        self._set_property("bytes_tx", bytes_tx)
+        self._set_property("bytes_rx", bytes_rx)
+        self._set_property("pause_frames_rx", pause_frames_rx)
+        self._set_property("ecn_ce_rx", ecn_ce_rx)
+        self._set_property("cnp_tx", cnp_tx)
+        self._set_property("cnp_rx", cnp_rx)
+        self._set_property("crc_errors", crc_errors)
+        self._set_property("roce_v2_qps_configured", roce_v2_qps_configured)
+        self._set_property("roce_v2_qps_ready", roce_v2_qps_ready)
+        self._set_property("roce_v2_data_frames_tx", roce_v2_data_frames_tx)
+        self._set_property("roce_v2_data_frames_rx", roce_v2_data_frames_rx)
+        self._set_property("roce_v2_ack_tx", roce_v2_ack_tx)
+        self._set_property("roce_v2_ack_rx", roce_v2_ack_rx)
+        self._set_property("roce_v2_nack_tx", roce_v2_nack_tx)
+        self._set_property("roce_v2_nack_rx", roce_v2_nack_rx)
+        self._set_property(
+            "roce_v2_frame_sequence_errors", roce_v2_frame_sequence_errors
+        )
+        self._set_property("frames_retx", frames_retx)
+
+    def set(
+        self,
+        name=None,
+        location=None,
+        ranks=None,
+        speed=None,
+        frames_tx=None,
+        frames_rx=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        pause_frames_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        crc_errors=None,
+        roce_v2_qps_configured=None,
+        roce_v2_qps_ready=None,
+        roce_v2_data_frames_tx=None,
+        roce_v2_data_frames_rx=None,
+        roce_v2_ack_tx=None,
+        roce_v2_ack_rx=None,
+        roce_v2_nack_tx=None,
+        roce_v2_nack_rx=None,
+        roce_v2_frame_sequence_errors=None,
+        frames_retx=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        The port name.. x-constraint:. /components/schemas/Port/properties/name.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        The port name.. x-constraint:. /components/schemas/Port/properties/name.
+
+        value: str
+        """
+        self._set_property("name", value)
+
+    @property
+    def location(self):
+        # type: () -> str
+        """location getter
+
+        The port location.
+
+        Returns: str
+        """
+        return self._get_property("location")
+
+    @location.setter
+    def location(self, value):
+        """location setter
+
+        The port location.
+
+        value: str
+        """
+        self._set_property("location", value)
+
+    @property
+    def ranks(self):
+        # type: () -> List[int]
+        """ranks getter
+
+        IDs of the ranks associated with this port. single physical test port can carry several ranks; the list is empty when the port carries none.
+
+        Returns: List[int]
+        """
+        return self._get_property("ranks")
+
+    @ranks.setter
+    def ranks(self, value):
+        """ranks setter
+
+        IDs of the ranks associated with this port. single physical test port can carry several ranks; the list is empty when the port carries none.
+
+        value: List[int]
+        """
+        self._set_property("ranks", value)
+
+    @property
+    def speed(self):
+        # type: () -> float
+        """speed getter
+
+        Physical link speed, in Gigabits/second.
+
+        Returns: float
+        """
+        return self._get_property("speed")
+
+    @speed.setter
+    def speed(self, value):
+        """speed setter
+
+        Physical link speed, in Gigabits/second.
+
+        value: float
+        """
+        self._set_property("speed", value)
+
+    @property
+    def frames_tx(self):
+        # type: () -> int
+        """frames_tx getter
+
+        Total frames transmitted.
+
+        Returns: int
+        """
+        return self._get_property("frames_tx")
+
+    @frames_tx.setter
+    def frames_tx(self, value):
+        """frames_tx setter
+
+        Total frames transmitted.
+
+        value: int
+        """
+        self._set_property("frames_tx", value)
+
+    @property
+    def frames_rx(self):
+        # type: () -> int
+        """frames_rx getter
+
+        Total frames received.
+
+        Returns: int
+        """
+        return self._get_property("frames_rx")
+
+    @frames_rx.setter
+    def frames_rx(self, value):
+        """frames_rx setter
+
+        Total frames received.
+
+        value: int
+        """
+        self._set_property("frames_rx", value)
+
+    @property
+    def bytes_tx(self):
+        # type: () -> int
+        """bytes_tx getter
+
+        Total bytes transmitted.
+
+        Returns: int
+        """
+        return self._get_property("bytes_tx")
+
+    @bytes_tx.setter
+    def bytes_tx(self, value):
+        """bytes_tx setter
+
+        Total bytes transmitted.
+
+        value: int
+        """
+        self._set_property("bytes_tx", value)
+
+    @property
+    def bytes_rx(self):
+        # type: () -> int
+        """bytes_rx getter
+
+        Total bytes received.
+
+        Returns: int
+        """
+        return self._get_property("bytes_rx")
+
+    @bytes_rx.setter
+    def bytes_rx(self, value):
+        """bytes_rx setter
+
+        Total bytes received.
+
+        value: int
+        """
+        self._set_property("bytes_rx", value)
+
+    @property
+    def pause_frames_rx(self):
+        # type: () -> int
+        """pause_frames_rx getter
+
+        Priority Pause Frames received.
+
+        Returns: int
+        """
+        return self._get_property("pause_frames_rx")
+
+    @pause_frames_rx.setter
+    def pause_frames_rx(self, value):
+        """pause_frames_rx setter
+
+        Priority Pause Frames received.
+
+        value: int
+        """
+        self._set_property("pause_frames_rx", value)
+
+    @property
+    def ecn_ce_rx(self):
+        # type: () -> int
+        """ecn_ce_rx getter
+
+        Frames received with ECN congestion encountered (Explicit Congestion Notification Congestion Experienced).
+
+        Returns: int
+        """
+        return self._get_property("ecn_ce_rx")
+
+    @ecn_ce_rx.setter
+    def ecn_ce_rx(self, value):
+        """ecn_ce_rx setter
+
+        Frames received with ECN congestion encountered (Explicit Congestion Notification Congestion Experienced).
+
+        value: int
+        """
+        self._set_property("ecn_ce_rx", value)
+
+    @property
+    def cnp_tx(self):
+        # type: () -> int
+        """cnp_tx getter
+
+        Congestion notification packets transmitted.
+
+        Returns: int
+        """
+        return self._get_property("cnp_tx")
+
+    @cnp_tx.setter
+    def cnp_tx(self, value):
+        """cnp_tx setter
+
+        Congestion notification packets transmitted.
+
+        value: int
+        """
+        self._set_property("cnp_tx", value)
+
+    @property
+    def cnp_rx(self):
+        # type: () -> int
+        """cnp_rx getter
+
+        Congestion notification packets received.
+
+        Returns: int
+        """
+        return self._get_property("cnp_rx")
+
+    @cnp_rx.setter
+    def cnp_rx(self, value):
+        """cnp_rx setter
+
+        Congestion notification packets received.
+
+        value: int
+        """
+        self._set_property("cnp_rx", value)
+
+    @property
+    def crc_errors(self):
+        # type: () -> int
+        """crc_errors getter
+
+        Number of CRC errors detected.
+
+        Returns: int
+        """
+        return self._get_property("crc_errors")
+
+    @crc_errors.setter
+    def crc_errors(self, value):
+        """crc_errors setter
+
+        Number of CRC errors detected.
+
+        value: int
+        """
+        self._set_property("crc_errors", value)
+
+    @property
+    def roce_v2_qps_configured(self):
+        # type: () -> int
+        """roce_v2_qps_configured getter
+
+        RoCEv2 Queue Pairs configured.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_qps_configured")
+
+    @roce_v2_qps_configured.setter
+    def roce_v2_qps_configured(self, value):
+        """roce_v2_qps_configured setter
+
+        RoCEv2 Queue Pairs configured.
+
+        value: int
+        """
+        self._set_property("roce_v2_qps_configured", value)
+
+    @property
+    def roce_v2_qps_ready(self):
+        # type: () -> int
+        """roce_v2_qps_ready getter
+
+        RoCEv2 Queue Pairs ready.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_qps_ready")
+
+    @roce_v2_qps_ready.setter
+    def roce_v2_qps_ready(self, value):
+        """roce_v2_qps_ready setter
+
+        RoCEv2 Queue Pairs ready.
+
+        value: int
+        """
+        self._set_property("roce_v2_qps_ready", value)
+
+    @property
+    def roce_v2_data_frames_tx(self):
+        # type: () -> int
+        """roce_v2_data_frames_tx getter
+
+        RoCEv2 frames transmitted.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_data_frames_tx")
+
+    @roce_v2_data_frames_tx.setter
+    def roce_v2_data_frames_tx(self, value):
+        """roce_v2_data_frames_tx setter
+
+        RoCEv2 frames transmitted.
+
+        value: int
+        """
+        self._set_property("roce_v2_data_frames_tx", value)
+
+    @property
+    def roce_v2_data_frames_rx(self):
+        # type: () -> int
+        """roce_v2_data_frames_rx getter
+
+        RoCEv2 frames received.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_data_frames_rx")
+
+    @roce_v2_data_frames_rx.setter
+    def roce_v2_data_frames_rx(self, value):
+        """roce_v2_data_frames_rx setter
+
+        RoCEv2 frames received.
+
+        value: int
+        """
+        self._set_property("roce_v2_data_frames_rx", value)
+
+    @property
+    def roce_v2_ack_tx(self):
+        # type: () -> int
+        """roce_v2_ack_tx getter
+
+        RoCEv2 Acknowledgement frames transmitted.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_ack_tx")
+
+    @roce_v2_ack_tx.setter
+    def roce_v2_ack_tx(self, value):
+        """roce_v2_ack_tx setter
+
+        RoCEv2 Acknowledgement frames transmitted.
+
+        value: int
+        """
+        self._set_property("roce_v2_ack_tx", value)
+
+    @property
+    def roce_v2_ack_rx(self):
+        # type: () -> int
+        """roce_v2_ack_rx getter
+
+        RoCEv2 Acknowledgement frames received.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_ack_rx")
+
+    @roce_v2_ack_rx.setter
+    def roce_v2_ack_rx(self, value):
+        """roce_v2_ack_rx setter
+
+        RoCEv2 Acknowledgement frames received.
+
+        value: int
+        """
+        self._set_property("roce_v2_ack_rx", value)
+
+    @property
+    def roce_v2_nack_tx(self):
+        # type: () -> int
+        """roce_v2_nack_tx getter
+
+        RoCEv2 Negative Acknowledgement frames transmitted.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_nack_tx")
+
+    @roce_v2_nack_tx.setter
+    def roce_v2_nack_tx(self, value):
+        """roce_v2_nack_tx setter
+
+        RoCEv2 Negative Acknowledgement frames transmitted.
+
+        value: int
+        """
+        self._set_property("roce_v2_nack_tx", value)
+
+    @property
+    def roce_v2_nack_rx(self):
+        # type: () -> int
+        """roce_v2_nack_rx getter
+
+        RoCEv2 Negative Acknowledgement frames received.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_nack_rx")
+
+    @roce_v2_nack_rx.setter
+    def roce_v2_nack_rx(self, value):
+        """roce_v2_nack_rx setter
+
+        RoCEv2 Negative Acknowledgement frames received.
+
+        value: int
+        """
+        self._set_property("roce_v2_nack_rx", value)
+
+    @property
+    def roce_v2_frame_sequence_errors(self):
+        # type: () -> int
+        """roce_v2_frame_sequence_errors getter
+
+        RoCEv2 Sequence Error Frames.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_frame_sequence_errors")
+
+    @roce_v2_frame_sequence_errors.setter
+    def roce_v2_frame_sequence_errors(self, value):
+        """roce_v2_frame_sequence_errors setter
+
+        RoCEv2 Sequence Error Frames.
+
+        value: int
+        """
+        self._set_property("roce_v2_frame_sequence_errors", value)
+
+    @property
+    def frames_retx(self):
+        # type: () -> int
+        """frames_retx getter
+
+        Frames Retransmitted count.
+
+        Returns: int
+        """
+        return self._get_property("frames_retx")
+
+    @frames_retx.setter
+    def frames_retx(self, value):
+        """frames_retx setter
+
+        Frames Retransmitted count.
+
+        value: int
+        """
+        self._set_property("frames_retx", value)
+
+
+class CollectiveCommunicationsSingleCollectivePortsMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsSingleCollectivePortsMetricIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsSingleCollectivePortsMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectivePortsMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectivePortsMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsSingleCollectivePortsMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsSingleCollectivePortsMetric):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsSingleCollectivePortsMetric"
+            )
+
+    def metric(
+        self,
+        name=None,
+        location=None,
+        ranks=None,
+        speed=None,
+        frames_tx=None,
+        frames_rx=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        pause_frames_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        crc_errors=None,
+        roce_v2_qps_configured=None,
+        roce_v2_qps_ready=None,
+        roce_v2_data_frames_tx=None,
+        roce_v2_data_frames_rx=None,
+        roce_v2_ack_tx=None,
+        roce_v2_ack_rx=None,
+        roce_v2_nack_tx=None,
+        roce_v2_nack_rx=None,
+        roce_v2_frame_sequence_errors=None,
+        frames_retx=None,
+    ):
+        # type: (str,str,List[int],float,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> CollectiveCommunicationsSingleCollectivePortsMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsSingleCollectivePortsMetric class
+
+        One row of port metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectivePortsMetricIter
+        """
+        item = CollectiveCommunicationsSingleCollectivePortsMetric(
+            parent=self._parent,
+            name=name,
+            location=location,
+            ranks=ranks,
+            speed=speed,
+            frames_tx=frames_tx,
+            frames_rx=frames_rx,
+            bytes_tx=bytes_tx,
+            bytes_rx=bytes_rx,
+            pause_frames_rx=pause_frames_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            cnp_tx=cnp_tx,
+            cnp_rx=cnp_rx,
+            crc_errors=crc_errors,
+            roce_v2_qps_configured=roce_v2_qps_configured,
+            roce_v2_qps_ready=roce_v2_qps_ready,
+            roce_v2_data_frames_tx=roce_v2_data_frames_tx,
+            roce_v2_data_frames_rx=roce_v2_data_frames_rx,
+            roce_v2_ack_tx=roce_v2_ack_tx,
+            roce_v2_ack_rx=roce_v2_ack_rx,
+            roce_v2_nack_tx=roce_v2_nack_tx,
+            roce_v2_nack_rx=roce_v2_nack_rx,
+            roce_v2_frame_sequence_errors=roce_v2_frame_sequence_errors,
+            frames_retx=frames_retx,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        location=None,
+        ranks=None,
+        speed=None,
+        frames_tx=None,
+        frames_rx=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        pause_frames_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        crc_errors=None,
+        roce_v2_qps_configured=None,
+        roce_v2_qps_ready=None,
+        roce_v2_data_frames_tx=None,
+        roce_v2_data_frames_rx=None,
+        roce_v2_ack_tx=None,
+        roce_v2_ack_rx=None,
+        roce_v2_nack_tx=None,
+        roce_v2_nack_rx=None,
+        roce_v2_frame_sequence_errors=None,
+        frames_retx=None,
+    ):
+        # type: (str,str,List[int],float,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> CollectiveCommunicationsSingleCollectivePortsMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsSingleCollectivePortsMetric class
+
+        One row of port metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectivePortsMetric
+        """
+        item = CollectiveCommunicationsSingleCollectivePortsMetric(
+            parent=self._parent,
+            name=name,
+            location=location,
+            ranks=ranks,
+            speed=speed,
+            frames_tx=frames_tx,
+            frames_rx=frames_rx,
+            bytes_tx=bytes_tx,
+            bytes_rx=bytes_rx,
+            pause_frames_rx=pause_frames_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            cnp_tx=cnp_tx,
+            cnp_rx=cnp_rx,
+            crc_errors=crc_errors,
+            roce_v2_qps_configured=roce_v2_qps_configured,
+            roce_v2_qps_ready=roce_v2_qps_ready,
+            roce_v2_data_frames_tx=roce_v2_data_frames_tx,
+            roce_v2_data_frames_rx=roce_v2_data_frames_rx,
+            roce_v2_ack_tx=roce_v2_ack_tx,
+            roce_v2_ack_rx=roce_v2_ack_rx,
+            roce_v2_nack_tx=roce_v2_nack_tx,
+            roce_v2_nack_rx=roce_v2_nack_rx,
+            roce_v2_frame_sequence_errors=roce_v2_frame_sequence_errors,
+            frames_retx=frames_retx,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric(
+    OpenApiObject
+):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "iterations": {
+            "type": int,
+            "format": "uint32",
+        },
+        "min_collective_time_ms": {"type": float},
+        "avg_collective_time_ms": {"type": float},
+        "max_collective_time_ms": {"type": float},
+        "min_algo_bw_gbps": {"type": float},
+        "avg_algo_bw_gbps": {"type": float},
+        "max_algo_bw_gbps": {"type": float},
+        "min_bus_bw_gbps": {"type": float},
+        "avg_bus_bw_gbps": {"type": float},
+        "max_bus_bw_gbps": {"type": float},
+        "min_ideal_percentage": {"type": float},
+        "avg_ideal_percentage": {"type": float},
+        "max_ideal_percentage": {"type": float},
+        "pfc_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ecn_ce_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_retx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "total_time_s": {"type": float},
+        "duty_cycle_percentage": {"type": float},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        data_size_bytes=None,
+        collective=None,
+        iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        super(
+            CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("iterations", iterations)
+        self._set_property("min_collective_time_ms", min_collective_time_ms)
+        self._set_property("avg_collective_time_ms", avg_collective_time_ms)
+        self._set_property("max_collective_time_ms", max_collective_time_ms)
+        self._set_property("min_algo_bw_gbps", min_algo_bw_gbps)
+        self._set_property("avg_algo_bw_gbps", avg_algo_bw_gbps)
+        self._set_property("max_algo_bw_gbps", max_algo_bw_gbps)
+        self._set_property("min_bus_bw_gbps", min_bus_bw_gbps)
+        self._set_property("avg_bus_bw_gbps", avg_bus_bw_gbps)
+        self._set_property("max_bus_bw_gbps", max_bus_bw_gbps)
+        self._set_property("min_ideal_percentage", min_ideal_percentage)
+        self._set_property("avg_ideal_percentage", avg_ideal_percentage)
+        self._set_property("max_ideal_percentage", max_ideal_percentage)
+        self._set_property("pfc_rx", pfc_rx)
+        self._set_property("ecn_ce_rx", ecn_ce_rx)
+        self._set_property("frames_retx", frames_retx)
+        self._set_property("total_time_s", total_time_s)
+        self._set_property("duty_cycle_percentage", duty_cycle_percentage)
+
+    def set(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        Collective operation name.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        Collective operation name.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def iterations(self):
+        # type: () -> int
+        """iterations getter
+
+        Number of benchmark runs per data size.
+
+        Returns: int
+        """
+        return self._get_property("iterations")
+
+    @iterations.setter
+    def iterations(self, value):
+        """iterations setter
+
+        Number of benchmark runs per data size.
+
+        value: int
+        """
+        self._set_property("iterations", value)
+
+    @property
+    def min_collective_time_ms(self):
+        # type: () -> float
+        """min_collective_time_ms getter
+
+        Minimum collective time in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("min_collective_time_ms")
+
+    @min_collective_time_ms.setter
+    def min_collective_time_ms(self, value):
+        """min_collective_time_ms setter
+
+        Minimum collective time in milliseconds.
+
+        value: float
+        """
+        self._set_property("min_collective_time_ms", value)
+
+    @property
+    def avg_collective_time_ms(self):
+        # type: () -> float
+        """avg_collective_time_ms getter
+
+        Average collective time in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("avg_collective_time_ms")
+
+    @avg_collective_time_ms.setter
+    def avg_collective_time_ms(self, value):
+        """avg_collective_time_ms setter
+
+        Average collective time in milliseconds.
+
+        value: float
+        """
+        self._set_property("avg_collective_time_ms", value)
+
+    @property
+    def max_collective_time_ms(self):
+        # type: () -> float
+        """max_collective_time_ms getter
+
+        Maximum collective time in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("max_collective_time_ms")
+
+    @max_collective_time_ms.setter
+    def max_collective_time_ms(self, value):
+        """max_collective_time_ms setter
+
+        Maximum collective time in milliseconds.
+
+        value: float
+        """
+        self._set_property("max_collective_time_ms", value)
+
+    @property
+    def min_algo_bw_gbps(self):
+        # type: () -> float
+        """min_algo_bw_gbps getter
+
+        Minimum algorithm bandwidth (GB/s).
+
+        Returns: float
+        """
+        return self._get_property("min_algo_bw_gbps")
+
+    @min_algo_bw_gbps.setter
+    def min_algo_bw_gbps(self, value):
+        """min_algo_bw_gbps setter
+
+        Minimum algorithm bandwidth (GB/s).
+
+        value: float
+        """
+        self._set_property("min_algo_bw_gbps", value)
+
+    @property
+    def avg_algo_bw_gbps(self):
+        # type: () -> float
+        """avg_algo_bw_gbps getter
+
+        Average algorithm bandwidth (GB/s).
+
+        Returns: float
+        """
+        return self._get_property("avg_algo_bw_gbps")
+
+    @avg_algo_bw_gbps.setter
+    def avg_algo_bw_gbps(self, value):
+        """avg_algo_bw_gbps setter
+
+        Average algorithm bandwidth (GB/s).
+
+        value: float
+        """
+        self._set_property("avg_algo_bw_gbps", value)
+
+    @property
+    def max_algo_bw_gbps(self):
+        # type: () -> float
+        """max_algo_bw_gbps getter
+
+        Maximum algorithm bandwidth (GB/s).
+
+        Returns: float
+        """
+        return self._get_property("max_algo_bw_gbps")
+
+    @max_algo_bw_gbps.setter
+    def max_algo_bw_gbps(self, value):
+        """max_algo_bw_gbps setter
+
+        Maximum algorithm bandwidth (GB/s).
+
+        value: float
+        """
+        self._set_property("max_algo_bw_gbps", value)
+
+    @property
+    def min_bus_bw_gbps(self):
+        # type: () -> float
+        """min_bus_bw_gbps getter
+
+        Minimum bus bandwidth (GB/s). Equals min_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("min_bus_bw_gbps")
+
+    @min_bus_bw_gbps.setter
+    def min_bus_bw_gbps(self, value):
+        """min_bus_bw_gbps setter
+
+        Minimum bus bandwidth (GB/s). Equals min_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("min_bus_bw_gbps", value)
+
+    @property
+    def avg_bus_bw_gbps(self):
+        # type: () -> float
+        """avg_bus_bw_gbps getter
+
+        Average bus bandwidth (GB/s). Equals avg_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("avg_bus_bw_gbps")
+
+    @avg_bus_bw_gbps.setter
+    def avg_bus_bw_gbps(self, value):
+        """avg_bus_bw_gbps setter
+
+        Average bus bandwidth (GB/s). Equals avg_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("avg_bus_bw_gbps", value)
+
+    @property
+    def max_bus_bw_gbps(self):
+        # type: () -> float
+        """max_bus_bw_gbps getter
+
+        Maximum bus bandwidth (GB/s). Equals max_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("max_bus_bw_gbps")
+
+    @max_bus_bw_gbps.setter
+    def max_bus_bw_gbps(self, value):
+        """max_bus_bw_gbps setter
+
+        Maximum bus bandwidth (GB/s). Equals max_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("max_bus_bw_gbps", value)
+
+    @property
+    def min_ideal_percentage(self):
+        # type: () -> float
+        """min_ideal_percentage getter
+
+        Minimum achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("min_ideal_percentage")
+
+    @min_ideal_percentage.setter
+    def min_ideal_percentage(self, value):
+        """min_ideal_percentage setter
+
+        Minimum achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("min_ideal_percentage", value)
+
+    @property
+    def avg_ideal_percentage(self):
+        # type: () -> float
+        """avg_ideal_percentage getter
+
+        Average achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("avg_ideal_percentage")
+
+    @avg_ideal_percentage.setter
+    def avg_ideal_percentage(self, value):
+        """avg_ideal_percentage setter
+
+        Average achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("avg_ideal_percentage", value)
+
+    @property
+    def max_ideal_percentage(self):
+        # type: () -> float
+        """max_ideal_percentage getter
+
+        Maximum achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("max_ideal_percentage")
+
+    @max_ideal_percentage.setter
+    def max_ideal_percentage(self, value):
+        """max_ideal_percentage setter
+
+        Maximum achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("max_ideal_percentage", value)
+
+    @property
+    def pfc_rx(self):
+        # type: () -> int
+        """pfc_rx getter
+
+        Number of Priority Flow Control frames received.
+
+        Returns: int
+        """
+        return self._get_property("pfc_rx")
+
+    @pfc_rx.setter
+    def pfc_rx(self, value):
+        """pfc_rx setter
+
+        Number of Priority Flow Control frames received.
+
+        value: int
+        """
+        self._set_property("pfc_rx", value)
+
+    @property
+    def ecn_ce_rx(self):
+        # type: () -> int
+        """ecn_ce_rx getter
+
+        Number of frames received with ECN congestion encountered.
+
+        Returns: int
+        """
+        return self._get_property("ecn_ce_rx")
+
+    @ecn_ce_rx.setter
+    def ecn_ce_rx(self, value):
+        """ecn_ce_rx setter
+
+        Number of frames received with ECN congestion encountered.
+
+        value: int
+        """
+        self._set_property("ecn_ce_rx", value)
+
+    @property
+    def frames_retx(self):
+        # type: () -> int
+        """frames_retx getter
+
+        Frames Retransmitted count.
+
+        Returns: int
+        """
+        return self._get_property("frames_retx")
+
+    @frames_retx.setter
+    def frames_retx(self, value):
+        """frames_retx setter
+
+        Frames Retransmitted count.
+
+        value: int
+        """
+        self._set_property("frames_retx", value)
+
+    @property
+    def total_time_s(self):
+        # type: () -> float
+        """total_time_s getter
+
+        Time to complete all iterations, in seconds.
+
+        Returns: float
+        """
+        return self._get_property("total_time_s")
+
+    @total_time_s.setter
+    def total_time_s(self, value):
+        """total_time_s setter
+
+        Time to complete all iterations, in seconds.
+
+        value: float
+        """
+        self._set_property("total_time_s", value)
+
+    @property
+    def duty_cycle_percentage(self):
+        # type: () -> float
+        """duty_cycle_percentage getter
+
+        Ratio of total execution time utilized for actual collective operation (as percentage).
+
+        Returns: float
+        """
+        return self._get_property("duty_cycle_percentage")
+
+    @duty_cycle_percentage.setter
+    def duty_cycle_percentage(self, value):
+        """duty_cycle_percentage setter
+
+        Ratio of total execution time utilized for actual collective operation (as percentage).
+
+        value: float
+        """
+        self._set_property("duty_cycle_percentage", value)
+
+
+class CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricIter(
+    OpenApiIter
+):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(
+            CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricIter,
+            self,
+        ).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(
+            item, CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric
+        ):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric"
+            )
+
+    def metric(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        # type: (int,str,int,float,float,float,float,float,float,float,float,float,float,float,float,int,int,int,float,float) -> CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric class
+
+        One row of aggregated iteration metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetricIter
+        """
+        item = CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            iterations=iterations,
+            min_collective_time_ms=min_collective_time_ms,
+            avg_collective_time_ms=avg_collective_time_ms,
+            max_collective_time_ms=max_collective_time_ms,
+            min_algo_bw_gbps=min_algo_bw_gbps,
+            avg_algo_bw_gbps=avg_algo_bw_gbps,
+            max_algo_bw_gbps=max_algo_bw_gbps,
+            min_bus_bw_gbps=min_bus_bw_gbps,
+            avg_bus_bw_gbps=avg_bus_bw_gbps,
+            max_bus_bw_gbps=max_bus_bw_gbps,
+            min_ideal_percentage=min_ideal_percentage,
+            avg_ideal_percentage=avg_ideal_percentage,
+            max_ideal_percentage=max_ideal_percentage,
+            pfc_rx=pfc_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            frames_retx=frames_retx,
+            total_time_s=total_time_s,
+            duty_cycle_percentage=duty_cycle_percentage,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        # type: (int,str,int,float,float,float,float,float,float,float,float,float,float,float,float,int,int,int,float,float) -> CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric class
+
+        One row of aggregated iteration metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric
+        """
+        item = CollectiveCommunicationsSingleCollectiveAggregationOfIterationsMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            iterations=iterations,
+            min_collective_time_ms=min_collective_time_ms,
+            avg_collective_time_ms=avg_collective_time_ms,
+            max_collective_time_ms=max_collective_time_ms,
+            min_algo_bw_gbps=min_algo_bw_gbps,
+            avg_algo_bw_gbps=avg_algo_bw_gbps,
+            max_algo_bw_gbps=max_algo_bw_gbps,
+            min_bus_bw_gbps=min_bus_bw_gbps,
+            avg_bus_bw_gbps=avg_bus_bw_gbps,
+            max_bus_bw_gbps=max_bus_bw_gbps,
+            min_ideal_percentage=min_ideal_percentage,
+            avg_ideal_percentage=avg_ideal_percentage,
+            max_ideal_percentage=max_ideal_percentage,
+            pfc_rx=pfc_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            frames_retx=frames_retx,
+            total_time_s=total_time_s,
+            duty_cycle_percentage=duty_cycle_percentage,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsSingleCollectiveIterationMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "collective_start_time_ms": {"type": float},
+        "collective_end_time_ms": {"type": float},
+        "collective_completion_time_ms": {"type": float},
+        "algo_bw_gbps": {"type": float},
+        "bus_bw_gbps": {"type": float},
+        "ideal_percentage": {"type": float},
+        "min_fct_ms": {"type": float},
+        "p50_fct_ms": {"type": float},
+        "p95_fct_ms": {"type": float},
+        "p99_fct_ms": {"type": float},
+        "p99_99_fct_ms": {"type": float},
+        "max_fct_ms": {"type": float},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        collective_start_time_ms=None,
+        collective_end_time_ms=None,
+        collective_completion_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        min_fct_ms=None,
+        p50_fct_ms=None,
+        p95_fct_ms=None,
+        p99_fct_ms=None,
+        p99_99_fct_ms=None,
+        max_fct_ms=None,
+    ):
+        super(CollectiveCommunicationsSingleCollectiveIterationMetric, self).__init__()
+        self._parent = parent
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("iteration", iteration)
+        self._set_property("collective_start_time_ms", collective_start_time_ms)
+        self._set_property("collective_end_time_ms", collective_end_time_ms)
+        self._set_property(
+            "collective_completion_time_ms", collective_completion_time_ms
+        )
+        self._set_property("algo_bw_gbps", algo_bw_gbps)
+        self._set_property("bus_bw_gbps", bus_bw_gbps)
+        self._set_property("ideal_percentage", ideal_percentage)
+        self._set_property("min_fct_ms", min_fct_ms)
+        self._set_property("p50_fct_ms", p50_fct_ms)
+        self._set_property("p95_fct_ms", p95_fct_ms)
+        self._set_property("p99_fct_ms", p99_fct_ms)
+        self._set_property("p99_99_fct_ms", p99_99_fct_ms)
+        self._set_property("max_fct_ms", max_fct_ms)
+
+    def set(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        collective_start_time_ms=None,
+        collective_end_time_ms=None,
+        collective_completion_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        min_fct_ms=None,
+        p50_fct_ms=None,
+        p95_fct_ms=None,
+        p99_fct_ms=None,
+        p99_99_fct_ms=None,
+        max_fct_ms=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        Collective operation name.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        Collective operation name.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def iteration(self):
+        # type: () -> int
+        """iteration getter
+
+        Iteration number.
+
+        Returns: int
+        """
+        return self._get_property("iteration")
+
+    @iteration.setter
+    def iteration(self, value):
+        """iteration setter
+
+        Iteration number.
+
+        value: int
+        """
+        self._set_property("iteration", value)
+
+    @property
+    def collective_start_time_ms(self):
+        # type: () -> float
+        """collective_start_time_ms getter
+
+        Start time of the collective of the current iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("collective_start_time_ms")
+
+    @collective_start_time_ms.setter
+    def collective_start_time_ms(self, value):
+        """collective_start_time_ms setter
+
+        Start time of the collective of the current iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("collective_start_time_ms", value)
+
+    @property
+    def collective_end_time_ms(self):
+        # type: () -> float
+        """collective_end_time_ms getter
+
+        End time of the collective of the current iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("collective_end_time_ms")
+
+    @collective_end_time_ms.setter
+    def collective_end_time_ms(self, value):
+        """collective_end_time_ms setter
+
+        End time of the collective of the current iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("collective_end_time_ms", value)
+
+    @property
+    def collective_completion_time_ms(self):
+        # type: () -> float
+        """collective_completion_time_ms getter
+
+        Collective completion time of the current iteration in milliseconds (end start).
+
+        Returns: float
+        """
+        return self._get_property("collective_completion_time_ms")
+
+    @collective_completion_time_ms.setter
+    def collective_completion_time_ms(self, value):
+        """collective_completion_time_ms setter
+
+        Collective completion time of the current iteration in milliseconds (end start).
+
+        value: float
+        """
+        self._set_property("collective_completion_time_ms", value)
+
+    @property
+    def algo_bw_gbps(self):
+        # type: () -> float
+        """algo_bw_gbps getter
+
+        Algorithm bandwidth, calculated as Collective Size Time (in 1e9 Bytes/sec).
+
+        Returns: float
+        """
+        return self._get_property("algo_bw_gbps")
+
+    @algo_bw_gbps.setter
+    def algo_bw_gbps(self, value):
+        """algo_bw_gbps setter
+
+        Algorithm bandwidth, calculated as Collective Size Time (in 1e9 Bytes/sec).
+
+        value: float
+        """
+        self._set_property("algo_bw_gbps", value)
+
+    @property
+    def bus_bw_gbps(self):
+        # type: () -> float
+        """bus_bw_gbps getter
+
+        Bus bandwidth in GB/s. Equals algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("bus_bw_gbps")
+
+    @bus_bw_gbps.setter
+    def bus_bw_gbps(self, value):
+        """bus_bw_gbps setter
+
+        Bus bandwidth in GB/s. Equals algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("bus_bw_gbps", value)
+
+    @property
+    def ideal_percentage(self):
+        # type: () -> float
+        """ideal_percentage getter
+
+        Achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("ideal_percentage")
+
+    @ideal_percentage.setter
+    def ideal_percentage(self, value):
+        """ideal_percentage setter
+
+        Achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("ideal_percentage", value)
+
+    @property
+    def min_fct_ms(self):
+        # type: () -> float
+        """min_fct_ms getter
+
+        Smallest Flow Completion Time of any of the flows, in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("min_fct_ms")
+
+    @min_fct_ms.setter
+    def min_fct_ms(self, value):
+        """min_fct_ms setter
+
+        Smallest Flow Completion Time of any of the flows, in milliseconds.
+
+        value: float
+        """
+        self._set_property("min_fct_ms", value)
+
+    @property
+    def p50_fct_ms(self):
+        # type: () -> float
+        """p50_fct_ms getter
+
+        50th percentile of Flow Completion Times, in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("p50_fct_ms")
+
+    @p50_fct_ms.setter
+    def p50_fct_ms(self, value):
+        """p50_fct_ms setter
+
+        50th percentile of Flow Completion Times, in milliseconds.
+
+        value: float
+        """
+        self._set_property("p50_fct_ms", value)
+
+    @property
+    def p95_fct_ms(self):
+        # type: () -> float
+        """p95_fct_ms getter
+
+        95th percentile of Flow Completion Times, in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("p95_fct_ms")
+
+    @p95_fct_ms.setter
+    def p95_fct_ms(self, value):
+        """p95_fct_ms setter
+
+        95th percentile of Flow Completion Times, in milliseconds.
+
+        value: float
+        """
+        self._set_property("p95_fct_ms", value)
+
+    @property
+    def p99_fct_ms(self):
+        # type: () -> float
+        """p99_fct_ms getter
+
+        99th percentile of Flow Completion Times, in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("p99_fct_ms")
+
+    @p99_fct_ms.setter
+    def p99_fct_ms(self, value):
+        """p99_fct_ms setter
+
+        99th percentile of Flow Completion Times, in milliseconds.
+
+        value: float
+        """
+        self._set_property("p99_fct_ms", value)
+
+    @property
+    def p99_99_fct_ms(self):
+        # type: () -> float
+        """p99_99_fct_ms getter
+
+        99.99th percentile of Flow Completion Times, in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("p99_99_fct_ms")
+
+    @p99_99_fct_ms.setter
+    def p99_99_fct_ms(self, value):
+        """p99_99_fct_ms setter
+
+        99.99th percentile of Flow Completion Times, in milliseconds.
+
+        value: float
+        """
+        self._set_property("p99_99_fct_ms", value)
+
+    @property
+    def max_fct_ms(self):
+        # type: () -> float
+        """max_fct_ms getter
+
+        Largest Flow Completion Time of all flows, in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("max_fct_ms")
+
+    @max_fct_ms.setter
+    def max_fct_ms(self, value):
+        """max_fct_ms setter
+
+        Largest Flow Completion Time of all flows, in milliseconds.
+
+        value: float
+        """
+        self._set_property("max_fct_ms", value)
+
+
+class CollectiveCommunicationsSingleCollectiveIterationMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(
+            CollectiveCommunicationsSingleCollectiveIterationMetricIter, self
+        ).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsSingleCollectiveIterationMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveIterationMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveIterationMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsSingleCollectiveIterationMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(
+            item, CollectiveCommunicationsSingleCollectiveIterationMetric
+        ):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsSingleCollectiveIterationMetric"
+            )
+
+    def metric(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        collective_start_time_ms=None,
+        collective_end_time_ms=None,
+        collective_completion_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        min_fct_ms=None,
+        p50_fct_ms=None,
+        p95_fct_ms=None,
+        p99_fct_ms=None,
+        p99_99_fct_ms=None,
+        max_fct_ms=None,
+    ):
+        # type: (int,str,int,float,float,float,float,float,float,float,float,float,float,float,float) -> CollectiveCommunicationsSingleCollectiveIterationMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsSingleCollectiveIterationMetric class
+
+        One row of iteration metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveIterationMetricIter
+        """
+        item = CollectiveCommunicationsSingleCollectiveIterationMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            iteration=iteration,
+            collective_start_time_ms=collective_start_time_ms,
+            collective_end_time_ms=collective_end_time_ms,
+            collective_completion_time_ms=collective_completion_time_ms,
+            algo_bw_gbps=algo_bw_gbps,
+            bus_bw_gbps=bus_bw_gbps,
+            ideal_percentage=ideal_percentage,
+            min_fct_ms=min_fct_ms,
+            p50_fct_ms=p50_fct_ms,
+            p95_fct_ms=p95_fct_ms,
+            p99_fct_ms=p99_fct_ms,
+            p99_99_fct_ms=p99_99_fct_ms,
+            max_fct_ms=max_fct_ms,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        data_size_bytes=None,
+        collective=None,
+        iteration=None,
+        collective_start_time_ms=None,
+        collective_end_time_ms=None,
+        collective_completion_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        min_fct_ms=None,
+        p50_fct_ms=None,
+        p95_fct_ms=None,
+        p99_fct_ms=None,
+        p99_99_fct_ms=None,
+        max_fct_ms=None,
+    ):
+        # type: (int,str,int,float,float,float,float,float,float,float,float,float,float,float,float) -> CollectiveCommunicationsSingleCollectiveIterationMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsSingleCollectiveIterationMetric class
+
+        One row of iteration metrics.
+
+        Returns: CollectiveCommunicationsSingleCollectiveIterationMetric
+        """
+        item = CollectiveCommunicationsSingleCollectiveIterationMetric(
+            parent=self._parent,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            iteration=iteration,
+            collective_start_time_ms=collective_start_time_ms,
+            collective_end_time_ms=collective_end_time_ms,
+            collective_completion_time_ms=collective_completion_time_ms,
+            algo_bw_gbps=algo_bw_gbps,
+            bus_bw_gbps=bus_bw_gbps,
+            ideal_percentage=ideal_percentage,
+            min_fct_ms=min_fct_ms,
+            p50_fct_ms=p50_fct_ms,
+            p95_fct_ms=p95_fct_ms,
+            p99_fct_ms=p99_fct_ms,
+            p99_99_fct_ms=p99_99_fct_ms,
+            max_fct_ms=max_fct_ms,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsMixOfCollectivesMetricsResponse(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "summary",
+                "workload_set_iteration",
+                "qpairs",
+                "operation_iteration",
+                "ports",
+                "flows",
+                "data_chunks",
+                "workload_iteration",
+            ],
+        },
+        "summary": {
+            "type": "CollectiveCommunicationsMixOfCollectivesSummaryMetricIter"
+        },
+        "workload_set_iteration": {
+            "type": "CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricIter"
+        },
+        "workload_iteration": {
+            "type": "CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricIter"
+        },
+        "qpairs": {"type": "CollectiveCommunicationsMixOfCollectivesQpMetricIter"},
+        "operation_iteration": {
+            "type": "CollectiveCommunicationsMixOfCollectivesOperationIterationMetricIter"
+        },
+        "ports": {"type": "CollectiveCommunicationsMixOfCollectivesPortsMetricIter"},
+        "flows": {"type": "CollectiveCommunicationsMixOfCollectivesFlowMetricIter"},
+        "data_chunks": {
+            "type": "CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    SUMMARY = "summary"  # type: str
+    WORKLOAD_SET_ITERATION = "workload_set_iteration"  # type: str
+    QPAIRS = "qpairs"  # type: str
+    OPERATION_ITERATION = "operation_iteration"  # type: str
+    PORTS = "ports"  # type: str
+    FLOWS = "flows"  # type: str
+    DATA_CHUNKS = "data_chunks"  # type: str
+    WORKLOAD_ITERATION = "workload_iteration"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsMixOfCollectivesMetricsResponse, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["data_chunks"], Literal["flows"], Literal["operation_iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"], Literal["workload_iteration"], Literal["workload_set_iteration"]]
+        """choice getter
+
+        The type of Mix of Collectives metrics contained in the response.
+
+        Returns: Union[Literal["data_chunks"], Literal["flows"], Literal["operation_iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"], Literal["workload_iteration"], Literal["workload_set_iteration"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The type of Mix of Collectives metrics contained in the response.
+
+        value: Union[Literal["data_chunks"], Literal["flows"], Literal["operation_iteration"], Literal["ports"], Literal["qpairs"], Literal["summary"], Literal["workload_iteration"], Literal["workload_set_iteration"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+    @property
+    def summary(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesSummaryMetricIter
+        """summary getter
+
+        The rows of summary metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesSummaryMetricIter
+        """
+        return self._get_property(
+            "summary",
+            CollectiveCommunicationsMixOfCollectivesSummaryMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def workload_set_iteration(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricIter
+        """workload_set_iteration getter
+
+        The rows of workload set iteration metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricIter
+        """
+        return self._get_property(
+            "workload_set_iteration",
+            CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def workload_iteration(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricIter
+        """workload_iteration getter
+
+        The rows of workload iteration metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricIter
+        """
+        return self._get_property(
+            "workload_iteration",
+            CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def qpairs(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesQpMetricIter
+        """qpairs getter
+
+        The rows of queue-pair (QP) metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesQpMetricIter
+        """
+        return self._get_property(
+            "qpairs",
+            CollectiveCommunicationsMixOfCollectivesQpMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def operation_iteration(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesOperationIterationMetricIter
+        """operation_iteration getter
+
+        The rows of operation iteration metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesOperationIterationMetricIter
+        """
+        return self._get_property(
+            "operation_iteration",
+            CollectiveCommunicationsMixOfCollectivesOperationIterationMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def ports(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesPortsMetricIter
+        """ports getter
+
+        The rows of port metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesPortsMetricIter
+        """
+        return self._get_property(
+            "ports",
+            CollectiveCommunicationsMixOfCollectivesPortsMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def flows(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesFlowMetricIter
+        """flows getter
+
+        The rows of flow metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesFlowMetricIter
+        """
+        return self._get_property(
+            "flows",
+            CollectiveCommunicationsMixOfCollectivesFlowMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def data_chunks(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter
+        """data_chunks getter
+
+        The rows of data-chunk-transfer metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter
+        """
+        return self._get_property(
+            "data_chunks",
+            CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter,
+            self._parent,
+            self._choice,
+        )
+
+
+class CollectiveCommunicationsMixOfCollectivesSummaryMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "workload_set": {"type": str},
+        "operation": {"type": str},
+        "process_group": {"type": str},
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "workload_set_iterations": {
+            "type": int,
+            "format": "uint32",
+        },
+        "avg_collective_time_ms": {"type": float},
+        "algo_bw_gbps": {"type": float},
+        "bus_bw_gbps": {"type": float},
+        "ideal_percentage": {"type": float},
+        "total_time_s": {"type": float},
+        "duty_cycle_percentage": {"type": float},
+        "pfc_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ecn_ce_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_retx": {
+            "type": int,
+            "format": "uint64",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        workload_set=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iterations=None,
+        avg_collective_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+    ):
+        super(CollectiveCommunicationsMixOfCollectivesSummaryMetric, self).__init__()
+        self._parent = parent
+        self._set_property("workload_set", workload_set)
+        self._set_property("operation", operation)
+        self._set_property("process_group", process_group)
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("workload_set_iterations", workload_set_iterations)
+        self._set_property("avg_collective_time_ms", avg_collective_time_ms)
+        self._set_property("algo_bw_gbps", algo_bw_gbps)
+        self._set_property("bus_bw_gbps", bus_bw_gbps)
+        self._set_property("ideal_percentage", ideal_percentage)
+        self._set_property("total_time_s", total_time_s)
+        self._set_property("duty_cycle_percentage", duty_cycle_percentage)
+        self._set_property("pfc_rx", pfc_rx)
+        self._set_property("ecn_ce_rx", ecn_ce_rx)
+        self._set_property("frames_retx", frames_retx)
+
+    def set(
+        self,
+        workload_set=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iterations=None,
+        avg_collective_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def workload_set(self):
+        # type: () -> str
+        """workload_set getter
+
+        The name of the workload set (tenant) that owns this collective.
+
+        Returns: str
+        """
+        return self._get_property("workload_set")
+
+    @workload_set.setter
+    def workload_set(self, value):
+        """workload_set setter
+
+        The name of the workload set (tenant) that owns this collective.
+
+        value: str
+        """
+        self._set_property("workload_set", value)
+
+    @property
+    def operation(self):
+        # type: () -> str
+        """operation getter
+
+        The name of the operation aggregated in this row.
+
+        Returns: str
+        """
+        return self._get_property("operation")
+
+    @operation.setter
+    def operation(self, value):
+        """operation setter
+
+        The name of the operation aggregated in this row.
+
+        value: str
+        """
+        self._set_property("operation", value)
+
+    @property
+    def process_group(self):
+        # type: () -> str
+        """process_group getter
+
+        The process group whose NPUs executed the collective.
+
+        Returns: str
+        """
+        return self._get_property("process_group")
+
+    @process_group.setter
+    def process_group(self, value):
+        """process_group setter
+
+        The process group whose NPUs executed the collective.
+
+        value: str
+        """
+        self._set_property("process_group", value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        The collective algorithm type of the operation aggregated in this row.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        The collective algorithm type of the operation aggregated in this row.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def workload_set_iterations(self):
+        # type: () -> int
+        """workload_set_iterations getter
+
+        The number of cycles over which this collective was executed.
+
+        Returns: int
+        """
+        return self._get_property("workload_set_iterations")
+
+    @workload_set_iterations.setter
+    def workload_set_iterations(self, value):
+        """workload_set_iterations setter
+
+        The number of cycles over which this collective was executed.
+
+        value: int
+        """
+        self._set_property("workload_set_iterations", value)
+
+    @property
+    def avg_collective_time_ms(self):
+        # type: () -> float
+        """avg_collective_time_ms getter
+
+        Average completion time (ms) of the collective across all workload set iterations.
+
+        Returns: float
+        """
+        return self._get_property("avg_collective_time_ms")
+
+    @avg_collective_time_ms.setter
+    def avg_collective_time_ms(self, value):
+        """avg_collective_time_ms setter
+
+        Average completion time (ms) of the collective across all workload set iterations.
+
+        value: float
+        """
+        self._set_property("avg_collective_time_ms", value)
+
+    @property
+    def algo_bw_gbps(self):
+        # type: () -> float
+        """algo_bw_gbps getter
+
+        Algorithmic bandwidth (data size divided by collective time), GB/s.
+
+        Returns: float
+        """
+        return self._get_property("algo_bw_gbps")
+
+    @algo_bw_gbps.setter
+    def algo_bw_gbps(self, value):
+        """algo_bw_gbps setter
+
+        Algorithmic bandwidth (data size divided by collective time), GB/s.
+
+        value: float
+        """
+        self._set_property("algo_bw_gbps", value)
+
+    @property
+    def bus_bw_gbps(self):
+        # type: () -> float
+        """bus_bw_gbps getter
+
+        Bus bandwidth in GB/s. Equals algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("bus_bw_gbps")
+
+    @bus_bw_gbps.setter
+    def bus_bw_gbps(self, value):
+        """bus_bw_gbps setter
+
+        Bus bandwidth in GB/s. Equals algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("bus_bw_gbps", value)
+
+    @property
+    def ideal_percentage(self):
+        # type: () -> float
+        """ideal_percentage getter
+
+        Achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("ideal_percentage")
+
+    @ideal_percentage.setter
+    def ideal_percentage(self, value):
+        """ideal_percentage setter
+
+        Achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("ideal_percentage", value)
+
+    @property
+    def total_time_s(self):
+        # type: () -> float
+        """total_time_s getter
+
+        Wall-clock time (s) the collective was active across all workload set iterations.
+
+        Returns: float
+        """
+        return self._get_property("total_time_s")
+
+    @total_time_s.setter
+    def total_time_s(self, value):
+        """total_time_s setter
+
+        Wall-clock time (s) the collective was active across all workload set iterations.
+
+        value: float
+        """
+        self._set_property("total_time_s", value)
+
+    @property
+    def duty_cycle_percentage(self):
+        # type: () -> float
+        """duty_cycle_percentage getter
+
+        Fraction of total time the collective was actively transferring data (as percentage).
+
+        Returns: float
+        """
+        return self._get_property("duty_cycle_percentage")
+
+    @duty_cycle_percentage.setter
+    def duty_cycle_percentage(self, value):
+        """duty_cycle_percentage setter
+
+        Fraction of total time the collective was actively transferring data (as percentage).
+
+        value: float
+        """
+        self._set_property("duty_cycle_percentage", value)
+
+    @property
+    def pfc_rx(self):
+        # type: () -> int
+        """pfc_rx getter
+
+        Total Priority Flow Control pause frames received during execution.
+
+        Returns: int
+        """
+        return self._get_property("pfc_rx")
+
+    @pfc_rx.setter
+    def pfc_rx(self, value):
+        """pfc_rx setter
+
+        Total Priority Flow Control pause frames received during execution.
+
+        value: int
+        """
+        self._set_property("pfc_rx", value)
+
+    @property
+    def ecn_ce_rx(self):
+        # type: () -> int
+        """ecn_ce_rx getter
+
+        Total ECN Congestion Experienced packets received during execution.
+
+        Returns: int
+        """
+        return self._get_property("ecn_ce_rx")
+
+    @ecn_ce_rx.setter
+    def ecn_ce_rx(self, value):
+        """ecn_ce_rx setter
+
+        Total ECN Congestion Experienced packets received during execution.
+
+        value: int
+        """
+        self._set_property("ecn_ce_rx", value)
+
+    @property
+    def frames_retx(self):
+        # type: () -> int
+        """frames_retx getter
+
+        Total frames retransmitted during execution.
+
+        Returns: int
+        """
+        return self._get_property("frames_retx")
+
+    @frames_retx.setter
+    def frames_retx(self, value):
+        """frames_retx setter
+
+        Total frames retransmitted during execution.
+
+        value: int
+        """
+        self._set_property("frames_retx", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesSummaryMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesSummaryMetricIter, self
+        ).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesSummaryMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesSummaryMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesSummaryMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesSummaryMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsMixOfCollectivesSummaryMetric):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesSummaryMetric"
+            )
+
+    def metric(
+        self,
+        workload_set=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iterations=None,
+        avg_collective_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+    ):
+        # type: (str,str,str,int,str,int,float,float,float,float,float,float,int,int,int) -> CollectiveCommunicationsMixOfCollectivesSummaryMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesSummaryMetric class
+
+        One row of summary metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesSummaryMetricIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesSummaryMetric(
+            parent=self._parent,
+            workload_set=workload_set,
+            operation=operation,
+            process_group=process_group,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            workload_set_iterations=workload_set_iterations,
+            avg_collective_time_ms=avg_collective_time_ms,
+            algo_bw_gbps=algo_bw_gbps,
+            bus_bw_gbps=bus_bw_gbps,
+            ideal_percentage=ideal_percentage,
+            total_time_s=total_time_s,
+            duty_cycle_percentage=duty_cycle_percentage,
+            pfc_rx=pfc_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            frames_retx=frames_retx,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        workload_set=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iterations=None,
+        avg_collective_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+        pfc_rx=None,
+        ecn_ce_rx=None,
+        frames_retx=None,
+    ):
+        # type: (str,str,str,int,str,int,float,float,float,float,float,float,int,int,int) -> CollectiveCommunicationsMixOfCollectivesSummaryMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesSummaryMetric class
+
+        One row of summary metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesSummaryMetric
+        """
+        item = CollectiveCommunicationsMixOfCollectivesSummaryMetric(
+            parent=self._parent,
+            workload_set=workload_set,
+            operation=operation,
+            process_group=process_group,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            workload_set_iterations=workload_set_iterations,
+            avg_collective_time_ms=avg_collective_time_ms,
+            algo_bw_gbps=algo_bw_gbps,
+            bus_bw_gbps=bus_bw_gbps,
+            ideal_percentage=ideal_percentage,
+            total_time_s=total_time_s,
+            duty_cycle_percentage=duty_cycle_percentage,
+            pfc_rx=pfc_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            frames_retx=frames_retx,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "workload_set": {"type": str},
+        "operation": {"type": str},
+        "process_group": {"type": str},
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "workload_set_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "workload_iterations": {
+            "type": int,
+            "format": "uint32",
+        },
+        "operation_iterations": {
+            "type": int,
+            "format": "uint32",
+        },
+        "min_collective_time_ms": {"type": float},
+        "avg_collective_time_ms": {"type": float},
+        "max_collective_time_ms": {"type": float},
+        "min_algo_bw_gbps": {"type": float},
+        "avg_algo_bw_gbps": {"type": float},
+        "max_algo_bw_gbps": {"type": float},
+        "min_bus_bw_gbps": {"type": float},
+        "avg_bus_bw_gbps": {"type": float},
+        "max_bus_bw_gbps": {"type": float},
+        "min_ideal_percentage": {"type": float},
+        "avg_ideal_percentage": {"type": float},
+        "max_ideal_percentage": {"type": float},
+        "workload_set_iteration_start_time_ms": {"type": float},
+        "workload_set_iteration_end_time_ms": {"type": float},
+        "total_time_s": {"type": float},
+        "duty_cycle_percentage": {"type": float},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        workload_set=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iterations=None,
+        operation_iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        workload_set_iteration_start_time_ms=None,
+        workload_set_iteration_end_time_ms=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        super(
+            CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("workload_set", workload_set)
+        self._set_property("operation", operation)
+        self._set_property("process_group", process_group)
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("workload_set_iteration", workload_set_iteration)
+        self._set_property("workload_iterations", workload_iterations)
+        self._set_property("operation_iterations", operation_iterations)
+        self._set_property("min_collective_time_ms", min_collective_time_ms)
+        self._set_property("avg_collective_time_ms", avg_collective_time_ms)
+        self._set_property("max_collective_time_ms", max_collective_time_ms)
+        self._set_property("min_algo_bw_gbps", min_algo_bw_gbps)
+        self._set_property("avg_algo_bw_gbps", avg_algo_bw_gbps)
+        self._set_property("max_algo_bw_gbps", max_algo_bw_gbps)
+        self._set_property("min_bus_bw_gbps", min_bus_bw_gbps)
+        self._set_property("avg_bus_bw_gbps", avg_bus_bw_gbps)
+        self._set_property("max_bus_bw_gbps", max_bus_bw_gbps)
+        self._set_property("min_ideal_percentage", min_ideal_percentage)
+        self._set_property("avg_ideal_percentage", avg_ideal_percentage)
+        self._set_property("max_ideal_percentage", max_ideal_percentage)
+        self._set_property(
+            "workload_set_iteration_start_time_ms", workload_set_iteration_start_time_ms
+        )
+        self._set_property(
+            "workload_set_iteration_end_time_ms", workload_set_iteration_end_time_ms
+        )
+        self._set_property("total_time_s", total_time_s)
+        self._set_property("duty_cycle_percentage", duty_cycle_percentage)
+
+    def set(
+        self,
+        workload_set=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iterations=None,
+        operation_iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        workload_set_iteration_start_time_ms=None,
+        workload_set_iteration_end_time_ms=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def workload_set(self):
+        # type: () -> str
+        """workload_set getter
+
+        The name of the workload set (tenant) that owns this collective.
+
+        Returns: str
+        """
+        return self._get_property("workload_set")
+
+    @workload_set.setter
+    def workload_set(self, value):
+        """workload_set setter
+
+        The name of the workload set (tenant) that owns this collective.
+
+        value: str
+        """
+        self._set_property("workload_set", value)
+
+    @property
+    def operation(self):
+        # type: () -> str
+        """operation getter
+
+        The name of the operation aggregated in this row.
+
+        Returns: str
+        """
+        return self._get_property("operation")
+
+    @operation.setter
+    def operation(self, value):
+        """operation setter
+
+        The name of the operation aggregated in this row.
+
+        value: str
+        """
+        self._set_property("operation", value)
+
+    @property
+    def process_group(self):
+        # type: () -> str
+        """process_group getter
+
+        The process group whose NPUs executed the collective.
+
+        Returns: str
+        """
+        return self._get_property("process_group")
+
+    @process_group.setter
+    def process_group(self, value):
+        """process_group setter
+
+        The process group whose NPUs executed the collective.
+
+        value: str
+        """
+        self._set_property("process_group", value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        The collective algorithm type of the operation aggregated in this row.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        The collective algorithm type of the operation aggregated in this row.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def workload_set_iteration(self):
+        # type: () -> int
+        """workload_set_iteration getter
+
+        The workload set iteration aggregated in this row.
+
+        Returns: int
+        """
+        return self._get_property("workload_set_iteration")
+
+    @workload_set_iteration.setter
+    def workload_set_iteration(self, value):
+        """workload_set_iteration setter
+
+        The workload set iteration aggregated in this row.
+
+        value: int
+        """
+        self._set_property("workload_set_iteration", value)
+
+    @property
+    def workload_iterations(self):
+        # type: () -> int
+        """workload_iterations getter
+
+        Number of iterations of each workload within this workload set iteration.
+
+        Returns: int
+        """
+        return self._get_property("workload_iterations")
+
+    @workload_iterations.setter
+    def workload_iterations(self, value):
+        """workload_iterations setter
+
+        Number of iterations of each workload within this workload set iteration.
+
+        value: int
+        """
+        self._set_property("workload_iterations", value)
+
+    @property
+    def operation_iterations(self):
+        # type: () -> int
+        """operation_iterations getter
+
+        Number of iterations of each operation within each workload iteration.
+
+        Returns: int
+        """
+        return self._get_property("operation_iterations")
+
+    @operation_iterations.setter
+    def operation_iterations(self, value):
+        """operation_iterations setter
+
+        Number of iterations of each operation within each workload iteration.
+
+        value: int
+        """
+        self._set_property("operation_iterations", value)
+
+    @property
+    def min_collective_time_ms(self):
+        # type: () -> float
+        """min_collective_time_ms getter
+
+        Minimum collective completion time (ms) observed across operation iterations of this workload set iteration.
+
+        Returns: float
+        """
+        return self._get_property("min_collective_time_ms")
+
+    @min_collective_time_ms.setter
+    def min_collective_time_ms(self, value):
+        """min_collective_time_ms setter
+
+        Minimum collective completion time (ms) observed across operation iterations of this workload set iteration.
+
+        value: float
+        """
+        self._set_property("min_collective_time_ms", value)
+
+    @property
+    def avg_collective_time_ms(self):
+        # type: () -> float
+        """avg_collective_time_ms getter
+
+        Average collective completion time (ms) across operation iterations of this workload set iteration.
+
+        Returns: float
+        """
+        return self._get_property("avg_collective_time_ms")
+
+    @avg_collective_time_ms.setter
+    def avg_collective_time_ms(self, value):
+        """avg_collective_time_ms setter
+
+        Average collective completion time (ms) across operation iterations of this workload set iteration.
+
+        value: float
+        """
+        self._set_property("avg_collective_time_ms", value)
+
+    @property
+    def max_collective_time_ms(self):
+        # type: () -> float
+        """max_collective_time_ms getter
+
+        Maximum collective completion time (ms) observed across operation iterations of this workload set iteration.
+
+        Returns: float
+        """
+        return self._get_property("max_collective_time_ms")
+
+    @max_collective_time_ms.setter
+    def max_collective_time_ms(self, value):
+        """max_collective_time_ms setter
+
+        Maximum collective completion time (ms) observed across operation iterations of this workload set iteration.
+
+        value: float
+        """
+        self._set_property("max_collective_time_ms", value)
+
+    @property
+    def min_algo_bw_gbps(self):
+        # type: () -> float
+        """min_algo_bw_gbps getter
+
+        Minimum algorithmic bandwidth (GB/s) observed across operation iterations of this workload set iteration.
+
+        Returns: float
+        """
+        return self._get_property("min_algo_bw_gbps")
+
+    @min_algo_bw_gbps.setter
+    def min_algo_bw_gbps(self, value):
+        """min_algo_bw_gbps setter
+
+        Minimum algorithmic bandwidth (GB/s) observed across operation iterations of this workload set iteration.
+
+        value: float
+        """
+        self._set_property("min_algo_bw_gbps", value)
+
+    @property
+    def avg_algo_bw_gbps(self):
+        # type: () -> float
+        """avg_algo_bw_gbps getter
+
+        Average algorithmic bandwidth (GB/s) across operation iterations of this workload set iteration.
+
+        Returns: float
+        """
+        return self._get_property("avg_algo_bw_gbps")
+
+    @avg_algo_bw_gbps.setter
+    def avg_algo_bw_gbps(self, value):
+        """avg_algo_bw_gbps setter
+
+        Average algorithmic bandwidth (GB/s) across operation iterations of this workload set iteration.
+
+        value: float
+        """
+        self._set_property("avg_algo_bw_gbps", value)
+
+    @property
+    def max_algo_bw_gbps(self):
+        # type: () -> float
+        """max_algo_bw_gbps getter
+
+        Maximum algorithmic bandwidth (GB/s) observed across operation iterations of this workload set iteration.
+
+        Returns: float
+        """
+        return self._get_property("max_algo_bw_gbps")
+
+    @max_algo_bw_gbps.setter
+    def max_algo_bw_gbps(self, value):
+        """max_algo_bw_gbps setter
+
+        Maximum algorithmic bandwidth (GB/s) observed across operation iterations of this workload set iteration.
+
+        value: float
+        """
+        self._set_property("max_algo_bw_gbps", value)
+
+    @property
+    def min_bus_bw_gbps(self):
+        # type: () -> float
+        """min_bus_bw_gbps getter
+
+        Minimum bus bandwidth in GB/s. Equals min_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("min_bus_bw_gbps")
+
+    @min_bus_bw_gbps.setter
+    def min_bus_bw_gbps(self, value):
+        """min_bus_bw_gbps setter
+
+        Minimum bus bandwidth in GB/s. Equals min_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("min_bus_bw_gbps", value)
+
+    @property
+    def avg_bus_bw_gbps(self):
+        # type: () -> float
+        """avg_bus_bw_gbps getter
+
+        Average bus bandwidth in GB/s. Equals avg_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("avg_bus_bw_gbps")
+
+    @avg_bus_bw_gbps.setter
+    def avg_bus_bw_gbps(self, value):
+        """avg_bus_bw_gbps setter
+
+        Average bus bandwidth in GB/s. Equals avg_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("avg_bus_bw_gbps", value)
+
+    @property
+    def max_bus_bw_gbps(self):
+        # type: () -> float
+        """max_bus_bw_gbps getter
+
+        Maximum bus bandwidth in GB/s. Equals max_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("max_bus_bw_gbps")
+
+    @max_bus_bw_gbps.setter
+    def max_bus_bw_gbps(self, value):
+        """max_bus_bw_gbps setter
+
+        Maximum bus bandwidth in GB/s. Equals max_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("max_bus_bw_gbps", value)
+
+    @property
+    def min_ideal_percentage(self):
+        # type: () -> float
+        """min_ideal_percentage getter
+
+        Minimum achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload set iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("min_ideal_percentage")
+
+    @min_ideal_percentage.setter
+    def min_ideal_percentage(self, value):
+        """min_ideal_percentage setter
+
+        Minimum achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload set iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("min_ideal_percentage", value)
+
+    @property
+    def avg_ideal_percentage(self):
+        # type: () -> float
+        """avg_ideal_percentage getter
+
+        Average achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload set iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("avg_ideal_percentage")
+
+    @avg_ideal_percentage.setter
+    def avg_ideal_percentage(self, value):
+        """avg_ideal_percentage setter
+
+        Average achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload set iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("avg_ideal_percentage", value)
+
+    @property
+    def max_ideal_percentage(self):
+        # type: () -> float
+        """max_ideal_percentage getter
+
+        Maximum achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload set iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("max_ideal_percentage")
+
+    @max_ideal_percentage.setter
+    def max_ideal_percentage(self, value):
+        """max_ideal_percentage setter
+
+        Maximum achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload set iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("max_ideal_percentage", value)
+
+    @property
+    def workload_set_iteration_start_time_ms(self):
+        # type: () -> float
+        """workload_set_iteration_start_time_ms getter
+
+        Start time of the workload set iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("workload_set_iteration_start_time_ms")
+
+    @workload_set_iteration_start_time_ms.setter
+    def workload_set_iteration_start_time_ms(self, value):
+        """workload_set_iteration_start_time_ms setter
+
+        Start time of the workload set iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("workload_set_iteration_start_time_ms", value)
+
+    @property
+    def workload_set_iteration_end_time_ms(self):
+        # type: () -> float
+        """workload_set_iteration_end_time_ms getter
+
+        End time of the workload set iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("workload_set_iteration_end_time_ms")
+
+    @workload_set_iteration_end_time_ms.setter
+    def workload_set_iteration_end_time_ms(self, value):
+        """workload_set_iteration_end_time_ms setter
+
+        End time of the workload set iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("workload_set_iteration_end_time_ms", value)
+
+    @property
+    def total_time_s(self):
+        # type: () -> float
+        """total_time_s getter
+
+        Wall-clock time (s) the collective was active during this workload set iteration.
+
+        Returns: float
+        """
+        return self._get_property("total_time_s")
+
+    @total_time_s.setter
+    def total_time_s(self, value):
+        """total_time_s setter
+
+        Wall-clock time (s) the collective was active during this workload set iteration.
+
+        value: float
+        """
+        self._set_property("total_time_s", value)
+
+    @property
+    def duty_cycle_percentage(self):
+        # type: () -> float
+        """duty_cycle_percentage getter
+
+        Fraction of workload set iteration time the collective was actively transferring data (as percentage).
+
+        Returns: float
+        """
+        return self._get_property("duty_cycle_percentage")
+
+    @duty_cycle_percentage.setter
+    def duty_cycle_percentage(self, value):
+        """duty_cycle_percentage setter
+
+        Fraction of workload set iteration time the collective was actively transferring data (as percentage).
+
+        value: float
+        """
+        self._set_property("duty_cycle_percentage", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricIter(
+    OpenApiIter
+):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricIter, self
+        ).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(
+            item, CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric
+        ):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric"
+            )
+
+    def metric(
+        self,
+        workload_set=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iterations=None,
+        operation_iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        workload_set_iteration_start_time_ms=None,
+        workload_set_iteration_end_time_ms=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        # type: (str,str,str,int,str,int,int,int,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float) -> CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric class
+
+        One row of workload set iteration metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetricIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric(
+            parent=self._parent,
+            workload_set=workload_set,
+            operation=operation,
+            process_group=process_group,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            workload_set_iteration=workload_set_iteration,
+            workload_iterations=workload_iterations,
+            operation_iterations=operation_iterations,
+            min_collective_time_ms=min_collective_time_ms,
+            avg_collective_time_ms=avg_collective_time_ms,
+            max_collective_time_ms=max_collective_time_ms,
+            min_algo_bw_gbps=min_algo_bw_gbps,
+            avg_algo_bw_gbps=avg_algo_bw_gbps,
+            max_algo_bw_gbps=max_algo_bw_gbps,
+            min_bus_bw_gbps=min_bus_bw_gbps,
+            avg_bus_bw_gbps=avg_bus_bw_gbps,
+            max_bus_bw_gbps=max_bus_bw_gbps,
+            min_ideal_percentage=min_ideal_percentage,
+            avg_ideal_percentage=avg_ideal_percentage,
+            max_ideal_percentage=max_ideal_percentage,
+            workload_set_iteration_start_time_ms=workload_set_iteration_start_time_ms,
+            workload_set_iteration_end_time_ms=workload_set_iteration_end_time_ms,
+            total_time_s=total_time_s,
+            duty_cycle_percentage=duty_cycle_percentage,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        workload_set=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iterations=None,
+        operation_iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        workload_set_iteration_start_time_ms=None,
+        workload_set_iteration_end_time_ms=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        # type: (str,str,str,int,str,int,int,int,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float) -> CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric class
+
+        One row of workload set iteration metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric
+        """
+        item = CollectiveCommunicationsMixOfCollectivesWorkloadSetIterationMetric(
+            parent=self._parent,
+            workload_set=workload_set,
+            operation=operation,
+            process_group=process_group,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            workload_set_iteration=workload_set_iteration,
+            workload_iterations=workload_iterations,
+            operation_iterations=operation_iterations,
+            min_collective_time_ms=min_collective_time_ms,
+            avg_collective_time_ms=avg_collective_time_ms,
+            max_collective_time_ms=max_collective_time_ms,
+            min_algo_bw_gbps=min_algo_bw_gbps,
+            avg_algo_bw_gbps=avg_algo_bw_gbps,
+            max_algo_bw_gbps=max_algo_bw_gbps,
+            min_bus_bw_gbps=min_bus_bw_gbps,
+            avg_bus_bw_gbps=avg_bus_bw_gbps,
+            max_bus_bw_gbps=max_bus_bw_gbps,
+            min_ideal_percentage=min_ideal_percentage,
+            avg_ideal_percentage=avg_ideal_percentage,
+            max_ideal_percentage=max_ideal_percentage,
+            workload_set_iteration_start_time_ms=workload_set_iteration_start_time_ms,
+            workload_set_iteration_end_time_ms=workload_set_iteration_end_time_ms,
+            total_time_s=total_time_s,
+            duty_cycle_percentage=duty_cycle_percentage,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "workload_set": {"type": str},
+        "workload": {"type": str},
+        "operation": {"type": str},
+        "process_group": {"type": str},
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "workload_set_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "workload_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "operation_iterations": {
+            "type": int,
+            "format": "uint32",
+        },
+        "min_collective_time_ms": {"type": float},
+        "avg_collective_time_ms": {"type": float},
+        "max_collective_time_ms": {"type": float},
+        "min_algo_bw_gbps": {"type": float},
+        "avg_algo_bw_gbps": {"type": float},
+        "max_algo_bw_gbps": {"type": float},
+        "min_bus_bw_gbps": {"type": float},
+        "avg_bus_bw_gbps": {"type": float},
+        "max_bus_bw_gbps": {"type": float},
+        "min_ideal_percentage": {"type": float},
+        "avg_ideal_percentage": {"type": float},
+        "max_ideal_percentage": {"type": float},
+        "workload_iteration_start_time_ms": {"type": float},
+        "workload_iteration_end_time_ms": {"type": float},
+        "total_time_s": {"type": float},
+        "duty_cycle_percentage": {"type": float},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+        operation_iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        workload_iteration_start_time_ms=None,
+        workload_iteration_end_time_ms=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        super(
+            CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("workload_set", workload_set)
+        self._set_property("workload", workload)
+        self._set_property("operation", operation)
+        self._set_property("process_group", process_group)
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("workload_set_iteration", workload_set_iteration)
+        self._set_property("workload_iteration", workload_iteration)
+        self._set_property("operation_iterations", operation_iterations)
+        self._set_property("min_collective_time_ms", min_collective_time_ms)
+        self._set_property("avg_collective_time_ms", avg_collective_time_ms)
+        self._set_property("max_collective_time_ms", max_collective_time_ms)
+        self._set_property("min_algo_bw_gbps", min_algo_bw_gbps)
+        self._set_property("avg_algo_bw_gbps", avg_algo_bw_gbps)
+        self._set_property("max_algo_bw_gbps", max_algo_bw_gbps)
+        self._set_property("min_bus_bw_gbps", min_bus_bw_gbps)
+        self._set_property("avg_bus_bw_gbps", avg_bus_bw_gbps)
+        self._set_property("max_bus_bw_gbps", max_bus_bw_gbps)
+        self._set_property("min_ideal_percentage", min_ideal_percentage)
+        self._set_property("avg_ideal_percentage", avg_ideal_percentage)
+        self._set_property("max_ideal_percentage", max_ideal_percentage)
+        self._set_property(
+            "workload_iteration_start_time_ms", workload_iteration_start_time_ms
+        )
+        self._set_property(
+            "workload_iteration_end_time_ms", workload_iteration_end_time_ms
+        )
+        self._set_property("total_time_s", total_time_s)
+        self._set_property("duty_cycle_percentage", duty_cycle_percentage)
+
+    def set(
+        self,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+        operation_iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        workload_iteration_start_time_ms=None,
+        workload_iteration_end_time_ms=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def workload_set(self):
+        # type: () -> str
+        """workload_set getter
+
+        The name of the workload set (tenant) that owns this collective.
+
+        Returns: str
+        """
+        return self._get_property("workload_set")
+
+    @workload_set.setter
+    def workload_set(self, value):
+        """workload_set setter
+
+        The name of the workload set (tenant) that owns this collective.
+
+        value: str
+        """
+        self._set_property("workload_set", value)
+
+    @property
+    def workload(self):
+        # type: () -> str
+        """workload getter
+
+        The name of the workload, within the workload set, that owns this collective.
+
+        Returns: str
+        """
+        return self._get_property("workload")
+
+    @workload.setter
+    def workload(self, value):
+        """workload setter
+
+        The name of the workload, within the workload set, that owns this collective.
+
+        value: str
+        """
+        self._set_property("workload", value)
+
+    @property
+    def operation(self):
+        # type: () -> str
+        """operation getter
+
+        The name of the operation aggregated in this row.
+
+        Returns: str
+        """
+        return self._get_property("operation")
+
+    @operation.setter
+    def operation(self, value):
+        """operation setter
+
+        The name of the operation aggregated in this row.
+
+        value: str
+        """
+        self._set_property("operation", value)
+
+    @property
+    def process_group(self):
+        # type: () -> str
+        """process_group getter
+
+        The process group whose NPUs executed the collective.
+
+        Returns: str
+        """
+        return self._get_property("process_group")
+
+    @process_group.setter
+    def process_group(self, value):
+        """process_group setter
+
+        The process group whose NPUs executed the collective.
+
+        value: str
+        """
+        self._set_property("process_group", value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        The collective algorithm type of the operation aggregated in this row.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        The collective algorithm type of the operation aggregated in this row.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def workload_set_iteration(self):
+        # type: () -> int
+        """workload_set_iteration getter
+
+        The workload set iteration in which this workload iteration was executed.
+
+        Returns: int
+        """
+        return self._get_property("workload_set_iteration")
+
+    @workload_set_iteration.setter
+    def workload_set_iteration(self, value):
+        """workload_set_iteration setter
+
+        The workload set iteration in which this workload iteration was executed.
+
+        value: int
+        """
+        self._set_property("workload_set_iteration", value)
+
+    @property
+    def workload_iteration(self):
+        # type: () -> int
+        """workload_iteration getter
+
+        The workload iteration aggregated in this row.
+
+        Returns: int
+        """
+        return self._get_property("workload_iteration")
+
+    @workload_iteration.setter
+    def workload_iteration(self, value):
+        """workload_iteration setter
+
+        The workload iteration aggregated in this row.
+
+        value: int
+        """
+        self._set_property("workload_iteration", value)
+
+    @property
+    def operation_iterations(self):
+        # type: () -> int
+        """operation_iterations getter
+
+        Number of iterations of the operation within this workload iteration.
+
+        Returns: int
+        """
+        return self._get_property("operation_iterations")
+
+    @operation_iterations.setter
+    def operation_iterations(self, value):
+        """operation_iterations setter
+
+        Number of iterations of the operation within this workload iteration.
+
+        value: int
+        """
+        self._set_property("operation_iterations", value)
+
+    @property
+    def min_collective_time_ms(self):
+        # type: () -> float
+        """min_collective_time_ms getter
+
+        Minimum collective completion time (ms) observed across operation iterations of this workload iteration.
+
+        Returns: float
+        """
+        return self._get_property("min_collective_time_ms")
+
+    @min_collective_time_ms.setter
+    def min_collective_time_ms(self, value):
+        """min_collective_time_ms setter
+
+        Minimum collective completion time (ms) observed across operation iterations of this workload iteration.
+
+        value: float
+        """
+        self._set_property("min_collective_time_ms", value)
+
+    @property
+    def avg_collective_time_ms(self):
+        # type: () -> float
+        """avg_collective_time_ms getter
+
+        Average collective completion time (ms) across operation iterations of this workload iteration.
+
+        Returns: float
+        """
+        return self._get_property("avg_collective_time_ms")
+
+    @avg_collective_time_ms.setter
+    def avg_collective_time_ms(self, value):
+        """avg_collective_time_ms setter
+
+        Average collective completion time (ms) across operation iterations of this workload iteration.
+
+        value: float
+        """
+        self._set_property("avg_collective_time_ms", value)
+
+    @property
+    def max_collective_time_ms(self):
+        # type: () -> float
+        """max_collective_time_ms getter
+
+        Maximum collective completion time (ms) observed across operation iterations of this workload iteration.
+
+        Returns: float
+        """
+        return self._get_property("max_collective_time_ms")
+
+    @max_collective_time_ms.setter
+    def max_collective_time_ms(self, value):
+        """max_collective_time_ms setter
+
+        Maximum collective completion time (ms) observed across operation iterations of this workload iteration.
+
+        value: float
+        """
+        self._set_property("max_collective_time_ms", value)
+
+    @property
+    def min_algo_bw_gbps(self):
+        # type: () -> float
+        """min_algo_bw_gbps getter
+
+        Minimum algorithmic bandwidth (GB/s) observed across operation iterations of this workload iteration.
+
+        Returns: float
+        """
+        return self._get_property("min_algo_bw_gbps")
+
+    @min_algo_bw_gbps.setter
+    def min_algo_bw_gbps(self, value):
+        """min_algo_bw_gbps setter
+
+        Minimum algorithmic bandwidth (GB/s) observed across operation iterations of this workload iteration.
+
+        value: float
+        """
+        self._set_property("min_algo_bw_gbps", value)
+
+    @property
+    def avg_algo_bw_gbps(self):
+        # type: () -> float
+        """avg_algo_bw_gbps getter
+
+        Average algorithmic bandwidth (GB/s) across operation iterations of this workload iteration.
+
+        Returns: float
+        """
+        return self._get_property("avg_algo_bw_gbps")
+
+    @avg_algo_bw_gbps.setter
+    def avg_algo_bw_gbps(self, value):
+        """avg_algo_bw_gbps setter
+
+        Average algorithmic bandwidth (GB/s) across operation iterations of this workload iteration.
+
+        value: float
+        """
+        self._set_property("avg_algo_bw_gbps", value)
+
+    @property
+    def max_algo_bw_gbps(self):
+        # type: () -> float
+        """max_algo_bw_gbps getter
+
+        Maximum algorithmic bandwidth (GB/s) observed across operation iterations of this workload iteration.
+
+        Returns: float
+        """
+        return self._get_property("max_algo_bw_gbps")
+
+    @max_algo_bw_gbps.setter
+    def max_algo_bw_gbps(self, value):
+        """max_algo_bw_gbps setter
+
+        Maximum algorithmic bandwidth (GB/s) observed across operation iterations of this workload iteration.
+
+        value: float
+        """
+        self._set_property("max_algo_bw_gbps", value)
+
+    @property
+    def min_bus_bw_gbps(self):
+        # type: () -> float
+        """min_bus_bw_gbps getter
+
+        Minimum bus bandwidth in GB/s. Equals min_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("min_bus_bw_gbps")
+
+    @min_bus_bw_gbps.setter
+    def min_bus_bw_gbps(self, value):
+        """min_bus_bw_gbps setter
+
+        Minimum bus bandwidth in GB/s. Equals min_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("min_bus_bw_gbps", value)
+
+    @property
+    def avg_bus_bw_gbps(self):
+        # type: () -> float
+        """avg_bus_bw_gbps getter
+
+        Average bus bandwidth in GB/s. Equals avg_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("avg_bus_bw_gbps")
+
+    @avg_bus_bw_gbps.setter
+    def avg_bus_bw_gbps(self, value):
+        """avg_bus_bw_gbps setter
+
+        Average bus bandwidth in GB/s. Equals avg_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("avg_bus_bw_gbps", value)
+
+    @property
+    def max_bus_bw_gbps(self):
+        # type: () -> float
+        """max_bus_bw_gbps getter
+
+        Maximum bus bandwidth in GB/s. Equals max_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("max_bus_bw_gbps")
+
+    @max_bus_bw_gbps.setter
+    def max_bus_bw_gbps(self, value):
+        """max_bus_bw_gbps setter
+
+        Maximum bus bandwidth in GB/s. Equals max_algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("max_bus_bw_gbps", value)
+
+    @property
+    def min_ideal_percentage(self):
+        # type: () -> float
+        """min_ideal_percentage getter
+
+        Minimum achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("min_ideal_percentage")
+
+    @min_ideal_percentage.setter
+    def min_ideal_percentage(self, value):
+        """min_ideal_percentage setter
+
+        Minimum achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("min_ideal_percentage", value)
+
+    @property
+    def avg_ideal_percentage(self):
+        # type: () -> float
+        """avg_ideal_percentage getter
+
+        Average achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("avg_ideal_percentage")
+
+    @avg_ideal_percentage.setter
+    def avg_ideal_percentage(self, value):
+        """avg_ideal_percentage setter
+
+        Average achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("avg_ideal_percentage", value)
+
+    @property
+    def max_ideal_percentage(self):
+        # type: () -> float
+        """max_ideal_percentage getter
+
+        Maximum achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("max_ideal_percentage")
+
+    @max_ideal_percentage.setter
+    def max_ideal_percentage(self, value):
+        """max_ideal_percentage setter
+
+        Maximum achieved bus bandwidth as percentage of the ideal goodput, across operation iterations of this workload iteration.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("max_ideal_percentage", value)
+
+    @property
+    def workload_iteration_start_time_ms(self):
+        # type: () -> float
+        """workload_iteration_start_time_ms getter
+
+        Start time of the workload iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("workload_iteration_start_time_ms")
+
+    @workload_iteration_start_time_ms.setter
+    def workload_iteration_start_time_ms(self, value):
+        """workload_iteration_start_time_ms setter
+
+        Start time of the workload iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("workload_iteration_start_time_ms", value)
+
+    @property
+    def workload_iteration_end_time_ms(self):
+        # type: () -> float
+        """workload_iteration_end_time_ms getter
+
+        End time of the workload iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("workload_iteration_end_time_ms")
+
+    @workload_iteration_end_time_ms.setter
+    def workload_iteration_end_time_ms(self, value):
+        """workload_iteration_end_time_ms setter
+
+        End time of the workload iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("workload_iteration_end_time_ms", value)
+
+    @property
+    def total_time_s(self):
+        # type: () -> float
+        """total_time_s getter
+
+        Wall-clock time (s) the collective was active during this workload iteration.
+
+        Returns: float
+        """
+        return self._get_property("total_time_s")
+
+    @total_time_s.setter
+    def total_time_s(self, value):
+        """total_time_s setter
+
+        Wall-clock time (s) the collective was active during this workload iteration.
+
+        value: float
+        """
+        self._set_property("total_time_s", value)
+
+    @property
+    def duty_cycle_percentage(self):
+        # type: () -> float
+        """duty_cycle_percentage getter
+
+        Fraction of workload iteration time the collective was actively transferring data (as percentage).
+
+        Returns: float
+        """
+        return self._get_property("duty_cycle_percentage")
+
+    @duty_cycle_percentage.setter
+    def duty_cycle_percentage(self, value):
+        """duty_cycle_percentage setter
+
+        Fraction of workload iteration time the collective was actively transferring data (as percentage).
+
+        value: float
+        """
+        self._set_property("duty_cycle_percentage", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricIter, self
+        ).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(
+            item, CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric
+        ):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric"
+            )
+
+    def metric(
+        self,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+        operation_iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        workload_iteration_start_time_ms=None,
+        workload_iteration_end_time_ms=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        # type: (str,str,str,str,int,str,int,int,int,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float) -> CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric class
+
+        One row of workload iteration metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetricIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric(
+            parent=self._parent,
+            workload_set=workload_set,
+            workload=workload,
+            operation=operation,
+            process_group=process_group,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            workload_set_iteration=workload_set_iteration,
+            workload_iteration=workload_iteration,
+            operation_iterations=operation_iterations,
+            min_collective_time_ms=min_collective_time_ms,
+            avg_collective_time_ms=avg_collective_time_ms,
+            max_collective_time_ms=max_collective_time_ms,
+            min_algo_bw_gbps=min_algo_bw_gbps,
+            avg_algo_bw_gbps=avg_algo_bw_gbps,
+            max_algo_bw_gbps=max_algo_bw_gbps,
+            min_bus_bw_gbps=min_bus_bw_gbps,
+            avg_bus_bw_gbps=avg_bus_bw_gbps,
+            max_bus_bw_gbps=max_bus_bw_gbps,
+            min_ideal_percentage=min_ideal_percentage,
+            avg_ideal_percentage=avg_ideal_percentage,
+            max_ideal_percentage=max_ideal_percentage,
+            workload_iteration_start_time_ms=workload_iteration_start_time_ms,
+            workload_iteration_end_time_ms=workload_iteration_end_time_ms,
+            total_time_s=total_time_s,
+            duty_cycle_percentage=duty_cycle_percentage,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+        operation_iterations=None,
+        min_collective_time_ms=None,
+        avg_collective_time_ms=None,
+        max_collective_time_ms=None,
+        min_algo_bw_gbps=None,
+        avg_algo_bw_gbps=None,
+        max_algo_bw_gbps=None,
+        min_bus_bw_gbps=None,
+        avg_bus_bw_gbps=None,
+        max_bus_bw_gbps=None,
+        min_ideal_percentage=None,
+        avg_ideal_percentage=None,
+        max_ideal_percentage=None,
+        workload_iteration_start_time_ms=None,
+        workload_iteration_end_time_ms=None,
+        total_time_s=None,
+        duty_cycle_percentage=None,
+    ):
+        # type: (str,str,str,str,int,str,int,int,int,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float) -> CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric class
+
+        One row of workload iteration metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric
+        """
+        item = CollectiveCommunicationsMixOfCollectivesWorkloadIterationMetric(
+            parent=self._parent,
+            workload_set=workload_set,
+            workload=workload,
+            operation=operation,
+            process_group=process_group,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            workload_set_iteration=workload_set_iteration,
+            workload_iteration=workload_iteration,
+            operation_iterations=operation_iterations,
+            min_collective_time_ms=min_collective_time_ms,
+            avg_collective_time_ms=avg_collective_time_ms,
+            max_collective_time_ms=max_collective_time_ms,
+            min_algo_bw_gbps=min_algo_bw_gbps,
+            avg_algo_bw_gbps=avg_algo_bw_gbps,
+            max_algo_bw_gbps=max_algo_bw_gbps,
+            min_bus_bw_gbps=min_bus_bw_gbps,
+            avg_bus_bw_gbps=avg_bus_bw_gbps,
+            max_bus_bw_gbps=max_bus_bw_gbps,
+            min_ideal_percentage=min_ideal_percentage,
+            avg_ideal_percentage=avg_ideal_percentage,
+            max_ideal_percentage=max_ideal_percentage,
+            workload_iteration_start_time_ms=workload_iteration_start_time_ms,
+            workload_iteration_end_time_ms=workload_iteration_end_time_ms,
+            total_time_s=total_time_s,
+            duty_cycle_percentage=duty_cycle_percentage,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsMixOfCollectivesQpMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "workload_set": {"type": str},
+        "workload": {"type": str},
+        "operation": {"type": str},
+        "process_group": {"type": str},
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "src_qp_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "dst_qp_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "source_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "destination_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "messages_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "messages_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "messages_failed": {
+            "type": int,
+            "format": "uint64",
+        },
+        "bytes_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "bytes_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_delta": {
+            "type": int,
+            "format": "int32",
+        },
+        "frames_seq_error": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_re_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ack_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ack_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "nack_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "nack_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "nack_rnr_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "reordered_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "duplicate_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ecn_ce_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "cnp_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "cnp_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "min_latency_ns": {
+            "type": int,
+            "format": "uint64",
+        },
+        "avg_latency_ns": {
+            "type": int,
+            "format": "uint64",
+        },
+        "max_latency_ns": {
+            "type": int,
+            "format": "uint64",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        src_qp_id=None,
+        dst_qp_id=None,
+        source_rank=None,
+        destination_rank=None,
+        messages_sent=None,
+        messages_received=None,
+        messages_failed=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        frames_tx=None,
+        frames_rx=None,
+        frames_delta=None,
+        frames_seq_error=None,
+        frames_re_tx=None,
+        ack_tx=None,
+        ack_rx=None,
+        nack_tx=None,
+        nack_rx=None,
+        nack_rnr_rx=None,
+        reordered_rx=None,
+        duplicate_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        min_latency_ns=None,
+        avg_latency_ns=None,
+        max_latency_ns=None,
+    ):
+        super(CollectiveCommunicationsMixOfCollectivesQpMetric, self).__init__()
+        self._parent = parent
+        self._set_property("workload_set", workload_set)
+        self._set_property("workload", workload)
+        self._set_property("operation", operation)
+        self._set_property("process_group", process_group)
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("src_qp_id", src_qp_id)
+        self._set_property("dst_qp_id", dst_qp_id)
+        self._set_property("source_rank", source_rank)
+        self._set_property("destination_rank", destination_rank)
+        self._set_property("messages_sent", messages_sent)
+        self._set_property("messages_received", messages_received)
+        self._set_property("messages_failed", messages_failed)
+        self._set_property("bytes_tx", bytes_tx)
+        self._set_property("bytes_rx", bytes_rx)
+        self._set_property("frames_tx", frames_tx)
+        self._set_property("frames_rx", frames_rx)
+        self._set_property("frames_delta", frames_delta)
+        self._set_property("frames_seq_error", frames_seq_error)
+        self._set_property("frames_re_tx", frames_re_tx)
+        self._set_property("ack_tx", ack_tx)
+        self._set_property("ack_rx", ack_rx)
+        self._set_property("nack_tx", nack_tx)
+        self._set_property("nack_rx", nack_rx)
+        self._set_property("nack_rnr_rx", nack_rnr_rx)
+        self._set_property("reordered_rx", reordered_rx)
+        self._set_property("duplicate_rx", duplicate_rx)
+        self._set_property("ecn_ce_rx", ecn_ce_rx)
+        self._set_property("cnp_tx", cnp_tx)
+        self._set_property("cnp_rx", cnp_rx)
+        self._set_property("min_latency_ns", min_latency_ns)
+        self._set_property("avg_latency_ns", avg_latency_ns)
+        self._set_property("max_latency_ns", max_latency_ns)
+
+    def set(
+        self,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        src_qp_id=None,
+        dst_qp_id=None,
+        source_rank=None,
+        destination_rank=None,
+        messages_sent=None,
+        messages_received=None,
+        messages_failed=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        frames_tx=None,
+        frames_rx=None,
+        frames_delta=None,
+        frames_seq_error=None,
+        frames_re_tx=None,
+        ack_tx=None,
+        ack_rx=None,
+        nack_tx=None,
+        nack_rx=None,
+        nack_rnr_rx=None,
+        reordered_rx=None,
+        duplicate_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        min_latency_ns=None,
+        avg_latency_ns=None,
+        max_latency_ns=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def workload_set(self):
+        # type: () -> str
+        """workload_set getter
+
+        The workload set (tenant) that owns this collective.
+
+        Returns: str
+        """
+        return self._get_property("workload_set")
+
+    @workload_set.setter
+    def workload_set(self, value):
+        """workload_set setter
+
+        The workload set (tenant) that owns this collective.
+
+        value: str
+        """
+        self._set_property("workload_set", value)
+
+    @property
+    def workload(self):
+        # type: () -> str
+        """workload getter
+
+        The name of the workload, within the workload set, that owns this collective.
+
+        Returns: str
+        """
+        return self._get_property("workload")
+
+    @workload.setter
+    def workload(self, value):
+        """workload setter
+
+        The name of the workload, within the workload set, that owns this collective.
+
+        value: str
+        """
+        self._set_property("workload", value)
+
+    @property
+    def operation(self):
+        # type: () -> str
+        """operation getter
+
+        Name of the operation that owns this queue pair.
+
+        Returns: str
+        """
+        return self._get_property("operation")
+
+    @operation.setter
+    def operation(self, value):
+        """operation setter
+
+        Name of the operation that owns this queue pair.
+
+        value: str
+        """
+        self._set_property("operation", value)
+
+    @property
+    def process_group(self):
+        # type: () -> str
+        """process_group getter
+
+        The process group whose NPUs executed the collective.
+
+        Returns: str
+        """
+        return self._get_property("process_group")
+
+    @process_group.setter
+    def process_group(self, value):
+        """process_group setter
+
+        The process group whose NPUs executed the collective.
+
+        value: str
+        """
+        self._set_property("process_group", value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        The collective algorithm type of the operation that owns this queue pair.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        The collective algorithm type of the operation that owns this queue pair.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def src_qp_id(self):
+        # type: () -> int
+        """src_qp_id getter
+
+        Source QP ID.
+
+        Returns: int
+        """
+        return self._get_property("src_qp_id")
+
+    @src_qp_id.setter
+    def src_qp_id(self, value):
+        """src_qp_id setter
+
+        Source QP ID.
+
+        value: int
+        """
+        self._set_property("src_qp_id", value)
+
+    @property
+    def dst_qp_id(self):
+        # type: () -> int
+        """dst_qp_id getter
+
+        Destination QP ID.
+
+        Returns: int
+        """
+        return self._get_property("dst_qp_id")
+
+    @dst_qp_id.setter
+    def dst_qp_id(self, value):
+        """dst_qp_id setter
+
+        Destination QP ID.
+
+        value: int
+        """
+        self._set_property("dst_qp_id", value)
+
+    @property
+    def source_rank(self):
+        # type: () -> int
+        """source_rank getter
+
+        Source rank.
+
+        Returns: int
+        """
+        return self._get_property("source_rank")
+
+    @source_rank.setter
+    def source_rank(self, value):
+        """source_rank setter
+
+        Source rank.
+
+        value: int
+        """
+        self._set_property("source_rank", value)
+
+    @property
+    def destination_rank(self):
+        # type: () -> int
+        """destination_rank getter
+
+        Destination rank.
+
+        Returns: int
+        """
+        return self._get_property("destination_rank")
+
+    @destination_rank.setter
+    def destination_rank(self, value):
+        """destination_rank setter
+
+        Destination rank.
+
+        value: int
+        """
+        self._set_property("destination_rank", value)
+
+    @property
+    def messages_sent(self):
+        # type: () -> int
+        """messages_sent getter
+
+        Messages sent.
+
+        Returns: int
+        """
+        return self._get_property("messages_sent")
+
+    @messages_sent.setter
+    def messages_sent(self, value):
+        """messages_sent setter
+
+        Messages sent.
+
+        value: int
+        """
+        self._set_property("messages_sent", value)
+
+    @property
+    def messages_received(self):
+        # type: () -> int
+        """messages_received getter
+
+        Messages received.
+
+        Returns: int
+        """
+        return self._get_property("messages_received")
+
+    @messages_received.setter
+    def messages_received(self, value):
+        """messages_received setter
+
+        Messages received.
+
+        value: int
+        """
+        self._set_property("messages_received", value)
+
+    @property
+    def messages_failed(self):
+        # type: () -> int
+        """messages_failed getter
+
+        Messages failed.
+
+        Returns: int
+        """
+        return self._get_property("messages_failed")
+
+    @messages_failed.setter
+    def messages_failed(self, value):
+        """messages_failed setter
+
+        Messages failed.
+
+        value: int
+        """
+        self._set_property("messages_failed", value)
+
+    @property
+    def bytes_tx(self):
+        # type: () -> int
+        """bytes_tx getter
+
+        Total bytes Tx (this includes retransmitted bytes as well).
+
+        Returns: int
+        """
+        return self._get_property("bytes_tx")
+
+    @bytes_tx.setter
+    def bytes_tx(self, value):
+        """bytes_tx setter
+
+        Total bytes Tx (this includes retransmitted bytes as well).
+
+        value: int
+        """
+        self._set_property("bytes_tx", value)
+
+    @property
+    def bytes_rx(self):
+        # type: () -> int
+        """bytes_rx getter
+
+        Total bytes Rx (this includes retransmitted bytes as well).
+
+        Returns: int
+        """
+        return self._get_property("bytes_rx")
+
+    @bytes_rx.setter
+    def bytes_rx(self, value):
+        """bytes_rx setter
+
+        Total bytes Rx (this includes retransmitted bytes as well).
+
+        value: int
+        """
+        self._set_property("bytes_rx", value)
+
+    @property
+    def frames_tx(self):
+        # type: () -> int
+        """frames_tx getter
+
+        Frames Tx.
+
+        Returns: int
+        """
+        return self._get_property("frames_tx")
+
+    @frames_tx.setter
+    def frames_tx(self, value):
+        """frames_tx setter
+
+        Frames Tx.
+
+        value: int
+        """
+        self._set_property("frames_tx", value)
+
+    @property
+    def frames_rx(self):
+        # type: () -> int
+        """frames_rx getter
+
+        Frames Rx.
+
+        Returns: int
+        """
+        return self._get_property("frames_rx")
+
+    @frames_rx.setter
+    def frames_rx(self, value):
+        """frames_rx setter
+
+        Frames Rx.
+
+        value: int
+        """
+        self._set_property("frames_rx", value)
+
+    @property
+    def frames_delta(self):
+        # type: () -> int
+        """frames_delta getter
+
+        Frames delta.
+
+        Returns: int
+        """
+        return self._get_property("frames_delta")
+
+    @frames_delta.setter
+    def frames_delta(self, value):
+        """frames_delta setter
+
+        Frames delta.
+
+        value: int
+        """
+        self._set_property("frames_delta", value)
+
+    @property
+    def frames_seq_error(self):
+        # type: () -> int
+        """frames_seq_error getter
+
+        Frames sequence error.
+
+        Returns: int
+        """
+        return self._get_property("frames_seq_error")
+
+    @frames_seq_error.setter
+    def frames_seq_error(self, value):
+        """frames_seq_error setter
+
+        Frames sequence error.
+
+        value: int
+        """
+        self._set_property("frames_seq_error", value)
+
+    @property
+    def frames_re_tx(self):
+        # type: () -> int
+        """frames_re_tx getter
+
+        Frames ReTx.
+
+        Returns: int
+        """
+        return self._get_property("frames_re_tx")
+
+    @frames_re_tx.setter
+    def frames_re_tx(self, value):
+        """frames_re_tx setter
+
+        Frames ReTx.
+
+        value: int
+        """
+        self._set_property("frames_re_tx", value)
+
+    @property
+    def ack_tx(self):
+        # type: () -> int
+        """ack_tx getter
+
+        ACK Tx.
+
+        Returns: int
+        """
+        return self._get_property("ack_tx")
+
+    @ack_tx.setter
+    def ack_tx(self, value):
+        """ack_tx setter
+
+        ACK Tx.
+
+        value: int
+        """
+        self._set_property("ack_tx", value)
+
+    @property
+    def ack_rx(self):
+        # type: () -> int
+        """ack_rx getter
+
+        ACK Rx.
+
+        Returns: int
+        """
+        return self._get_property("ack_rx")
+
+    @ack_rx.setter
+    def ack_rx(self, value):
+        """ack_rx setter
+
+        ACK Rx.
+
+        value: int
+        """
+        self._set_property("ack_rx", value)
+
+    @property
+    def nack_tx(self):
+        # type: () -> int
+        """nack_tx getter
+
+        NACK Tx.
+
+        Returns: int
+        """
+        return self._get_property("nack_tx")
+
+    @nack_tx.setter
+    def nack_tx(self, value):
+        """nack_tx setter
+
+        NACK Tx.
+
+        value: int
+        """
+        self._set_property("nack_tx", value)
+
+    @property
+    def nack_rx(self):
+        # type: () -> int
+        """nack_rx getter
+
+        NACK Rx.
+
+        Returns: int
+        """
+        return self._get_property("nack_rx")
+
+    @nack_rx.setter
+    def nack_rx(self, value):
+        """nack_rx setter
+
+        NACK Rx.
+
+        value: int
+        """
+        self._set_property("nack_rx", value)
+
+    @property
+    def nack_rnr_rx(self):
+        # type: () -> int
+        """nack_rnr_rx getter
+
+        NACK RNR Rx.
+
+        Returns: int
+        """
+        return self._get_property("nack_rnr_rx")
+
+    @nack_rnr_rx.setter
+    def nack_rnr_rx(self, value):
+        """nack_rnr_rx setter
+
+        NACK RNR Rx.
+
+        value: int
+        """
+        self._set_property("nack_rnr_rx", value)
+
+    @property
+    def reordered_rx(self):
+        # type: () -> int
+        """reordered_rx getter
+
+        Reordered Rx.
+
+        Returns: int
+        """
+        return self._get_property("reordered_rx")
+
+    @reordered_rx.setter
+    def reordered_rx(self, value):
+        """reordered_rx setter
+
+        Reordered Rx.
+
+        value: int
+        """
+        self._set_property("reordered_rx", value)
+
+    @property
+    def duplicate_rx(self):
+        # type: () -> int
+        """duplicate_rx getter
+
+        Duplicate Rx.
+
+        Returns: int
+        """
+        return self._get_property("duplicate_rx")
+
+    @duplicate_rx.setter
+    def duplicate_rx(self, value):
+        """duplicate_rx setter
+
+        Duplicate Rx.
+
+        value: int
+        """
+        self._set_property("duplicate_rx", value)
+
+    @property
+    def ecn_ce_rx(self):
+        # type: () -> int
+        """ecn_ce_rx getter
+
+        ECN-CE Rx.
+
+        Returns: int
+        """
+        return self._get_property("ecn_ce_rx")
+
+    @ecn_ce_rx.setter
+    def ecn_ce_rx(self, value):
+        """ecn_ce_rx setter
+
+        ECN-CE Rx.
+
+        value: int
+        """
+        self._set_property("ecn_ce_rx", value)
+
+    @property
+    def cnp_tx(self):
+        # type: () -> int
+        """cnp_tx getter
+
+        CNP Tx.
+
+        Returns: int
+        """
+        return self._get_property("cnp_tx")
+
+    @cnp_tx.setter
+    def cnp_tx(self, value):
+        """cnp_tx setter
+
+        CNP Tx.
+
+        value: int
+        """
+        self._set_property("cnp_tx", value)
+
+    @property
+    def cnp_rx(self):
+        # type: () -> int
+        """cnp_rx getter
+
+        CNP Rx.
+
+        Returns: int
+        """
+        return self._get_property("cnp_rx")
+
+    @cnp_rx.setter
+    def cnp_rx(self, value):
+        """cnp_rx setter
+
+        CNP Rx.
+
+        value: int
+        """
+        self._set_property("cnp_rx", value)
+
+    @property
+    def min_latency_ns(self):
+        # type: () -> int
+        """min_latency_ns getter
+
+        Minimum latency in nanoseconds.
+
+        Returns: int
+        """
+        return self._get_property("min_latency_ns")
+
+    @min_latency_ns.setter
+    def min_latency_ns(self, value):
+        """min_latency_ns setter
+
+        Minimum latency in nanoseconds.
+
+        value: int
+        """
+        self._set_property("min_latency_ns", value)
+
+    @property
+    def avg_latency_ns(self):
+        # type: () -> int
+        """avg_latency_ns getter
+
+        Average latency in nanoseconds.
+
+        Returns: int
+        """
+        return self._get_property("avg_latency_ns")
+
+    @avg_latency_ns.setter
+    def avg_latency_ns(self, value):
+        """avg_latency_ns setter
+
+        Average latency in nanoseconds.
+
+        value: int
+        """
+        self._set_property("avg_latency_ns", value)
+
+    @property
+    def max_latency_ns(self):
+        # type: () -> int
+        """max_latency_ns getter
+
+        Maximum latency in nanoseconds.
+
+        Returns: int
+        """
+        return self._get_property("max_latency_ns")
+
+    @max_latency_ns.setter
+    def max_latency_ns(self, value):
+        """max_latency_ns setter
+
+        Maximum latency in nanoseconds.
+
+        value: int
+        """
+        self._set_property("max_latency_ns", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesQpMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsMixOfCollectivesQpMetricIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesQpMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesQpMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesQpMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesQpMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsMixOfCollectivesQpMetric):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesQpMetric"
+            )
+
+    def metric(
+        self,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        src_qp_id=None,
+        dst_qp_id=None,
+        source_rank=None,
+        destination_rank=None,
+        messages_sent=None,
+        messages_received=None,
+        messages_failed=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        frames_tx=None,
+        frames_rx=None,
+        frames_delta=None,
+        frames_seq_error=None,
+        frames_re_tx=None,
+        ack_tx=None,
+        ack_rx=None,
+        nack_tx=None,
+        nack_rx=None,
+        nack_rnr_rx=None,
+        reordered_rx=None,
+        duplicate_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        min_latency_ns=None,
+        avg_latency_ns=None,
+        max_latency_ns=None,
+    ):
+        # type: (str,str,str,str,int,str,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> CollectiveCommunicationsMixOfCollectivesQpMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesQpMetric class
+
+        One row of queue-pair (QP) metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesQpMetricIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesQpMetric(
+            parent=self._parent,
+            workload_set=workload_set,
+            workload=workload,
+            operation=operation,
+            process_group=process_group,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            src_qp_id=src_qp_id,
+            dst_qp_id=dst_qp_id,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            messages_sent=messages_sent,
+            messages_received=messages_received,
+            messages_failed=messages_failed,
+            bytes_tx=bytes_tx,
+            bytes_rx=bytes_rx,
+            frames_tx=frames_tx,
+            frames_rx=frames_rx,
+            frames_delta=frames_delta,
+            frames_seq_error=frames_seq_error,
+            frames_re_tx=frames_re_tx,
+            ack_tx=ack_tx,
+            ack_rx=ack_rx,
+            nack_tx=nack_tx,
+            nack_rx=nack_rx,
+            nack_rnr_rx=nack_rnr_rx,
+            reordered_rx=reordered_rx,
+            duplicate_rx=duplicate_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            cnp_tx=cnp_tx,
+            cnp_rx=cnp_rx,
+            min_latency_ns=min_latency_ns,
+            avg_latency_ns=avg_latency_ns,
+            max_latency_ns=max_latency_ns,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        src_qp_id=None,
+        dst_qp_id=None,
+        source_rank=None,
+        destination_rank=None,
+        messages_sent=None,
+        messages_received=None,
+        messages_failed=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        frames_tx=None,
+        frames_rx=None,
+        frames_delta=None,
+        frames_seq_error=None,
+        frames_re_tx=None,
+        ack_tx=None,
+        ack_rx=None,
+        nack_tx=None,
+        nack_rx=None,
+        nack_rnr_rx=None,
+        reordered_rx=None,
+        duplicate_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        min_latency_ns=None,
+        avg_latency_ns=None,
+        max_latency_ns=None,
+    ):
+        # type: (str,str,str,str,int,str,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> CollectiveCommunicationsMixOfCollectivesQpMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesQpMetric class
+
+        One row of queue-pair (QP) metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesQpMetric
+        """
+        item = CollectiveCommunicationsMixOfCollectivesQpMetric(
+            parent=self._parent,
+            workload_set=workload_set,
+            workload=workload,
+            operation=operation,
+            process_group=process_group,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            src_qp_id=src_qp_id,
+            dst_qp_id=dst_qp_id,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            messages_sent=messages_sent,
+            messages_received=messages_received,
+            messages_failed=messages_failed,
+            bytes_tx=bytes_tx,
+            bytes_rx=bytes_rx,
+            frames_tx=frames_tx,
+            frames_rx=frames_rx,
+            frames_delta=frames_delta,
+            frames_seq_error=frames_seq_error,
+            frames_re_tx=frames_re_tx,
+            ack_tx=ack_tx,
+            ack_rx=ack_rx,
+            nack_tx=nack_tx,
+            nack_rx=nack_rx,
+            nack_rnr_rx=nack_rnr_rx,
+            reordered_rx=reordered_rx,
+            duplicate_rx=duplicate_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            cnp_tx=cnp_tx,
+            cnp_rx=cnp_rx,
+            min_latency_ns=min_latency_ns,
+            avg_latency_ns=avg_latency_ns,
+            max_latency_ns=max_latency_ns,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsMixOfCollectivesOperationIterationMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "workload_set": {"type": str},
+        "workload": {"type": str},
+        "operation": {"type": str},
+        "process_group": {"type": str},
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "collective": {"type": str},
+        "workload_set_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "workload_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "operation_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "collective_start_time_ms": {"type": float},
+        "collective_end_time_ms": {"type": float},
+        "collective_completion_time_ms": {"type": float},
+        "algo_bw_gbps": {"type": float},
+        "bus_bw_gbps": {"type": float},
+        "ideal_percentage": {"type": float},
+        "min_fct_ms": {"type": float},
+        "p50_fct_ms": {"type": float},
+        "p95_fct_ms": {"type": float},
+        "max_fct_ms": {"type": float},
+        "p99_fct_ms": {"type": float},
+        "p99_99_fct_ms": {"type": float},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+        operation_iteration=None,
+        collective_start_time_ms=None,
+        collective_end_time_ms=None,
+        collective_completion_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        min_fct_ms=None,
+        p50_fct_ms=None,
+        p95_fct_ms=None,
+        max_fct_ms=None,
+        p99_fct_ms=None,
+        p99_99_fct_ms=None,
+    ):
+        super(
+            CollectiveCommunicationsMixOfCollectivesOperationIterationMetric, self
+        ).__init__()
+        self._parent = parent
+        self._set_property("workload_set", workload_set)
+        self._set_property("workload", workload)
+        self._set_property("operation", operation)
+        self._set_property("process_group", process_group)
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("collective", collective)
+        self._set_property("workload_set_iteration", workload_set_iteration)
+        self._set_property("workload_iteration", workload_iteration)
+        self._set_property("operation_iteration", operation_iteration)
+        self._set_property("collective_start_time_ms", collective_start_time_ms)
+        self._set_property("collective_end_time_ms", collective_end_time_ms)
+        self._set_property(
+            "collective_completion_time_ms", collective_completion_time_ms
+        )
+        self._set_property("algo_bw_gbps", algo_bw_gbps)
+        self._set_property("bus_bw_gbps", bus_bw_gbps)
+        self._set_property("ideal_percentage", ideal_percentage)
+        self._set_property("min_fct_ms", min_fct_ms)
+        self._set_property("p50_fct_ms", p50_fct_ms)
+        self._set_property("p95_fct_ms", p95_fct_ms)
+        self._set_property("max_fct_ms", max_fct_ms)
+        self._set_property("p99_fct_ms", p99_fct_ms)
+        self._set_property("p99_99_fct_ms", p99_99_fct_ms)
+
+    def set(
+        self,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+        operation_iteration=None,
+        collective_start_time_ms=None,
+        collective_end_time_ms=None,
+        collective_completion_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        min_fct_ms=None,
+        p50_fct_ms=None,
+        p95_fct_ms=None,
+        max_fct_ms=None,
+        p99_fct_ms=None,
+        p99_99_fct_ms=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def workload_set(self):
+        # type: () -> str
+        """workload_set getter
+
+        The name of the workload set (tenant) that owns this collective.
+
+        Returns: str
+        """
+        return self._get_property("workload_set")
+
+    @workload_set.setter
+    def workload_set(self, value):
+        """workload_set setter
+
+        The name of the workload set (tenant) that owns this collective.
+
+        value: str
+        """
+        self._set_property("workload_set", value)
+
+    @property
+    def workload(self):
+        # type: () -> str
+        """workload getter
+
+        The name of the workload, within the workload set, that owns this collective.
+
+        Returns: str
+        """
+        return self._get_property("workload")
+
+    @workload.setter
+    def workload(self, value):
+        """workload setter
+
+        The name of the workload, within the workload set, that owns this collective.
+
+        value: str
+        """
+        self._set_property("workload", value)
+
+    @property
+    def operation(self):
+        # type: () -> str
+        """operation getter
+
+        The name of the operation.
+
+        Returns: str
+        """
+        return self._get_property("operation")
+
+    @operation.setter
+    def operation(self, value):
+        """operation setter
+
+        The name of the operation.
+
+        value: str
+        """
+        self._set_property("operation", value)
+
+    @property
+    def process_group(self):
+        # type: () -> str
+        """process_group getter
+
+        The process group whose NPUs executed the collective.
+
+        Returns: str
+        """
+        return self._get_property("process_group")
+
+    @process_group.setter
+    def process_group(self, value):
+        """process_group setter
+
+        The process group whose NPUs executed the collective.
+
+        value: str
+        """
+        self._set_property("process_group", value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        The collective algorithm type of the operation.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        The collective algorithm type of the operation.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def workload_set_iteration(self):
+        # type: () -> int
+        """workload_set_iteration getter
+
+        The workload set iteration in which this operation iteration was executed.
+
+        Returns: int
+        """
+        return self._get_property("workload_set_iteration")
+
+    @workload_set_iteration.setter
+    def workload_set_iteration(self, value):
+        """workload_set_iteration setter
+
+        The workload set iteration in which this operation iteration was executed.
+
+        value: int
+        """
+        self._set_property("workload_set_iteration", value)
+
+    @property
+    def workload_iteration(self):
+        # type: () -> int
+        """workload_iteration getter
+
+        The workload iteration in which this operation iteration was executed.
+
+        Returns: int
+        """
+        return self._get_property("workload_iteration")
+
+    @workload_iteration.setter
+    def workload_iteration(self, value):
+        """workload_iteration setter
+
+        The workload iteration in which this operation iteration was executed.
+
+        value: int
+        """
+        self._set_property("workload_iteration", value)
+
+    @property
+    def operation_iteration(self):
+        # type: () -> int
+        """operation_iteration getter
+
+        The operation iteration index within the workload iteration for this collective.
+
+        Returns: int
+        """
+        return self._get_property("operation_iteration")
+
+    @operation_iteration.setter
+    def operation_iteration(self, value):
+        """operation_iteration setter
+
+        The operation iteration index within the workload iteration for this collective.
+
+        value: int
+        """
+        self._set_property("operation_iteration", value)
+
+    @property
+    def collective_start_time_ms(self):
+        # type: () -> float
+        """collective_start_time_ms getter
+
+        Start time of the collective operation iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("collective_start_time_ms")
+
+    @collective_start_time_ms.setter
+    def collective_start_time_ms(self, value):
+        """collective_start_time_ms setter
+
+        Start time of the collective operation iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("collective_start_time_ms", value)
+
+    @property
+    def collective_end_time_ms(self):
+        # type: () -> float
+        """collective_end_time_ms getter
+
+        End time of the collective operation iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("collective_end_time_ms")
+
+    @collective_end_time_ms.setter
+    def collective_end_time_ms(self, value):
+        """collective_end_time_ms setter
+
+        End time of the collective operation iteration expressed in ms. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("collective_end_time_ms", value)
+
+    @property
+    def collective_completion_time_ms(self):
+        # type: () -> float
+        """collective_completion_time_ms getter
+
+        Completion time of the collective operation iteration (end minus start), in ms.
+
+        Returns: float
+        """
+        return self._get_property("collective_completion_time_ms")
+
+    @collective_completion_time_ms.setter
+    def collective_completion_time_ms(self, value):
+        """collective_completion_time_ms setter
+
+        Completion time of the collective operation iteration (end minus start), in ms.
+
+        value: float
+        """
+        self._set_property("collective_completion_time_ms", value)
+
+    @property
+    def algo_bw_gbps(self):
+        # type: () -> float
+        """algo_bw_gbps getter
+
+        Algorithmic bandwidth (GB/s) achieved during this operation iteration.
+
+        Returns: float
+        """
+        return self._get_property("algo_bw_gbps")
+
+    @algo_bw_gbps.setter
+    def algo_bw_gbps(self, value):
+        """algo_bw_gbps setter
+
+        Algorithmic bandwidth (GB/s) achieved during this operation iteration.
+
+        value: float
+        """
+        self._set_property("algo_bw_gbps", value)
+
+    @property
+    def bus_bw_gbps(self):
+        # type: () -> float
+        """bus_bw_gbps getter
+
+        Bus bandwidth in GB/s. Equals algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        Returns: float
+        """
+        return self._get_property("bus_bw_gbps")
+
+    @bus_bw_gbps.setter
+    def bus_bw_gbps(self, value):
+        """bus_bw_gbps setter
+
+        Bus bandwidth in GB/s. Equals algo_bw_gbps multiplied by the bus factor of the corresponding nccl-tests collective, for example 2(n-1)/n for all-reduce and (n-1)/n for all-gather, reduce-scatter and all-to-all, where is the number of ranks in the process group.
+
+        value: float
+        """
+        self._set_property("bus_bw_gbps", value)
+
+    @property
+    def ideal_percentage(self):
+        # type: () -> float
+        """ideal_percentage getter
+
+        Achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        Returns: float
+        """
+        return self._get_property("ideal_percentage")
+
+    @ideal_percentage.setter
+    def ideal_percentage(self, value):
+        """ideal_percentage setter
+
+        Achieved bus bandwidth as percentage of the ideal goodput.. Goodput is defined as the rate of transfer of useful application data, excluding protocol headers, retransmissions etc.
+
+        value: float
+        """
+        self._set_property("ideal_percentage", value)
+
+    @property
+    def min_fct_ms(self):
+        # type: () -> float
+        """min_fct_ms getter
+
+        Minimum per-flow completion time (ms) observed in this operation iteration.
+
+        Returns: float
+        """
+        return self._get_property("min_fct_ms")
+
+    @min_fct_ms.setter
+    def min_fct_ms(self, value):
+        """min_fct_ms setter
+
+        Minimum per-flow completion time (ms) observed in this operation iteration.
+
+        value: float
+        """
+        self._set_property("min_fct_ms", value)
+
+    @property
+    def p50_fct_ms(self):
+        # type: () -> float
+        """p50_fct_ms getter
+
+        50th percentile (median) per-flow completion time (ms) in this operation iteration.
+
+        Returns: float
+        """
+        return self._get_property("p50_fct_ms")
+
+    @p50_fct_ms.setter
+    def p50_fct_ms(self, value):
+        """p50_fct_ms setter
+
+        50th percentile (median) per-flow completion time (ms) in this operation iteration.
+
+        value: float
+        """
+        self._set_property("p50_fct_ms", value)
+
+    @property
+    def p95_fct_ms(self):
+        # type: () -> float
+        """p95_fct_ms getter
+
+        95th percentile per-flow completion time (ms) in this operation iteration.
+
+        Returns: float
+        """
+        return self._get_property("p95_fct_ms")
+
+    @p95_fct_ms.setter
+    def p95_fct_ms(self, value):
+        """p95_fct_ms setter
+
+        95th percentile per-flow completion time (ms) in this operation iteration.
+
+        value: float
+        """
+        self._set_property("p95_fct_ms", value)
+
+    @property
+    def max_fct_ms(self):
+        # type: () -> float
+        """max_fct_ms getter
+
+        Maximum per-flow completion time (ms) observed in this operation iteration.
+
+        Returns: float
+        """
+        return self._get_property("max_fct_ms")
+
+    @max_fct_ms.setter
+    def max_fct_ms(self, value):
+        """max_fct_ms setter
+
+        Maximum per-flow completion time (ms) observed in this operation iteration.
+
+        value: float
+        """
+        self._set_property("max_fct_ms", value)
+
+    @property
+    def p99_fct_ms(self):
+        # type: () -> float
+        """p99_fct_ms getter
+
+        99th percentile of Flow Completion Times, in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("p99_fct_ms")
+
+    @p99_fct_ms.setter
+    def p99_fct_ms(self, value):
+        """p99_fct_ms setter
+
+        99th percentile of Flow Completion Times, in milliseconds.
+
+        value: float
+        """
+        self._set_property("p99_fct_ms", value)
+
+    @property
+    def p99_99_fct_ms(self):
+        # type: () -> float
+        """p99_99_fct_ms getter
+
+        99.99th percentile of Flow Completion Times, in milliseconds.
+
+        Returns: float
+        """
+        return self._get_property("p99_99_fct_ms")
+
+    @p99_99_fct_ms.setter
+    def p99_99_fct_ms(self, value):
+        """p99_99_fct_ms setter
+
+        99.99th percentile of Flow Completion Times, in milliseconds.
+
+        value: float
+        """
+        self._set_property("p99_99_fct_ms", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesOperationIterationMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesOperationIterationMetricIter, self
+        ).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesOperationIterationMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesOperationIterationMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesOperationIterationMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesOperationIterationMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(
+            item, CollectiveCommunicationsMixOfCollectivesOperationIterationMetric
+        ):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesOperationIterationMetric"
+            )
+
+    def metric(
+        self,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+        operation_iteration=None,
+        collective_start_time_ms=None,
+        collective_end_time_ms=None,
+        collective_completion_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        min_fct_ms=None,
+        p50_fct_ms=None,
+        p95_fct_ms=None,
+        max_fct_ms=None,
+        p99_fct_ms=None,
+        p99_99_fct_ms=None,
+    ):
+        # type: (str,str,str,str,int,str,int,int,int,float,float,float,float,float,float,float,float,float,float,float,float) -> CollectiveCommunicationsMixOfCollectivesOperationIterationMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesOperationIterationMetric class
+
+        One row of operation iteration metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesOperationIterationMetricIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesOperationIterationMetric(
+            parent=self._parent,
+            workload_set=workload_set,
+            workload=workload,
+            operation=operation,
+            process_group=process_group,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            workload_set_iteration=workload_set_iteration,
+            workload_iteration=workload_iteration,
+            operation_iteration=operation_iteration,
+            collective_start_time_ms=collective_start_time_ms,
+            collective_end_time_ms=collective_end_time_ms,
+            collective_completion_time_ms=collective_completion_time_ms,
+            algo_bw_gbps=algo_bw_gbps,
+            bus_bw_gbps=bus_bw_gbps,
+            ideal_percentage=ideal_percentage,
+            min_fct_ms=min_fct_ms,
+            p50_fct_ms=p50_fct_ms,
+            p95_fct_ms=p95_fct_ms,
+            max_fct_ms=max_fct_ms,
+            p99_fct_ms=p99_fct_ms,
+            p99_99_fct_ms=p99_99_fct_ms,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        data_size_bytes=None,
+        collective=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+        operation_iteration=None,
+        collective_start_time_ms=None,
+        collective_end_time_ms=None,
+        collective_completion_time_ms=None,
+        algo_bw_gbps=None,
+        bus_bw_gbps=None,
+        ideal_percentage=None,
+        min_fct_ms=None,
+        p50_fct_ms=None,
+        p95_fct_ms=None,
+        max_fct_ms=None,
+        p99_fct_ms=None,
+        p99_99_fct_ms=None,
+    ):
+        # type: (str,str,str,str,int,str,int,int,int,float,float,float,float,float,float,float,float,float,float,float,float) -> CollectiveCommunicationsMixOfCollectivesOperationIterationMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesOperationIterationMetric class
+
+        One row of operation iteration metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesOperationIterationMetric
+        """
+        item = CollectiveCommunicationsMixOfCollectivesOperationIterationMetric(
+            parent=self._parent,
+            workload_set=workload_set,
+            workload=workload,
+            operation=operation,
+            process_group=process_group,
+            data_size_bytes=data_size_bytes,
+            collective=collective,
+            workload_set_iteration=workload_set_iteration,
+            workload_iteration=workload_iteration,
+            operation_iteration=operation_iteration,
+            collective_start_time_ms=collective_start_time_ms,
+            collective_end_time_ms=collective_end_time_ms,
+            collective_completion_time_ms=collective_completion_time_ms,
+            algo_bw_gbps=algo_bw_gbps,
+            bus_bw_gbps=bus_bw_gbps,
+            ideal_percentage=ideal_percentage,
+            min_fct_ms=min_fct_ms,
+            p50_fct_ms=p50_fct_ms,
+            p95_fct_ms=p95_fct_ms,
+            max_fct_ms=max_fct_ms,
+            p99_fct_ms=p99_fct_ms,
+            p99_99_fct_ms=p99_99_fct_ms,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsMixOfCollectivesPortsMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "location": {"type": str},
+        "ranks": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+        },
+        "speed": {
+            "type": float,
+            "format": "float",
+            "minimum": 0,
+        },
+        "frames_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "bytes_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "bytes_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "pause_frames_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ecn_ce_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "cnp_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "cnp_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "crc_errors": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_qps_configured": {
+            "type": int,
+            "format": "uint32",
+        },
+        "roce_v2_qps_ready": {
+            "type": int,
+            "format": "uint32",
+        },
+        "roce_v2_data_frames_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_data_frames_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_ack_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_ack_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_nack_tx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_nack_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+        "roce_v2_frame_sequence_errors": {
+            "type": int,
+            "format": "uint64",
+        },
+        "frames_retx": {
+            "type": int,
+            "format": "uint64",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        location=None,
+        ranks=None,
+        speed=None,
+        frames_tx=None,
+        frames_rx=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        pause_frames_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        crc_errors=None,
+        roce_v2_qps_configured=None,
+        roce_v2_qps_ready=None,
+        roce_v2_data_frames_tx=None,
+        roce_v2_data_frames_rx=None,
+        roce_v2_ack_tx=None,
+        roce_v2_ack_rx=None,
+        roce_v2_nack_tx=None,
+        roce_v2_nack_rx=None,
+        roce_v2_frame_sequence_errors=None,
+        frames_retx=None,
+    ):
+        super(CollectiveCommunicationsMixOfCollectivesPortsMetric, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("location", location)
+        self._set_property("ranks", ranks)
+        self._set_property("speed", speed)
+        self._set_property("frames_tx", frames_tx)
+        self._set_property("frames_rx", frames_rx)
+        self._set_property("bytes_tx", bytes_tx)
+        self._set_property("bytes_rx", bytes_rx)
+        self._set_property("pause_frames_rx", pause_frames_rx)
+        self._set_property("ecn_ce_rx", ecn_ce_rx)
+        self._set_property("cnp_tx", cnp_tx)
+        self._set_property("cnp_rx", cnp_rx)
+        self._set_property("crc_errors", crc_errors)
+        self._set_property("roce_v2_qps_configured", roce_v2_qps_configured)
+        self._set_property("roce_v2_qps_ready", roce_v2_qps_ready)
+        self._set_property("roce_v2_data_frames_tx", roce_v2_data_frames_tx)
+        self._set_property("roce_v2_data_frames_rx", roce_v2_data_frames_rx)
+        self._set_property("roce_v2_ack_tx", roce_v2_ack_tx)
+        self._set_property("roce_v2_ack_rx", roce_v2_ack_rx)
+        self._set_property("roce_v2_nack_tx", roce_v2_nack_tx)
+        self._set_property("roce_v2_nack_rx", roce_v2_nack_rx)
+        self._set_property(
+            "roce_v2_frame_sequence_errors", roce_v2_frame_sequence_errors
+        )
+        self._set_property("frames_retx", frames_retx)
+
+    def set(
+        self,
+        name=None,
+        location=None,
+        ranks=None,
+        speed=None,
+        frames_tx=None,
+        frames_rx=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        pause_frames_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        crc_errors=None,
+        roce_v2_qps_configured=None,
+        roce_v2_qps_ready=None,
+        roce_v2_data_frames_tx=None,
+        roce_v2_data_frames_rx=None,
+        roce_v2_ack_tx=None,
+        roce_v2_ack_rx=None,
+        roce_v2_nack_tx=None,
+        roce_v2_nack_rx=None,
+        roce_v2_frame_sequence_errors=None,
+        frames_retx=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        The port name.. x-constraint:. /components/schemas/Port/properties/name.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        The port name.. x-constraint:. /components/schemas/Port/properties/name.
+
+        value: str
+        """
+        self._set_property("name", value)
+
+    @property
+    def location(self):
+        # type: () -> str
+        """location getter
+
+        The port location.
+
+        Returns: str
+        """
+        return self._get_property("location")
+
+    @location.setter
+    def location(self, value):
+        """location setter
+
+        The port location.
+
+        value: str
+        """
+        self._set_property("location", value)
+
+    @property
+    def ranks(self):
+        # type: () -> List[int]
+        """ranks getter
+
+        IDs of the ranks associated with this port. single physical test port can carry several ranks; the list is empty when the port carries none.
+
+        Returns: List[int]
+        """
+        return self._get_property("ranks")
+
+    @ranks.setter
+    def ranks(self, value):
+        """ranks setter
+
+        IDs of the ranks associated with this port. single physical test port can carry several ranks; the list is empty when the port carries none.
+
+        value: List[int]
+        """
+        self._set_property("ranks", value)
+
+    @property
+    def speed(self):
+        # type: () -> float
+        """speed getter
+
+        Physical link speed, in Gigabits/second.
+
+        Returns: float
+        """
+        return self._get_property("speed")
+
+    @speed.setter
+    def speed(self, value):
+        """speed setter
+
+        Physical link speed, in Gigabits/second.
+
+        value: float
+        """
+        self._set_property("speed", value)
+
+    @property
+    def frames_tx(self):
+        # type: () -> int
+        """frames_tx getter
+
+        Total frames transmitted.
+
+        Returns: int
+        """
+        return self._get_property("frames_tx")
+
+    @frames_tx.setter
+    def frames_tx(self, value):
+        """frames_tx setter
+
+        Total frames transmitted.
+
+        value: int
+        """
+        self._set_property("frames_tx", value)
+
+    @property
+    def frames_rx(self):
+        # type: () -> int
+        """frames_rx getter
+
+        Total frames received.
+
+        Returns: int
+        """
+        return self._get_property("frames_rx")
+
+    @frames_rx.setter
+    def frames_rx(self, value):
+        """frames_rx setter
+
+        Total frames received.
+
+        value: int
+        """
+        self._set_property("frames_rx", value)
+
+    @property
+    def bytes_tx(self):
+        # type: () -> int
+        """bytes_tx getter
+
+        Total bytes transmitted.
+
+        Returns: int
+        """
+        return self._get_property("bytes_tx")
+
+    @bytes_tx.setter
+    def bytes_tx(self, value):
+        """bytes_tx setter
+
+        Total bytes transmitted.
+
+        value: int
+        """
+        self._set_property("bytes_tx", value)
+
+    @property
+    def bytes_rx(self):
+        # type: () -> int
+        """bytes_rx getter
+
+        Total bytes received.
+
+        Returns: int
+        """
+        return self._get_property("bytes_rx")
+
+    @bytes_rx.setter
+    def bytes_rx(self, value):
+        """bytes_rx setter
+
+        Total bytes received.
+
+        value: int
+        """
+        self._set_property("bytes_rx", value)
+
+    @property
+    def pause_frames_rx(self):
+        # type: () -> int
+        """pause_frames_rx getter
+
+        Priority Pause Frames received.
+
+        Returns: int
+        """
+        return self._get_property("pause_frames_rx")
+
+    @pause_frames_rx.setter
+    def pause_frames_rx(self, value):
+        """pause_frames_rx setter
+
+        Priority Pause Frames received.
+
+        value: int
+        """
+        self._set_property("pause_frames_rx", value)
+
+    @property
+    def ecn_ce_rx(self):
+        # type: () -> int
+        """ecn_ce_rx getter
+
+        Frames received with ECN congestion encountered (Explicit Congestion Notification Congestion Experienced).
+
+        Returns: int
+        """
+        return self._get_property("ecn_ce_rx")
+
+    @ecn_ce_rx.setter
+    def ecn_ce_rx(self, value):
+        """ecn_ce_rx setter
+
+        Frames received with ECN congestion encountered (Explicit Congestion Notification Congestion Experienced).
+
+        value: int
+        """
+        self._set_property("ecn_ce_rx", value)
+
+    @property
+    def cnp_tx(self):
+        # type: () -> int
+        """cnp_tx getter
+
+        Congestion notification packets transmitted.
+
+        Returns: int
+        """
+        return self._get_property("cnp_tx")
+
+    @cnp_tx.setter
+    def cnp_tx(self, value):
+        """cnp_tx setter
+
+        Congestion notification packets transmitted.
+
+        value: int
+        """
+        self._set_property("cnp_tx", value)
+
+    @property
+    def cnp_rx(self):
+        # type: () -> int
+        """cnp_rx getter
+
+        Congestion notification packets received.
+
+        Returns: int
+        """
+        return self._get_property("cnp_rx")
+
+    @cnp_rx.setter
+    def cnp_rx(self, value):
+        """cnp_rx setter
+
+        Congestion notification packets received.
+
+        value: int
+        """
+        self._set_property("cnp_rx", value)
+
+    @property
+    def crc_errors(self):
+        # type: () -> int
+        """crc_errors getter
+
+        Number of CRC errors detected.
+
+        Returns: int
+        """
+        return self._get_property("crc_errors")
+
+    @crc_errors.setter
+    def crc_errors(self, value):
+        """crc_errors setter
+
+        Number of CRC errors detected.
+
+        value: int
+        """
+        self._set_property("crc_errors", value)
+
+    @property
+    def roce_v2_qps_configured(self):
+        # type: () -> int
+        """roce_v2_qps_configured getter
+
+        RoCEv2 Queue Pairs configured.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_qps_configured")
+
+    @roce_v2_qps_configured.setter
+    def roce_v2_qps_configured(self, value):
+        """roce_v2_qps_configured setter
+
+        RoCEv2 Queue Pairs configured.
+
+        value: int
+        """
+        self._set_property("roce_v2_qps_configured", value)
+
+    @property
+    def roce_v2_qps_ready(self):
+        # type: () -> int
+        """roce_v2_qps_ready getter
+
+        RoCEv2 Queue Pairs ready.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_qps_ready")
+
+    @roce_v2_qps_ready.setter
+    def roce_v2_qps_ready(self, value):
+        """roce_v2_qps_ready setter
+
+        RoCEv2 Queue Pairs ready.
+
+        value: int
+        """
+        self._set_property("roce_v2_qps_ready", value)
+
+    @property
+    def roce_v2_data_frames_tx(self):
+        # type: () -> int
+        """roce_v2_data_frames_tx getter
+
+        RoCEv2 frames transmitted.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_data_frames_tx")
+
+    @roce_v2_data_frames_tx.setter
+    def roce_v2_data_frames_tx(self, value):
+        """roce_v2_data_frames_tx setter
+
+        RoCEv2 frames transmitted.
+
+        value: int
+        """
+        self._set_property("roce_v2_data_frames_tx", value)
+
+    @property
+    def roce_v2_data_frames_rx(self):
+        # type: () -> int
+        """roce_v2_data_frames_rx getter
+
+        RoCEv2 frames received.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_data_frames_rx")
+
+    @roce_v2_data_frames_rx.setter
+    def roce_v2_data_frames_rx(self, value):
+        """roce_v2_data_frames_rx setter
+
+        RoCEv2 frames received.
+
+        value: int
+        """
+        self._set_property("roce_v2_data_frames_rx", value)
+
+    @property
+    def roce_v2_ack_tx(self):
+        # type: () -> int
+        """roce_v2_ack_tx getter
+
+        RoCEv2 Acknowledgement frames transmitted.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_ack_tx")
+
+    @roce_v2_ack_tx.setter
+    def roce_v2_ack_tx(self, value):
+        """roce_v2_ack_tx setter
+
+        RoCEv2 Acknowledgement frames transmitted.
+
+        value: int
+        """
+        self._set_property("roce_v2_ack_tx", value)
+
+    @property
+    def roce_v2_ack_rx(self):
+        # type: () -> int
+        """roce_v2_ack_rx getter
+
+        RoCEv2 Acknowledgement frames received.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_ack_rx")
+
+    @roce_v2_ack_rx.setter
+    def roce_v2_ack_rx(self, value):
+        """roce_v2_ack_rx setter
+
+        RoCEv2 Acknowledgement frames received.
+
+        value: int
+        """
+        self._set_property("roce_v2_ack_rx", value)
+
+    @property
+    def roce_v2_nack_tx(self):
+        # type: () -> int
+        """roce_v2_nack_tx getter
+
+        RoCEv2 Negative Acknowledgement frames transmitted.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_nack_tx")
+
+    @roce_v2_nack_tx.setter
+    def roce_v2_nack_tx(self, value):
+        """roce_v2_nack_tx setter
+
+        RoCEv2 Negative Acknowledgement frames transmitted.
+
+        value: int
+        """
+        self._set_property("roce_v2_nack_tx", value)
+
+    @property
+    def roce_v2_nack_rx(self):
+        # type: () -> int
+        """roce_v2_nack_rx getter
+
+        RoCEv2 Negative Acknowledgement frames received.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_nack_rx")
+
+    @roce_v2_nack_rx.setter
+    def roce_v2_nack_rx(self, value):
+        """roce_v2_nack_rx setter
+
+        RoCEv2 Negative Acknowledgement frames received.
+
+        value: int
+        """
+        self._set_property("roce_v2_nack_rx", value)
+
+    @property
+    def roce_v2_frame_sequence_errors(self):
+        # type: () -> int
+        """roce_v2_frame_sequence_errors getter
+
+        RoCEv2 Sequence Error Frames.
+
+        Returns: int
+        """
+        return self._get_property("roce_v2_frame_sequence_errors")
+
+    @roce_v2_frame_sequence_errors.setter
+    def roce_v2_frame_sequence_errors(self, value):
+        """roce_v2_frame_sequence_errors setter
+
+        RoCEv2 Sequence Error Frames.
+
+        value: int
+        """
+        self._set_property("roce_v2_frame_sequence_errors", value)
+
+    @property
+    def frames_retx(self):
+        # type: () -> int
+        """frames_retx getter
+
+        Frames Retransmitted count.
+
+        Returns: int
+        """
+        return self._get_property("frames_retx")
+
+    @frames_retx.setter
+    def frames_retx(self, value):
+        """frames_retx setter
+
+        Frames Retransmitted count.
+
+        value: int
+        """
+        self._set_property("frames_retx", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesPortsMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsMixOfCollectivesPortsMetricIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesPortsMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesPortsMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesPortsMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesPortsMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsMixOfCollectivesPortsMetric):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesPortsMetric"
+            )
+
+    def metric(
+        self,
+        name=None,
+        location=None,
+        ranks=None,
+        speed=None,
+        frames_tx=None,
+        frames_rx=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        pause_frames_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        crc_errors=None,
+        roce_v2_qps_configured=None,
+        roce_v2_qps_ready=None,
+        roce_v2_data_frames_tx=None,
+        roce_v2_data_frames_rx=None,
+        roce_v2_ack_tx=None,
+        roce_v2_ack_rx=None,
+        roce_v2_nack_tx=None,
+        roce_v2_nack_rx=None,
+        roce_v2_frame_sequence_errors=None,
+        frames_retx=None,
+    ):
+        # type: (str,str,List[int],float,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> CollectiveCommunicationsMixOfCollectivesPortsMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesPortsMetric class
+
+        One row of port metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesPortsMetricIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesPortsMetric(
+            parent=self._parent,
+            name=name,
+            location=location,
+            ranks=ranks,
+            speed=speed,
+            frames_tx=frames_tx,
+            frames_rx=frames_rx,
+            bytes_tx=bytes_tx,
+            bytes_rx=bytes_rx,
+            pause_frames_rx=pause_frames_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            cnp_tx=cnp_tx,
+            cnp_rx=cnp_rx,
+            crc_errors=crc_errors,
+            roce_v2_qps_configured=roce_v2_qps_configured,
+            roce_v2_qps_ready=roce_v2_qps_ready,
+            roce_v2_data_frames_tx=roce_v2_data_frames_tx,
+            roce_v2_data_frames_rx=roce_v2_data_frames_rx,
+            roce_v2_ack_tx=roce_v2_ack_tx,
+            roce_v2_ack_rx=roce_v2_ack_rx,
+            roce_v2_nack_tx=roce_v2_nack_tx,
+            roce_v2_nack_rx=roce_v2_nack_rx,
+            roce_v2_frame_sequence_errors=roce_v2_frame_sequence_errors,
+            frames_retx=frames_retx,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        location=None,
+        ranks=None,
+        speed=None,
+        frames_tx=None,
+        frames_rx=None,
+        bytes_tx=None,
+        bytes_rx=None,
+        pause_frames_rx=None,
+        ecn_ce_rx=None,
+        cnp_tx=None,
+        cnp_rx=None,
+        crc_errors=None,
+        roce_v2_qps_configured=None,
+        roce_v2_qps_ready=None,
+        roce_v2_data_frames_tx=None,
+        roce_v2_data_frames_rx=None,
+        roce_v2_ack_tx=None,
+        roce_v2_ack_rx=None,
+        roce_v2_nack_tx=None,
+        roce_v2_nack_rx=None,
+        roce_v2_frame_sequence_errors=None,
+        frames_retx=None,
+    ):
+        # type: (str,str,List[int],float,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> CollectiveCommunicationsMixOfCollectivesPortsMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesPortsMetric class
+
+        One row of port metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesPortsMetric
+        """
+        item = CollectiveCommunicationsMixOfCollectivesPortsMetric(
+            parent=self._parent,
+            name=name,
+            location=location,
+            ranks=ranks,
+            speed=speed,
+            frames_tx=frames_tx,
+            frames_rx=frames_rx,
+            bytes_tx=bytes_tx,
+            bytes_rx=bytes_rx,
+            pause_frames_rx=pause_frames_rx,
+            ecn_ce_rx=ecn_ce_rx,
+            cnp_tx=cnp_tx,
+            cnp_rx=cnp_rx,
+            crc_errors=crc_errors,
+            roce_v2_qps_configured=roce_v2_qps_configured,
+            roce_v2_qps_ready=roce_v2_qps_ready,
+            roce_v2_data_frames_tx=roce_v2_data_frames_tx,
+            roce_v2_data_frames_rx=roce_v2_data_frames_rx,
+            roce_v2_ack_tx=roce_v2_ack_tx,
+            roce_v2_ack_rx=roce_v2_ack_rx,
+            roce_v2_nack_tx=roce_v2_nack_tx,
+            roce_v2_nack_rx=roce_v2_nack_rx,
+            roce_v2_frame_sequence_errors=roce_v2_frame_sequence_errors,
+            frames_retx=frames_retx,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsMixOfCollectivesFlowMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "source_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "destination_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "workload_set": {"type": str},
+        "workload": {"type": str},
+        "operation": {"type": str},
+        "process_group": {"type": str},
+        "collective": {"type": str},
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "operation_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "data_chunk_transfer_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "qp_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "channel_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "buffer_offset": {
+            "type": int,
+            "format": "uint64",
+        },
+        "chunk_count": {
+            "type": int,
+            "format": "uint32",
+        },
+        "start_ms": {"type": float},
+        "end_ms": {"type": float},
+        "completion_time_ms": {"type": float},
+        "transmit_type": {"type": str},
+        "emulated_tx_component": {"type": str},
+        "flow_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "workload_set_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "workload_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        source_rank=None,
+        destination_rank=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        collective=None,
+        data_size_bytes=None,
+        operation_iteration=None,
+        data_chunk_transfer_id=None,
+        qp_id=None,
+        channel_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+        transmit_type=None,
+        emulated_tx_component=None,
+        flow_size_bytes=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+    ):
+        super(CollectiveCommunicationsMixOfCollectivesFlowMetric, self).__init__()
+        self._parent = parent
+        self._set_property("source_rank", source_rank)
+        self._set_property("destination_rank", destination_rank)
+        self._set_property("workload_set", workload_set)
+        self._set_property("workload", workload)
+        self._set_property("operation", operation)
+        self._set_property("process_group", process_group)
+        self._set_property("collective", collective)
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("operation_iteration", operation_iteration)
+        self._set_property("data_chunk_transfer_id", data_chunk_transfer_id)
+        self._set_property("qp_id", qp_id)
+        self._set_property("channel_id", channel_id)
+        self._set_property("buffer_offset", buffer_offset)
+        self._set_property("chunk_count", chunk_count)
+        self._set_property("start_ms", start_ms)
+        self._set_property("end_ms", end_ms)
+        self._set_property("completion_time_ms", completion_time_ms)
+        self._set_property("transmit_type", transmit_type)
+        self._set_property("emulated_tx_component", emulated_tx_component)
+        self._set_property("flow_size_bytes", flow_size_bytes)
+        self._set_property("workload_set_iteration", workload_set_iteration)
+        self._set_property("workload_iteration", workload_iteration)
+
+    def set(
+        self,
+        source_rank=None,
+        destination_rank=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        collective=None,
+        data_size_bytes=None,
+        operation_iteration=None,
+        data_chunk_transfer_id=None,
+        qp_id=None,
+        channel_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+        transmit_type=None,
+        emulated_tx_component=None,
+        flow_size_bytes=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def source_rank(self):
+        # type: () -> int
+        """source_rank getter
+
+        Source rank of the flow.
+
+        Returns: int
+        """
+        return self._get_property("source_rank")
+
+    @source_rank.setter
+    def source_rank(self, value):
+        """source_rank setter
+
+        Source rank of the flow.
+
+        value: int
+        """
+        self._set_property("source_rank", value)
+
+    @property
+    def destination_rank(self):
+        # type: () -> int
+        """destination_rank getter
+
+        Destination rank of the flow.
+
+        Returns: int
+        """
+        return self._get_property("destination_rank")
+
+    @destination_rank.setter
+    def destination_rank(self, value):
+        """destination_rank setter
+
+        Destination rank of the flow.
+
+        value: int
+        """
+        self._set_property("destination_rank", value)
+
+    @property
+    def workload_set(self):
+        # type: () -> str
+        """workload_set getter
+
+        The name of the workload set (tenant) that owns this flow.
+
+        Returns: str
+        """
+        return self._get_property("workload_set")
+
+    @workload_set.setter
+    def workload_set(self, value):
+        """workload_set setter
+
+        The name of the workload set (tenant) that owns this flow.
+
+        value: str
+        """
+        self._set_property("workload_set", value)
+
+    @property
+    def workload(self):
+        # type: () -> str
+        """workload getter
+
+        The name of the workload, within the workload set, that owns this flow.
+
+        Returns: str
+        """
+        return self._get_property("workload")
+
+    @workload.setter
+    def workload(self, value):
+        """workload setter
+
+        The name of the workload, within the workload set, that owns this flow.
+
+        value: str
+        """
+        self._set_property("workload", value)
+
+    @property
+    def operation(self):
+        # type: () -> str
+        """operation getter
+
+        The name of the operation that owns this flow.
+
+        Returns: str
+        """
+        return self._get_property("operation")
+
+    @operation.setter
+    def operation(self, value):
+        """operation setter
+
+        The name of the operation that owns this flow.
+
+        value: str
+        """
+        self._set_property("operation", value)
+
+    @property
+    def process_group(self):
+        # type: () -> str
+        """process_group getter
+
+        The process group whose NPUs executed this flow.
+
+        Returns: str
+        """
+        return self._get_property("process_group")
+
+    @process_group.setter
+    def process_group(self, value):
+        """process_group setter
+
+        The process group whose NPUs executed this flow.
+
+        value: str
+        """
+        self._set_property("process_group", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        The collective algorithm type of the operation that owns this flow.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        The collective algorithm type of the operation that owns this flow.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def operation_iteration(self):
+        # type: () -> int
+        """operation_iteration getter
+
+        Operation iteration number.
+
+        Returns: int
+        """
+        return self._get_property("operation_iteration")
+
+    @operation_iteration.setter
+    def operation_iteration(self, value):
+        """operation_iteration setter
+
+        Operation iteration number.
+
+        value: int
+        """
+        self._set_property("operation_iteration", value)
+
+    @property
+    def data_chunk_transfer_id(self):
+        # type: () -> int
+        """data_chunk_transfer_id getter
+
+        Data Chunk Transfer ID.
+
+        Returns: int
+        """
+        return self._get_property("data_chunk_transfer_id")
+
+    @data_chunk_transfer_id.setter
+    def data_chunk_transfer_id(self, value):
+        """data_chunk_transfer_id setter
+
+        Data Chunk Transfer ID.
+
+        value: int
+        """
+        self._set_property("data_chunk_transfer_id", value)
+
+    @property
+    def qp_id(self):
+        # type: () -> int
+        """qp_id getter
+
+        Destination Queue pair ID.
+
+        Returns: int
+        """
+        return self._get_property("qp_id")
+
+    @qp_id.setter
+    def qp_id(self, value):
+        """qp_id setter
+
+        Destination Queue pair ID.
+
+        value: int
+        """
+        self._set_property("qp_id", value)
+
+    @property
+    def channel_id(self):
+        # type: () -> int
+        """channel_id getter
+
+        Communication channel ID.
+
+        Returns: int
+        """
+        return self._get_property("channel_id")
+
+    @channel_id.setter
+    def channel_id(self, value):
+        """channel_id setter
+
+        Communication channel ID.
+
+        value: int
+        """
+        self._set_property("channel_id", value)
+
+    @property
+    def buffer_offset(self):
+        # type: () -> int
+        """buffer_offset getter
+
+        Buffer offset where the chunk starts.
+
+        Returns: int
+        """
+        return self._get_property("buffer_offset")
+
+    @buffer_offset.setter
+    def buffer_offset(self, value):
+        """buffer_offset setter
+
+        Buffer offset where the chunk starts.
+
+        value: int
+        """
+        self._set_property("buffer_offset", value)
+
+    @property
+    def chunk_count(self):
+        # type: () -> int
+        """chunk_count getter
+
+        Number of chunks being transmitted.
+
+        Returns: int
+        """
+        return self._get_property("chunk_count")
+
+    @chunk_count.setter
+    def chunk_count(self, value):
+        """chunk_count setter
+
+        Number of chunks being transmitted.
+
+        value: int
+        """
+        self._set_property("chunk_count", value)
+
+    @property
+    def start_ms(self):
+        # type: () -> float
+        """start_ms getter
+
+        Start time of the flow expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("start_ms")
+
+    @start_ms.setter
+    def start_ms(self, value):
+        """start_ms setter
+
+        Start time of the flow expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("start_ms", value)
+
+    @property
+    def end_ms(self):
+        # type: () -> float
+        """end_ms getter
+
+        End time of the flow expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("end_ms")
+
+    @end_ms.setter
+    def end_ms(self, value):
+        """end_ms setter
+
+        End time of the flow expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("end_ms", value)
+
+    @property
+    def completion_time_ms(self):
+        # type: () -> float
+        """completion_time_ms getter
+
+        Completion time of the flow expressed in ms.
+
+        Returns: float
+        """
+        return self._get_property("completion_time_ms")
+
+    @completion_time_ms.setter
+    def completion_time_ms(self, value):
+        """completion_time_ms setter
+
+        Completion time of the flow expressed in ms.
+
+        value: float
+        """
+        self._set_property("completion_time_ms", value)
+
+    @property
+    def transmit_type(self):
+        # type: () -> str
+        """transmit_type getter
+
+        Whether via NPU interconnect or NIC network interconnects.
+
+        Returns: str
+        """
+        return self._get_property("transmit_type")
+
+    @transmit_type.setter
+    def transmit_type(self, value):
+        """transmit_type setter
+
+        Whether via NPU interconnect or NIC network interconnects.
+
+        value: str
+        """
+        self._set_property("transmit_type", value)
+
+    @property
+    def emulated_tx_component(self):
+        # type: () -> str
+        """emulated_tx_component getter
+
+        Emulated infra component source of the flow transfer.
+
+        Returns: str
+        """
+        return self._get_property("emulated_tx_component")
+
+    @emulated_tx_component.setter
+    def emulated_tx_component(self, value):
+        """emulated_tx_component setter
+
+        Emulated infra component source of the flow transfer.
+
+        value: str
+        """
+        self._set_property("emulated_tx_component", value)
+
+    @property
+    def flow_size_bytes(self):
+        # type: () -> int
+        """flow_size_bytes getter
+
+        Flow size in Bytes.
+
+        Returns: int
+        """
+        return self._get_property("flow_size_bytes")
+
+    @flow_size_bytes.setter
+    def flow_size_bytes(self, value):
+        """flow_size_bytes setter
+
+        Flow size in Bytes.
+
+        value: int
+        """
+        self._set_property("flow_size_bytes", value)
+
+    @property
+    def workload_set_iteration(self):
+        # type: () -> int
+        """workload_set_iteration getter
+
+        Workload Set iteration number.
+
+        Returns: int
+        """
+        return self._get_property("workload_set_iteration")
+
+    @workload_set_iteration.setter
+    def workload_set_iteration(self, value):
+        """workload_set_iteration setter
+
+        Workload Set iteration number.
+
+        value: int
+        """
+        self._set_property("workload_set_iteration", value)
+
+    @property
+    def workload_iteration(self):
+        # type: () -> int
+        """workload_iteration getter
+
+        Workload iteration number.
+
+        Returns: int
+        """
+        return self._get_property("workload_iteration")
+
+    @workload_iteration.setter
+    def workload_iteration(self, value):
+        """workload_iteration setter
+
+        Workload iteration number.
+
+        value: int
+        """
+        self._set_property("workload_iteration", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesFlowMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsMixOfCollectivesFlowMetricIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesFlowMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesFlowMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesFlowMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesFlowMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, CollectiveCommunicationsMixOfCollectivesFlowMetric):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesFlowMetric"
+            )
+
+    def metric(
+        self,
+        source_rank=None,
+        destination_rank=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        collective=None,
+        data_size_bytes=None,
+        operation_iteration=None,
+        data_chunk_transfer_id=None,
+        qp_id=None,
+        channel_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+        transmit_type=None,
+        emulated_tx_component=None,
+        flow_size_bytes=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+    ):
+        # type: (int,int,str,str,str,str,str,int,int,int,int,int,int,int,float,float,float,str,str,int,int,int) -> CollectiveCommunicationsMixOfCollectivesFlowMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesFlowMetric class
+
+        One row of flow metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesFlowMetricIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesFlowMetric(
+            parent=self._parent,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            workload_set=workload_set,
+            workload=workload,
+            operation=operation,
+            process_group=process_group,
+            collective=collective,
+            data_size_bytes=data_size_bytes,
+            operation_iteration=operation_iteration,
+            data_chunk_transfer_id=data_chunk_transfer_id,
+            qp_id=qp_id,
+            channel_id=channel_id,
+            buffer_offset=buffer_offset,
+            chunk_count=chunk_count,
+            start_ms=start_ms,
+            end_ms=end_ms,
+            completion_time_ms=completion_time_ms,
+            transmit_type=transmit_type,
+            emulated_tx_component=emulated_tx_component,
+            flow_size_bytes=flow_size_bytes,
+            workload_set_iteration=workload_set_iteration,
+            workload_iteration=workload_iteration,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        source_rank=None,
+        destination_rank=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        collective=None,
+        data_size_bytes=None,
+        operation_iteration=None,
+        data_chunk_transfer_id=None,
+        qp_id=None,
+        channel_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+        transmit_type=None,
+        emulated_tx_component=None,
+        flow_size_bytes=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+    ):
+        # type: (int,int,str,str,str,str,str,int,int,int,int,int,int,int,float,float,float,str,str,int,int,int) -> CollectiveCommunicationsMixOfCollectivesFlowMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesFlowMetric class
+
+        One row of flow metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesFlowMetric
+        """
+        item = CollectiveCommunicationsMixOfCollectivesFlowMetric(
+            parent=self._parent,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            workload_set=workload_set,
+            workload=workload,
+            operation=operation,
+            process_group=process_group,
+            collective=collective,
+            data_size_bytes=data_size_bytes,
+            operation_iteration=operation_iteration,
+            data_chunk_transfer_id=data_chunk_transfer_id,
+            qp_id=qp_id,
+            channel_id=channel_id,
+            buffer_offset=buffer_offset,
+            chunk_count=chunk_count,
+            start_ms=start_ms,
+            end_ms=end_ms,
+            completion_time_ms=completion_time_ms,
+            transmit_type=transmit_type,
+            emulated_tx_component=emulated_tx_component,
+            flow_size_bytes=flow_size_bytes,
+            workload_set_iteration=workload_set_iteration,
+            workload_iteration=workload_iteration,
+        )
+        self._add(item)
+        return item
+
+
+class CollectiveCommunicationsMixOfCollectivesDataChunkMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "source_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "destination_rank": {
+            "type": int,
+            "format": "uint32",
+        },
+        "workload_set": {"type": str},
+        "workload": {"type": str},
+        "operation": {"type": str},
+        "process_group": {"type": str},
+        "collective": {"type": str},
+        "operation_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "data_chunk_transfer_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "channel_id": {
+            "type": int,
+            "format": "uint32",
+        },
+        "buffer_offset": {
+            "type": int,
+            "format": "uint64",
+        },
+        "chunk_count": {
+            "type": int,
+            "format": "uint32",
+        },
+        "data_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "chunk_size_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "start_ms": {"type": float},
+        "end_ms": {"type": float},
+        "completion_time_ms": {"type": float},
+        "transmit_type": {"type": str},
+        "emulated_tx_component": {"type": str},
+        "payload_bytes": {
+            "type": int,
+            "format": "uint64",
+        },
+        "workload_set_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+        "workload_iteration": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        source_rank=None,
+        destination_rank=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        collective=None,
+        operation_iteration=None,
+        data_chunk_transfer_id=None,
+        channel_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        data_size_bytes=None,
+        chunk_size_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+        transmit_type=None,
+        emulated_tx_component=None,
+        payload_bytes=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+    ):
+        super(CollectiveCommunicationsMixOfCollectivesDataChunkMetric, self).__init__()
+        self._parent = parent
+        self._set_property("source_rank", source_rank)
+        self._set_property("destination_rank", destination_rank)
+        self._set_property("workload_set", workload_set)
+        self._set_property("workload", workload)
+        self._set_property("operation", operation)
+        self._set_property("process_group", process_group)
+        self._set_property("collective", collective)
+        self._set_property("operation_iteration", operation_iteration)
+        self._set_property("data_chunk_transfer_id", data_chunk_transfer_id)
+        self._set_property("channel_id", channel_id)
+        self._set_property("buffer_offset", buffer_offset)
+        self._set_property("chunk_count", chunk_count)
+        self._set_property("data_size_bytes", data_size_bytes)
+        self._set_property("chunk_size_bytes", chunk_size_bytes)
+        self._set_property("start_ms", start_ms)
+        self._set_property("end_ms", end_ms)
+        self._set_property("completion_time_ms", completion_time_ms)
+        self._set_property("transmit_type", transmit_type)
+        self._set_property("emulated_tx_component", emulated_tx_component)
+        self._set_property("payload_bytes", payload_bytes)
+        self._set_property("workload_set_iteration", workload_set_iteration)
+        self._set_property("workload_iteration", workload_iteration)
+
+    def set(
+        self,
+        source_rank=None,
+        destination_rank=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        collective=None,
+        operation_iteration=None,
+        data_chunk_transfer_id=None,
+        channel_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        data_size_bytes=None,
+        chunk_size_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+        transmit_type=None,
+        emulated_tx_component=None,
+        payload_bytes=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def source_rank(self):
+        # type: () -> int
+        """source_rank getter
+
+        Source rank of the chunk transfer.
+
+        Returns: int
+        """
+        return self._get_property("source_rank")
+
+    @source_rank.setter
+    def source_rank(self, value):
+        """source_rank setter
+
+        Source rank of the chunk transfer.
+
+        value: int
+        """
+        self._set_property("source_rank", value)
+
+    @property
+    def destination_rank(self):
+        # type: () -> int
+        """destination_rank getter
+
+        Destination rank of the chunk transfer.
+
+        Returns: int
+        """
+        return self._get_property("destination_rank")
+
+    @destination_rank.setter
+    def destination_rank(self, value):
+        """destination_rank setter
+
+        Destination rank of the chunk transfer.
+
+        value: int
+        """
+        self._set_property("destination_rank", value)
+
+    @property
+    def workload_set(self):
+        # type: () -> str
+        """workload_set getter
+
+        The name of the workload set (tenant) that owns this chunk transfer.
+
+        Returns: str
+        """
+        return self._get_property("workload_set")
+
+    @workload_set.setter
+    def workload_set(self, value):
+        """workload_set setter
+
+        The name of the workload set (tenant) that owns this chunk transfer.
+
+        value: str
+        """
+        self._set_property("workload_set", value)
+
+    @property
+    def workload(self):
+        # type: () -> str
+        """workload getter
+
+        The name of the workload, within the workload set, that owns this chunk transfer.
+
+        Returns: str
+        """
+        return self._get_property("workload")
+
+    @workload.setter
+    def workload(self, value):
+        """workload setter
+
+        The name of the workload, within the workload set, that owns this chunk transfer.
+
+        value: str
+        """
+        self._set_property("workload", value)
+
+    @property
+    def operation(self):
+        # type: () -> str
+        """operation getter
+
+        The name of the operation that owns this chunk transfer.
+
+        Returns: str
+        """
+        return self._get_property("operation")
+
+    @operation.setter
+    def operation(self, value):
+        """operation setter
+
+        The name of the operation that owns this chunk transfer.
+
+        value: str
+        """
+        self._set_property("operation", value)
+
+    @property
+    def process_group(self):
+        # type: () -> str
+        """process_group getter
+
+        The process group whose NPUs executed this chunk transfer.
+
+        Returns: str
+        """
+        return self._get_property("process_group")
+
+    @process_group.setter
+    def process_group(self, value):
+        """process_group setter
+
+        The process group whose NPUs executed this chunk transfer.
+
+        value: str
+        """
+        self._set_property("process_group", value)
+
+    @property
+    def collective(self):
+        # type: () -> str
+        """collective getter
+
+        The collective algorithm type of the operation that owns this chunk transfer.
+
+        Returns: str
+        """
+        return self._get_property("collective")
+
+    @collective.setter
+    def collective(self, value):
+        """collective setter
+
+        The collective algorithm type of the operation that owns this chunk transfer.
+
+        value: str
+        """
+        self._set_property("collective", value)
+
+    @property
+    def operation_iteration(self):
+        # type: () -> int
+        """operation_iteration getter
+
+        Operation iteration number.
+
+        Returns: int
+        """
+        return self._get_property("operation_iteration")
+
+    @operation_iteration.setter
+    def operation_iteration(self, value):
+        """operation_iteration setter
+
+        Operation iteration number.
+
+        value: int
+        """
+        self._set_property("operation_iteration", value)
+
+    @property
+    def data_chunk_transfer_id(self):
+        # type: () -> int
+        """data_chunk_transfer_id getter
+
+        Data Chunk Transfer ID.
+
+        Returns: int
+        """
+        return self._get_property("data_chunk_transfer_id")
+
+    @data_chunk_transfer_id.setter
+    def data_chunk_transfer_id(self, value):
+        """data_chunk_transfer_id setter
+
+        Data Chunk Transfer ID.
+
+        value: int
+        """
+        self._set_property("data_chunk_transfer_id", value)
+
+    @property
+    def channel_id(self):
+        # type: () -> int
+        """channel_id getter
+
+        Communication channel ID.
+
+        Returns: int
+        """
+        return self._get_property("channel_id")
+
+    @channel_id.setter
+    def channel_id(self, value):
+        """channel_id setter
+
+        Communication channel ID.
+
+        value: int
+        """
+        self._set_property("channel_id", value)
+
+    @property
+    def buffer_offset(self):
+        # type: () -> int
+        """buffer_offset getter
+
+        Buffer offset where the chunk starts.
+
+        Returns: int
+        """
+        return self._get_property("buffer_offset")
+
+    @buffer_offset.setter
+    def buffer_offset(self, value):
+        """buffer_offset setter
+
+        Buffer offset where the chunk starts.
+
+        value: int
+        """
+        self._set_property("buffer_offset", value)
+
+    @property
+    def chunk_count(self):
+        # type: () -> int
+        """chunk_count getter
+
+        Number of chunks being transmitted.
+
+        Returns: int
+        """
+        return self._get_property("chunk_count")
+
+    @chunk_count.setter
+    def chunk_count(self, value):
+        """chunk_count setter
+
+        Number of chunks being transmitted.
+
+        value: int
+        """
+        self._set_property("chunk_count", value)
+
+    @property
+    def data_size_bytes(self):
+        # type: () -> int
+        """data_size_bytes getter
+
+        Total data size in bytes of the collective across ranks.
+
+        Returns: int
+        """
+        return self._get_property("data_size_bytes")
+
+    @data_size_bytes.setter
+    def data_size_bytes(self, value):
+        """data_size_bytes setter
+
+        Total data size in bytes of the collective across ranks.
+
+        value: int
+        """
+        self._set_property("data_size_bytes", value)
+
+    @property
+    def chunk_size_bytes(self):
+        # type: () -> int
+        """chunk_size_bytes getter
+
+        Chunk size in Bytes.
+
+        Returns: int
+        """
+        return self._get_property("chunk_size_bytes")
+
+    @chunk_size_bytes.setter
+    def chunk_size_bytes(self, value):
+        """chunk_size_bytes setter
+
+        Chunk size in Bytes.
+
+        value: int
+        """
+        self._set_property("chunk_size_bytes", value)
+
+    @property
+    def start_ms(self):
+        # type: () -> float
+        """start_ms getter
+
+        Start time of the chunk transfer expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("start_ms")
+
+    @start_ms.setter
+    def start_ms(self, value):
+        """start_ms setter
+
+        Start time of the chunk transfer expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("start_ms", value)
+
+    @property
+    def end_ms(self):
+        # type: () -> float
+        """end_ms getter
+
+        End time of the chunk transfer expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        Returns: float
+        """
+        return self._get_property("end_ms")
+
+    @end_ms.setter
+    def end_ms(self, value):
+        """end_ms setter
+
+        End time of the chunk transfer expressed in ms.. The time is expressed relative to the moment when test traffic starts (the earliest send/receive, which has time of 0).
+
+        value: float
+        """
+        self._set_property("end_ms", value)
+
+    @property
+    def completion_time_ms(self):
+        # type: () -> float
+        """completion_time_ms getter
+
+        Completion time of the chunk transfer expressed in ms.
+
+        Returns: float
+        """
+        return self._get_property("completion_time_ms")
+
+    @completion_time_ms.setter
+    def completion_time_ms(self, value):
+        """completion_time_ms setter
+
+        Completion time of the chunk transfer expressed in ms.
+
+        value: float
+        """
+        self._set_property("completion_time_ms", value)
+
+    @property
+    def transmit_type(self):
+        # type: () -> str
+        """transmit_type getter
+
+        Whether via NPU interconnect or NIC network interconnects.
+
+        Returns: str
+        """
+        return self._get_property("transmit_type")
+
+    @transmit_type.setter
+    def transmit_type(self, value):
+        """transmit_type setter
+
+        Whether via NPU interconnect or NIC network interconnects.
+
+        value: str
+        """
+        self._set_property("transmit_type", value)
+
+    @property
+    def emulated_tx_component(self):
+        # type: () -> str
+        """emulated_tx_component getter
+
+        Emulated infra component source of the chunk transfer.
+
+        Returns: str
+        """
+        return self._get_property("emulated_tx_component")
+
+    @emulated_tx_component.setter
+    def emulated_tx_component(self, value):
+        """emulated_tx_component setter
+
+        Emulated infra component source of the chunk transfer.
+
+        value: str
+        """
+        self._set_property("emulated_tx_component", value)
+
+    @property
+    def payload_bytes(self):
+        # type: () -> int
+        """payload_bytes getter
+
+        Payload bytes.
+
+        Returns: int
+        """
+        return self._get_property("payload_bytes")
+
+    @payload_bytes.setter
+    def payload_bytes(self, value):
+        """payload_bytes setter
+
+        Payload bytes.
+
+        value: int
+        """
+        self._set_property("payload_bytes", value)
+
+    @property
+    def workload_set_iteration(self):
+        # type: () -> int
+        """workload_set_iteration getter
+
+        Workload Set iteration number.
+
+        Returns: int
+        """
+        return self._get_property("workload_set_iteration")
+
+    @workload_set_iteration.setter
+    def workload_set_iteration(self, value):
+        """workload_set_iteration setter
+
+        Workload Set iteration number.
+
+        value: int
+        """
+        self._set_property("workload_set_iteration", value)
+
+    @property
+    def workload_iteration(self):
+        # type: () -> int
+        """workload_iteration getter
+
+        Workload iteration number.
+
+        Returns: int
+        """
+        return self._get_property("workload_iteration")
+
+    @workload_iteration.setter
+    def workload_iteration(self, value):
+        """workload_iteration setter
+
+        Workload iteration number.
+
+        value: int
+        """
+        self._set_property("workload_iteration", value)
+
+
+class CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(
+            CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter, self
+        ).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[CollectiveCommunicationsMixOfCollectivesDataChunkMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesDataChunkMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> CollectiveCommunicationsMixOfCollectivesDataChunkMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(
+            item, CollectiveCommunicationsMixOfCollectivesDataChunkMetric
+        ):
+            raise Exception(
+                "Item is not an instance of CollectiveCommunicationsMixOfCollectivesDataChunkMetric"
+            )
+
+    def metric(
+        self,
+        source_rank=None,
+        destination_rank=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        collective=None,
+        operation_iteration=None,
+        data_chunk_transfer_id=None,
+        channel_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        data_size_bytes=None,
+        chunk_size_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+        transmit_type=None,
+        emulated_tx_component=None,
+        payload_bytes=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+    ):
+        # type: (int,int,str,str,str,str,str,int,int,int,int,int,int,int,float,float,float,str,str,int,int,int) -> CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter
+        """Factory method that creates an instance of the CollectiveCommunicationsMixOfCollectivesDataChunkMetric class
+
+        One row of data-chunk-transfer metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter
+        """
+        item = CollectiveCommunicationsMixOfCollectivesDataChunkMetric(
+            parent=self._parent,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            workload_set=workload_set,
+            workload=workload,
+            operation=operation,
+            process_group=process_group,
+            collective=collective,
+            operation_iteration=operation_iteration,
+            data_chunk_transfer_id=data_chunk_transfer_id,
+            channel_id=channel_id,
+            buffer_offset=buffer_offset,
+            chunk_count=chunk_count,
+            data_size_bytes=data_size_bytes,
+            chunk_size_bytes=chunk_size_bytes,
+            start_ms=start_ms,
+            end_ms=end_ms,
+            completion_time_ms=completion_time_ms,
+            transmit_type=transmit_type,
+            emulated_tx_component=emulated_tx_component,
+            payload_bytes=payload_bytes,
+            workload_set_iteration=workload_set_iteration,
+            workload_iteration=workload_iteration,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        source_rank=None,
+        destination_rank=None,
+        workload_set=None,
+        workload=None,
+        operation=None,
+        process_group=None,
+        collective=None,
+        operation_iteration=None,
+        data_chunk_transfer_id=None,
+        channel_id=None,
+        buffer_offset=None,
+        chunk_count=None,
+        data_size_bytes=None,
+        chunk_size_bytes=None,
+        start_ms=None,
+        end_ms=None,
+        completion_time_ms=None,
+        transmit_type=None,
+        emulated_tx_component=None,
+        payload_bytes=None,
+        workload_set_iteration=None,
+        workload_iteration=None,
+    ):
+        # type: (int,int,str,str,str,str,str,int,int,int,int,int,int,int,float,float,float,str,str,int,int,int) -> CollectiveCommunicationsMixOfCollectivesDataChunkMetric
+        """Add method that creates and returns an instance of the CollectiveCommunicationsMixOfCollectivesDataChunkMetric class
+
+        One row of data-chunk-transfer metrics.
+
+        Returns: CollectiveCommunicationsMixOfCollectivesDataChunkMetric
+        """
+        item = CollectiveCommunicationsMixOfCollectivesDataChunkMetric(
+            parent=self._parent,
+            source_rank=source_rank,
+            destination_rank=destination_rank,
+            workload_set=workload_set,
+            workload=workload,
+            operation=operation,
+            process_group=process_group,
+            collective=collective,
+            operation_iteration=operation_iteration,
+            data_chunk_transfer_id=data_chunk_transfer_id,
+            channel_id=channel_id,
+            buffer_offset=buffer_offset,
+            chunk_count=chunk_count,
+            data_size_bytes=data_size_bytes,
+            chunk_size_bytes=chunk_size_bytes,
+            start_ms=start_ms,
+            end_ms=end_ms,
+            completion_time_ms=completion_time_ms,
+            transmit_type=transmit_type,
+            emulated_tx_component=emulated_tx_component,
+            payload_bytes=payload_bytes,
+            workload_set_iteration=workload_set_iteration,
+            workload_iteration=workload_iteration,
+        )
+        self._add(item)
+        return item
+
+
 class StatesRequest(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -210828,6 +228548,7 @@ class StatesRequest(OpenApiObject):
                 "ospfv3_lsas",
                 "isis_adjacencies",
                 "bmp_servers",
+                "collective_communications",
             ],
         },
         "ipv4_neighbors": {"type": "Neighborsv4StatesRequest"},
@@ -210844,6 +228565,7 @@ class StatesRequest(OpenApiObject):
         "ospfv3_lsas": {"type": "Ospfv3LsasStateRequest"},
         "isis_adjacencies": {"type": "IsisIIHsStateRequest"},
         "bmp_servers": {"type": "BmpServersStateRequest"},
+        "collective_communications": {"type": "CollectiveCommunicationsStateRequest"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -210866,6 +228588,7 @@ class StatesRequest(OpenApiObject):
     OSPFV3_LSAS = "ospfv3_lsas"  # type: str
     ISIS_ADJACENCIES = "isis_adjacencies"  # type: str
     BMP_SERVERS = "bmp_servers"  # type: str
+    COLLECTIVE_COMMUNICATIONS = "collective_communications"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -211060,13 +228783,29 @@ class StatesRequest(OpenApiObject):
         )
 
     @property
+    def collective_communications(self):
+        # type: () -> CollectiveCommunicationsStateRequest
+        """Factory property that returns an instance of the CollectiveCommunicationsStateRequest class
+
+        The request to retrieve execution/run states of the configured collective benchmark.
+
+        Returns: CollectiveCommunicationsStateRequest
+        """
+        return self._get_property(
+            "collective_communications",
+            CollectiveCommunicationsStateRequest,
+            self,
+            "collective_communications",
+        )
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """
         return self._get_property("choice")
 
@@ -211076,7 +228815,7 @@ class StatesRequest(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """
         self._set_property("choice", value)
 
@@ -212264,6 +230003,62 @@ class BmpServersStateRequest(OpenApiObject):
         self._set_property("bmp_server_names", value)
 
 
+class CollectiveCommunicationsStateRequest(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "execution",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    EXECUTION = "execution"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsStateRequest, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["execution"]]
+        """choice getter
+
+        Selects which collective benchmark states to retrieve.
+
+        Returns: Union[Literal["execution"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Selects which collective benchmark states to retrieve.
+
+        value: Union[Literal["execution"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
 class StatesResponse(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -212285,6 +230080,7 @@ class StatesResponse(OpenApiObject):
                 "ospfv3_lsas",
                 "isis_adjacencies",
                 "bmp_servers",
+                "collective_communications",
             ],
         },
         "ipv4_neighbors": {"type": "Neighborsv4StateIter"},
@@ -212301,6 +230097,7 @@ class StatesResponse(OpenApiObject):
         "ospfv3_lsas": {"type": "Ospfv3LsaStateIter"},
         "isis_adjacencies": {"type": "IsisIIHsStateIter"},
         "bmp_servers": {"type": "BmpServerStateIter"},
+        "collective_communications": {"type": "CollectiveCommunicationsState"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -212323,6 +230120,7 @@ class StatesResponse(OpenApiObject):
     OSPFV3_LSAS = "ospfv3_lsas"  # type: str
     ISIS_ADJACENCIES = "isis_adjacencies"  # type: str
     BMP_SERVERS = "bmp_servers"  # type: str
+    COLLECTIVE_COMMUNICATIONS = "collective_communications"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -212339,13 +230137,29 @@ class StatesResponse(OpenApiObject):
             self._set_property("choice", choice)
 
     @property
+    def collective_communications(self):
+        # type: () -> CollectiveCommunicationsState
+        """Factory property that returns an instance of the CollectiveCommunicationsState class
+
+        The execution/run states of the configured collective benchmark.
+
+        Returns: CollectiveCommunicationsState
+        """
+        return self._get_property(
+            "collective_communications",
+            CollectiveCommunicationsState,
+            self,
+            "collective_communications",
+        )
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """
         return self._get_property("choice")
 
@@ -212355,7 +230169,7 @@ class StatesResponse(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """
         self._set_property("choice", value)
 
@@ -234892,6 +252706,394 @@ class BmpServerStateIter(OpenApiIter):
         return item
 
 
+class CollectiveCommunicationsState(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "execution",
+            ],
+        },
+        "execution": {"type": "CollectiveCommunicationsStateExecution"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    EXECUTION = "execution"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsState, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def execution(self):
+        # type: () -> CollectiveCommunicationsStateExecution
+        """Factory property that returns an instance of the CollectiveCommunicationsStateExecution class
+
+        The execution/run states of the collective benchmark.
+
+        Returns: CollectiveCommunicationsStateExecution
+        """
+        return self._get_property(
+            "execution", CollectiveCommunicationsStateExecution, self, "execution"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["execution"]]
+        """choice getter
+
+        Indicates which collective benchmark states are being reported.
+
+        Returns: Union[Literal["execution"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        Indicates which collective benchmark states are being reported.
+
+        value: Union[Literal["execution"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsStateExecution(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "stopped",
+                "started",
+                "stopping",
+            ],
+        },
+        "stopped": {"type": "CollectiveCommunicationsStateStopped"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    STOPPED = "stopped"  # type: str
+    STARTED = "started"  # type: str
+    STOPPING = "stopping"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsStateExecution, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def stopped(self):
+        # type: () -> CollectiveCommunicationsStateStopped
+        """Factory property that returns an instance of the CollectiveCommunicationsStateStopped class
+
+        Status information about why state has stopped
+
+        Returns: CollectiveCommunicationsStateStopped
+        """
+        return self._get_property(
+            "stopped", CollectiveCommunicationsStateStopped, self, "stopped"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["started"], Literal["stopped"], Literal["stopping"]]
+        """choice getter
+
+        The current lifecycle state of the AI workload's collective benchmark run.. See ../images/ccb_run_states.md for simplified diagram.. State transitions table:. +------------------+--------------------------+------------------+. Current State Trigger Next State |. +==================+==========================+==================+. (initial) - Stopped(Unrun) |. +------------------+--------------------------+------------------+. Stopped(Unrun) set_control_state(start) Started |. | set_control_state(stop) Stopped(Unrun) |. +------------------+--------------------------+------------------+. Started* set_control_state(stop) Stopping |. | set_control_state(start) Started |. | auto: run successful Stopped(Success) |. | auto: run unsuccessful Stopped(Failure) |. +------------------+--------------------------+------------------+. Stopping* auto: stop complete Stopped(Manual) |. | set_control_state(start) Started** |. | set_control_state(stop) Stopping |. +------------------+--------------------------+------------------+. Stopped(Manual)**| set_control_state(start) Started |. | set_control_state(stop) Stopped(Manual) |. +------------------+--------------------------+------------------+. Stopped(Success) set_control_state(start) Started |. | set_control_state(stop) Stopped(Success) |. +------------------+--------------------------+------------------+. Stopped(Failure) set_control_state(start) Started |. | set_control_state(stop) Stopped(Failure) |. +------------------+--------------------------+------------------+. * Started and Stopping are transient states that automatically. transition to other states. There is no guarantee that these. states will persist long enough to observe using get_states.. ** Calling set_control_state(start) while stopping should cause. the implementation to finish the Stopping operation,. automatically transition to Stopped(Manual), and then. automatically transition to Started. In this case. Stopped(Manual) is also transient state that might not persist. long enough to observe using get_states.
+
+        Returns: Union[Literal["started"], Literal["stopped"], Literal["stopping"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The current lifecycle state of the AI workload's collective benchmark run.. See ../images/ccb_run_states.md for simplified diagram.. State transitions table:. +------------------+--------------------------+------------------+. Current State Trigger Next State |. +==================+==========================+==================+. (initial) - Stopped(Unrun) |. +------------------+--------------------------+------------------+. Stopped(Unrun) set_control_state(start) Started |. | set_control_state(stop) Stopped(Unrun) |. +------------------+--------------------------+------------------+. Started* set_control_state(stop) Stopping |. | set_control_state(start) Started |. | auto: run successful Stopped(Success) |. | auto: run unsuccessful Stopped(Failure) |. +------------------+--------------------------+------------------+. Stopping* auto: stop complete Stopped(Manual) |. | set_control_state(start) Started** |. | set_control_state(stop) Stopping |. +------------------+--------------------------+------------------+. Stopped(Manual)**| set_control_state(start) Started |. | set_control_state(stop) Stopped(Manual) |. +------------------+--------------------------+------------------+. Stopped(Success) set_control_state(start) Started |. | set_control_state(stop) Stopped(Success) |. +------------------+--------------------------+------------------+. Stopped(Failure) set_control_state(start) Started |. | set_control_state(stop) Stopped(Failure) |. +------------------+--------------------------+------------------+. * Started and Stopping are transient states that automatically. transition to other states. There is no guarantee that these. states will persist long enough to observe using get_states.. ** Calling set_control_state(start) while stopping should cause. the implementation to finish the Stopping operation,. automatically transition to Stopped(Manual), and then. automatically transition to Started. In this case. Stopped(Manual) is also transient state that might not persist. long enough to observe using get_states.
+
+        value: Union[Literal["started"], Literal["stopped"], Literal["stopping"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsStateStopped(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "unrun",
+                "success",
+                "manual",
+                "failure",
+            ],
+        },
+        "success": {"type": "CollectiveCommunicationsStateStoppedSuccess"},
+        "failure": {"type": "CollectiveCommunicationsStateStoppedFailure"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    UNRUN = "unrun"  # type: str
+    SUCCESS = "success"  # type: str
+    MANUAL = "manual"  # type: str
+    FAILURE = "failure"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(CollectiveCommunicationsStateStopped, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def success(self):
+        # type: () -> CollectiveCommunicationsStateStoppedSuccess
+        """Factory property that returns an instance of the CollectiveCommunicationsStateStoppedSuccess class
+
+        Status associated with run that was successful and complete
+
+        Returns: CollectiveCommunicationsStateStoppedSuccess
+        """
+        return self._get_property(
+            "success", CollectiveCommunicationsStateStoppedSuccess, self, "success"
+        )
+
+    @property
+    def failure(self):
+        # type: () -> CollectiveCommunicationsStateStoppedFailure
+        """Factory property that returns an instance of the CollectiveCommunicationsStateStoppedFailure class
+
+        Status associated with run that failed
+
+        Returns: CollectiveCommunicationsStateStoppedFailure
+        """
+        return self._get_property(
+            "failure", CollectiveCommunicationsStateStoppedFailure, self, "failure"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["failure"], Literal["manual"], Literal["success"], Literal["unrun"]]
+        """choice getter
+
+        The reason the collective benchmark is in the stopped state.
+
+        Returns: Union[Literal["failure"], Literal["manual"], Literal["success"], Literal["unrun"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The reason the collective benchmark is in the stopped state.
+
+        value: Union[Literal["failure"], Literal["manual"], Literal["success"], Literal["unrun"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class CollectiveCommunicationsStateStoppedSuccess(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "warnings": {
+            "type": list,
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, warnings=None):
+        super(CollectiveCommunicationsStateStoppedSuccess, self).__init__()
+        self._parent = parent
+        self._set_property("warnings", warnings)
+
+    def set(self, warnings=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def warnings(self):
+        # type: () -> List[str]
+        """warnings getter
+
+        A list of any system specific warnings that have occurred while executing the request.
+
+        Returns: List[str]
+        """
+        return self._get_property("warnings")
+
+    @warnings.setter
+    def warnings(self, value):
+        """warnings setter
+
+        A list of any system specific warnings that have occurred while executing the request.
+
+        value: List[str]
+        """
+        self._set_property("warnings", value)
+
+
+class CollectiveCommunicationsStateStoppedFailure(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "code": {
+            "type": int,
+            "format": "int32",
+        },
+        "kind": {
+            "type": str,
+            "enum": [
+                "internal",
+                "validation",
+            ],
+        },
+        "errors": {
+            "type": list,
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    INTERNAL = "internal"  # type: str
+    VALIDATION = "validation"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, code=None, kind=None, errors=None):
+        super(CollectiveCommunicationsStateStoppedFailure, self).__init__()
+        self._parent = parent
+        self._set_property("code", code)
+        self._set_property("kind", kind)
+        self._set_property("errors", errors)
+
+    def set(self, code=None, kind=None, errors=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def code(self):
+        # type: () -> int
+        """code getter
+
+        Numeric status code based on the underlying transport being used.. The API server MUST set this code explicitly based on following references:. HTTP 4xx errors: https://datatracker.ietf.org/doc/html/rfc9110#section-15.5. HTTP 5xx errors: https://datatracker.ietf.org/doc/html/rfc9110#section-15.6. gRPC errors: https://grpc.github.io/grpc/core/md_doc_statuscodes.html
+
+        Returns: int
+        """
+        return self._get_property("code")
+
+    @code.setter
+    def code(self, value):
+        """code setter
+
+        Numeric status code based on the underlying transport being used.. The API server MUST set this code explicitly based on following references:. HTTP 4xx errors: https://datatracker.ietf.org/doc/html/rfc9110#section-15.5. HTTP 5xx errors: https://datatracker.ietf.org/doc/html/rfc9110#section-15.6. gRPC errors: https://grpc.github.io/grpc/core/md_doc_statuscodes.html
+
+        value: int
+        """
+        self._set_property("code", value)
+
+    @property
+    def kind(self):
+        # type: () -> Union[Literal["internal"], Literal["validation"]]
+        """kind getter
+
+        Classification of error originating from within API server that may not be mapped to the value in `code`.. Absence of this field may indicate that the error did not originate from within API server.
+
+        Returns: Union[Literal["internal"], Literal["validation"]]
+        """
+        return self._get_property("kind")
+
+    @kind.setter
+    def kind(self, value):
+        """kind setter
+
+        Classification of error originating from within API server that may not be mapped to the value in `code`.. Absence of this field may indicate that the error did not originate from within API server.
+
+        value: Union[Literal["internal"], Literal["validation"]]
+        """
+        self._set_property("kind", value)
+
+    @property
+    def errors(self):
+        # type: () -> List[str]
+        """errors getter
+
+        List of error messages generated while executing the request.
+
+        Returns: List[str]
+        """
+        return self._get_property("errors")
+
+    @errors.setter
+    def errors(self, value):
+        """errors setter
+
+        List of error messages generated while executing the request.
+
+        value: List[str]
+        """
+        self._set_property("errors", value)
+
+
 class CaptureRequest(OpenApiObject):
     __slots__ = "_parent"
 
@@ -235274,8 +253476,8 @@ class Api(object):
 
     def __init__(self, **kwargs):
         self._version_meta = self.version()
-        self._version_meta.api_spec_version = "1.67.0"
-        self._version_meta.sdk_version = "1.67.0"
+        self._version_meta.api_spec_version = "1.68.0"
+        self._version_meta.sdk_version = "1.68.0"
         self._version_check = kwargs.get("version_check")
         if self._version_check is None:
             self._version_check = False

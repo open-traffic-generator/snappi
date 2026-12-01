@@ -13,20 +13,21 @@ import (
 // ***** Config *****
 type config struct {
 	validation
-	obj                      *otg.Config
-	marshaller               marshalConfig
-	unMarshaller             unMarshalConfig
-	portsHolder              ConfigPortIter
-	lagsHolder               ConfigLagIter
-	layer1Holder             ConfigLayer1Iter
-	capturesHolder           ConfigCaptureIter
-	devicesHolder            ConfigDeviceIter
-	flowsHolder              ConfigFlowIter
-	eventsHolder             Event
-	optionsHolder            ConfigOptions
-	lldpHolder               ConfigLldpIter
-	statefulFlowsHolder      StatefulFlow
-	egressOnlyTrackingHolder ConfigEgressOnlyTrackingIter
+	obj                            *otg.Config
+	marshaller                     marshalConfig
+	unMarshaller                   unMarshalConfig
+	portsHolder                    ConfigPortIter
+	lagsHolder                     ConfigLagIter
+	layer1Holder                   ConfigLayer1Iter
+	capturesHolder                 ConfigCaptureIter
+	devicesHolder                  ConfigDeviceIter
+	flowsHolder                    ConfigFlowIter
+	eventsHolder                   Event
+	optionsHolder                  ConfigOptions
+	lldpHolder                     ConfigLldpIter
+	statefulFlowsHolder            StatefulFlow
+	egressOnlyTrackingHolder       ConfigEgressOnlyTrackingIter
+	collectiveCommunicationsHolder CollectiveCommunications
 }
 
 func NewConfig() Config {
@@ -265,6 +266,7 @@ func (obj *config) setNil() {
 	obj.lldpHolder = nil
 	obj.statefulFlowsHolder = nil
 	obj.egressOnlyTrackingHolder = nil
+	obj.collectiveCommunicationsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -336,6 +338,16 @@ type Config interface {
 	HasStatefulFlows() bool
 	// EgressOnlyTracking returns ConfigEgressOnlyTrackingIterIter, set in Config
 	EgressOnlyTracking() ConfigEgressOnlyTrackingIter
+	// CollectiveCommunications returns CollectiveCommunications, set in Config.
+	// CollectiveCommunications is collective Communications configuration.
+	// The configuration consists of high-level configuration objects that describe an AI workload and the infrastructure it is running on. In addition there is a transport section with transport parameters that are unique  to collective communications.
+	CollectiveCommunications() CollectiveCommunications
+	// SetCollectiveCommunications assigns CollectiveCommunications provided by user to Config.
+	// CollectiveCommunications is collective Communications configuration.
+	// The configuration consists of high-level configuration objects that describe an AI workload and the infrastructure it is running on. In addition there is a transport section with transport parameters that are unique  to collective communications.
+	SetCollectiveCommunications(value CollectiveCommunications) Config
+	// HasCollectiveCommunications checks if CollectiveCommunications has been set in Config
+	HasCollectiveCommunications() bool
 	setNil()
 }
 
@@ -1126,6 +1138,34 @@ func (obj *configEgressOnlyTrackingIter) appendHolderSlice(item EgressOnlyTracki
 	return obj
 }
 
+// A Collective Communication benchmark configuration
+// CollectiveCommunications returns a CollectiveCommunications
+func (obj *config) CollectiveCommunications() CollectiveCommunications {
+	if obj.obj.CollectiveCommunications == nil {
+		obj.obj.CollectiveCommunications = NewCollectiveCommunications().msg()
+	}
+	if obj.collectiveCommunicationsHolder == nil {
+		obj.collectiveCommunicationsHolder = &collectiveCommunications{obj: obj.obj.CollectiveCommunications}
+	}
+	return obj.collectiveCommunicationsHolder
+}
+
+// A Collective Communication benchmark configuration
+// CollectiveCommunications returns a CollectiveCommunications
+func (obj *config) HasCollectiveCommunications() bool {
+	return obj.obj.CollectiveCommunications != nil
+}
+
+// A Collective Communication benchmark configuration
+// SetCollectiveCommunications sets the CollectiveCommunications value in the Config object
+func (obj *config) SetCollectiveCommunications(value CollectiveCommunications) Config {
+
+	obj.collectiveCommunicationsHolder = nil
+	obj.obj.CollectiveCommunications = value.msg()
+
+	return obj
+}
+
 func (obj *config) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -1256,6 +1296,11 @@ func (obj *config) validateObj(vObj *validation, set_default bool) {
 			item.validateObj(vObj, set_default)
 		}
 
+	}
+
+	if obj.obj.CollectiveCommunications != nil {
+
+		obj.CollectiveCommunications().validateObj(vObj, set_default)
 	}
 
 }

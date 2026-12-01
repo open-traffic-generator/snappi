@@ -13,23 +13,24 @@ import (
 // ***** StatesResponse *****
 type statesResponse struct {
 	validation
-	obj                    *otg.StatesResponse
-	marshaller             marshalStatesResponse
-	unMarshaller           unMarshalStatesResponse
-	ipv4NeighborsHolder    StatesResponseNeighborsv4StateIter
-	ipv6NeighborsHolder    StatesResponseNeighborsv6StateIter
-	bgpPrefixesHolder      StatesResponseBgpPrefixesStateIter
-	isisLspsHolder         StatesResponseIsisLspsStateIter
-	lldpNeighborsHolder    StatesResponseLldpNeighborsStateIter
-	rsvpLspsHolder         StatesResponseRsvpLspsStateIter
-	dhcpv4InterfacesHolder StatesResponseDhcpv4InterfaceStateIter
-	dhcpv4LeasesHolder     StatesResponseDhcpv4LeasesStateIter
-	dhcpv6InterfacesHolder StatesResponseDhcpv6InterfaceStateIter
-	dhcpv6LeasesHolder     StatesResponseDhcpv6LeasesStateIter
-	ospfv2LsasHolder       StatesResponseOspfv2LsaStateIter
-	ospfv3LsasHolder       StatesResponseOspfv3LsaStateIter
-	isisAdjacenciesHolder  StatesResponseIsisIIHsStateIter
-	bmpServersHolder       StatesResponseBmpServerStateIter
+	obj                            *otg.StatesResponse
+	marshaller                     marshalStatesResponse
+	unMarshaller                   unMarshalStatesResponse
+	ipv4NeighborsHolder            StatesResponseNeighborsv4StateIter
+	ipv6NeighborsHolder            StatesResponseNeighborsv6StateIter
+	bgpPrefixesHolder              StatesResponseBgpPrefixesStateIter
+	isisLspsHolder                 StatesResponseIsisLspsStateIter
+	lldpNeighborsHolder            StatesResponseLldpNeighborsStateIter
+	rsvpLspsHolder                 StatesResponseRsvpLspsStateIter
+	dhcpv4InterfacesHolder         StatesResponseDhcpv4InterfaceStateIter
+	dhcpv4LeasesHolder             StatesResponseDhcpv4LeasesStateIter
+	dhcpv6InterfacesHolder         StatesResponseDhcpv6InterfaceStateIter
+	dhcpv6LeasesHolder             StatesResponseDhcpv6LeasesStateIter
+	ospfv2LsasHolder               StatesResponseOspfv2LsaStateIter
+	ospfv3LsasHolder               StatesResponseOspfv3LsaStateIter
+	isisAdjacenciesHolder          StatesResponseIsisIIHsStateIter
+	bmpServersHolder               StatesResponseBmpServerStateIter
+	collectiveCommunicationsHolder CollectiveCommunicationsState
 }
 
 func NewStatesResponse() StatesResponse {
@@ -271,6 +272,7 @@ func (obj *statesResponse) setNil() {
 	obj.ospfv3LsasHolder = nil
 	obj.isisAdjacenciesHolder = nil
 	obj.bmpServersHolder = nil
+	obj.collectiveCommunicationsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -332,6 +334,14 @@ type StatesResponse interface {
 	IsisAdjacencies() StatesResponseIsisIIHsStateIter
 	// BmpServers returns StatesResponseBmpServerStateIterIter, set in StatesResponse
 	BmpServers() StatesResponseBmpServerStateIter
+	// CollectiveCommunications returns CollectiveCommunicationsState, set in StatesResponse.
+	// CollectiveCommunicationsState is the execution/run states of the configured collective benchmark.
+	CollectiveCommunications() CollectiveCommunicationsState
+	// SetCollectiveCommunications assigns CollectiveCommunicationsState provided by user to StatesResponse.
+	// CollectiveCommunicationsState is the execution/run states of the configured collective benchmark.
+	SetCollectiveCommunications(value CollectiveCommunicationsState) StatesResponse
+	// HasCollectiveCommunications checks if CollectiveCommunications has been set in StatesResponse
+	HasCollectiveCommunications() bool
 	setNil()
 }
 
@@ -339,35 +349,37 @@ type StatesResponseChoiceEnum string
 
 // Enum of Choice on StatesResponse
 var StatesResponseChoice = struct {
-	IPV4_NEIGHBORS    StatesResponseChoiceEnum
-	IPV6_NEIGHBORS    StatesResponseChoiceEnum
-	BGP_PREFIXES      StatesResponseChoiceEnum
-	ISIS_LSPS         StatesResponseChoiceEnum
-	LLDP_NEIGHBORS    StatesResponseChoiceEnum
-	RSVP_LSPS         StatesResponseChoiceEnum
-	DHCPV4_INTERFACES StatesResponseChoiceEnum
-	DHCPV4_LEASES     StatesResponseChoiceEnum
-	DHCPV6_INTERFACES StatesResponseChoiceEnum
-	DHCPV6_LEASES     StatesResponseChoiceEnum
-	OSPFV2_LSAS       StatesResponseChoiceEnum
-	OSPFV3_LSAS       StatesResponseChoiceEnum
-	ISIS_ADJACENCIES  StatesResponseChoiceEnum
-	BMP_SERVERS       StatesResponseChoiceEnum
+	IPV4_NEIGHBORS            StatesResponseChoiceEnum
+	IPV6_NEIGHBORS            StatesResponseChoiceEnum
+	BGP_PREFIXES              StatesResponseChoiceEnum
+	ISIS_LSPS                 StatesResponseChoiceEnum
+	LLDP_NEIGHBORS            StatesResponseChoiceEnum
+	RSVP_LSPS                 StatesResponseChoiceEnum
+	DHCPV4_INTERFACES         StatesResponseChoiceEnum
+	DHCPV4_LEASES             StatesResponseChoiceEnum
+	DHCPV6_INTERFACES         StatesResponseChoiceEnum
+	DHCPV6_LEASES             StatesResponseChoiceEnum
+	OSPFV2_LSAS               StatesResponseChoiceEnum
+	OSPFV3_LSAS               StatesResponseChoiceEnum
+	ISIS_ADJACENCIES          StatesResponseChoiceEnum
+	BMP_SERVERS               StatesResponseChoiceEnum
+	COLLECTIVE_COMMUNICATIONS StatesResponseChoiceEnum
 }{
-	IPV4_NEIGHBORS:    StatesResponseChoiceEnum("ipv4_neighbors"),
-	IPV6_NEIGHBORS:    StatesResponseChoiceEnum("ipv6_neighbors"),
-	BGP_PREFIXES:      StatesResponseChoiceEnum("bgp_prefixes"),
-	ISIS_LSPS:         StatesResponseChoiceEnum("isis_lsps"),
-	LLDP_NEIGHBORS:    StatesResponseChoiceEnum("lldp_neighbors"),
-	RSVP_LSPS:         StatesResponseChoiceEnum("rsvp_lsps"),
-	DHCPV4_INTERFACES: StatesResponseChoiceEnum("dhcpv4_interfaces"),
-	DHCPV4_LEASES:     StatesResponseChoiceEnum("dhcpv4_leases"),
-	DHCPV6_INTERFACES: StatesResponseChoiceEnum("dhcpv6_interfaces"),
-	DHCPV6_LEASES:     StatesResponseChoiceEnum("dhcpv6_leases"),
-	OSPFV2_LSAS:       StatesResponseChoiceEnum("ospfv2_lsas"),
-	OSPFV3_LSAS:       StatesResponseChoiceEnum("ospfv3_lsas"),
-	ISIS_ADJACENCIES:  StatesResponseChoiceEnum("isis_adjacencies"),
-	BMP_SERVERS:       StatesResponseChoiceEnum("bmp_servers"),
+	IPV4_NEIGHBORS:            StatesResponseChoiceEnum("ipv4_neighbors"),
+	IPV6_NEIGHBORS:            StatesResponseChoiceEnum("ipv6_neighbors"),
+	BGP_PREFIXES:              StatesResponseChoiceEnum("bgp_prefixes"),
+	ISIS_LSPS:                 StatesResponseChoiceEnum("isis_lsps"),
+	LLDP_NEIGHBORS:            StatesResponseChoiceEnum("lldp_neighbors"),
+	RSVP_LSPS:                 StatesResponseChoiceEnum("rsvp_lsps"),
+	DHCPV4_INTERFACES:         StatesResponseChoiceEnum("dhcpv4_interfaces"),
+	DHCPV4_LEASES:             StatesResponseChoiceEnum("dhcpv4_leases"),
+	DHCPV6_INTERFACES:         StatesResponseChoiceEnum("dhcpv6_interfaces"),
+	DHCPV6_LEASES:             StatesResponseChoiceEnum("dhcpv6_leases"),
+	OSPFV2_LSAS:               StatesResponseChoiceEnum("ospfv2_lsas"),
+	OSPFV3_LSAS:               StatesResponseChoiceEnum("ospfv3_lsas"),
+	ISIS_ADJACENCIES:          StatesResponseChoiceEnum("isis_adjacencies"),
+	BMP_SERVERS:               StatesResponseChoiceEnum("bmp_servers"),
+	COLLECTIVE_COMMUNICATIONS: StatesResponseChoiceEnum("collective_communications"),
 }
 
 func (obj *statesResponse) Choice() StatesResponseChoiceEnum {
@@ -389,6 +401,8 @@ func (obj *statesResponse) setChoice(value StatesResponseChoiceEnum) StatesRespo
 	}
 	enumValue := otg.StatesResponse_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.CollectiveCommunications = nil
+	obj.collectiveCommunicationsHolder = nil
 	obj.obj.BmpServers = nil
 	obj.bmpServersHolder = nil
 	obj.obj.IsisAdjacencies = nil
@@ -472,6 +486,10 @@ func (obj *statesResponse) setChoice(value StatesResponseChoiceEnum) StatesRespo
 
 	if value == StatesResponseChoice.BMP_SERVERS {
 		obj.obj.BmpServers = []*otg.BmpServerState{}
+	}
+
+	if value == StatesResponseChoice.COLLECTIVE_COMMUNICATIONS {
+		obj.obj.CollectiveCommunications = NewCollectiveCommunicationsState().msg()
 	}
 
 	return obj
@@ -1695,6 +1713,34 @@ func (obj *statesResponseBmpServerStateIter) appendHolderSlice(item BmpServerSta
 	return obj
 }
 
+// description is TBD
+// CollectiveCommunications returns a CollectiveCommunicationsState
+func (obj *statesResponse) CollectiveCommunications() CollectiveCommunicationsState {
+	if obj.obj.CollectiveCommunications == nil {
+		obj.setChoice(StatesResponseChoice.COLLECTIVE_COMMUNICATIONS)
+	}
+	if obj.collectiveCommunicationsHolder == nil {
+		obj.collectiveCommunicationsHolder = &collectiveCommunicationsState{obj: obj.obj.CollectiveCommunications}
+	}
+	return obj.collectiveCommunicationsHolder
+}
+
+// description is TBD
+// CollectiveCommunications returns a CollectiveCommunicationsState
+func (obj *statesResponse) HasCollectiveCommunications() bool {
+	return obj.obj.CollectiveCommunications != nil
+}
+
+// description is TBD
+// SetCollectiveCommunications sets the CollectiveCommunicationsState value in the StatesResponse object
+func (obj *statesResponse) SetCollectiveCommunications(value CollectiveCommunicationsState) StatesResponse {
+	obj.setChoice(StatesResponseChoice.COLLECTIVE_COMMUNICATIONS)
+	obj.collectiveCommunicationsHolder = nil
+	obj.obj.CollectiveCommunications = value.msg()
+
+	return obj
+}
+
 func (obj *statesResponse) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -1896,6 +1942,11 @@ func (obj *statesResponse) validateObj(vObj *validation, set_default bool) {
 
 	}
 
+	if obj.obj.CollectiveCommunications != nil {
+
+		obj.CollectiveCommunications().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *statesResponse) setDefault() {
@@ -1970,6 +2021,11 @@ func (obj *statesResponse) setDefault() {
 	if len(obj.obj.BmpServers) > 0 {
 		choices_set += 1
 		choice = StatesResponseChoice.BMP_SERVERS
+	}
+
+	if obj.obj.CollectiveCommunications != nil {
+		choices_set += 1
+		choice = StatesResponseChoice.COLLECTIVE_COMMUNICATIONS
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

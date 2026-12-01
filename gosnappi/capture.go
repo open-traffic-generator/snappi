@@ -300,6 +300,12 @@ type Capture interface {
 	Name() string
 	// SetName assigns string provided by user to Capture
 	SetName(value string) Capture
+	// MaxFileSize returns uint64, set in Capture.
+	MaxFileSize() uint64
+	// SetMaxFileSize assigns uint64 provided by user to Capture
+	SetMaxFileSize(value uint64) Capture
+	// HasMaxFileSize checks if MaxFileSize has been set in Capture
+	HasMaxFileSize() bool
 	setNil()
 }
 
@@ -514,6 +520,28 @@ func (obj *capture) SetName(value string) Capture {
 	return obj
 }
 
+// Maximum capture file size in bytes. A value of 0 means no explicit limit.
+// MaxFileSize returns a uint64
+func (obj *capture) MaxFileSize() uint64 {
+
+	return *obj.obj.MaxFileSize
+
+}
+
+// Maximum capture file size in bytes. A value of 0 means no explicit limit.
+// MaxFileSize returns a uint64
+func (obj *capture) HasMaxFileSize() bool {
+	return obj.obj.MaxFileSize != nil
+}
+
+// Maximum capture file size in bytes. A value of 0 means no explicit limit.
+// SetMaxFileSize sets the uint64 value in the Capture object
+func (obj *capture) SetMaxFileSize(value uint64) Capture {
+
+	obj.obj.MaxFileSize = &value
+	return obj
+}
+
 func (obj *capture) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -556,6 +584,9 @@ func (obj *capture) setDefault() {
 	if obj.obj.Format == nil {
 		obj.SetFormat(CaptureFormat.PCAP)
 
+	}
+	if obj.obj.MaxFileSize == nil {
+		obj.SetMaxFileSize(0)
 	}
 
 }

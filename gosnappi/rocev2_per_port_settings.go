@@ -300,6 +300,12 @@ type Rocev2PerPortSettings interface {
 	SetDcqcnSettings(value Rocev2DCQCN) Rocev2PerPortSettings
 	// HasDcqcnSettings checks if DcqcnSettings has been set in Rocev2PerPortSettings
 	HasDcqcnSettings() bool
+	// EnableRxReordering returns bool, set in Rocev2PerPortSettings.
+	EnableRxReordering() bool
+	// SetEnableRxReordering assigns bool provided by user to Rocev2PerPortSettings
+	SetEnableRxReordering(value bool) Rocev2PerPortSettings
+	// HasEnableRxReordering checks if EnableRxReordering has been set in Rocev2PerPortSettings
+	HasEnableRxReordering() bool
 	setNil()
 }
 
@@ -387,6 +393,28 @@ func (obj *rocev2PerPortSettings) SetDcqcnSettings(value Rocev2DCQCN) Rocev2PerP
 	return obj
 }
 
+// Enable receive-side out-of-order packet handling for this port.
+// EnableRxReordering returns a bool
+func (obj *rocev2PerPortSettings) EnableRxReordering() bool {
+
+	return *obj.obj.EnableRxReordering
+
+}
+
+// Enable receive-side out-of-order packet handling for this port.
+// EnableRxReordering returns a bool
+func (obj *rocev2PerPortSettings) HasEnableRxReordering() bool {
+	return obj.obj.EnableRxReordering != nil
+}
+
+// Enable receive-side out-of-order packet handling for this port.
+// SetEnableRxReordering sets the bool value in the Rocev2PerPortSettings object
+func (obj *rocev2PerPortSettings) SetEnableRxReordering(value bool) Rocev2PerPortSettings {
+
+	obj.obj.EnableRxReordering = &value
+	return obj
+}
+
 func (obj *rocev2PerPortSettings) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -410,5 +438,8 @@ func (obj *rocev2PerPortSettings) validateObj(vObj *validation, set_default bool
 }
 
 func (obj *rocev2PerPortSettings) setDefault() {
+	if obj.obj.EnableRxReordering == nil {
+		obj.SetEnableRxReordering(false)
+	}
 
 }

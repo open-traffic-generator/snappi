@@ -13,12 +13,13 @@ import (
 // ***** ControlState *****
 type controlState struct {
 	validation
-	obj            *otg.ControlState
-	marshaller     marshalControlState
-	unMarshaller   unMarshalControlState
-	portHolder     StatePort
-	protocolHolder StateProtocol
-	trafficHolder  StateTraffic
+	obj                            *otg.ControlState
+	marshaller                     marshalControlState
+	unMarshaller                   unMarshalControlState
+	portHolder                     StatePort
+	protocolHolder                 StateProtocol
+	trafficHolder                  StateTraffic
+	collectiveCommunicationsHolder StateCollectiveCommunications
 }
 
 func NewControlState() ControlState {
@@ -249,6 +250,7 @@ func (obj *controlState) setNil() {
 	obj.portHolder = nil
 	obj.protocolHolder = nil
 	obj.trafficHolder = nil
+	obj.collectiveCommunicationsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -304,6 +306,14 @@ type ControlState interface {
 	SetTraffic(value StateTraffic) ControlState
 	// HasTraffic checks if Traffic has been set in ControlState
 	HasTraffic() bool
+	// CollectiveCommunications returns StateCollectiveCommunications, set in ControlState.
+	// StateCollectiveCommunications is execution/runtime control for the AI workload. Set the desired state to request a transition; the runtime engine automatically transitions through any intermediate states to reach it.
+	CollectiveCommunications() StateCollectiveCommunications
+	// SetCollectiveCommunications assigns StateCollectiveCommunications provided by user to ControlState.
+	// StateCollectiveCommunications is execution/runtime control for the AI workload. Set the desired state to request a transition; the runtime engine automatically transitions through any intermediate states to reach it.
+	SetCollectiveCommunications(value StateCollectiveCommunications) ControlState
+	// HasCollectiveCommunications checks if CollectiveCommunications has been set in ControlState
+	HasCollectiveCommunications() bool
 	setNil()
 }
 
@@ -311,13 +321,15 @@ type ControlStateChoiceEnum string
 
 // Enum of Choice on ControlState
 var ControlStateChoice = struct {
-	PORT     ControlStateChoiceEnum
-	PROTOCOL ControlStateChoiceEnum
-	TRAFFIC  ControlStateChoiceEnum
+	PORT                      ControlStateChoiceEnum
+	PROTOCOL                  ControlStateChoiceEnum
+	TRAFFIC                   ControlStateChoiceEnum
+	COLLECTIVE_COMMUNICATIONS ControlStateChoiceEnum
 }{
-	PORT:     ControlStateChoiceEnum("port"),
-	PROTOCOL: ControlStateChoiceEnum("protocol"),
-	TRAFFIC:  ControlStateChoiceEnum("traffic"),
+	PORT:                      ControlStateChoiceEnum("port"),
+	PROTOCOL:                  ControlStateChoiceEnum("protocol"),
+	TRAFFIC:                   ControlStateChoiceEnum("traffic"),
+	COLLECTIVE_COMMUNICATIONS: ControlStateChoiceEnum("collective_communications"),
 }
 
 func (obj *controlState) Choice() ControlStateChoiceEnum {
@@ -333,6 +345,8 @@ func (obj *controlState) setChoice(value ControlStateChoiceEnum) ControlState {
 	}
 	enumValue := otg.ControlState_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.CollectiveCommunications = nil
+	obj.collectiveCommunicationsHolder = nil
 	obj.obj.Traffic = nil
 	obj.trafficHolder = nil
 	obj.obj.Protocol = nil
@@ -350,6 +364,10 @@ func (obj *controlState) setChoice(value ControlStateChoiceEnum) ControlState {
 
 	if value == ControlStateChoice.TRAFFIC {
 		obj.obj.Traffic = NewStateTraffic().msg()
+	}
+
+	if value == ControlStateChoice.COLLECTIVE_COMMUNICATIONS {
+		obj.obj.CollectiveCommunications = NewStateCollectiveCommunications().msg()
 	}
 
 	return obj
@@ -439,6 +457,34 @@ func (obj *controlState) SetTraffic(value StateTraffic) ControlState {
 	return obj
 }
 
+// description is TBD
+// CollectiveCommunications returns a StateCollectiveCommunications
+func (obj *controlState) CollectiveCommunications() StateCollectiveCommunications {
+	if obj.obj.CollectiveCommunications == nil {
+		obj.setChoice(ControlStateChoice.COLLECTIVE_COMMUNICATIONS)
+	}
+	if obj.collectiveCommunicationsHolder == nil {
+		obj.collectiveCommunicationsHolder = &stateCollectiveCommunications{obj: obj.obj.CollectiveCommunications}
+	}
+	return obj.collectiveCommunicationsHolder
+}
+
+// description is TBD
+// CollectiveCommunications returns a StateCollectiveCommunications
+func (obj *controlState) HasCollectiveCommunications() bool {
+	return obj.obj.CollectiveCommunications != nil
+}
+
+// description is TBD
+// SetCollectiveCommunications sets the StateCollectiveCommunications value in the ControlState object
+func (obj *controlState) SetCollectiveCommunications(value StateCollectiveCommunications) ControlState {
+	obj.setChoice(ControlStateChoice.COLLECTIVE_COMMUNICATIONS)
+	obj.collectiveCommunicationsHolder = nil
+	obj.obj.CollectiveCommunications = value.msg()
+
+	return obj
+}
+
 func (obj *controlState) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -464,6 +510,11 @@ func (obj *controlState) validateObj(vObj *validation, set_default bool) {
 		obj.Traffic().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.CollectiveCommunications != nil {
+
+		obj.CollectiveCommunications().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *controlState) setDefault() {
@@ -483,6 +534,11 @@ func (obj *controlState) setDefault() {
 	if obj.obj.Traffic != nil {
 		choices_set += 1
 		choice = ControlStateChoice.TRAFFIC
+	}
+
+	if obj.obj.CollectiveCommunications != nil {
+		choices_set += 1
+		choice = ControlStateChoice.COLLECTIVE_COMMUNICATIONS
 	}
 	if choices_set == 1 && choice != "" {
 		if obj.obj.Choice != nil {
