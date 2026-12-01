@@ -80,15 +80,18 @@ def test_defaults(api):
             {
                 "auto_negotiate": True,
                 "ieee_media_defaults": True,
+                "fec_mode": "default",
                 "mode": "mode_no_change",
                 "mtu": 1500,
                 "name": "abc",
                 "port_names": ["test"],
                 "promiscuous": True,
+                "signaling": "auto",
                 "flow_control": {
                     "choice": "ieee_802_1qbb",
                     "directed_address": "01:80:C2:00:00:01",
                     "ieee_802_1qbb": {
+                        "enabled_pfc_priorities": [0, 1, 2, 3, 4, 5, 6, 7],
                         "pfc_class_0": 0,
                         "pfc_class_1": 1,
                         "pfc_class_2": 2,
