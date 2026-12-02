@@ -41,6 +41,7 @@ type metricsResponse struct {
 	egressOnlyTrackingMetricsHolder       MetricsResponseEgressOnlyTrackingMetricIter
 	bmpServerMetricsHolder                MetricsResponseBmpServerMetricIter
 	collectiveCommunicationsMetricsHolder CollectiveCommunicationsMetricsResponse
+	ultraEthernetMetricsHolder            MetricsResponseUltraEthernetMetricIter
 }
 
 func NewMetricsResponse() MetricsResponse {
@@ -293,6 +294,7 @@ func (obj *metricsResponse) setNil() {
 	obj.egressOnlyTrackingMetricsHolder = nil
 	obj.bmpServerMetricsHolder = nil
 	obj.collectiveCommunicationsMetricsHolder = nil
+	obj.ultraEthernetMetricsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -396,6 +398,8 @@ type MetricsResponse interface {
 	SetCollectiveCommunicationsMetrics(value CollectiveCommunicationsMetricsResponse) MetricsResponse
 	// HasCollectiveCommunicationsMetrics checks if CollectiveCommunicationsMetrics has been set in MetricsResponse
 	HasCollectiveCommunicationsMetrics() bool
+	// UltraEthernetMetrics returns MetricsResponseUltraEthernetMetricIterIter, set in MetricsResponse
+	UltraEthernetMetrics() MetricsResponseUltraEthernetMetricIter
 	setNil()
 }
 
@@ -455,6 +459,7 @@ var MetricsResponseChoice = struct {
 	EGRESS_ONLY_TRACKING_METRICS      MetricsResponseChoiceEnum
 	BMP_SERVER_METRICS                MetricsResponseChoiceEnum
 	COLLECTIVE_COMMUNICATIONS_METRICS MetricsResponseChoiceEnum
+	ULTRA_ETHERNET_METRICS            MetricsResponseChoiceEnum
 }{
 	FLOW_METRICS:                      MetricsResponseChoiceEnum("flow_metrics"),
 	PORT_METRICS:                      MetricsResponseChoiceEnum("port_metrics"),
@@ -480,6 +485,7 @@ var MetricsResponseChoice = struct {
 	EGRESS_ONLY_TRACKING_METRICS:      MetricsResponseChoiceEnum("egress_only_tracking_metrics"),
 	BMP_SERVER_METRICS:                MetricsResponseChoiceEnum("bmp_server_metrics"),
 	COLLECTIVE_COMMUNICATIONS_METRICS: MetricsResponseChoiceEnum("collective_communications_metrics"),
+	ULTRA_ETHERNET_METRICS:            MetricsResponseChoiceEnum("ultra_ethernet_metrics"),
 }
 
 func (obj *metricsResponse) Choice() MetricsResponseChoiceEnum {
@@ -521,6 +527,8 @@ func (obj *metricsResponse) setChoice(value MetricsResponseChoiceEnum) MetricsRe
 	}
 	enumValue := otg.MetricsResponse_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.UltraEthernetMetrics = nil
+	obj.ultraEthernetMetricsHolder = nil
 	obj.obj.CollectiveCommunicationsMetrics = nil
 	obj.collectiveCommunicationsMetricsHolder = nil
 	obj.obj.BmpServerMetrics = nil
@@ -640,6 +648,10 @@ func (obj *metricsResponse) setChoice(value MetricsResponseChoiceEnum) MetricsRe
 
 	if value == MetricsResponseChoice.COLLECTIVE_COMMUNICATIONS_METRICS {
 		obj.obj.CollectiveCommunicationsMetrics = NewCollectiveCommunicationsMetricsResponse().msg()
+	}
+
+	if value == MetricsResponseChoice.ULTRA_ETHERNET_METRICS {
+		obj.obj.UltraEthernetMetrics = []*otg.UltraEthernetMetric{}
 	}
 
 	return obj
@@ -2674,6 +2686,93 @@ func (obj *metricsResponse) SetCollectiveCommunicationsMetrics(value CollectiveC
 	return obj
 }
 
+// description is TBD
+// UltraEthernetMetrics returns a []UltraEthernetMetric
+func (obj *metricsResponse) UltraEthernetMetrics() MetricsResponseUltraEthernetMetricIter {
+	if len(obj.obj.UltraEthernetMetrics) == 0 {
+		obj.setChoice(MetricsResponseChoice.ULTRA_ETHERNET_METRICS)
+	}
+	if obj.ultraEthernetMetricsHolder == nil {
+		obj.ultraEthernetMetricsHolder = newMetricsResponseUltraEthernetMetricIter(&obj.obj.UltraEthernetMetrics).setMsg(obj)
+	}
+	return obj.ultraEthernetMetricsHolder
+}
+
+type metricsResponseUltraEthernetMetricIter struct {
+	obj                      *metricsResponse
+	ultraEthernetMetricSlice []UltraEthernetMetric
+	fieldPtr                 *[]*otg.UltraEthernetMetric
+}
+
+func newMetricsResponseUltraEthernetMetricIter(ptr *[]*otg.UltraEthernetMetric) MetricsResponseUltraEthernetMetricIter {
+	return &metricsResponseUltraEthernetMetricIter{fieldPtr: ptr}
+}
+
+type MetricsResponseUltraEthernetMetricIter interface {
+	setMsg(*metricsResponse) MetricsResponseUltraEthernetMetricIter
+	Items() []UltraEthernetMetric
+	Add() UltraEthernetMetric
+	Append(items ...UltraEthernetMetric) MetricsResponseUltraEthernetMetricIter
+	Set(index int, newObj UltraEthernetMetric) MetricsResponseUltraEthernetMetricIter
+	Clear() MetricsResponseUltraEthernetMetricIter
+	clearHolderSlice() MetricsResponseUltraEthernetMetricIter
+	appendHolderSlice(item UltraEthernetMetric) MetricsResponseUltraEthernetMetricIter
+}
+
+func (obj *metricsResponseUltraEthernetMetricIter) setMsg(msg *metricsResponse) MetricsResponseUltraEthernetMetricIter {
+	obj.clearHolderSlice()
+	for _, val := range *obj.fieldPtr {
+		obj.appendHolderSlice(&ultraEthernetMetric{obj: val})
+	}
+	obj.obj = msg
+	return obj
+}
+
+func (obj *metricsResponseUltraEthernetMetricIter) Items() []UltraEthernetMetric {
+	return obj.ultraEthernetMetricSlice
+}
+
+func (obj *metricsResponseUltraEthernetMetricIter) Add() UltraEthernetMetric {
+	newObj := &otg.UltraEthernetMetric{}
+	*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+	newLibObj := &ultraEthernetMetric{obj: newObj}
+	newLibObj.setDefault()
+	obj.ultraEthernetMetricSlice = append(obj.ultraEthernetMetricSlice, newLibObj)
+	return newLibObj
+}
+
+func (obj *metricsResponseUltraEthernetMetricIter) Append(items ...UltraEthernetMetric) MetricsResponseUltraEthernetMetricIter {
+	for _, item := range items {
+		newObj := item.msg()
+		*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+		obj.ultraEthernetMetricSlice = append(obj.ultraEthernetMetricSlice, item)
+	}
+	return obj
+}
+
+func (obj *metricsResponseUltraEthernetMetricIter) Set(index int, newObj UltraEthernetMetric) MetricsResponseUltraEthernetMetricIter {
+	(*obj.fieldPtr)[index] = newObj.msg()
+	obj.ultraEthernetMetricSlice[index] = newObj
+	return obj
+}
+func (obj *metricsResponseUltraEthernetMetricIter) Clear() MetricsResponseUltraEthernetMetricIter {
+	if len(*obj.fieldPtr) > 0 {
+		*obj.fieldPtr = []*otg.UltraEthernetMetric{}
+		obj.ultraEthernetMetricSlice = []UltraEthernetMetric{}
+	}
+	return obj
+}
+func (obj *metricsResponseUltraEthernetMetricIter) clearHolderSlice() MetricsResponseUltraEthernetMetricIter {
+	if len(obj.ultraEthernetMetricSlice) > 0 {
+		obj.ultraEthernetMetricSlice = []UltraEthernetMetric{}
+	}
+	return obj
+}
+func (obj *metricsResponseUltraEthernetMetricIter) appendHolderSlice(item UltraEthernetMetric) MetricsResponseUltraEthernetMetricIter {
+	obj.ultraEthernetMetricSlice = append(obj.ultraEthernetMetricSlice, item)
+	return obj
+}
+
 func (obj *metricsResponse) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -3011,6 +3110,20 @@ func (obj *metricsResponse) validateObj(vObj *validation, set_default bool) {
 		obj.CollectiveCommunicationsMetrics().validateObj(vObj, set_default)
 	}
 
+	if len(obj.obj.UltraEthernetMetrics) != 0 {
+
+		if set_default {
+			obj.UltraEthernetMetrics().clearHolderSlice()
+			for _, item := range obj.obj.UltraEthernetMetrics {
+				obj.UltraEthernetMetrics().appendHolderSlice(&ultraEthernetMetric{obj: item})
+			}
+		}
+		for _, item := range obj.UltraEthernetMetrics().Items() {
+			item.validateObj(vObj, set_default)
+		}
+
+	}
+
 }
 
 func (obj *metricsResponse) setDefault() {
@@ -3115,6 +3228,11 @@ func (obj *metricsResponse) setDefault() {
 	if obj.obj.CollectiveCommunicationsMetrics != nil {
 		choices_set += 1
 		choice = MetricsResponseChoice.COLLECTIVE_COMMUNICATIONS_METRICS
+	}
+
+	if len(obj.obj.UltraEthernetMetrics) > 0 {
+		choices_set += 1
+		choice = MetricsResponseChoice.ULTRA_ETHERNET_METRICS
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

@@ -20,6 +20,7 @@ type controlState struct {
 	protocolHolder                 StateProtocol
 	trafficHolder                  StateTraffic
 	collectiveCommunicationsHolder StateCollectiveCommunications
+	ultraEthernetHolder            StateUltraEthernet
 }
 
 func NewControlState() ControlState {
@@ -251,6 +252,7 @@ func (obj *controlState) setNil() {
 	obj.protocolHolder = nil
 	obj.trafficHolder = nil
 	obj.collectiveCommunicationsHolder = nil
+	obj.ultraEthernetHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -314,6 +316,14 @@ type ControlState interface {
 	SetCollectiveCommunications(value StateCollectiveCommunications) ControlState
 	// HasCollectiveCommunications checks if CollectiveCommunications has been set in ControlState
 	HasCollectiveCommunications() bool
+	// UltraEthernet returns StateUltraEthernet, set in ControlState.
+	// StateUltraEthernet is states associated with Ultra Ethernet link layer features on configured resources.
+	UltraEthernet() StateUltraEthernet
+	// SetUltraEthernet assigns StateUltraEthernet provided by user to ControlState.
+	// StateUltraEthernet is states associated with Ultra Ethernet link layer features on configured resources.
+	SetUltraEthernet(value StateUltraEthernet) ControlState
+	// HasUltraEthernet checks if UltraEthernet has been set in ControlState
+	HasUltraEthernet() bool
 	setNil()
 }
 
@@ -325,11 +335,13 @@ var ControlStateChoice = struct {
 	PROTOCOL                  ControlStateChoiceEnum
 	TRAFFIC                   ControlStateChoiceEnum
 	COLLECTIVE_COMMUNICATIONS ControlStateChoiceEnum
+	ULTRA_ETHERNET            ControlStateChoiceEnum
 }{
 	PORT:                      ControlStateChoiceEnum("port"),
 	PROTOCOL:                  ControlStateChoiceEnum("protocol"),
 	TRAFFIC:                   ControlStateChoiceEnum("traffic"),
 	COLLECTIVE_COMMUNICATIONS: ControlStateChoiceEnum("collective_communications"),
+	ULTRA_ETHERNET:            ControlStateChoiceEnum("ultra_ethernet"),
 }
 
 func (obj *controlState) Choice() ControlStateChoiceEnum {
@@ -345,6 +357,8 @@ func (obj *controlState) setChoice(value ControlStateChoiceEnum) ControlState {
 	}
 	enumValue := otg.ControlState_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.UltraEthernet = nil
+	obj.ultraEthernetHolder = nil
 	obj.obj.CollectiveCommunications = nil
 	obj.collectiveCommunicationsHolder = nil
 	obj.obj.Traffic = nil
@@ -368,6 +382,10 @@ func (obj *controlState) setChoice(value ControlStateChoiceEnum) ControlState {
 
 	if value == ControlStateChoice.COLLECTIVE_COMMUNICATIONS {
 		obj.obj.CollectiveCommunications = NewStateCollectiveCommunications().msg()
+	}
+
+	if value == ControlStateChoice.ULTRA_ETHERNET {
+		obj.obj.UltraEthernet = NewStateUltraEthernet().msg()
 	}
 
 	return obj
@@ -485,6 +503,34 @@ func (obj *controlState) SetCollectiveCommunications(value StateCollectiveCommun
 	return obj
 }
 
+// description is TBD
+// UltraEthernet returns a StateUltraEthernet
+func (obj *controlState) UltraEthernet() StateUltraEthernet {
+	if obj.obj.UltraEthernet == nil {
+		obj.setChoice(ControlStateChoice.ULTRA_ETHERNET)
+	}
+	if obj.ultraEthernetHolder == nil {
+		obj.ultraEthernetHolder = &stateUltraEthernet{obj: obj.obj.UltraEthernet}
+	}
+	return obj.ultraEthernetHolder
+}
+
+// description is TBD
+// UltraEthernet returns a StateUltraEthernet
+func (obj *controlState) HasUltraEthernet() bool {
+	return obj.obj.UltraEthernet != nil
+}
+
+// description is TBD
+// SetUltraEthernet sets the StateUltraEthernet value in the ControlState object
+func (obj *controlState) SetUltraEthernet(value StateUltraEthernet) ControlState {
+	obj.setChoice(ControlStateChoice.ULTRA_ETHERNET)
+	obj.ultraEthernetHolder = nil
+	obj.obj.UltraEthernet = value.msg()
+
+	return obj
+}
+
 func (obj *controlState) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -515,6 +561,11 @@ func (obj *controlState) validateObj(vObj *validation, set_default bool) {
 		obj.CollectiveCommunications().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.UltraEthernet != nil {
+
+		obj.UltraEthernet().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *controlState) setDefault() {
@@ -539,6 +590,11 @@ func (obj *controlState) setDefault() {
 	if obj.obj.CollectiveCommunications != nil {
 		choices_set += 1
 		choice = ControlStateChoice.COLLECTIVE_COMMUNICATIONS
+	}
+
+	if obj.obj.UltraEthernet != nil {
+		choices_set += 1
+		choice = ControlStateChoice.ULTRA_ETHERNET
 	}
 	if choices_set == 1 && choice != "" {
 		if obj.obj.Choice != nil {

@@ -65,6 +65,11 @@ message Config {
 
   // A Collective Communication benchmark configuration
   CollectiveCommunications collective_communications = 12;
+
+  // The Ultra Ethernet (UE) link layer settings that will be configured on the
+  // traffic generator. Since these settings usually vary across a variety of
+  // test ports, these most likely won't be portable.
+  repeated UltraEthernet ultra_ethernet = 13;
 }
 
 // Global configuration options.
@@ -11361,6 +11366,10 @@ message Flow {
   // The pattern of the bytes in the transmitted frames for the flow after the protocol
   // headers.
   FlowPayload payload = 8;
+
+  // Per flow Ultra Ethernet (UEC) settings, such as Link Layer Retry (LLR)
+  // eligibility.
+  FlowUltraEthernet ultra_ethernet = 10;
 }
 
 // Common flow options that apply to all configured Flow objects.
@@ -15594,6 +15603,21 @@ message FlowPayloadFixed {
   optional bool repeat = 2;
 }
 
+// Per flow Ultra Ethernet (UEC) settings.
+// 
+// Reference: UE-Specification-1.0.3 Section 5.1.
+message FlowUltraEthernet {
+
+  // Marks the frames of this flow as LLR-eligible (frame_desire_llr,
+  // UE-Specification-1.0.3 Table 5-3). Takes effect only on a transmit port
+  // where LLR is enabled; on other ports the frames are sent as standard
+  // Ethernet frames. When false, or when flow.ultra_ethernet is absent, the
+  // frames are LLR-ineligible. On a port that also runs CBFC, frames mapped
+  // to a lossless VC must be LLR-eligible (Section 5.2.9).
+  // default = False
+  optional bool llr_eligible = 1;
+}
+
 // The optional container for event configuration.
 // Both cp_events.enable and dp_events.enable must be explicitly set to true to get
 // 
@@ -16844,6 +16868,789 @@ message CollectiveCommunicationsSimpleImplicitInfrastructure {
   optional uint32 xpu_interconnect_bandwidth_gbps = 1;
 }
 
+// A container for Ultra Ethernet (UE) link layer settings applied to one or
+// more test ports.
+// 
+// The Ultra Ethernet Consortium (UEC) link layer defines optional-to-implement
+// features that enhance performance and reliability of the Ethernet link:
+// 
+// - Link Layer Retry (LLR): frame based link level retransmission of lost frames.
+// - Credit-based Flow Control (CBFC): per virtual channel (VC) credit based
+// flow control. CBFC can replace priority based flow control (PFC) or run
+// together with it.
+// - PHY Control Ordered Set (CtlOS) timing: transmit/receive spacing controls
+// for the ordered sets that carry LLR and CBFC messages.
+// 
+// If a port in port_names does not support Ultra Ethernet, an error shall be
+// returned.
+// 
+// These settings usually vary across a variety of test ports and most likely
+// won't be portable.
+message UltraEthernet {
+
+  // A list of unique names of port objects that will share the Ultra Ethernet
+  // link layer settings.
+  // 
+  // x-constraint:
+  // - /components/schemas/Port/properties/name
+  // 
+  repeated string port_names = 1;
+
+  // Ultra Ethernet PHY Control Ordered Set (CtlOS) timing settings.
+  UltraEthernetPhy phy = 2;
+
+  // Ultra Ethernet Link Layer Retry (LLR) settings.
+  UltraEthernetLlr llr = 3;
+
+  // Ultra Ethernet Credit-based Flow Control (CBFC) settings.
+  UltraEthernetCbfc cbfc = 4;
+
+  // Ultra Ethernet impairment settings used to inject LLR and PHY Control
+  // Ordered Set (CtlOS) errors for negative and robustness testing. Each
+  // nested impairment holds its parameters here (set_config); the impairment
+  // is started and stopped at runtime via the control API
+  // (set_control_state with the matching impairment choice).
+  UltraEthernetImpairment impairment = 6;
+
+  // Globally unique name of an object. It also serves as the primary key for arrays of
+  // objects.
+  // required = true
+  optional string name = 5;
+}
+
+// Ultra Ethernet PHY layer settings that control the insertion and validation
+// of Control Ordered Sets (CtlOS). CtlOS carry the LLR (LLR_ACK, LLR_NACK,
+// LLR_INIT, LLR_INIT_ECHO) and CBFC (CF_Update) messages in the 64B/66B block
+// stream.
+// 
+// Reference: UE-Specification-1.0.3 Section 6.2 (Control Ordered Sets); CtlOS
+// spacing rules Section.
+message UltraEthernetPhy {
+
+  // Transmit side Control Ordered Set spacing and timing settings.
+  UltraEthernetPhyTxControlOrderedSet tx_control_ordered_set = 1;
+
+  // Receive side Control Ordered Set spacing validation settings.
+  UltraEthernetPhyRxControlOrderedSet rx_control_ordered_set = 2;
+
+  // The 4-bit O-code used in the CtlOS 64B/66B block format. The UE
+  // specification uses the value 0x6 (6).
+  // default = 6
+  optional uint32 o_code = 3;
+}
+
+// Transmit side Control Ordered Set (CtlOS) spacing and timing configuration.
+message UltraEthernetPhyTxControlOrderedSet {
+
+  // The minimum spacing, in bytes, between successive transmitted CtlOS.
+  // default = 400
+  optional uint32 min_spacing = 1;
+
+  // The minimum number of bytes from the start of a frame before a CtlOS
+  // may be inserted. Used to mitigate the impact on per-frame switch latency.
+  // default = 256
+  optional uint32 min_spacing_at_frame_start = 2;
+
+  // The minimum spacing, in bytes, between two CtlOS inserted within the same
+  // frame so that underrun can be managed on cut-through switches.
+  // default = 2048
+  optional uint32 min_spacing_within_frame = 3;
+
+  // The target spacing, in bytes, between successive transmitted
+  // LLR_ACK / LLR_NACK CtlOS.
+  // default = 2048
+  optional uint32 llr_target_spacing = 4;
+
+  // The minimum spacing, in bytes, between successive transmitted CBFC
+  // CF_Update messages. Guarantees a minimum spacing so that minimal bandwidth
+  // overhead is used for these messages. The specification requires support
+  // down to 8 bytes; an implementation may enforce a higher floor.
+  // default = 800
+  optional uint32 cbfc_cf_min_timer = 5;
+
+  // The maximum spacing, in bytes, between successive transmitted CBFC
+  // CF_Update messages. Used to periodically refresh credit freed values in
+  // case a previous CF_Update message was lost.
+  // default = 65536
+  optional uint32 cbfc_cf_max_timer = 6;
+}
+
+// Receive side Control Ordered Set (CtlOS) spacing checks. Each check is made
+// only when its value is set; when a value is absent, that check is not made.
+message UltraEthernetPhyRxControlOrderedSet {
+
+  // When set, received CtlOS closer than this many bytes are counted as a
+  // spacing violation.
+  optional uint32 min_spacing = 1;
+
+  // When set, received LLR_INIT CtlOS closer than this many bytes are counted
+  // as a spacing violation.
+  optional uint32 llr_init_min_spacing = 2;
+
+  // When set, received LLR_ACK / LLR_NACK CtlOS closer than this many bytes are
+  // counted as a spacing violation.
+  optional uint32 llr_ack_nack_min_spacing = 3;
+
+  // When set, received CBFC CF_Update CtlOS closer than this many bytes are
+  // counted as a spacing violation.
+  optional uint32 cf_min_spacing = 4;
+}
+
+// Ultra Ethernet Link Layer Retry (LLR) settings. LLR provides lossless link
+// operation by assigning a sequence number to LLR-eligible frames, holding them
+// in a replay buffer, and retransmitting them when the link partner reports a
+// loss via LLR_NACK or when a replay timer expires.
+message UltraEthernetLlr {
+
+  // Enables LLR reception on the port. When enabled, the port is allowed to
+  // receive LLR_INIT and operate as an LLR receiver (llr_mode_local).
+  // default = False
+  optional bool local_enable = 1;
+
+  // Enables LLR transmission on the port. When enabled, the port may send
+  // LLR_INIT and operate as an LLR transmitter (llr_mode_remote).
+  // default = False
+  optional bool remote_enable = 2;
+
+  // The maximum number of unacknowledged (in flight) LLR frames permitted.
+  // The specification permits an absolute maximum of 524288, however an
+  // implementation may support a lower maximum depending on the link speed
+  // and minimum frame size.
+  // default = 2047
+  optional uint32 outstanding_seq_max = 3;
+
+  // The maximum number of unacknowledged (in flight) bytes permitted. This
+  // should be set to the link's bandwidth-delay product to ensure correct
+  // operation of the pause and PFC mechanisms.
+  // default = 64000000
+  optional uint32 outstanding_data_max = 4;
+
+  // The time, in nanoseconds, before a missing acknowledgement triggers a
+  // replay of the unacknowledged frames held in the replay buffer.
+  // default = 65535
+  optional uint32 replay_timer_max = 5;
+
+  // The maximum number of replay attempts before the LLR gives up and enters
+  // the FLUSH state. A value of 255 indicates there is no maximum (unlimited
+  // retries).
+  // default = 255
+  optional uint32 replay_count_max = 6;
+
+  // The time, in nanoseconds, that the PCS link may remain down before the LLR
+  // transmit state machine is forced to transition to the FLUSH state. A value
+  // of 0 causes immediate expiration.
+  // default = 4200000000
+  optional uint64 pcs_lost_status_timer_max = 7;
+
+  // The maximum time, in nanoseconds, that data may sit unacknowledged in the
+  // replay buffer before it is discarded as too old.
+  // default = 4200000000
+  optional uint64 data_age_timer_max = 8;
+
+  message InitBehavior {
+    enum Enum {
+      unspecified = 0;
+      discard = 1;
+      block = 2;
+      best_effort = 3;
+    }
+  }
+  // Controls how the transmit LLR handles outgoing LLR-desired frames while in
+  // the INIT state.
+  // - discard: frames are discarded without being transmitted.
+  // - block: frames are not accepted from the MAC client, blocking transmission.
+  // - best_effort: frames are transmitted as LLR-ineligible (no replay protection).
+  // default = InitBehavior.Enum.best_effort
+  optional InitBehavior.Enum init_behavior = 9;
+
+  message FlushBehavior {
+    enum Enum {
+      unspecified = 0;
+      discard = 1;
+      block = 2;
+      best_effort = 3;
+    }
+  }
+  // Controls how the transmit LLR handles outgoing LLR-desired frames while in
+  // the FLUSH state.
+  // - discard: frames are discarded without being transmitted.
+  // - block: frames are not accepted from the MAC client, blocking transmission.
+  // - best_effort: frames are transmitted as LLR-ineligible (no replay protection).
+  // default = FlushBehavior.Enum.best_effort
+  optional FlushBehavior.Enum flush_behavior = 10;
+
+  // When true, the LLR automatically re-initializes after a replay failure.
+  // When false, it waits for management intervention.
+  // default = False
+  optional bool re_init_on_discard = 11;
+}
+
+// Ultra Ethernet Credit-based Flow Control (CBFC) settings. CBFC is a per
+// virtual channel (VC) credit based flow control mechanism. It can replace
+// priority based flow control (PFC) or run together with it; when CBFC is
+// enabled, IEEE 802.3 PAUSE must not be enabled. The sender and receiver directions
+// of a link are configured
+// independently, and configuring a direction enables it.
+// 
+// CBFC parameters are set by configuration; a
+// lossless VC uses credits as soon as it is configured. The LLDP CBFC TLV
+// exchange is not modeled.
+// 
+// On a port that also runs LLR: CBFC lossless data packets
+// must be LLR-eligible (the combination LLR-ineligible and CBFC lossless is
+// not allowed); CC_Update packets are LLR-eligible and best effort;
+// PFC control packets must be LLR-ineligible and belong to a best effort VC.
+message UltraEthernetCbfc {
+
+  // CBFC sender direction settings. The sender transmits packets on lossless
+  // VCs only when enough credits are available at the receiver, and periodically
+  // transmits CC_Update messages. Configuring the sender enables it.
+  UltraEthernetCbfcSender sender = 1;
+
+  // CBFC receiver direction settings. The receiver returns credits to the
+  // sender using CF_Update messages as buffer space is freed. Configuring the
+  // receiver enables it.
+  UltraEthernetCbfcReceiver receiver = 2;
+}
+
+// CBFC sender direction configuration.
+message UltraEthernetCbfcSender {
+
+  // The method used to set credit limits. Mixing the two methods is not allowed.
+  UltraEthernetCbfcCreditLimit credit_limit = 1;
+
+  // The number of bytes represented by each credit.
+  // The specification requires support for 32, 64, 128, 256, 512, 1024 and
+  // 2048 bytes. The sender's credit_size must be less than
+  // or equal to the receiver's credit_size).
+  // default = 64
+  optional uint32 credit_size = 2;
+
+  // The number of bytes of per-packet overhead in the receiver's input buffer.
+  // May be negative if part of each packet is not stored in the receiver's
+  // input buffer (for example if the CRC is stripped before storing). The
+  // sender's packet_overhead must be greater than or equal to the receiver's
+  // packet_overhead.
+  // default = -4
+  optional int32 packet_overhead = 3;
+
+  message Mapping {
+    enum Enum {
+      unspecified = 0;
+      vlan_pcp_dei = 1;
+      ipv4_dscp = 2;
+      ipv6_dscp = 3;
+      vlan_pcp_dei_and_ipv4_dscp = 4;
+      vlan_pcp_dei_and_ipv6_dscp = 5;
+      esun_cos = 6;
+      vlan_pcp_dei_and_esun_cos = 7;
+    }
+  }
+  // The packet header field(s) used to classify packets into virtual channels.
+  // The mac.vlan.pcp_dei classifier may be used on its own or combined with
+  // one of the IPv4 ip.dscp, IPv6 ip.dscp or ESUN CoS classifiers; the IPv4
+  // ip.dscp, IPv6 ip.dscp and ESUN CoS classifiers cannot be combined with
+  // each other. ESUN CoS is the 3-bit class of service field of the OCP
+  // Ethernet for Scale-Up Networking (ESUN) header, identified by
+  // esun_ether_type.
+  // default = Mapping.Enum.vlan_pcp_dei
+  optional Mapping.Enum mapping = 4;
+
+  message Priority {
+    enum Enum {
+      unspecified = 0;
+      vlan_pcp_dei = 1;
+      ipv4_dscp = 2;
+      ipv6_dscp = 3;
+      esun_cos = 4;
+    }
+  }
+  // The packet header field that takes precedence when a packet matches more
+  // than one active classifier while mapping it to a virtual channel.
+  // default = Priority.Enum.vlan_pcp_dei
+  optional Priority.Enum priority = 5;
+
+  // The EtherType that identifies the ESUN header. Used only when mapping
+  // includes esun_cos. Must not be the EtherType of another protocol carried on
+  // the link (for example IPv4, IPv6, VLAN or MAC Control). The sender's and
+  // receiver's esun_ether_type must be equal.
+  // default = 65535
+  optional uint32 esun_ether_type = 8;
+
+  // CC_Update (credit consumed) message configuration.
+  UltraEthernetCbfcSenderCcMessage cc_message = 6;
+
+  // The list of virtual channels (VCs). The position of a VC in the list is its
+  // VC number (zero based). A maximum of 32 VCs are supported per port. The
+  // number of VCs that can be configured as lossless is implementation
+  // specific.
+  repeated UltraEthernetCbfcVc virtual_channels = 7;
+}
+
+// CBFC receiver direction configuration.
+message UltraEthernetCbfcReceiver {
+
+  // The method used to set credit limits (UE-Specification-1.0.3 Section
+  // 5.2.5.2, Table 5-14). Mixing the two methods is not allowed.
+  UltraEthernetCbfcCreditLimit credit_limit = 1;
+
+  // The number of bytes represented by each credit.
+  // The specification requires support for 32, 64, 128, 256, 512, 1024 and
+  // 2048 bytes. The sender's credit_size must be less than
+  // or equal to the receiver's credit_size.
+  // default = 64
+  optional uint32 credit_size = 2;
+
+  // The number of bytes of per-packet overhead in the receiver's input buffer.
+  // May be negative if part of each packet is not stored in the receiver's
+  // input buffer (for example if the CRC is stripped before storing). The
+  // sender's packet_overhead must be greater than or equal to the receiver's
+  // packet_overhead.
+  // default = -4
+  optional int32 packet_overhead = 3;
+
+  message Mapping {
+    enum Enum {
+      unspecified = 0;
+      vlan_pcp_dei = 1;
+      ipv4_dscp = 2;
+      ipv6_dscp = 3;
+      vlan_pcp_dei_and_ipv4_dscp = 4;
+      vlan_pcp_dei_and_ipv6_dscp = 5;
+      esun_cos = 6;
+      vlan_pcp_dei_and_esun_cos = 7;
+    }
+  }
+  // The packet header field(s) used to classify packets into virtual channels.
+  // The mac.vlan.pcp_dei classifier may be used on its own or combined with
+  // one of the IPv4 ip.dscp, IPv6 ip.dscp or ESUN CoS classifiers; the IPv4
+  // ip.dscp, IPv6 ip.dscp and ESUN CoS classifiers cannot be combined with
+  // each other. ESUN CoS is the 3-bit class of service field of the OCP
+  // Ethernet for Scale-Up Networking (ESUN) header, identified by
+  // esun_ether_type.
+  // default = Mapping.Enum.vlan_pcp_dei
+  optional Mapping.Enum mapping = 4;
+
+  message Priority {
+    enum Enum {
+      unspecified = 0;
+      vlan_pcp_dei = 1;
+      ipv4_dscp = 2;
+      ipv6_dscp = 3;
+      esun_cos = 4;
+    }
+  }
+  // The packet header field that takes precedence when a packet matches more
+  // than one active classifier while mapping it to a virtual channel.
+  // default = Priority.Enum.vlan_pcp_dei
+  optional Priority.Enum priority = 5;
+
+  // The EtherType that identifies the ESUN header. Used only when mapping
+  // includes esun_cos. Must not be the EtherType of another protocol carried on
+  // the link (for example IPv4, IPv6, VLAN or MAC Control). The sender's and
+  // receiver's esun_ether_type must be equal.
+  // default = 65535
+  optional uint32 esun_ether_type = 8;
+
+  // CC_Update (credit consumed) message reception configuration.
+  UltraEthernetCbfcReceiverCcMessage cc_message = 6;
+
+  // The list of virtual channels (VCs). The position of a VC in the list is its
+  // VC number (zero based). A maximum of 32 VCs are supported per port. The
+  // number of VCs that can be configured as lossless is implementation
+  // specific.
+  repeated UltraEthernetCbfcVc virtual_channels = 7;
+}
+
+// The method used to set CBFC credit limits.
+message UltraEthernetCbfcCreditLimit {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      per_port = 1;
+      per_vc = 2;
+    }
+  }
+  // - per_port: a single total credit limit (total_credits) is set and the
+  // sender distributes it among the lossless VCs.
+  // - per_vc: an individual credit limit is set on each lossless VC (see the
+  // VC credit_limit); TotalCredits is then zero.
+  // default = Choice.Enum.per_port
+  optional Choice.Enum choice = 1;
+
+  // Description missing in models
+  UltraEthernetCbfcCreditLimitPerPort per_port = 2;
+}
+
+// Port based credit limit. The sender distributes total_credits among the
+// lossless VCs.
+message UltraEthernetCbfcCreditLimitPerPort {
+
+  // The total number of credits available at the receiver, based on the
+  // receiver's buffer size. The sender's and
+  // receiver's total_credits must be equal.
+  // default = 524287
+  optional uint32 total_credits = 1;
+}
+
+// CBFC CC_Update (credit consumed) message configuration. CC_Update messages are
+// periodically generated by the sender to recover credits that may have leaked
+// due to packet drops from link errors.
+message UltraEthernetCbfcSenderCcMessage {
+
+  message Generation {
+    enum Enum {
+      unspecified = 0;
+      auto = 1;
+      vc_0_15 = 2;
+      vc_16_31 = 3;
+      all = 4;
+      none = 5;
+    }
+  }
+  // Which CC_Update packets the sender generates every timer interval.
+  // Message type 0x01 carries S_VC_CC for VC 0 to 15, message type 0x02
+  // carries S_VC_CC for VC 16 to 31.
+  // 
+  // - auto: generate each message type that covers at least one lossless VC.
+  // This is the specification behavior: CC_Update packets MUST be
+  // generated periodically to cover all lossless VCs.
+  // - vc_0_15: generate only message type 0x01.
+  // - vc_16_31: generate only message type 0x02.
+  // - all: generate both message types.
+  // - none: generate no CC_Update. Not specification compliant when any VC
+  // is lossless; intended for negative tests of credit leak recovery.
+  // default = Generation.Enum.auto
+  optional Generation.Enum generation = 1;
+
+  // The time interval, in microseconds, between generation of successive
+  // CC_Update messages.
+  // default = 10
+  optional uint32 timer = 2;
+
+  // The 24-bit UEC Company ID (CID) placed in the CC_Update message, as a
+  // 6 character hexadecimal string. The UEC CID is FA7ACB.
+  // default = FA7ACB
+  optional string company_id = 3;
+
+  // The MAC source address of the CC_Update message.
+  // default = 00:00:00:00:00:01
+  optional string source_address = 4;
+
+  // The MAC destination address of the CC_Update message. The specification
+  // uses the reserved address 01:80:C2:00:00:01 or the individual address of
+  // the destination station.
+  // default = 01:80:C2:00:00:01
+  optional string destination_address = 5;
+}
+
+// CBFC CC_Update (credit consumed) message reception configuration. Each spacing
+// check is made only when its value is set; when a value is absent, that check
+// is not made.
+message UltraEthernetCbfcReceiverCcMessage {
+
+  // The 24-bit UEC Company ID (CID) expected in received CC_Update messages, as
+  // a 6 character hexadecimal string. The UEC CID is FA7ACB.
+  // default = FA7ACB
+  optional string expected_company_id = 1;
+
+  // When set, received CC_Update messages closer than this many microseconds
+  // are counted as a spacing violation.
+  optional uint32 cc_min_spacing = 2;
+
+  // When set, a gap between received CC_Update messages longer than this many
+  // microseconds is counted as a spacing violation.
+  optional uint32 cc_max_spacing = 3;
+}
+
+// A CBFC virtual channel (VC). The position of the VC in the virtual_channels
+// list is its VC number (zero based). The number of VCs that can be configured
+// as lossless is implementation specific.
+message UltraEthernetCbfcVc {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      best_effort = 1;
+      lossless = 2;
+    }
+  }
+  // The disposition of the virtual channel.
+  // 
+  // - best_effort: the VC does not use credits (best effort delivery).
+  // - lossless: the VC uses CBFC credits for lossless delivery.
+  // default = Choice.Enum.best_effort
+  optional Choice.Enum choice = 1;
+
+  // Description missing in models
+  UltraEthernetCbfcVcBestEffort best_effort = 2;
+
+  // Description missing in models
+  UltraEthernetCbfcVcLossless lossless = 3;
+
+  // The packet header field values that classify packets into this virtual
+  // channel.
+  UltraEthernetCbfcVcMapping mapping = 4;
+}
+
+// Best effort virtual channel settings. A best effort VC does not use CBFC
+// credits.
+message UltraEthernetCbfcVcBestEffort {
+}
+
+// Lossless virtual channel settings.
+message UltraEthernetCbfcVcLossless {
+
+  // The maximum number of credits allowed for this lossless VC
+  // (VC_CreditLimit, Table 5-14). Applies only when the credit_limit choice
+  // of the direction is per_vc.
+  // default = 524287
+  optional uint32 credit_limit = 1;
+}
+
+// The per virtual channel classifier values. Which classifier(s) are active for
+// the link is selected by the CBFC sender/receiver mapping and priority; this
+// object supplies the packet field values assigned to this VC for each classifier.
+// A given value may be assigned to at most one VC, because sender and receiver
+// must assign the same VC to any given packet.
+message UltraEthernetCbfcVcMapping {
+
+  // The mac.vlan.pcp_dei values mapped to this VC.
+  UltraEthernetCbfcVcMappingVlanPcpDei vlan_pcp_dei = 1;
+
+  // The IPv4 ip.dscp values mapped to this VC.
+  UltraEthernetCbfcVcMappingDscp ipv4_dscp = 2;
+
+  // The IPv6 ip.dscp values mapped to this VC.
+  UltraEthernetCbfcVcMappingDscp ipv6_dscp = 3;
+
+  // The ESUN CoS values mapped to this VC.
+  UltraEthernetCbfcVcMappingEsunCos esun_cos = 4;
+}
+
+// VLAN PCP/DEI values that classify packets into this virtual channel.
+message UltraEthernetCbfcVcMappingVlanPcpDei {
+
+  // The VLAN PCP values, with DEI = 0, mapped to this VC. Valid values are 0 to 7.
+  repeated uint32 pcp_dei0 = 1;
+
+  // The VLAN PCP values, with DEI = 1, mapped to this VC. Valid values are 0 to 7.
+  repeated uint32 pcp_dei1 = 2;
+}
+
+// IPv4/IPv6 DSCP values that classify packets into this virtual channel.
+message UltraEthernetCbfcVcMappingDscp {
+
+  // The DSCP values mapped to this VC. Valid values are 0 to 63.
+  repeated uint32 values = 1;
+}
+
+// ESUN CoS values that classify packets into this virtual channel.
+message UltraEthernetCbfcVcMappingEsunCos {
+
+  // The ESUN CoS values mapped to this VC. Valid values are 0 to 7.
+  repeated uint32 values = 1;
+}
+
+// Ultra Ethernet impairment configuration. Each nested object holds the
+// parameters for one impairment. The parameters are applied as part of the
+// configuration (set_config), while each impairment is started or stopped at
+// runtime using the control API (set_control_state) with the matching
+// impairment choice. Starting an impairment that is not configured here returns
+// an error.
+// 
+// The LLR impairments inject errors into the Link Layer Retry protocol and the CtlOS
+// impairments
+// drop or delay the Control Ordered Sets that carry the LLR and CBFC messages.
+message UltraEthernetImpairment {
+
+  // Inject a jump in the sequence number of transmitted LLR-eligible frames.
+  UltraEthernetImpairmentLlrFrameSequenceJump llr_frame_sequence_jump = 1;
+
+  // Inject a CRC error into transmitted LLR-eligible frames.
+  UltraEthernetImpairmentLlrFrameCrcError llr_frame_crc_error = 2;
+
+  // Inject a poisoned CRC (stomped CRC) into transmitted LLR-eligible frames.
+  UltraEthernetImpairmentLlrPoisonedCrcError llr_poisoned_crc_error = 3;
+
+  // Inject incorrect content into transmitted LLR_INIT_ECHO Control Ordered
+  // Sets.
+  UltraEthernetImpairmentLlrInitEchoIncorrectContent llr_init_echo_incorrect_content = 4;
+
+  // Simulate received frame loss so the receiver generates an LLR_NACK.
+  UltraEthernetImpairmentLlrGenerateNack llr_generate_nack = 5;
+
+  // Inject an incorrect sequence number into transmitted LLR_ACK / LLR_NACK
+  // Control Ordered Sets.
+  UltraEthernetImpairmentLlrAckNackIncorrectSequenceNumber llr_ack_nack_incorrect_sequence_number = 6;
+
+  // Stop incrementing the sequence number carried in transmitted LLR_ACK
+  // Control Ordered Sets.
+  UltraEthernetImpairmentLlrAckSequenceFreeze llr_ack_sequence_freeze = 7;
+
+  // Force the transmit LLR to replay frames from the replay buffer.
+  UltraEthernetImpairmentLlrTxForceReplay llr_tx_force_replay = 8;
+
+  // Drop selected transmitted Control Ordered Sets (CtlOS).
+  UltraEthernetImpairmentCtlOsDrop tx_ctl_os_drop = 9;
+
+  // Drop selected received Control Ordered Sets (CtlOS).
+  UltraEthernetImpairmentCtlOsDrop rx_ctl_os_drop = 10;
+
+  // Delay transmitted Control Ordered Sets (CtlOS).
+  UltraEthernetImpairmentTxCtlOsDelay tx_ctl_os_delay = 11;
+}
+
+// Parameters for the LLR Frame Sequence Jump impairment. After skipping
+// skip_count LLR-eligible frames, the sequence number of the next transmitted
+// frame is offset by delta_error.
+message UltraEthernetImpairmentLlrFrameSequenceJump {
+
+  // The number of LLR-eligible frames to transmit normally before injecting the
+  // sequence number jump.
+  // default = 0
+  optional uint32 skip_count = 1;
+
+  // The amount by which the transmitted frame sequence number is jumped.
+  // default = 1
+  optional uint32 delta_error = 2;
+}
+
+// Parameters for the LLR Frame CRC Error impairment. After skipping skip_count
+// LLR-eligible frames, a CRC error is injected into the next transmitted frame.
+message UltraEthernetImpairmentLlrFrameCrcError {
+
+  // The number of LLR-eligible frames to transmit normally before injecting the
+  // CRC error.
+  // default = 0
+  optional uint32 skip_count = 1;
+}
+
+// Parameters for the LLR Poisoned CRC Error impairment. After skipping
+// skip_count LLR-eligible frames, a poisoned (stomped) CRC is injected into the
+// next transmitted frame.
+message UltraEthernetImpairmentLlrPoisonedCrcError {
+
+  // The number of LLR-eligible frames to transmit normally before injecting the
+  // poisoned CRC.
+  // default = 0
+  optional uint32 skip_count = 1;
+}
+
+// Parameters for the LLR INIT_ECHO Incorrect Content impairment. Selects which
+// field(s) of the transmitted LLR_INIT_ECHO Control Ordered Set carry incorrect
+// content.
+message UltraEthernetImpairmentLlrInitEchoIncorrectContent {
+
+  // Transmit an incorrect sequence number in the LLR_INIT_ECHO.
+  // default = True
+  optional bool incorrect_sequence_number = 1;
+
+  // Transmit an incorrect data value in the LLR_INIT_ECHO.
+  // default = True
+  optional bool incorrect_data_value = 2;
+}
+
+// Parameters for the LLR Generate NACK (Rx Frame Drop) impairment. After
+// skipping skip_count received LLR-eligible frames, simulated_frame_loss_count
+// frames are dropped so that the receiver generates an LLR_NACK.
+message UltraEthernetImpairmentLlrGenerateNack {
+
+  // The number of received LLR-eligible frames to accept normally before
+  // simulating frame loss.
+  // default = 0
+  optional uint32 skip_count = 1;
+
+  // The number of consecutive received frames to drop to simulate loss.
+  // default = 1
+  optional uint32 simulated_frame_loss_count = 2;
+}
+
+// Parameters for the LLR ACK/NACK Incorrect Sequence Number impairment. After
+// skipping skip_count transmitted LLR_ACK / LLR_NACK Control Ordered Sets, the
+// sequence number of the next one of the selected type is offset by
+// delta_sequence_number.
+message UltraEthernetImpairmentLlrAckNackIncorrectSequenceNumber {
+
+  // The number of transmitted LLR_ACK / LLR_NACK Control Ordered Sets to send
+  // normally before injecting the incorrect sequence number.
+  // default = 0
+  optional uint32 skip_count = 1;
+
+  message CtlOsType {
+    enum Enum {
+      unspecified = 0;
+      ack = 1;
+      nack = 2;
+    }
+  }
+  // The Control Ordered Set type whose sequence number is made incorrect.
+  // default = CtlOsType.Enum.ack
+  optional CtlOsType.Enum ctl_os_type = 2;
+
+  // The signed amount by which the transmitted sequence number is offset.
+  // default = 1
+  optional int32 delta_sequence_number = 3;
+}
+
+// Parameters for the LLR ACK Sequence Freeze impairment. After skipping
+// skip_count transmitted LLR_ACK Control Ordered Sets, the sequence number
+// carried in the LLR_ACKs stops incrementing.
+message UltraEthernetImpairmentLlrAckSequenceFreeze {
+
+  // The number of transmitted LLR_ACK Control Ordered Sets to send normally
+  // before freezing the acknowledged sequence number.
+  // default = 0
+  optional uint32 skip_count = 1;
+}
+
+// Parameters for the LLR Tx Force Replay impairment. After skipping skip_count
+// transmitted LLR-eligible frames, the transmit LLR is forced to replay frames
+// held in the replay buffer.
+message UltraEthernetImpairmentLlrTxForceReplay {
+
+  // The number of transmitted LLR-eligible frames to send normally before
+  // forcing a replay.
+  // default = 0
+  optional uint32 skip_count = 1;
+}
+
+// Parameters for the Control Ordered Set (CtlOS) Drop impairment. Selects which
+// CtlOS message types are dropped while the impairment is running. If no message
+// type is selected, no CtlOS is dropped. Used for both the transmit and receive
+// direction CtlOS drop impairments.
+message UltraEthernetImpairmentCtlOsDrop {
+
+  // Drop LLR_INIT_ECHO Control Ordered Sets.
+  // default = False
+  optional bool init_echo = 1;
+
+  // Drop LLR_INIT Control Ordered Sets.
+  // default = False
+  optional bool init = 2;
+
+  // Drop LLR_ACK Control Ordered Sets.
+  // default = False
+  optional bool ack = 3;
+
+  // Drop LLR_NACK Control Ordered Sets.
+  // default = False
+  optional bool nack = 4;
+
+  // Drop CBFC CF_Update Control Ordered Sets.
+  // default = False
+  optional bool cf = 5;
+}
+
+// Parameters for the Tx Control Ordered Set (CtlOS) Delay impairment.
+message UltraEthernetImpairmentTxCtlOsDelay {
+
+  // The delay, in nanoseconds, applied to transmitted Control Ordered Sets.
+  // default = 100
+  optional uint32 delay = 1;
+}
+
 // Port specific configurations.
 message PerPortOptions {
 
@@ -17607,6 +18414,7 @@ message ControlState {
       protocol = 2;
       traffic = 3;
       collective_communications = 4;
+      ultra_ethernet = 5;
     }
   }
   // Description missing in models
@@ -17624,6 +18432,9 @@ message ControlState {
 
   // Description missing in models
   StateCollectiveCommunications collective_communications = 5;
+
+  // Description missing in models
+  StateUltraEthernet ultra_ethernet = 6;
 }
 
 // States associated with configured ports.
@@ -17725,6 +18536,150 @@ message StateCollectiveCommunications {
 
   // Requests a collective benchmark execution state transition.
   StateCollectiveCommunicationsExecution execution = 2;
+}
+
+// States associated with Ultra Ethernet link layer features on configured resources.
+message StateUltraEthernet {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      llr = 1;
+      cbfc = 2;
+      impairment = 3;
+    }
+  }
+  // The Ultra Ethernet feature whose runtime state is set: llr, cbfc or impairment.
+  // required = true
+  optional Choice.Enum choice = 1;
+
+  // Description missing in models
+  StateUltraEthernetLlr llr = 2;
+
+  // Description missing in models
+  StateUltraEthernetCbfc cbfc = 3;
+
+  // Description missing in models
+  StateUltraEthernetImpairment impairment = 4;
+}
+
+// Sets the Link Layer Retry (LLR) mode state of configured Ultra Ethernet instances.
+message StateUltraEthernetLlr {
+
+  // The names of target Ultra Ethernet instances. An empty or null list will target all
+  // Ultra Ethernet instances.
+  // 
+  // x-constraint:
+  // - /components/schemas/UltraEthernet/properties/name
+  // 
+  repeated string ultra_ethernet_names = 1;
+
+  message State {
+    enum Enum {
+      unspecified = 0;
+      local_enable = 1;
+      local_disable = 2;
+      remote_enable = 3;
+      remote_disable = 4;
+      enable_all = 5;
+      disable_all = 6;
+    }
+  }
+  // The LLR mode state to apply.
+  // - local_enable / local_disable: enable or disable LLR reception
+  // (llr_mode_local).
+  // - remote_enable / remote_disable: enable or disable LLR transmission
+  // (llr_mode_remote).
+  // - enable_all / disable_all: enable or disable both directions.
+  // required = true
+  optional State.Enum state = 2;
+}
+
+// Sets the Credit-based Flow Control (CBFC) state of configured Ultra Ethernet instances.
+message StateUltraEthernetCbfc {
+
+  // The names of target Ultra Ethernet instances. An empty or null list will target all
+  // Ultra Ethernet instances.
+  // 
+  // x-constraint:
+  // - /components/schemas/UltraEthernet/properties/name
+  // 
+  repeated string ultra_ethernet_names = 1;
+
+  message State {
+    enum Enum {
+      unspecified = 0;
+      sender_enable = 1;
+      sender_disable = 2;
+      receiver_enable = 3;
+      receiver_disable = 4;
+      enable_all = 5;
+      disable_all = 6;
+    }
+  }
+  // The CBFC state to apply.
+  // - sender_enable / sender_disable: enable or disable the CBFC sender. - receiver_enable
+  // / receiver_disable: enable or disable the CBFC receiver. - enable_all / disable_all:
+  // enable or disable both sender and receiver.
+  // required = true
+  optional State.Enum state = 2;
+}
+
+// Starts or stops an Ultra Ethernet impairment on the given ports. The impairment parameters
+// are taken from the matching impairment configuration applied via set_config. Starting
+// an impairment that is not configured returns an error.
+message StateUltraEthernetImpairment {
+
+  // The names of the ports on which the impairment is started or stopped. Required for
+  // the start and stop states; not used for start_all and stop_all, which apply to all
+  // ports that have Ultra Ethernet configured.
+  // 
+  // x-constraint:
+  // - /components/schemas/Port/properties/name
+  // 
+  repeated string port_names = 1;
+
+  message Impairment {
+    enum Enum {
+      unspecified = 0;
+      llr_frame_sequence_jump = 1;
+      llr_frame_crc_error = 2;
+      llr_poisoned_crc_error = 3;
+      llr_init_echo_incorrect_content = 4;
+      llr_generate_nack = 5;
+      llr_ack_nack_incorrect_sequence_number = 6;
+      llr_ack_sequence_freeze = 7;
+      llr_tx_force_replay = 8;
+      tx_ctl_os_drop = 9;
+      rx_ctl_os_drop = 10;
+      tx_ctl_os_delay = 11;
+    }
+  }
+  // The impairment to start or stop. Each value corresponds to an impairment configured
+  // under the Ultra Ethernet impairment settings.
+  // required = true
+  optional Impairment.Enum impairment = 2;
+
+  message State {
+    enum Enum {
+      unspecified = 0;
+      start = 1;
+      stop = 2;
+      start_all = 3;
+      stop_all = 4;
+    }
+  }
+  // The impairment state to apply.
+  // - start: begin injecting the impairment on the ports in port_names using
+  // its configured parameters.
+  // - stop: stop injecting the impairment on the ports in port_names (traffic
+  // passes unimpaired).
+  // - start_all: start the impairment on all ports that have Ultra Ethernet
+  // configured.
+  // - stop_all: stop the impairment on all ports that have Ultra Ethernet
+  // configured.
+  // required = true
+  optional State.Enum state = 3;
 }
 
 // Sets the link of configured ports.
@@ -18952,6 +19907,7 @@ message MetricsRequest {
       egress_only_tracking = 22;
       bmp_server = 23;
       collective_communications = 24;
+      ultra_ethernet = 25;
     }
   }
   // Description missing in models
@@ -19029,6 +19985,9 @@ message MetricsRequest {
 
   // Description missing in models
   CollectiveCommunicationsMetricsRequest collective_communications = 26;
+
+  // Description missing in models
+  UltraEthernetMetricsRequest ultra_ethernet = 27;
 }
 
 // Response containing chosen traffic generator metrics.
@@ -19064,6 +20023,7 @@ message MetricsResponse {
       egress_only_tracking_metrics = 22;
       bmp_server_metrics = 23;
       collective_communications_metrics = 24;
+      ultra_ethernet_metrics = 25;
     }
   }
   // Description missing in models
@@ -19141,6 +20101,9 @@ message MetricsResponse {
 
   // Description missing in models
   CollectiveCommunicationsMetricsResponse collective_communications_metrics = 26;
+
+  // Description missing in models
+  repeated UltraEthernetMetric ultra_ethernet_metrics = 27;
 }
 
 // Controls which slice of result rows is returned for a metrics request. If omitted,
@@ -23858,6 +24821,570 @@ message CollectiveCommunicationsMixOfCollectivesDataChunkMetric {
 
   // Workload iteration number.
   optional uint32 workload_iteration = 22;
+}
+
+// The request to retrieve Ultra Ethernet (UE) per port metrics/statistics. A choice
+// selects which statistics set to retrieve: the port level LLR and PHY/CtlOS counters
+// (llr_cbfc_stat), the CBFC sender per virtual channel state (sender_vc_stat), the
+// CBFC receiver per virtual channel state (receiver_vc_stat), or the run state of each
+// impairment (impairment_stat).
+message UltraEthernetMetricsRequest {
+
+  // The names of the ports to return Ultra Ethernet results for. An empty list will return
+  // results for all ports that have Ultra Ethernet configured.
+  // 
+  // x-constraint:
+  // - /components/schemas/Port/properties/name
+  // 
+  repeated string port_names = 1;
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      llr_cbfc_stat = 1;
+      sender_vc_stat = 2;
+      receiver_vc_stat = 3;
+      impairment_stat = 4;
+    }
+  }
+  // The statistics set to retrieve.
+  // default = Choice.Enum.llr_cbfc_stat
+  optional Choice.Enum choice = 2;
+
+  // Description missing in models
+  UltraEthernetMetricsRequestLlrCbfcStat llr_cbfc_stat = 3;
+
+  // Description missing in models
+  UltraEthernetMetricsRequestSenderVcStat sender_vc_stat = 4;
+
+  // Description missing in models
+  UltraEthernetMetricsRequestReceiverVcStat receiver_vc_stat = 5;
+
+  // Description missing in models
+  UltraEthernetMetricsRequestImpairmentStat impairment_stat = 6;
+}
+
+// Request for the port level LLR, CBFC and PHY/CtlOS counters.
+message UltraEthernetMetricsRequestLlrCbfcStat {
+
+  message ColumnNames {
+    enum Enum {
+      unspecified = 0;
+      tx_init_ctl_os = 1;
+      tx_init_echo_ctl_os = 2;
+      tx_ack_ctl_os = 3;
+      tx_nack_ctl_os = 4;
+      tx_discard = 5;
+      tx_ok = 6;
+      tx_poisoned = 7;
+      tx_replay_event = 8;
+      replayed_packet = 9;
+      replayed_byte = 10;
+      tx_seq = 11;
+      tx_outstanding_seq = 12;
+      rx_init_ctl_os = 13;
+      rx_init_echo_ctl_os = 14;
+      rx_ack_ctl_os = 15;
+      rx_nack_ctl_os = 16;
+      rx_ack_nack_seq_error = 17;
+      rx_ok = 18;
+      rx_poisoned = 19;
+      rx_bad = 20;
+      rx_expected_seq_good = 21;
+      rx_expected_seq_poisoned = 22;
+      rx_expected_seq_bad = 23;
+      rx_missing_seq = 24;
+      rx_duplicate_seq = 25;
+      rx_replay = 26;
+      rx_next_seq = 27;
+      llr_init_ctl_os_spacing_min = 28;
+      llr_init_ctl_os_spacing_error = 29;
+      llr_ack_nack_ctl_os_spacing_min = 30;
+      llr_ack_nack_ctl_os_spacing_error = 31;
+      llr_init_echo_init_seq_mismatch = 32;
+      rx_ack_ctl_os_dropped = 33;
+      rx_nack_ctl_os_dropped = 34;
+      rx_init_ctl_os_dropped = 35;
+      rx_init_echo_ctl_os_dropped = 36;
+      ue_rx_ctl_os_frame_header_error = 37;
+      ue_rx_ctl_os_intra_frame_spacing_error = 38;
+      ue_ctl_os_spacing_min = 39;
+      ue_ctl_os_spacing_error = 40;
+      llr_mode_local = 41;
+      llr_mode_remote = 42;
+      llr_transmit_state = 43;
+      llr_ack_nack_transmit_state = 44;
+      round_trip_time_ns = 45;
+      round_trip_time_valid = 46;
+      mean_time_between_phy_errors = 47;
+      cbfc_tx_cf_update_ctl_os = 48;
+      cbfc_tx_cf_update_dropped = 49;
+      cbfc_tx_cc_update_type_1 = 50;
+      cbfc_tx_cc_update_type_2 = 51;
+      cbfc_rx_cf_update_ctl_os = 52;
+      cbfc_rx_cf_update_dropped = 53;
+      cbfc_rx_cf_update_ctl_os_spacing_min = 54;
+      cbfc_rx_cf_update_ctl_os_spacing_error = 55;
+      cbfc_rx_cc_update_type_1 = 56;
+      cbfc_rx_cc_update_type_2 = 57;
+      cbfc_rx_cc_update_spacing_min = 58;
+      cbfc_rx_cc_update_spacing_min_error = 59;
+      cbfc_rx_cc_update_spacing_max = 60;
+      cbfc_rx_cc_update_spacing_max_error = 61;
+    }
+  }
+  // The requested list of column names for the result set. If the list is empty then
+  // metrics for all columns will be returned. The port_name identity column can not be
+  // excluded.
+  repeated ColumnNames.Enum column_names = 1;
+}
+
+// Request for the CBFC sender per virtual channel state.
+message UltraEthernetMetricsRequestSenderVcStat {
+
+  message ColumnNames {
+    enum Enum {
+      unspecified = 0;
+      s_p_cu = 1;
+      received_cf_update_count = 2;
+      port_excess_credit_free_error = 3;
+      vc_state = 4;
+      excess_credit_free_error = 5;
+      s_vc_cc = 6;
+      s_vc_cf = 7;
+    }
+  }
+  // The requested list of column names for the result set. If the list is empty then
+  // metrics for all columns will be returned. The port_name and vc_id identity columns
+  // can not be excluded.
+  repeated ColumnNames.Enum column_names = 1;
+}
+
+// Request for the CBFC receiver per virtual channel state.
+message UltraEthernetMetricsRequestReceiverVcStat {
+
+  message ColumnNames {
+    enum Enum {
+      unspecified = 0;
+      port_credit_limit_exceed_error = 1;
+      vc_state = 2;
+      credit_limit_exceed_error = 3;
+      lost_credit_err = 4;
+      r_vc_cc = 5;
+      r_vc_cf = 6;
+    }
+  }
+  // The requested list of column names for the result set. If the list is empty then
+  // metrics for all columns will be returned. The port_name and vc_id identity columns
+  // can not be excluded.
+  repeated ColumnNames.Enum column_names = 1;
+}
+
+// Request for the run state of each configured Ultra Ethernet impairment.
+message UltraEthernetMetricsRequestImpairmentStat {
+
+  message ColumnNames {
+    enum Enum {
+      unspecified = 0;
+      state = 1;
+    }
+  }
+  // The requested list of column names for the result set. If the list is empty then
+  // metrics for all columns will be returned. The port_name and impairment identity columns
+  // can not be excluded.
+  repeated ColumnNames.Enum column_names = 1;
+}
+
+// Ultra Ethernet statistics. A choice of the port level LLR and PHY/CtlOS counters
+// (llr_cbfc), the CBFC sender per virtual channel state (sender_vc), the CBFC receiver
+// per virtual channel state (receiver_vc), or the run state of an impairment (impairment).
+message UltraEthernetMetric {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      llr_cbfc = 1;
+      sender_vc = 2;
+      receiver_vc = 3;
+      impairment = 4;
+    }
+  }
+  // The type of Ultra Ethernet statistics carried by this metric.
+  // default = Choice.Enum.llr_cbfc
+  optional Choice.Enum choice = 1;
+
+  // Description missing in models
+  UltraEthernetLlrCbfcMetric llr_cbfc = 2;
+
+  // Description missing in models
+  UltraEthernetSenderVcMetric sender_vc = 3;
+
+  // Description missing in models
+  UltraEthernetReceiverVcMetric receiver_vc = 4;
+
+  // Description missing in models
+  UltraEthernetImpairmentMetric impairment = 5;
+}
+
+// Ultra Ethernet per port LLR, CBFC and PHY/CtlOS statistics.
+message UltraEthernetLlrCbfcMetric {
+
+  // The name of the port.
+  optional string port_name = 1;
+
+  message LlrModeLocal {
+    enum Enum {
+      unspecified = 0;
+      off = 1;
+      on = 2;
+    }
+  }
+  // The current LLR local mode (receive) reported by the device.
+  optional LlrModeLocal.Enum llr_mode_local = 2;
+
+  message LlrModeRemote {
+    enum Enum {
+      unspecified = 0;
+      off = 1;
+      on = 2;
+    }
+  }
+  // The current LLR remote mode (transmit) reported by the device.
+  optional LlrModeRemote.Enum llr_mode_remote = 3;
+
+  message LlrTransmitState {
+    enum Enum {
+      unspecified = 0;
+      off = 1;
+      init = 2;
+      advance = 3;
+      replay = 4;
+      flush = 5;
+    }
+  }
+  // The current LLR remote transmit state machine value.
+  optional LlrTransmitState.Enum llr_transmit_state = 4;
+
+  message LlrAckNackTransmitState {
+    enum Enum {
+      unspecified = 0;
+      off = 1;
+      send_acks = 2;
+      send_nack = 3;
+      nack_sent = 4;
+    }
+  }
+  // The current LLR ACK/NACK transmit state machine value.
+  optional LlrAckNackTransmitState.Enum llr_ack_nack_transmit_state = 5;
+
+  // The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set
+  // handshake.
+  optional uint64 round_trip_time_ns = 6;
+
+  // Indicates whether the round_trip_time_ns measurement is currently valid.
+  optional bool round_trip_time_valid = 7;
+
+  // The mean time, in seconds, between PHY errors.
+  optional double mean_time_between_phy_errors = 8;
+
+  // Number of LLR_INIT control ordered sets transmitted.
+  optional uint64 tx_init_ctl_os = 9;
+
+  // Number of LLR_INIT_ECHO control ordered sets transmitted.
+  optional uint64 tx_init_echo_ctl_os = 10;
+
+  // Number of LLR_ACK control ordered sets transmitted.
+  optional uint64 tx_ack_ctl_os = 11;
+
+  // Number of LLR_NACK control ordered sets transmitted.
+  optional uint64 tx_nack_ctl_os = 12;
+
+  // Number of LLR-eligible frames discarded by the LLR transmitter while in the INIT
+  // or FLUSH state with a discard behavior.
+  optional uint64 tx_discard = 13;
+
+  // Number of LLR-eligible frames transmitted with a good FCS.
+  optional uint64 tx_ok = 14;
+
+  // Number of LLR-eligible frames transmitted with a poisoned FCS.
+  optional uint64 tx_poisoned = 15;
+
+  // Number of times the transmitter completed a replay operation (exited the REPLAY state).
+  optional uint64 tx_replay_event = 16;
+
+  // Number of LLR-eligible frames replayed.
+  optional uint64 replayed_packet = 17;
+
+  // Number of bytes replayed.
+  optional uint64 replayed_byte = 18;
+
+  // The current LLR transmit sequence number.
+  optional uint64 tx_seq = 19;
+
+  // The current number of unacknowledged transmitted frames.
+  optional uint64 tx_outstanding_seq = 20;
+
+  // Number of LLR_INIT control ordered sets received.
+  optional uint64 rx_init_ctl_os = 21;
+
+  // Number of LLR_INIT_ECHO control ordered sets received.
+  optional uint64 rx_init_echo_ctl_os = 22;
+
+  // Number of LLR_ACK control ordered sets received.
+  optional uint64 rx_ack_ctl_os = 23;
+
+  // Number of LLR_NACK control ordered sets received.
+  optional uint64 rx_nack_ctl_os = 24;
+
+  // Number of LLR_ACK/LLR_NACK control ordered sets received with a sequence number error.
+  optional uint64 rx_ack_nack_seq_error = 25;
+
+  // Number of LLR-eligible frames received with a good FCS.
+  optional uint64 rx_ok = 26;
+
+  // Number of LLR-eligible frames received with a poisoned FCS.
+  optional uint64 rx_poisoned = 27;
+
+  // Number of LLR-eligible frames received with a bad FCS.
+  optional uint64 rx_bad = 28;
+
+  // Number of LLR-eligible frames received with a good FCS that had the expected sequence
+  // number.
+  optional uint64 rx_expected_seq_good = 29;
+
+  // Number of LLR-eligible frames received with a poisoned FCS that had the expected
+  // sequence number.
+  optional uint64 rx_expected_seq_poisoned = 30;
+
+  // Number of LLR-eligible frames received with a bad FCS that had the expected sequence
+  // number.
+  optional uint64 rx_expected_seq_bad = 31;
+
+  // Number of LLR-eligible frames received that indicated a missing frame in the sequence.
+  optional uint64 rx_missing_seq = 32;
+
+  // Number of LLR-eligible frames received that had a duplicate sequence number.
+  optional uint64 rx_duplicate_seq = 33;
+
+  // Number of times the receiver has detected the start of a replay.
+  optional uint64 rx_replay = 34;
+
+  // The current expected LLR receive sequence number.
+  optional uint64 rx_next_seq = 35;
+
+  // The minimum observed spacing between received LLR_INIT control ordered sets.
+  optional uint64 llr_init_ctl_os_spacing_min = 36;
+
+  // Number of received LLR_INIT control ordered set minimum spacing violations.
+  optional uint64 llr_init_ctl_os_spacing_error = 37;
+
+  // The minimum observed spacing between received LLR_ACK/LLR_NACK control ordered sets.
+  optional uint64 llr_ack_nack_ctl_os_spacing_min = 38;
+
+  // Number of received LLR_ACK/LLR_NACK control ordered set minimum spacing violations.
+  optional uint64 llr_ack_nack_ctl_os_spacing_error = 39;
+
+  // Number of received LLR_INIT_ECHO control ordered sets whose init sequence did not
+  // match the transmit sequence.
+  optional uint64 llr_init_echo_init_seq_mismatch = 40;
+
+  // Number of received LLR_ACK control ordered sets dropped.
+  optional uint64 rx_ack_ctl_os_dropped = 41;
+
+  // Number of received LLR_NACK control ordered sets dropped.
+  optional uint64 rx_nack_ctl_os_dropped = 42;
+
+  // Number of received LLR_INIT control ordered sets dropped.
+  optional uint64 rx_init_ctl_os_dropped = 43;
+
+  // Number of received LLR_INIT_ECHO control ordered sets dropped.
+  optional uint64 rx_init_echo_ctl_os_dropped = 44;
+
+  // Number of received UE control ordered sets with a frame header error.
+  optional uint64 ue_rx_ctl_os_frame_header_error = 45;
+
+  // Number of received UE control ordered set intra-frame spacing violations.
+  optional uint64 ue_rx_ctl_os_intra_frame_spacing_error = 46;
+
+  // The minimum observed spacing between received UE control ordered sets.
+  optional uint64 ue_ctl_os_spacing_min = 47;
+
+  // Number of received UE control ordered set minimum spacing violations.
+  optional uint64 ue_ctl_os_spacing_error = 48;
+
+  // Number of CBFC CF_Update control ordered sets transmitted.
+  optional uint64 cbfc_tx_cf_update_ctl_os = 49;
+
+  // Number of CBFC CF_Update control ordered sets dropped on transmit.
+  optional uint64 cbfc_tx_cf_update_dropped = 50;
+
+  // Number of CBFC CC_Update packets of message type 0x01 (VC 0 to 15) transmitted.
+  optional uint64 cbfc_tx_cc_update_type_1 = 51;
+
+  // Number of CBFC CC_Update packets of message type 0x02 (VC 16 to 31) transmitted.
+  optional uint64 cbfc_tx_cc_update_type_2 = 52;
+
+  // Number of CBFC CF_Update control ordered sets received.
+  optional uint64 cbfc_rx_cf_update_ctl_os = 53;
+
+  // Number of received CBFC CF_Update control ordered sets dropped.
+  optional uint64 cbfc_rx_cf_update_dropped = 54;
+
+  // The minimum observed spacing, in bytes, between received CBFC CF_Update control ordered
+  // sets.
+  optional uint64 cbfc_rx_cf_update_ctl_os_spacing_min = 55;
+
+  // Number of received CBFC CF_Update control ordered set minimum spacing violations
+  // (see phy rx_control_ordered_set cf_min_spacing).
+  optional uint64 cbfc_rx_cf_update_ctl_os_spacing_error = 56;
+
+  // Number of CBFC CC_Update packets of message type 0x01 (VC 0 to 15) received.
+  optional uint64 cbfc_rx_cc_update_type_1 = 57;
+
+  // Number of CBFC CC_Update packets of message type 0x02 (VC 16 to 31) received.
+  optional uint64 cbfc_rx_cc_update_type_2 = 58;
+
+  // The minimum observed interval, in microseconds, between received CBFC CC_Update packets.
+  optional uint64 cbfc_rx_cc_update_spacing_min = 59;
+
+  // Number of received CBFC CC_Update minimum spacing violations (see receiver cc_message
+  // cc_min_spacing).
+  optional uint64 cbfc_rx_cc_update_spacing_min_error = 60;
+
+  // The maximum observed interval, in microseconds, between received CBFC CC_Update packets.
+  optional uint64 cbfc_rx_cc_update_spacing_max = 61;
+
+  // Number of received CBFC CC_Update maximum spacing violations (see receiver cc_message
+  // cc_max_spacing).
+  optional uint64 cbfc_rx_cc_update_spacing_max_error = 62;
+}
+
+// CBFC sender per virtual channel (VC) state (the Port/VC State of the CBFC sender).
+// Each row is identified by port_name and vc_id.
+message UltraEthernetSenderVcMetric {
+
+  // The name of the port. Together with vc_id, identifies the row.
+  optional string port_name = 1;
+
+  // The sender port credits in use (S_P_CU) - a port level value repeated for each VC
+  // row of the port.
+  optional uint64 s_p_cu = 2;
+
+  // The number of CF_Update messages received by the sender - a port level value repeated
+  // for each VC row of the port.
+  optional uint64 received_cf_update_count = 3;
+
+  // Indicates whether a port level excess credit freed condition was detected.
+  optional bool port_excess_credit_free_error = 4;
+
+  // The zero based VC number.
+  optional uint32 vc_id = 5;
+
+  message VcState {
+    enum Enum {
+      unspecified = 0;
+      best_effort = 1;
+      lossless = 2;
+    }
+  }
+  // The current operational state of the VC.
+  optional VcState.Enum vc_state = 6;
+
+  // Indicates whether an excess credit freed condition was detected on this VC when the
+  // credit mode is per_vc.
+  optional bool excess_credit_free_error = 7;
+
+  // The sender credits consumed counter for this VC (S_VC_CC). A 20-bit cyclic counter
+  // (modulo 2^20).
+  optional uint64 s_vc_cc = 8;
+
+  // The sender credits freed counter for this VC (S_VC_CF). A 15-bit cyclic counter (modulo
+  // 2^15).
+  optional uint64 s_vc_cf = 9;
+}
+
+// CBFC receiver per virtual channel (VC) state (the Port/VC State of the CBFC receiver).
+// Each row is identified by port_name and vc_id.
+message UltraEthernetReceiverVcMetric {
+
+  // The name of the port. Together with vc_id, identifies the row.
+  optional string port_name = 1;
+
+  // Indicates whether a port level credit limit exceeded condition was detected.
+  optional bool port_credit_limit_exceed_error = 2;
+
+  // The zero based VC number.
+  optional uint32 vc_id = 3;
+
+  message VcState {
+    enum Enum {
+      unspecified = 0;
+      best_effort = 1;
+      lossless = 2;
+    }
+  }
+  // The current operational state of the VC.
+  optional VcState.Enum vc_state = 4;
+
+  // Indicates whether a credit limit exceeded condition was detected on this VC when
+  // the credit mode is per_vc.
+  optional bool credit_limit_exceed_error = 5;
+
+  // Indicates that a serious lost credit error was detected on this VC: on receiving
+  // a CC_Update, LostCredits (S_VC_CC - R_VC_CC) was less than zero or greater than 2^14-1.
+  // A positive LostCredits within that range is the normal credit leak recovery path
+  // and does not set this flag.
+  optional bool lost_credit_err = 6;
+
+  // The receiver credits consumed counter for this VC (R_VC_CC). A 20-bit cyclic counter
+  // (modulo 2^20).
+  optional uint64 r_vc_cc = 7;
+
+  // The receiver credits freed counter for this VC (R_VC_CF). A 15-bit cyclic counter
+  // (modulo 2^15).
+  optional uint64 r_vc_cf = 8;
+}
+
+// Run state of one Ultra Ethernet impairment on one port. Each row is identified by
+// port_name and impairment.
+message UltraEthernetImpairmentMetric {
+
+  // The name of the port. Together with impairment, identifies the row.
+  optional string port_name = 1;
+
+  message Impairment {
+    enum Enum {
+      unspecified = 0;
+      llr_frame_sequence_jump = 1;
+      llr_frame_crc_error = 2;
+      llr_poisoned_crc_error = 3;
+      llr_init_echo_incorrect_content = 4;
+      llr_generate_nack = 5;
+      llr_ack_nack_incorrect_sequence_number = 6;
+      llr_ack_sequence_freeze = 7;
+      llr_tx_force_replay = 8;
+      tx_ctl_os_drop = 9;
+      rx_ctl_os_drop = 10;
+      tx_ctl_os_delay = 11;
+    }
+  }
+  // The impairment this row reports on.
+  optional Impairment.Enum impairment = 2;
+
+  message State {
+    enum Enum {
+      unspecified = 0;
+      not_running = 1;
+      running = 2;
+      stopping = 3;
+      error = 4;
+    }
+  }
+  // The run state of the impairment.
+  // - not_running: the impairment is configured but not injecting. - running: the impairment
+  // is injecting. - stopping: a stop was requested and the impairment is finishing. -
+  // error: the impairment could not be started or failed while running.
+  optional State.Enum state = 3;
 }
 
 // Request to traffic generator for states of choice

@@ -1,0 +1,748 @@
+package gosnappi
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/ghodss/yaml"
+	otg "github.com/open-traffic-generator/snappi/gosnappi/otg"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
+)
+
+// ***** UltraEthernetCbfcReceiver *****
+type ultraEthernetCbfcReceiver struct {
+	validation
+	obj                   *otg.UltraEthernetCbfcReceiver
+	marshaller            marshalUltraEthernetCbfcReceiver
+	unMarshaller          unMarshalUltraEthernetCbfcReceiver
+	creditLimitHolder     UltraEthernetCbfcCreditLimit
+	ccMessageHolder       UltraEthernetCbfcReceiverCcMessage
+	virtualChannelsHolder UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+}
+
+func NewUltraEthernetCbfcReceiver() UltraEthernetCbfcReceiver {
+	obj := ultraEthernetCbfcReceiver{obj: &otg.UltraEthernetCbfcReceiver{}}
+	obj.setDefault()
+	return &obj
+}
+
+func (obj *ultraEthernetCbfcReceiver) msg() *otg.UltraEthernetCbfcReceiver {
+	return obj.obj
+}
+
+func (obj *ultraEthernetCbfcReceiver) setMsg(msg *otg.UltraEthernetCbfcReceiver) UltraEthernetCbfcReceiver {
+	obj.setNil()
+	proto.Merge(obj.obj, msg)
+	return obj
+}
+
+type marshalultraEthernetCbfcReceiver struct {
+	obj *ultraEthernetCbfcReceiver
+}
+
+type marshalUltraEthernetCbfcReceiver interface {
+	// ToProto marshals UltraEthernetCbfcReceiver to protobuf object *otg.UltraEthernetCbfcReceiver
+	ToProto() (*otg.UltraEthernetCbfcReceiver, error)
+	// ToPbText marshals UltraEthernetCbfcReceiver to protobuf text
+	ToPbText() (string, error)
+	// ToYaml marshals UltraEthernetCbfcReceiver to YAML text
+	ToYaml() (string, error)
+	// ToJson marshals UltraEthernetCbfcReceiver to JSON text
+	ToJson() (string, error)
+}
+
+type unMarshalultraEthernetCbfcReceiver struct {
+	obj *ultraEthernetCbfcReceiver
+}
+
+type unMarshalUltraEthernetCbfcReceiver interface {
+	// FromProto unmarshals UltraEthernetCbfcReceiver from protobuf object *otg.UltraEthernetCbfcReceiver
+	FromProto(msg *otg.UltraEthernetCbfcReceiver) (UltraEthernetCbfcReceiver, error)
+	// FromPbText unmarshals UltraEthernetCbfcReceiver from protobuf text
+	FromPbText(value string) error
+	// FromYaml unmarshals UltraEthernetCbfcReceiver from YAML text
+	FromYaml(value string) error
+	// FromJson unmarshals UltraEthernetCbfcReceiver from JSON text
+	FromJson(value string) error
+}
+
+func (obj *ultraEthernetCbfcReceiver) Marshal() marshalUltraEthernetCbfcReceiver {
+	if obj.marshaller == nil {
+		obj.marshaller = &marshalultraEthernetCbfcReceiver{obj: obj}
+	}
+	return obj.marshaller
+}
+
+func (obj *ultraEthernetCbfcReceiver) Unmarshal() unMarshalUltraEthernetCbfcReceiver {
+	if obj.unMarshaller == nil {
+		obj.unMarshaller = &unMarshalultraEthernetCbfcReceiver{obj: obj}
+	}
+	return obj.unMarshaller
+}
+
+func (m *marshalultraEthernetCbfcReceiver) ToProto() (*otg.UltraEthernetCbfcReceiver, error) {
+	err := m.obj.validateToAndFrom()
+	if err != nil {
+		return nil, err
+	}
+	return m.obj.msg(), nil
+}
+
+func (m *unMarshalultraEthernetCbfcReceiver) FromProto(msg *otg.UltraEthernetCbfcReceiver) (UltraEthernetCbfcReceiver, error) {
+	newObj := m.obj.setMsg(msg)
+	err := newObj.validateToAndFrom()
+	if err != nil {
+		return nil, err
+	}
+	return newObj, nil
+}
+
+func (m *marshalultraEthernetCbfcReceiver) ToPbText() (string, error) {
+	vErr := m.obj.validateToAndFrom()
+	if vErr != nil {
+		return "", vErr
+	}
+	protoMarshal, err := proto.Marshal(m.obj.msg())
+	if err != nil {
+		return "", err
+	}
+	return string(protoMarshal), nil
+}
+
+func (m *unMarshalultraEthernetCbfcReceiver) FromPbText(value string) error {
+	retObj := proto.Unmarshal([]byte(value), m.obj.msg())
+	if retObj != nil {
+		return retObj
+	}
+	m.obj.setNil()
+	vErr := m.obj.validateToAndFrom()
+	if vErr != nil {
+		return vErr
+	}
+	return retObj
+}
+
+func (m *marshalultraEthernetCbfcReceiver) ToYaml() (string, error) {
+	vErr := m.obj.validateToAndFrom()
+	if vErr != nil {
+		return "", vErr
+	}
+	opts := protojson.MarshalOptions{
+		UseProtoNames:   true,
+		AllowPartial:    true,
+		EmitUnpopulated: false,
+	}
+	data, err := opts.Marshal(m.obj.msg())
+	if err != nil {
+		return "", err
+	}
+	data, err = yaml.JSONToYAML(data)
+	if err != nil {
+		return "", err
+	}
+	return string(data), nil
+}
+
+func (m *unMarshalultraEthernetCbfcReceiver) FromYaml(value string) error {
+	if value == "" {
+		value = "{}"
+	}
+	data, err := yaml.YAMLToJSON([]byte(value))
+	if err != nil {
+		return err
+	}
+	opts := protojson.UnmarshalOptions{
+		AllowPartial:   true,
+		DiscardUnknown: false,
+	}
+	uError := opts.Unmarshal([]byte(data), m.obj.msg())
+	if uError != nil {
+		return fmt.Errorf("unmarshal error %s", strings.Replace(
+			uError.Error(), "\u00a0", " ", -1)[7:])
+	}
+	m.obj.setNil()
+	vErr := m.obj.validateToAndFrom()
+	if vErr != nil {
+		return vErr
+	}
+	return nil
+}
+
+func (m *marshalultraEthernetCbfcReceiver) ToJson() (string, error) {
+	vErr := m.obj.validateToAndFrom()
+	if vErr != nil {
+		return "", vErr
+	}
+	opts := protojson.MarshalOptions{
+		UseProtoNames:   true,
+		AllowPartial:    true,
+		EmitUnpopulated: false,
+		Indent:          "  ",
+	}
+	data, err := opts.Marshal(m.obj.msg())
+	if err != nil {
+		return "", err
+	}
+	return string(data), nil
+}
+
+func (m *unMarshalultraEthernetCbfcReceiver) FromJson(value string) error {
+	opts := protojson.UnmarshalOptions{
+		AllowPartial:   true,
+		DiscardUnknown: false,
+	}
+	if value == "" {
+		value = "{}"
+	}
+	uError := opts.Unmarshal([]byte(value), m.obj.msg())
+	if uError != nil {
+		return fmt.Errorf("unmarshal error %s", strings.Replace(
+			uError.Error(), "\u00a0", " ", -1)[7:])
+	}
+	m.obj.setNil()
+	err := m.obj.validateToAndFrom()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (obj *ultraEthernetCbfcReceiver) validateToAndFrom() error {
+	// emptyVars()
+	obj.validateObj(&obj.validation, true)
+	return obj.validationResult()
+}
+
+func (obj *ultraEthernetCbfcReceiver) validate() error {
+	// emptyVars()
+	obj.validateObj(&obj.validation, false)
+	return obj.validationResult()
+}
+
+func (obj *ultraEthernetCbfcReceiver) String() string {
+	str, err := obj.Marshal().ToYaml()
+	if err != nil {
+		return err.Error()
+	}
+	return str
+}
+
+func (obj *ultraEthernetCbfcReceiver) Clone() (UltraEthernetCbfcReceiver, error) {
+	vErr := obj.validate()
+	if vErr != nil {
+		return nil, vErr
+	}
+	newObj := NewUltraEthernetCbfcReceiver()
+	data, err := proto.Marshal(obj.msg())
+	if err != nil {
+		return nil, err
+	}
+	pbErr := proto.Unmarshal(data, newObj.msg())
+	if pbErr != nil {
+		return nil, pbErr
+	}
+	return newObj, nil
+}
+
+func (obj *ultraEthernetCbfcReceiver) setNil() {
+	obj.creditLimitHolder = nil
+	obj.ccMessageHolder = nil
+	obj.virtualChannelsHolder = nil
+	obj.validationErrors = nil
+	obj.warnings = nil
+	obj.constraints = make(map[string]map[string]Constraints)
+}
+
+// UltraEthernetCbfcReceiver is cBFC receiver direction configuration.
+type UltraEthernetCbfcReceiver interface {
+	Validation
+	// msg marshals UltraEthernetCbfcReceiver to protobuf object *otg.UltraEthernetCbfcReceiver
+	// and doesn't set defaults
+	msg() *otg.UltraEthernetCbfcReceiver
+	// setMsg unmarshals UltraEthernetCbfcReceiver from protobuf object *otg.UltraEthernetCbfcReceiver
+	// and doesn't set defaults
+	setMsg(*otg.UltraEthernetCbfcReceiver) UltraEthernetCbfcReceiver
+	// provides marshal interface
+	Marshal() marshalUltraEthernetCbfcReceiver
+	// provides unmarshal interface
+	Unmarshal() unMarshalUltraEthernetCbfcReceiver
+	// validate validates UltraEthernetCbfcReceiver
+	validate() error
+	// A stringer function
+	String() string
+	// Clones the object
+	Clone() (UltraEthernetCbfcReceiver, error)
+	validateToAndFrom() error
+	validateObj(vObj *validation, set_default bool)
+	setDefault()
+	// CreditLimit returns UltraEthernetCbfcCreditLimit, set in UltraEthernetCbfcReceiver.
+	// UltraEthernetCbfcCreditLimit is the method used to set CBFC credit limits.
+	CreditLimit() UltraEthernetCbfcCreditLimit
+	// SetCreditLimit assigns UltraEthernetCbfcCreditLimit provided by user to UltraEthernetCbfcReceiver.
+	// UltraEthernetCbfcCreditLimit is the method used to set CBFC credit limits.
+	SetCreditLimit(value UltraEthernetCbfcCreditLimit) UltraEthernetCbfcReceiver
+	// HasCreditLimit checks if CreditLimit has been set in UltraEthernetCbfcReceiver
+	HasCreditLimit() bool
+	// CreditSize returns uint32, set in UltraEthernetCbfcReceiver.
+	CreditSize() uint32
+	// SetCreditSize assigns uint32 provided by user to UltraEthernetCbfcReceiver
+	SetCreditSize(value uint32) UltraEthernetCbfcReceiver
+	// HasCreditSize checks if CreditSize has been set in UltraEthernetCbfcReceiver
+	HasCreditSize() bool
+	// PacketOverhead returns int32, set in UltraEthernetCbfcReceiver.
+	PacketOverhead() int32
+	// SetPacketOverhead assigns int32 provided by user to UltraEthernetCbfcReceiver
+	SetPacketOverhead(value int32) UltraEthernetCbfcReceiver
+	// HasPacketOverhead checks if PacketOverhead has been set in UltraEthernetCbfcReceiver
+	HasPacketOverhead() bool
+	// Mapping returns UltraEthernetCbfcReceiverMappingEnum, set in UltraEthernetCbfcReceiver
+	Mapping() UltraEthernetCbfcReceiverMappingEnum
+	// SetMapping assigns UltraEthernetCbfcReceiverMappingEnum provided by user to UltraEthernetCbfcReceiver
+	SetMapping(value UltraEthernetCbfcReceiverMappingEnum) UltraEthernetCbfcReceiver
+	// HasMapping checks if Mapping has been set in UltraEthernetCbfcReceiver
+	HasMapping() bool
+	// Priority returns UltraEthernetCbfcReceiverPriorityEnum, set in UltraEthernetCbfcReceiver
+	Priority() UltraEthernetCbfcReceiverPriorityEnum
+	// SetPriority assigns UltraEthernetCbfcReceiverPriorityEnum provided by user to UltraEthernetCbfcReceiver
+	SetPriority(value UltraEthernetCbfcReceiverPriorityEnum) UltraEthernetCbfcReceiver
+	// HasPriority checks if Priority has been set in UltraEthernetCbfcReceiver
+	HasPriority() bool
+	// EsunEtherType returns uint32, set in UltraEthernetCbfcReceiver.
+	EsunEtherType() uint32
+	// SetEsunEtherType assigns uint32 provided by user to UltraEthernetCbfcReceiver
+	SetEsunEtherType(value uint32) UltraEthernetCbfcReceiver
+	// HasEsunEtherType checks if EsunEtherType has been set in UltraEthernetCbfcReceiver
+	HasEsunEtherType() bool
+	// CcMessage returns UltraEthernetCbfcReceiverCcMessage, set in UltraEthernetCbfcReceiver.
+	// UltraEthernetCbfcReceiverCcMessage is cBFC CC_Update (credit consumed) message reception configuration. Each spacing
+	// check is made only when its value is set; when a value is absent, that check
+	// is not made.
+	CcMessage() UltraEthernetCbfcReceiverCcMessage
+	// SetCcMessage assigns UltraEthernetCbfcReceiverCcMessage provided by user to UltraEthernetCbfcReceiver.
+	// UltraEthernetCbfcReceiverCcMessage is cBFC CC_Update (credit consumed) message reception configuration. Each spacing
+	// check is made only when its value is set; when a value is absent, that check
+	// is not made.
+	SetCcMessage(value UltraEthernetCbfcReceiverCcMessage) UltraEthernetCbfcReceiver
+	// HasCcMessage checks if CcMessage has been set in UltraEthernetCbfcReceiver
+	HasCcMessage() bool
+	// VirtualChannels returns UltraEthernetCbfcReceiverUltraEthernetCbfcVcIterIter, set in UltraEthernetCbfcReceiver
+	VirtualChannels() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+	setNil()
+}
+
+// The method used to set credit limits (UE-Specification-1.0.3 Section
+// 5.2.5.2, Table 5-14). Mixing the two methods is not allowed.
+// CreditLimit returns a UltraEthernetCbfcCreditLimit
+func (obj *ultraEthernetCbfcReceiver) CreditLimit() UltraEthernetCbfcCreditLimit {
+	if obj.obj.CreditLimit == nil {
+		obj.obj.CreditLimit = NewUltraEthernetCbfcCreditLimit().msg()
+	}
+	if obj.creditLimitHolder == nil {
+		obj.creditLimitHolder = &ultraEthernetCbfcCreditLimit{obj: obj.obj.CreditLimit}
+	}
+	return obj.creditLimitHolder
+}
+
+// The method used to set credit limits (UE-Specification-1.0.3 Section
+// 5.2.5.2, Table 5-14). Mixing the two methods is not allowed.
+// CreditLimit returns a UltraEthernetCbfcCreditLimit
+func (obj *ultraEthernetCbfcReceiver) HasCreditLimit() bool {
+	return obj.obj.CreditLimit != nil
+}
+
+// The method used to set credit limits (UE-Specification-1.0.3 Section
+// 5.2.5.2, Table 5-14). Mixing the two methods is not allowed.
+// SetCreditLimit sets the UltraEthernetCbfcCreditLimit value in the UltraEthernetCbfcReceiver object
+func (obj *ultraEthernetCbfcReceiver) SetCreditLimit(value UltraEthernetCbfcCreditLimit) UltraEthernetCbfcReceiver {
+
+	obj.creditLimitHolder = nil
+	obj.obj.CreditLimit = value.msg()
+
+	return obj
+}
+
+// The number of bytes represented by each credit.
+// The specification requires support for 32, 64, 128, 256, 512, 1024 and
+// 2048 bytes. The sender's credit_size must be less than
+// or equal to the receiver's credit_size.
+// CreditSize returns a uint32
+func (obj *ultraEthernetCbfcReceiver) CreditSize() uint32 {
+
+	return *obj.obj.CreditSize
+
+}
+
+// The number of bytes represented by each credit.
+// The specification requires support for 32, 64, 128, 256, 512, 1024 and
+// 2048 bytes. The sender's credit_size must be less than
+// or equal to the receiver's credit_size.
+// CreditSize returns a uint32
+func (obj *ultraEthernetCbfcReceiver) HasCreditSize() bool {
+	return obj.obj.CreditSize != nil
+}
+
+// The number of bytes represented by each credit.
+// The specification requires support for 32, 64, 128, 256, 512, 1024 and
+// 2048 bytes. The sender's credit_size must be less than
+// or equal to the receiver's credit_size.
+// SetCreditSize sets the uint32 value in the UltraEthernetCbfcReceiver object
+func (obj *ultraEthernetCbfcReceiver) SetCreditSize(value uint32) UltraEthernetCbfcReceiver {
+
+	obj.obj.CreditSize = &value
+	return obj
+}
+
+// The number of bytes of per-packet overhead in the receiver's input buffer.
+// May be negative if part of each packet is not stored in the receiver's
+// input buffer (for example if the CRC is stripped before storing). The
+// sender's packet_overhead must be greater than or equal to the receiver's
+// packet_overhead.
+// PacketOverhead returns a int32
+func (obj *ultraEthernetCbfcReceiver) PacketOverhead() int32 {
+
+	return *obj.obj.PacketOverhead
+
+}
+
+// The number of bytes of per-packet overhead in the receiver's input buffer.
+// May be negative if part of each packet is not stored in the receiver's
+// input buffer (for example if the CRC is stripped before storing). The
+// sender's packet_overhead must be greater than or equal to the receiver's
+// packet_overhead.
+// PacketOverhead returns a int32
+func (obj *ultraEthernetCbfcReceiver) HasPacketOverhead() bool {
+	return obj.obj.PacketOverhead != nil
+}
+
+// The number of bytes of per-packet overhead in the receiver's input buffer.
+// May be negative if part of each packet is not stored in the receiver's
+// input buffer (for example if the CRC is stripped before storing). The
+// sender's packet_overhead must be greater than or equal to the receiver's
+// packet_overhead.
+// SetPacketOverhead sets the int32 value in the UltraEthernetCbfcReceiver object
+func (obj *ultraEthernetCbfcReceiver) SetPacketOverhead(value int32) UltraEthernetCbfcReceiver {
+
+	obj.obj.PacketOverhead = &value
+	return obj
+}
+
+type UltraEthernetCbfcReceiverMappingEnum string
+
+// Enum of Mapping on UltraEthernetCbfcReceiver
+var UltraEthernetCbfcReceiverMapping = struct {
+	VLAN_PCP_DEI               UltraEthernetCbfcReceiverMappingEnum
+	IPV4_DSCP                  UltraEthernetCbfcReceiverMappingEnum
+	IPV6_DSCP                  UltraEthernetCbfcReceiverMappingEnum
+	VLAN_PCP_DEI_AND_IPV4_DSCP UltraEthernetCbfcReceiverMappingEnum
+	VLAN_PCP_DEI_AND_IPV6_DSCP UltraEthernetCbfcReceiverMappingEnum
+	ESUN_COS                   UltraEthernetCbfcReceiverMappingEnum
+	VLAN_PCP_DEI_AND_ESUN_COS  UltraEthernetCbfcReceiverMappingEnum
+}{
+	VLAN_PCP_DEI:               UltraEthernetCbfcReceiverMappingEnum("vlan_pcp_dei"),
+	IPV4_DSCP:                  UltraEthernetCbfcReceiverMappingEnum("ipv4_dscp"),
+	IPV6_DSCP:                  UltraEthernetCbfcReceiverMappingEnum("ipv6_dscp"),
+	VLAN_PCP_DEI_AND_IPV4_DSCP: UltraEthernetCbfcReceiverMappingEnum("vlan_pcp_dei_and_ipv4_dscp"),
+	VLAN_PCP_DEI_AND_IPV6_DSCP: UltraEthernetCbfcReceiverMappingEnum("vlan_pcp_dei_and_ipv6_dscp"),
+	ESUN_COS:                   UltraEthernetCbfcReceiverMappingEnum("esun_cos"),
+	VLAN_PCP_DEI_AND_ESUN_COS:  UltraEthernetCbfcReceiverMappingEnum("vlan_pcp_dei_and_esun_cos"),
+}
+
+func (obj *ultraEthernetCbfcReceiver) Mapping() UltraEthernetCbfcReceiverMappingEnum {
+	return UltraEthernetCbfcReceiverMappingEnum(obj.obj.Mapping.Enum().String())
+}
+
+// The packet header field(s) used to classify packets into virtual channels.
+// The mac.vlan.pcp_dei classifier may be used on its own or combined with
+// one of the IPv4 ip.dscp, IPv6 ip.dscp or ESUN CoS classifiers; the IPv4
+// ip.dscp, IPv6 ip.dscp and ESUN CoS classifiers cannot be combined with
+// each other. ESUN CoS is the 3-bit class of service field of the OCP
+// Ethernet for Scale-Up Networking (ESUN) header, identified by
+// esun_ether_type.
+// Mapping returns a string
+func (obj *ultraEthernetCbfcReceiver) HasMapping() bool {
+	return obj.obj.Mapping != nil
+}
+
+func (obj *ultraEthernetCbfcReceiver) SetMapping(value UltraEthernetCbfcReceiverMappingEnum) UltraEthernetCbfcReceiver {
+	intValue, ok := otg.UltraEthernetCbfcReceiver_Mapping_Enum_value[string(value)]
+	if !ok {
+		obj.validationErrors = append(obj.validationErrors, fmt.Sprintf(
+			"%s is not a valid choice on UltraEthernetCbfcReceiverMappingEnum", string(value)))
+		return obj
+	}
+	enumValue := otg.UltraEthernetCbfcReceiver_Mapping_Enum(intValue)
+	obj.obj.Mapping = &enumValue
+
+	return obj
+}
+
+type UltraEthernetCbfcReceiverPriorityEnum string
+
+// Enum of Priority on UltraEthernetCbfcReceiver
+var UltraEthernetCbfcReceiverPriority = struct {
+	VLAN_PCP_DEI UltraEthernetCbfcReceiverPriorityEnum
+	IPV4_DSCP    UltraEthernetCbfcReceiverPriorityEnum
+	IPV6_DSCP    UltraEthernetCbfcReceiverPriorityEnum
+	ESUN_COS     UltraEthernetCbfcReceiverPriorityEnum
+}{
+	VLAN_PCP_DEI: UltraEthernetCbfcReceiverPriorityEnum("vlan_pcp_dei"),
+	IPV4_DSCP:    UltraEthernetCbfcReceiverPriorityEnum("ipv4_dscp"),
+	IPV6_DSCP:    UltraEthernetCbfcReceiverPriorityEnum("ipv6_dscp"),
+	ESUN_COS:     UltraEthernetCbfcReceiverPriorityEnum("esun_cos"),
+}
+
+func (obj *ultraEthernetCbfcReceiver) Priority() UltraEthernetCbfcReceiverPriorityEnum {
+	return UltraEthernetCbfcReceiverPriorityEnum(obj.obj.Priority.Enum().String())
+}
+
+// The packet header field that takes precedence when a packet matches more
+// than one active classifier while mapping it to a virtual channel.
+// Priority returns a string
+func (obj *ultraEthernetCbfcReceiver) HasPriority() bool {
+	return obj.obj.Priority != nil
+}
+
+func (obj *ultraEthernetCbfcReceiver) SetPriority(value UltraEthernetCbfcReceiverPriorityEnum) UltraEthernetCbfcReceiver {
+	intValue, ok := otg.UltraEthernetCbfcReceiver_Priority_Enum_value[string(value)]
+	if !ok {
+		obj.validationErrors = append(obj.validationErrors, fmt.Sprintf(
+			"%s is not a valid choice on UltraEthernetCbfcReceiverPriorityEnum", string(value)))
+		return obj
+	}
+	enumValue := otg.UltraEthernetCbfcReceiver_Priority_Enum(intValue)
+	obj.obj.Priority = &enumValue
+
+	return obj
+}
+
+// The EtherType that identifies the ESUN header. Used only when mapping
+// includes esun_cos. Must not be the EtherType of another protocol carried on
+// the link (for example IPv4, IPv6, VLAN or MAC Control). The sender's and
+// receiver's esun_ether_type must be equal.
+// EsunEtherType returns a uint32
+func (obj *ultraEthernetCbfcReceiver) EsunEtherType() uint32 {
+
+	return *obj.obj.EsunEtherType
+
+}
+
+// The EtherType that identifies the ESUN header. Used only when mapping
+// includes esun_cos. Must not be the EtherType of another protocol carried on
+// the link (for example IPv4, IPv6, VLAN or MAC Control). The sender's and
+// receiver's esun_ether_type must be equal.
+// EsunEtherType returns a uint32
+func (obj *ultraEthernetCbfcReceiver) HasEsunEtherType() bool {
+	return obj.obj.EsunEtherType != nil
+}
+
+// The EtherType that identifies the ESUN header. Used only when mapping
+// includes esun_cos. Must not be the EtherType of another protocol carried on
+// the link (for example IPv4, IPv6, VLAN or MAC Control). The sender's and
+// receiver's esun_ether_type must be equal.
+// SetEsunEtherType sets the uint32 value in the UltraEthernetCbfcReceiver object
+func (obj *ultraEthernetCbfcReceiver) SetEsunEtherType(value uint32) UltraEthernetCbfcReceiver {
+
+	obj.obj.EsunEtherType = &value
+	return obj
+}
+
+// CC_Update (credit consumed) message reception configuration.
+// CcMessage returns a UltraEthernetCbfcReceiverCcMessage
+func (obj *ultraEthernetCbfcReceiver) CcMessage() UltraEthernetCbfcReceiverCcMessage {
+	if obj.obj.CcMessage == nil {
+		obj.obj.CcMessage = NewUltraEthernetCbfcReceiverCcMessage().msg()
+	}
+	if obj.ccMessageHolder == nil {
+		obj.ccMessageHolder = &ultraEthernetCbfcReceiverCcMessage{obj: obj.obj.CcMessage}
+	}
+	return obj.ccMessageHolder
+}
+
+// CC_Update (credit consumed) message reception configuration.
+// CcMessage returns a UltraEthernetCbfcReceiverCcMessage
+func (obj *ultraEthernetCbfcReceiver) HasCcMessage() bool {
+	return obj.obj.CcMessage != nil
+}
+
+// CC_Update (credit consumed) message reception configuration.
+// SetCcMessage sets the UltraEthernetCbfcReceiverCcMessage value in the UltraEthernetCbfcReceiver object
+func (obj *ultraEthernetCbfcReceiver) SetCcMessage(value UltraEthernetCbfcReceiverCcMessage) UltraEthernetCbfcReceiver {
+
+	obj.ccMessageHolder = nil
+	obj.obj.CcMessage = value.msg()
+
+	return obj
+}
+
+// The list of virtual channels (VCs). The position of a VC in the list is its
+// VC number (zero based). A maximum of 32 VCs are supported per port. The
+// number of VCs that can be configured as lossless is implementation
+// specific.
+// VirtualChannels returns a []UltraEthernetCbfcVc
+func (obj *ultraEthernetCbfcReceiver) VirtualChannels() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+	if len(obj.obj.VirtualChannels) == 0 {
+		obj.obj.VirtualChannels = []*otg.UltraEthernetCbfcVc{}
+	}
+	if obj.virtualChannelsHolder == nil {
+		obj.virtualChannelsHolder = newUltraEthernetCbfcReceiverUltraEthernetCbfcVcIter(&obj.obj.VirtualChannels).setMsg(obj)
+	}
+	return obj.virtualChannelsHolder
+}
+
+type ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter struct {
+	obj                      *ultraEthernetCbfcReceiver
+	ultraEthernetCbfcVcSlice []UltraEthernetCbfcVc
+	fieldPtr                 *[]*otg.UltraEthernetCbfcVc
+}
+
+func newUltraEthernetCbfcReceiverUltraEthernetCbfcVcIter(ptr *[]*otg.UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+	return &ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter{fieldPtr: ptr}
+}
+
+type UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter interface {
+	setMsg(*ultraEthernetCbfcReceiver) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+	Items() []UltraEthernetCbfcVc
+	Add() UltraEthernetCbfcVc
+	Append(items ...UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+	Set(index int, newObj UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+	Clear() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+	clearHolderSlice() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+	appendHolderSlice(item UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+}
+
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) setMsg(msg *ultraEthernetCbfcReceiver) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+	obj.clearHolderSlice()
+	for _, val := range *obj.fieldPtr {
+		obj.appendHolderSlice(&ultraEthernetCbfcVc{obj: val})
+	}
+	obj.obj = msg
+	return obj
+}
+
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) Items() []UltraEthernetCbfcVc {
+	return obj.ultraEthernetCbfcVcSlice
+}
+
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) Add() UltraEthernetCbfcVc {
+	newObj := &otg.UltraEthernetCbfcVc{}
+	*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+	newLibObj := &ultraEthernetCbfcVc{obj: newObj}
+	newLibObj.setDefault()
+	obj.ultraEthernetCbfcVcSlice = append(obj.ultraEthernetCbfcVcSlice, newLibObj)
+	return newLibObj
+}
+
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) Append(items ...UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+	for _, item := range items {
+		newObj := item.msg()
+		*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+		obj.ultraEthernetCbfcVcSlice = append(obj.ultraEthernetCbfcVcSlice, item)
+	}
+	return obj
+}
+
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) Set(index int, newObj UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+	(*obj.fieldPtr)[index] = newObj.msg()
+	obj.ultraEthernetCbfcVcSlice[index] = newObj
+	return obj
+}
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) Clear() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+	if len(*obj.fieldPtr) > 0 {
+		*obj.fieldPtr = []*otg.UltraEthernetCbfcVc{}
+		obj.ultraEthernetCbfcVcSlice = []UltraEthernetCbfcVc{}
+	}
+	return obj
+}
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) clearHolderSlice() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+	if len(obj.ultraEthernetCbfcVcSlice) > 0 {
+		obj.ultraEthernetCbfcVcSlice = []UltraEthernetCbfcVc{}
+	}
+	return obj
+}
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) appendHolderSlice(item UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+	obj.ultraEthernetCbfcVcSlice = append(obj.ultraEthernetCbfcVcSlice, item)
+	return obj
+}
+
+func (obj *ultraEthernetCbfcReceiver) validateObj(vObj *validation, set_default bool) {
+	if set_default {
+		obj.setDefault()
+	}
+
+	if obj.obj.CreditLimit != nil {
+
+		obj.CreditLimit().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.CreditSize != nil {
+
+		if *obj.obj.CreditSize < 32 || *obj.obj.CreditSize > 2048 {
+			vObj.validationErrors = append(
+				vObj.validationErrors,
+				fmt.Sprintf("32 <= UltraEthernetCbfcReceiver.CreditSize <= 2048 but Got %d", *obj.obj.CreditSize))
+		}
+
+	}
+
+	if obj.obj.PacketOverhead != nil {
+
+		if *obj.obj.PacketOverhead < -16 || *obj.obj.PacketOverhead > 127 {
+			vObj.validationErrors = append(
+				vObj.validationErrors,
+				fmt.Sprintf("-16 <= UltraEthernetCbfcReceiver.PacketOverhead <= 127 but Got %d", *obj.obj.PacketOverhead))
+		}
+
+	}
+
+	if obj.obj.EsunEtherType != nil {
+
+		if *obj.obj.EsunEtherType < 1536 || *obj.obj.EsunEtherType > 65535 {
+			vObj.validationErrors = append(
+				vObj.validationErrors,
+				fmt.Sprintf("1536 <= UltraEthernetCbfcReceiver.EsunEtherType <= 65535 but Got %d", *obj.obj.EsunEtherType))
+		}
+
+	}
+
+	if obj.obj.CcMessage != nil {
+
+		obj.CcMessage().validateObj(vObj, set_default)
+	}
+
+	if len(obj.obj.VirtualChannels) != 0 {
+
+		if set_default {
+			obj.VirtualChannels().clearHolderSlice()
+			for _, item := range obj.obj.VirtualChannels {
+				obj.VirtualChannels().appendHolderSlice(&ultraEthernetCbfcVc{obj: item})
+			}
+		}
+		for _, item := range obj.VirtualChannels().Items() {
+			item.validateObj(vObj, set_default)
+		}
+
+	}
+
+}
+
+func (obj *ultraEthernetCbfcReceiver) setDefault() {
+	if obj.obj.CreditSize == nil {
+		obj.SetCreditSize(64)
+	}
+	if obj.obj.PacketOverhead == nil {
+		obj.SetPacketOverhead(-4)
+	}
+	if obj.obj.Mapping == nil {
+		obj.SetMapping(UltraEthernetCbfcReceiverMapping.VLAN_PCP_DEI)
+
+	}
+	if obj.obj.Priority == nil {
+		obj.SetPriority(UltraEthernetCbfcReceiverPriority.VLAN_PCP_DEI)
+
+	}
+	if obj.obj.EsunEtherType == nil {
+		obj.SetEsunEtherType(65535)
+	}
+
+}

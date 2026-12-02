@@ -41,6 +41,7 @@ type metricsRequest struct {
 	egressOnlyTrackingHolder       EgressOnlyTrackingMetricsRequest
 	bmpServerHolder                BmpServerMetricsRequest
 	collectiveCommunicationsHolder CollectiveCommunicationsMetricsRequest
+	ultraEthernetHolder            UltraEthernetMetricsRequest
 }
 
 func NewMetricsRequest() MetricsRequest {
@@ -293,6 +294,7 @@ func (obj *metricsRequest) setNil() {
 	obj.egressOnlyTrackingHolder = nil
 	obj.bmpServerHolder = nil
 	obj.collectiveCommunicationsHolder = nil
+	obj.ultraEthernetHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -528,6 +530,14 @@ type MetricsRequest interface {
 	SetCollectiveCommunications(value CollectiveCommunicationsMetricsRequest) MetricsRequest
 	// HasCollectiveCommunications checks if CollectiveCommunications has been set in MetricsRequest
 	HasCollectiveCommunications() bool
+	// UltraEthernet returns UltraEthernetMetricsRequest, set in MetricsRequest.
+	// UltraEthernetMetricsRequest is the request to retrieve Ultra Ethernet (UE) per port metrics/statistics. A choice selects which statistics set to retrieve: the port level LLR and PHY/CtlOS counters (llr_cbfc_stat), the CBFC sender per virtual channel state (sender_vc_stat), the CBFC receiver per virtual channel state (receiver_vc_stat), or the run state of each impairment (impairment_stat).
+	UltraEthernet() UltraEthernetMetricsRequest
+	// SetUltraEthernet assigns UltraEthernetMetricsRequest provided by user to MetricsRequest.
+	// UltraEthernetMetricsRequest is the request to retrieve Ultra Ethernet (UE) per port metrics/statistics. A choice selects which statistics set to retrieve: the port level LLR and PHY/CtlOS counters (llr_cbfc_stat), the CBFC sender per virtual channel state (sender_vc_stat), the CBFC receiver per virtual channel state (receiver_vc_stat), or the run state of each impairment (impairment_stat).
+	SetUltraEthernet(value UltraEthernetMetricsRequest) MetricsRequest
+	// HasUltraEthernet checks if UltraEthernet has been set in MetricsRequest
+	HasUltraEthernet() bool
 	setNil()
 }
 
@@ -587,6 +597,7 @@ var MetricsRequestChoice = struct {
 	EGRESS_ONLY_TRACKING      MetricsRequestChoiceEnum
 	BMP_SERVER                MetricsRequestChoiceEnum
 	COLLECTIVE_COMMUNICATIONS MetricsRequestChoiceEnum
+	ULTRA_ETHERNET            MetricsRequestChoiceEnum
 }{
 	PORT:                      MetricsRequestChoiceEnum("port"),
 	FLOW:                      MetricsRequestChoiceEnum("flow"),
@@ -612,6 +623,7 @@ var MetricsRequestChoice = struct {
 	EGRESS_ONLY_TRACKING:      MetricsRequestChoiceEnum("egress_only_tracking"),
 	BMP_SERVER:                MetricsRequestChoiceEnum("bmp_server"),
 	COLLECTIVE_COMMUNICATIONS: MetricsRequestChoiceEnum("collective_communications"),
+	ULTRA_ETHERNET:            MetricsRequestChoiceEnum("ultra_ethernet"),
 }
 
 func (obj *metricsRequest) Choice() MetricsRequestChoiceEnum {
@@ -633,6 +645,8 @@ func (obj *metricsRequest) setChoice(value MetricsRequestChoiceEnum) MetricsRequ
 	}
 	enumValue := otg.MetricsRequest_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.UltraEthernet = nil
+	obj.ultraEthernetHolder = nil
 	obj.obj.CollectiveCommunications = nil
 	obj.collectiveCommunicationsHolder = nil
 	obj.obj.BmpServer = nil
@@ -776,6 +790,10 @@ func (obj *metricsRequest) setChoice(value MetricsRequestChoiceEnum) MetricsRequ
 
 	if value == MetricsRequestChoice.COLLECTIVE_COMMUNICATIONS {
 		obj.obj.CollectiveCommunications = NewCollectiveCommunicationsMetricsRequest().msg()
+	}
+
+	if value == MetricsRequestChoice.ULTRA_ETHERNET {
+		obj.obj.UltraEthernet = NewUltraEthernetMetricsRequest().msg()
 	}
 
 	return obj
@@ -1453,6 +1471,34 @@ func (obj *metricsRequest) SetCollectiveCommunications(value CollectiveCommunica
 	return obj
 }
 
+// description is TBD
+// UltraEthernet returns a UltraEthernetMetricsRequest
+func (obj *metricsRequest) UltraEthernet() UltraEthernetMetricsRequest {
+	if obj.obj.UltraEthernet == nil {
+		obj.setChoice(MetricsRequestChoice.ULTRA_ETHERNET)
+	}
+	if obj.ultraEthernetHolder == nil {
+		obj.ultraEthernetHolder = &ultraEthernetMetricsRequest{obj: obj.obj.UltraEthernet}
+	}
+	return obj.ultraEthernetHolder
+}
+
+// description is TBD
+// UltraEthernet returns a UltraEthernetMetricsRequest
+func (obj *metricsRequest) HasUltraEthernet() bool {
+	return obj.obj.UltraEthernet != nil
+}
+
+// description is TBD
+// SetUltraEthernet sets the UltraEthernetMetricsRequest value in the MetricsRequest object
+func (obj *metricsRequest) SetUltraEthernet(value UltraEthernetMetricsRequest) MetricsRequest {
+	obj.setChoice(MetricsRequestChoice.ULTRA_ETHERNET)
+	obj.ultraEthernetHolder = nil
+	obj.obj.UltraEthernet = value.msg()
+
+	return obj
+}
+
 func (obj *metricsRequest) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -1583,6 +1629,11 @@ func (obj *metricsRequest) validateObj(vObj *validation, set_default bool) {
 		obj.CollectiveCommunications().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.UltraEthernet != nil {
+
+		obj.UltraEthernet().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *metricsRequest) setDefault() {
@@ -1707,6 +1758,11 @@ func (obj *metricsRequest) setDefault() {
 	if obj.obj.CollectiveCommunications != nil {
 		choices_set += 1
 		choice = MetricsRequestChoice.COLLECTIVE_COMMUNICATIONS
+	}
+
+	if obj.obj.UltraEthernet != nil {
+		choices_set += 1
+		choice = MetricsRequestChoice.ULTRA_ETHERNET
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {
