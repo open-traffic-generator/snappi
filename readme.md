@@ -8,6 +8,7 @@
 [![pypi](https://img.shields.io/pypi/v/snappi.svg)](https://pypi.org/project/snappi)
 [![python](https://img.shields.io/pypi/pyversions/snappi.svg)](https://pypi.python.org/pypi/snappi)
 
+
 Test scripts written in `snappi`, an auto-generated python SDK, can be executed against any traffic generator conforming to [Open Traffic Generator API](https://github.com/open-traffic-generator/models).
 
 [Ixia-c](https://github.com/open-traffic-generator/ixia-c) is one such reference implementation of Open Traffic Generator API.
