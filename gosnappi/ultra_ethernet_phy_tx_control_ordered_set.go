@@ -243,6 +243,8 @@ func (obj *ultraEthernetPhyTxControlOrderedSet) Clone() (UltraEthernetPhyTxContr
 }
 
 // UltraEthernetPhyTxControlOrderedSet is transmit side Control Ordered Set (CtlOS) spacing and timing configuration.
+// CtlOS are 8-byte aligned, so an implementation may round spacing values up
+// to a multiple of 8 bytes.
 type UltraEthernetPhyTxControlOrderedSet interface {
 	Validation
 	// msg marshals UltraEthernetPhyTxControlOrderedSet to protobuf object *otg.UltraEthernetPhyTxControlOrderedSet

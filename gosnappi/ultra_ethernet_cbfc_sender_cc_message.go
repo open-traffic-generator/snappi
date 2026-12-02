@@ -297,6 +297,12 @@ type UltraEthernetCbfcSenderCcMessage interface {
 	SetDestinationAddress(value string) UltraEthernetCbfcSenderCcMessage
 	// HasDestinationAddress checks if DestinationAddress has been set in UltraEthernetCbfcSenderCcMessage
 	HasDestinationAddress() bool
+	// LlrEligible returns bool, set in UltraEthernetCbfcSenderCcMessage.
+	LlrEligible() bool
+	// SetLlrEligible assigns bool provided by user to UltraEthernetCbfcSenderCcMessage
+	SetLlrEligible(value bool) UltraEthernetCbfcSenderCcMessage
+	// HasLlrEligible checks if LlrEligible has been set in UltraEthernetCbfcSenderCcMessage
+	HasLlrEligible() bool
 }
 
 type UltraEthernetCbfcSenderCcMessageGenerationEnum string
@@ -450,6 +456,34 @@ func (obj *ultraEthernetCbfcSenderCcMessage) SetDestinationAddress(value string)
 	return obj
 }
 
+// Marks CC_Update packets as LLR-eligible on a port that also runs LLR.
+// The specification requires CC_Update packets to be LLR-eligible (Section
+// 5.2.9); false is intended for negative tests.
+// LlrEligible returns a bool
+func (obj *ultraEthernetCbfcSenderCcMessage) LlrEligible() bool {
+
+	return *obj.obj.LlrEligible
+
+}
+
+// Marks CC_Update packets as LLR-eligible on a port that also runs LLR.
+// The specification requires CC_Update packets to be LLR-eligible (Section
+// 5.2.9); false is intended for negative tests.
+// LlrEligible returns a bool
+func (obj *ultraEthernetCbfcSenderCcMessage) HasLlrEligible() bool {
+	return obj.obj.LlrEligible != nil
+}
+
+// Marks CC_Update packets as LLR-eligible on a port that also runs LLR.
+// The specification requires CC_Update packets to be LLR-eligible (Section
+// 5.2.9); false is intended for negative tests.
+// SetLlrEligible sets the bool value in the UltraEthernetCbfcSenderCcMessage object
+func (obj *ultraEthernetCbfcSenderCcMessage) SetLlrEligible(value bool) UltraEthernetCbfcSenderCcMessage {
+
+	obj.obj.LlrEligible = &value
+	return obj
+}
+
 func (obj *ultraEthernetCbfcSenderCcMessage) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -512,6 +546,9 @@ func (obj *ultraEthernetCbfcSenderCcMessage) setDefault() {
 	}
 	if obj.obj.DestinationAddress == nil {
 		obj.SetDestinationAddress("01:80:C2:00:00:01")
+	}
+	if obj.obj.LlrEligible == nil {
+		obj.SetLlrEligible(true)
 	}
 
 }

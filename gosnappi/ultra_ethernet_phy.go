@@ -282,19 +282,25 @@ type UltraEthernetPhy interface {
 	setDefault()
 	// TxControlOrderedSet returns UltraEthernetPhyTxControlOrderedSet, set in UltraEthernetPhy.
 	// UltraEthernetPhyTxControlOrderedSet is transmit side Control Ordered Set (CtlOS) spacing and timing configuration.
+	// CtlOS are 8-byte aligned, so an implementation may round spacing values up
+	// to a multiple of 8 bytes.
 	TxControlOrderedSet() UltraEthernetPhyTxControlOrderedSet
 	// SetTxControlOrderedSet assigns UltraEthernetPhyTxControlOrderedSet provided by user to UltraEthernetPhy.
 	// UltraEthernetPhyTxControlOrderedSet is transmit side Control Ordered Set (CtlOS) spacing and timing configuration.
+	// CtlOS are 8-byte aligned, so an implementation may round spacing values up
+	// to a multiple of 8 bytes.
 	SetTxControlOrderedSet(value UltraEthernetPhyTxControlOrderedSet) UltraEthernetPhy
 	// HasTxControlOrderedSet checks if TxControlOrderedSet has been set in UltraEthernetPhy
 	HasTxControlOrderedSet() bool
 	// RxControlOrderedSet returns UltraEthernetPhyRxControlOrderedSet, set in UltraEthernetPhy.
 	// UltraEthernetPhyRxControlOrderedSet is receive side Control Ordered Set (CtlOS) spacing checks. Each check is made
 	// only when its value is set; when a value is absent, that check is not made.
+	// An implementation may round spacing values up to a multiple of 8 bytes.
 	RxControlOrderedSet() UltraEthernetPhyRxControlOrderedSet
 	// SetRxControlOrderedSet assigns UltraEthernetPhyRxControlOrderedSet provided by user to UltraEthernetPhy.
 	// UltraEthernetPhyRxControlOrderedSet is receive side Control Ordered Set (CtlOS) spacing checks. Each check is made
 	// only when its value is set; when a value is absent, that check is not made.
+	// An implementation may round spacing values up to a multiple of 8 bytes.
 	SetRxControlOrderedSet(value UltraEthernetPhyRxControlOrderedSet) UltraEthernetPhy
 	// HasRxControlOrderedSet checks if RxControlOrderedSet has been set in UltraEthernetPhy
 	HasRxControlOrderedSet() bool

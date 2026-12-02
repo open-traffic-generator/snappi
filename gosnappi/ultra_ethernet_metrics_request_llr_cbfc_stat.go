@@ -335,6 +335,26 @@ var UltraEthernetMetricsRequestLlrCbfcStatColumnNames = struct {
 	CBFC_RX_CC_UPDATE_SPACING_MIN_ERROR    UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
 	CBFC_RX_CC_UPDATE_SPACING_MAX          UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
 	CBFC_RX_CC_UPDATE_SPACING_MAX_ERROR    UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	TX_ACK_CTL_OS_DROPPED                  UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	TX_NACK_CTL_OS_DROPPED                 UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	TX_INIT_CTL_OS_DROPPED                 UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	TX_INIT_ECHO_CTL_OS_DROPPED            UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	TX_ACK_LAST_SEQ                        UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	TX_NACK_LAST_SEQ                       UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	TX_INIT_LAST_SEQ                       UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	TX_INIT_ECHO_LAST_SEQ                  UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	RX_ACK_SEQ                             UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	RX_NACK_SEQ                            UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	RX_INIT_SEQ                            UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	RX_INIT_ECHO_SEQ                       UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	INIT_COMPLETE                          UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	REPLAYED_NACK                          UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	REPLAY_TIMER_EXPIRED                   UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	FLUSH_PCS_LOST_STATUS_TIMER_EXPIRED    UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	FLUSH_DATA_AGE_TIMER_EXPIRED           UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	FLUSH_REPLAY_COUNT_MAX_REACHED         UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	RE_INIT_FROM_FLUSH                     UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
+	WINDOW_ERROR                           UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum
 }{
 	TX_INIT_CTL_OS:                         UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("tx_init_ctl_os"),
 	TX_INIT_ECHO_CTL_OS:                    UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("tx_init_echo_ctl_os"),
@@ -397,6 +417,26 @@ var UltraEthernetMetricsRequestLlrCbfcStatColumnNames = struct {
 	CBFC_RX_CC_UPDATE_SPACING_MIN_ERROR:    UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("cbfc_rx_cc_update_spacing_min_error"),
 	CBFC_RX_CC_UPDATE_SPACING_MAX:          UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("cbfc_rx_cc_update_spacing_max"),
 	CBFC_RX_CC_UPDATE_SPACING_MAX_ERROR:    UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("cbfc_rx_cc_update_spacing_max_error"),
+	TX_ACK_CTL_OS_DROPPED:                  UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("tx_ack_ctl_os_dropped"),
+	TX_NACK_CTL_OS_DROPPED:                 UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("tx_nack_ctl_os_dropped"),
+	TX_INIT_CTL_OS_DROPPED:                 UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("tx_init_ctl_os_dropped"),
+	TX_INIT_ECHO_CTL_OS_DROPPED:            UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("tx_init_echo_ctl_os_dropped"),
+	TX_ACK_LAST_SEQ:                        UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("tx_ack_last_seq"),
+	TX_NACK_LAST_SEQ:                       UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("tx_nack_last_seq"),
+	TX_INIT_LAST_SEQ:                       UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("tx_init_last_seq"),
+	TX_INIT_ECHO_LAST_SEQ:                  UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("tx_init_echo_last_seq"),
+	RX_ACK_SEQ:                             UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("rx_ack_seq"),
+	RX_NACK_SEQ:                            UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("rx_nack_seq"),
+	RX_INIT_SEQ:                            UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("rx_init_seq"),
+	RX_INIT_ECHO_SEQ:                       UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("rx_init_echo_seq"),
+	INIT_COMPLETE:                          UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("init_complete"),
+	REPLAYED_NACK:                          UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("replayed_nack"),
+	REPLAY_TIMER_EXPIRED:                   UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("replay_timer_expired"),
+	FLUSH_PCS_LOST_STATUS_TIMER_EXPIRED:    UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("flush_pcs_lost_status_timer_expired"),
+	FLUSH_DATA_AGE_TIMER_EXPIRED:           UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("flush_data_age_timer_expired"),
+	FLUSH_REPLAY_COUNT_MAX_REACHED:         UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("flush_replay_count_max_reached"),
+	RE_INIT_FROM_FLUSH:                     UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("re_init_from_flush"),
+	WINDOW_ERROR:                           UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum("window_error"),
 }
 
 func (obj *ultraEthernetMetricsRequestLlrCbfcStat) ColumnNames() []UltraEthernetMetricsRequestLlrCbfcStatColumnNamesEnum {

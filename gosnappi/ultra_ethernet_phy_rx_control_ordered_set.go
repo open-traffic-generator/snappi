@@ -244,6 +244,7 @@ func (obj *ultraEthernetPhyRxControlOrderedSet) Clone() (UltraEthernetPhyRxContr
 
 // UltraEthernetPhyRxControlOrderedSet is receive side Control Ordered Set (CtlOS) spacing checks. Each check is made
 // only when its value is set; when a value is absent, that check is not made.
+// An implementation may round spacing values up to a multiple of 8 bytes.
 type UltraEthernetPhyRxControlOrderedSet interface {
 	Validation
 	// msg marshals UltraEthernetPhyRxControlOrderedSet to protobuf object *otg.UltraEthernetPhyRxControlOrderedSet

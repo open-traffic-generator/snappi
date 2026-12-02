@@ -362,7 +362,8 @@ func (obj *ultraEthernetCbfcSender) SetCreditLimit(value UltraEthernetCbfcCredit
 // The number of bytes represented by each credit.
 // The specification requires support for 32, 64, 128, 256, 512, 1024 and
 // 2048 bytes. The sender's credit_size must be less than
-// or equal to the receiver's credit_size).
+// or equal to the receiver's credit_size. A value the implementation does
+// not support is an error.
 // CreditSize returns a uint32
 func (obj *ultraEthernetCbfcSender) CreditSize() uint32 {
 
@@ -373,7 +374,8 @@ func (obj *ultraEthernetCbfcSender) CreditSize() uint32 {
 // The number of bytes represented by each credit.
 // The specification requires support for 32, 64, 128, 256, 512, 1024 and
 // 2048 bytes. The sender's credit_size must be less than
-// or equal to the receiver's credit_size).
+// or equal to the receiver's credit_size. A value the implementation does
+// not support is an error.
 // CreditSize returns a uint32
 func (obj *ultraEthernetCbfcSender) HasCreditSize() bool {
 	return obj.obj.CreditSize != nil
@@ -382,7 +384,8 @@ func (obj *ultraEthernetCbfcSender) HasCreditSize() bool {
 // The number of bytes represented by each credit.
 // The specification requires support for 32, 64, 128, 256, 512, 1024 and
 // 2048 bytes. The sender's credit_size must be less than
-// or equal to the receiver's credit_size).
+// or equal to the receiver's credit_size. A value the implementation does
+// not support is an error.
 // SetCreditSize sets the uint32 value in the UltraEthernetCbfcSender object
 func (obj *ultraEthernetCbfcSender) SetCreditSize(value uint32) UltraEthernetCbfcSender {
 

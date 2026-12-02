@@ -1593,6 +1593,8 @@ from .snappi import FlowPredefinedTags
 from .snappi import FlowPayload
 from .snappi import FlowPayloadFixed
 from .snappi import FlowUltraEthernet
+from .snappi import FlowUltraEthernetCbfcVc
+from .snappi import FlowUltraEthernetCbfcVcManual
 from .snappi import FlowIter
 from .snappi import Event
 from .snappi import EventCPEvents
@@ -1696,6 +1698,7 @@ from .snappi import UltraEthernetPhy
 from .snappi import UltraEthernetPhyTxControlOrderedSet
 from .snappi import UltraEthernetPhyRxControlOrderedSet
 from .snappi import UltraEthernetLlr
+from .snappi import UltraEthernetLlrInitData
 from .snappi import UltraEthernetCbfc
 from .snappi import UltraEthernetCbfcSender
 from .snappi import UltraEthernetCbfcCreditLimit
@@ -1711,6 +1714,9 @@ from .snappi import UltraEthernetCbfcVcMappingEsunCos
 from .snappi import UltraEthernetCbfcVcIter
 from .snappi import UltraEthernetCbfcReceiver
 from .snappi import UltraEthernetCbfcReceiverCcMessage
+from .snappi import UltraEthernetCbfcReceiverVc
+from .snappi import UltraEthernetCbfcReceiverVcLossless
+from .snappi import UltraEthernetCbfcReceiverVcIter
 from .snappi import UltraEthernetImpairment
 from .snappi import UltraEthernetImpairmentLlrFrameSequenceJump
 from .snappi import UltraEthernetImpairmentLlrFrameCrcError

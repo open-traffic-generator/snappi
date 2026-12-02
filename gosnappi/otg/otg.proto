@@ -15616,6 +15616,43 @@ message FlowUltraEthernet {
   // to a lossless VC must be LLR-eligible (Section 5.2.9).
   // default = False
   optional bool llr_eligible = 1;
+
+  // How the frames of this flow are assigned to a CBFC virtual channel (VC) on
+  // the transmit port. Takes effect only on a transmit port with a CBFC sender.
+  FlowUltraEthernetCbfcVc cbfc_vc = 2;
+}
+
+// CBFC virtual channel assignment of a flow.
+message FlowUltraEthernetCbfcVc {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      auto = 1;
+      manual = 2;
+      none = 3;
+    }
+  }
+  // - auto: the VC is selected from the packet header fields using the CBFC
+  // sender mapping, as the specification defines.
+  // - manual: the frames are charged to vc_id regardless of their header
+  // fields. The receiver still classifies by header, so a vc_id that does
+  // not match the headers is a negative test.
+  // - none: the frames bypass CBFC and use no credits.
+  // default = Choice.Enum.auto
+  optional Choice.Enum choice = 1;
+
+  // Description missing in models
+  FlowUltraEthernetCbfcVcManual manual = 2;
+}
+
+// Fixed CBFC virtual channel assignment.
+message FlowUltraEthernetCbfcVcManual {
+
+  // The zero based number of a VC configured on the CBFC sender of the
+  // transmit port.
+  // default = 0
+  optional uint32 vc_id = 1;
 }
 
 // The optional container for event configuration.
@@ -16940,6 +16977,8 @@ message UltraEthernetPhy {
 }
 
 // Transmit side Control Ordered Set (CtlOS) spacing and timing configuration.
+// CtlOS are 8-byte aligned, so an implementation may round spacing values up
+// to a multiple of 8 bytes.
 message UltraEthernetPhyTxControlOrderedSet {
 
   // The minimum spacing, in bytes, between successive transmitted CtlOS.
@@ -16977,6 +17016,7 @@ message UltraEthernetPhyTxControlOrderedSet {
 
 // Receive side Control Ordered Set (CtlOS) spacing checks. Each check is made
 // only when its value is set; when a value is absent, that check is not made.
+// An implementation may round spacing values up to a multiple of 8 bytes.
 message UltraEthernetPhyRxControlOrderedSet {
 
   // When set, received CtlOS closer than this many bytes are counted as a
@@ -17083,6 +17123,52 @@ message UltraEthernetLlr {
   // When false, it waits for management intervention.
   // default = False
   optional bool re_init_on_discard = 11;
+
+  // The init_data carried in transmitted LLR_INIT CtlOS and echoed back in
+  // LLR_INIT_ECHO (UE-Specification-1.0.3 Section 5.1.9.1.1).
+  UltraEthernetLlrInitData init_data = 12;
+
+  // The initial transmit sequence number (tx_seq), carried as init_seq in the
+  // first LLR_INIT CtlOS.
+  // default = 0
+  optional uint32 initial_sequence = 13;
+
+  message ReplayedFrameTimestamp {
+    enum Enum {
+      unspecified = 0;
+      current = 1;
+      original = 2;
+    }
+  }
+  // The timestamp placed in a replayed frame that carries a transmit
+  // timestamp.
+  // - current: the time of the replay.
+  // - original: the timestamp of the original transmission.
+  // default = ReplayedFrameTimestamp.Enum.current
+  optional ReplayedFrameTimestamp.Enum replayed_frame_timestamp = 14;
+}
+
+// The 16-bit init_data of the LLR_INIT CtlOS. Its use by the sender is optional
+// and opaque to the receiver, which echoes it back.
+message UltraEthernetLlrInitData {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      timestamp = 1;
+      value = 2;
+    }
+  }
+  // - timestamp: the sender places a timestamp in init_data and uses the echo
+  // to measure the link round trip time (round_trip_time_ns).
+  // - value: the sender places a fixed value in init_data; the round trip
+  // time is not measured.
+  // default = Choice.Enum.timestamp
+  optional Choice.Enum choice = 1;
+
+  // The fixed 16-bit init_data value.
+  // default = 0
+  optional uint32 value = 2;
 }
 
 // Ultra Ethernet Credit-based Flow Control (CBFC) settings. CBFC is a per
@@ -17122,7 +17208,8 @@ message UltraEthernetCbfcSender {
   // The number of bytes represented by each credit.
   // The specification requires support for 32, 64, 128, 256, 512, 1024 and
   // 2048 bytes. The sender's credit_size must be less than
-  // or equal to the receiver's credit_size).
+  // or equal to the receiver's credit_size. A value the implementation does
+  // not support is an error.
   // default = 64
   optional uint32 credit_size = 2;
 
@@ -17197,7 +17284,8 @@ message UltraEthernetCbfcReceiver {
   // The number of bytes represented by each credit.
   // The specification requires support for 32, 64, 128, 256, 512, 1024 and
   // 2048 bytes. The sender's credit_size must be less than
-  // or equal to the receiver's credit_size.
+  // or equal to the receiver's credit_size. A value the implementation does
+  // not support is an error.
   // default = 64
   optional uint32 credit_size = 2;
 
@@ -17259,7 +17347,7 @@ message UltraEthernetCbfcReceiver {
   // VC number (zero based). A maximum of 32 VCs are supported per port. The
   // number of VCs that can be configured as lossless is implementation
   // specific.
-  repeated UltraEthernetCbfcVc virtual_channels = 7;
+  repeated UltraEthernetCbfcReceiverVc virtual_channels = 7;
 }
 
 // The method used to set CBFC credit limits.
@@ -17343,6 +17431,12 @@ message UltraEthernetCbfcSenderCcMessage {
   // the destination station.
   // default = 01:80:C2:00:00:01
   optional string destination_address = 5;
+
+  // Marks CC_Update packets as LLR-eligible on a port that also runs LLR.
+  // The specification requires CC_Update packets to be LLR-eligible (Section
+  // 5.2.9); false is intended for negative tests.
+  // default = True
+  optional bool llr_eligible = 6;
 }
 
 // CBFC CC_Update (credit consumed) message reception configuration. Each spacing
@@ -17407,6 +17501,52 @@ message UltraEthernetCbfcVcLossless {
   // of the direction is per_vc.
   // default = 524287
   optional uint32 credit_limit = 1;
+}
+
+// A CBFC receiver virtual channel (VC). The position of the VC in the
+// virtual_channels list is its VC number (zero based). The number of VCs that
+// can be configured as lossless is implementation specific.
+message UltraEthernetCbfcReceiverVc {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      best_effort = 1;
+      lossless = 2;
+    }
+  }
+  // The disposition of the virtual channel.
+  // 
+  // - best_effort: the VC does not use credits (best effort delivery).
+  // - lossless: the VC uses CBFC credits for lossless delivery.
+  // default = Choice.Enum.best_effort
+  optional Choice.Enum choice = 1;
+
+  // Description missing in models
+  UltraEthernetCbfcVcBestEffort best_effort = 2;
+
+  // Description missing in models
+  UltraEthernetCbfcReceiverVcLossless lossless = 3;
+
+  // The packet header field values that classify packets into this virtual
+  // channel.
+  UltraEthernetCbfcVcMapping mapping = 4;
+}
+
+// Lossless receiver virtual channel settings.
+message UltraEthernetCbfcReceiverVcLossless {
+
+  // The maximum number of credits allowed for this lossless VC
+  // (VC_CreditLimit, Table 5-14). Applies only when the credit_limit choice
+  // of the direction is per_vc.
+  // default = 524287
+  optional uint32 credit_limit = 1;
+
+  // When set, the receiver frees the buffer of this VC, and so returns credits
+  // to the sender, at this rate, as a percentage of the port line rate. Used to
+  // emulate a slow receiver and exercise credit exhaustion. When absent, the
+  // receiver frees the buffer as fast as it receives.
+  optional double drain_rate = 2;
 }
 
 // The per virtual channel classifier values. Which classifier(s) are active for
@@ -18615,12 +18755,15 @@ message StateUltraEthernetCbfc {
       receiver_disable = 4;
       enable_all = 5;
       disable_all = 6;
+      clear_receiver_errors = 7;
     }
   }
   // The CBFC state to apply.
   // - sender_enable / sender_disable: enable or disable the CBFC sender. - receiver_enable
   // / receiver_disable: enable or disable the CBFC receiver. - enable_all / disable_all:
-  // enable or disable both sender and receiver.
+  // enable or disable both sender and receiver. - clear_receiver_errors: clear the latched
+  // CBFC receiver error flags
+  // (credit limit exceeded) so that new errors can be detected.
   // required = true
   optional State.Enum state = 2;
 }
@@ -24931,6 +25074,26 @@ message UltraEthernetMetricsRequestLlrCbfcStat {
       cbfc_rx_cc_update_spacing_min_error = 59;
       cbfc_rx_cc_update_spacing_max = 60;
       cbfc_rx_cc_update_spacing_max_error = 61;
+      tx_ack_ctl_os_dropped = 62;
+      tx_nack_ctl_os_dropped = 63;
+      tx_init_ctl_os_dropped = 64;
+      tx_init_echo_ctl_os_dropped = 65;
+      tx_ack_last_seq = 66;
+      tx_nack_last_seq = 67;
+      tx_init_last_seq = 68;
+      tx_init_echo_last_seq = 69;
+      rx_ack_seq = 70;
+      rx_nack_seq = 71;
+      rx_init_seq = 72;
+      rx_init_echo_seq = 73;
+      init_complete = 74;
+      replayed_nack = 75;
+      replay_timer_expired = 76;
+      flush_pcs_lost_status_timer_expired = 77;
+      flush_data_age_timer_expired = 78;
+      flush_replay_count_max_reached = 79;
+      re_init_from_flush = 80;
+      window_error = 81;
     }
   }
   // The requested list of column names for the result set. If the list is empty then
@@ -24948,7 +25111,7 @@ message UltraEthernetMetricsRequestSenderVcStat {
       s_p_cu = 1;
       received_cf_update_count = 2;
       port_excess_credit_free_error = 3;
-      vc_state = 4;
+      vc_status = 4;
       excess_credit_free_error = 5;
       s_vc_cc = 6;
       s_vc_cf = 7;
@@ -24967,11 +25130,12 @@ message UltraEthernetMetricsRequestReceiverVcStat {
     enum Enum {
       unspecified = 0;
       port_credit_limit_exceed_error = 1;
-      vc_state = 2;
+      vc_status = 2;
       credit_limit_exceed_error = 3;
       lost_credit_err = 4;
       r_vc_cc = 5;
       r_vc_cf = 6;
+      drain_rate_actual = 7;
     }
   }
   // The requested list of column names for the result set. If the list is empty then
@@ -25078,8 +25242,8 @@ message UltraEthernetLlrCbfcMetric {
   optional LlrAckNackTransmitState.Enum llr_ack_nack_transmit_state = 5;
 
   // The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set
-  // handshake.
-  optional uint64 round_trip_time_ns = 6;
+  // handshake. Measured only when the LLR init_data choice is timestamp.
+  optional double round_trip_time_ns = 6;
 
   // Indicates whether the round_trip_time_ns measurement is currently valid.
   optional bool round_trip_time_valid = 7;
@@ -25257,6 +25421,69 @@ message UltraEthernetLlrCbfcMetric {
   // Number of received CBFC CC_Update maximum spacing violations (see receiver cc_message
   // cc_max_spacing).
   optional uint64 cbfc_rx_cc_update_spacing_max_error = 62;
+
+  // Number of LLR_ACK control ordered sets dropped on transmit.
+  optional uint64 tx_ack_ctl_os_dropped = 63;
+
+  // Number of LLR_NACK control ordered sets dropped on transmit.
+  optional uint64 tx_nack_ctl_os_dropped = 64;
+
+  // Number of LLR_INIT control ordered sets dropped on transmit.
+  optional uint64 tx_init_ctl_os_dropped = 65;
+
+  // Number of LLR_INIT_ECHO control ordered sets dropped on transmit.
+  optional uint64 tx_init_echo_ctl_os_dropped = 66;
+
+  // The sequence number carried in the last transmitted LLR_ACK.
+  optional uint64 tx_ack_last_seq = 67;
+
+  // The sequence number carried in the last transmitted LLR_NACK.
+  optional uint64 tx_nack_last_seq = 68;
+
+  // The init_seq carried in the last transmitted LLR_INIT.
+  optional uint64 tx_init_last_seq = 69;
+
+  // The init_seq carried in the last transmitted LLR_INIT_ECHO.
+  optional uint64 tx_init_echo_last_seq = 70;
+
+  // The sequence number carried in the last received LLR_ACK.
+  optional uint64 rx_ack_seq = 71;
+
+  // The sequence number carried in the last received LLR_NACK.
+  optional uint64 rx_nack_seq = 72;
+
+  // The init_seq carried in the last received LLR_INIT.
+  optional uint64 rx_init_seq = 73;
+
+  // The init_seq carried in the last received LLR_INIT_ECHO.
+  optional uint64 rx_init_echo_seq = 74;
+
+  // Number of times LLR initialization completed (the transmit state machine left INIT
+  // after a matching LLR_INIT_ECHO).
+  optional uint64 init_complete = 75;
+
+  // Number of replays started by a received LLR_NACK.
+  optional uint64 replayed_nack = 76;
+
+  // Number of replays started because the replay timer (replay_timer_max) expired.
+  optional uint64 replay_timer_expired = 77;
+
+  // Number of transitions to FLUSH because the PCS lost status timer (pcs_lost_status_timer_max)
+  // expired.
+  optional uint64 flush_pcs_lost_status_timer_expired = 78;
+
+  // Number of transitions to FLUSH because the data age timer (data_age_timer_max) expired.
+  optional uint64 flush_data_age_timer_expired = 79;
+
+  // Number of transitions to FLUSH because the replay count reached replay_count_max.
+  optional uint64 flush_replay_count_max_reached = 80;
+
+  // Number of re-initializations from the FLUSH state.
+  optional uint64 re_init_from_flush = 81;
+
+  // Number of received frames or acknowledgements whose sequence number was outside the
+  // valid LLR sequence window.
+  optional uint64 window_error = 82;
 }
 
 // CBFC sender per virtual channel (VC) state (the Port/VC State of the CBFC sender).
@@ -25280,15 +25507,9 @@ message UltraEthernetSenderVcMetric {
   // The zero based VC number.
   optional uint32 vc_id = 5;
 
-  message VcState {
-    enum Enum {
-      unspecified = 0;
-      best_effort = 1;
-      lossless = 2;
-    }
-  }
-  // The current operational state of the VC.
-  optional VcState.Enum vc_state = 6;
+  // The operational status of the VC as reported by the implementation. The values are
+  // implementation specific and informational.
+  optional string vc_status = 6;
 
   // Indicates whether an excess credit freed condition was detected on this VC when the
   // credit mode is per_vc.
@@ -25316,15 +25537,9 @@ message UltraEthernetReceiverVcMetric {
   // The zero based VC number.
   optional uint32 vc_id = 3;
 
-  message VcState {
-    enum Enum {
-      unspecified = 0;
-      best_effort = 1;
-      lossless = 2;
-    }
-  }
-  // The current operational state of the VC.
-  optional VcState.Enum vc_state = 4;
+  // The operational status of the VC as reported by the implementation. The values are
+  // implementation specific and informational.
+  optional string vc_status = 4;
 
   // Indicates whether a credit limit exceeded condition was detected on this VC when
   // the credit mode is per_vc.
@@ -25343,6 +25558,11 @@ message UltraEthernetReceiverVcMetric {
   // The receiver credits freed counter for this VC (R_VC_CF). A 15-bit cyclic counter
   // (modulo 2^15).
   optional uint64 r_vc_cf = 8;
+
+  // The drain rate, as a percentage of the port line rate, that the receiver actually
+  // applies to this lossless VC after rounding to the implementation granularity. Reported
+  // only when the VC drain_rate is set.
+  optional double drain_rate_actual = 9;
 }
 
 // Run state of one Ultra Ethernet impairment on one port. Each row is identified by

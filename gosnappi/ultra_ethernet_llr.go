@@ -13,9 +13,10 @@ import (
 // ***** UltraEthernetLlr *****
 type ultraEthernetLlr struct {
 	validation
-	obj          *otg.UltraEthernetLlr
-	marshaller   marshalUltraEthernetLlr
-	unMarshaller unMarshalUltraEthernetLlr
+	obj            *otg.UltraEthernetLlr
+	marshaller     marshalUltraEthernetLlr
+	unMarshaller   unMarshalUltraEthernetLlr
+	initDataHolder UltraEthernetLlrInitData
 }
 
 func NewUltraEthernetLlr() UltraEthernetLlr {
@@ -29,7 +30,7 @@ func (obj *ultraEthernetLlr) msg() *otg.UltraEthernetLlr {
 }
 
 func (obj *ultraEthernetLlr) setMsg(msg *otg.UltraEthernetLlr) UltraEthernetLlr {
-
+	obj.setNil()
 	proto.Merge(obj.obj, msg)
 	return obj
 }
@@ -112,7 +113,7 @@ func (m *unMarshalultraEthernetLlr) FromPbText(value string) error {
 	if retObj != nil {
 		return retObj
 	}
-
+	m.obj.setNil()
 	vErr := m.obj.validateToAndFrom()
 	if vErr != nil {
 		return vErr
@@ -158,7 +159,7 @@ func (m *unMarshalultraEthernetLlr) FromYaml(value string) error {
 		return fmt.Errorf("unmarshal error %s", strings.Replace(
 			uError.Error(), "\u00a0", " ", -1)[7:])
 	}
-
+	m.obj.setNil()
 	vErr := m.obj.validateToAndFrom()
 	if vErr != nil {
 		return vErr
@@ -197,7 +198,7 @@ func (m *unMarshalultraEthernetLlr) FromJson(value string) error {
 		return fmt.Errorf("unmarshal error %s", strings.Replace(
 			uError.Error(), "\u00a0", " ", -1)[7:])
 	}
-
+	m.obj.setNil()
 	err := m.obj.validateToAndFrom()
 	if err != nil {
 		return err
@@ -240,6 +241,13 @@ func (obj *ultraEthernetLlr) Clone() (UltraEthernetLlr, error) {
 		return nil, pbErr
 	}
 	return newObj, nil
+}
+
+func (obj *ultraEthernetLlr) setNil() {
+	obj.initDataHolder = nil
+	obj.validationErrors = nil
+	obj.warnings = nil
+	obj.constraints = make(map[string]map[string]Constraints)
 }
 
 // UltraEthernetLlr is ultra Ethernet Link Layer Retry (LLR) settings. LLR provides lossless link
@@ -333,6 +341,29 @@ type UltraEthernetLlr interface {
 	SetReInitOnDiscard(value bool) UltraEthernetLlr
 	// HasReInitOnDiscard checks if ReInitOnDiscard has been set in UltraEthernetLlr
 	HasReInitOnDiscard() bool
+	// InitData returns UltraEthernetLlrInitData, set in UltraEthernetLlr.
+	// UltraEthernetLlrInitData is the 16-bit init_data of the LLR_INIT CtlOS. Its use by the sender is optional
+	// and opaque to the receiver, which echoes it back.
+	InitData() UltraEthernetLlrInitData
+	// SetInitData assigns UltraEthernetLlrInitData provided by user to UltraEthernetLlr.
+	// UltraEthernetLlrInitData is the 16-bit init_data of the LLR_INIT CtlOS. Its use by the sender is optional
+	// and opaque to the receiver, which echoes it back.
+	SetInitData(value UltraEthernetLlrInitData) UltraEthernetLlr
+	// HasInitData checks if InitData has been set in UltraEthernetLlr
+	HasInitData() bool
+	// InitialSequence returns uint32, set in UltraEthernetLlr.
+	InitialSequence() uint32
+	// SetInitialSequence assigns uint32 provided by user to UltraEthernetLlr
+	SetInitialSequence(value uint32) UltraEthernetLlr
+	// HasInitialSequence checks if InitialSequence has been set in UltraEthernetLlr
+	HasInitialSequence() bool
+	// ReplayedFrameTimestamp returns UltraEthernetLlrReplayedFrameTimestampEnum, set in UltraEthernetLlr
+	ReplayedFrameTimestamp() UltraEthernetLlrReplayedFrameTimestampEnum
+	// SetReplayedFrameTimestamp assigns UltraEthernetLlrReplayedFrameTimestampEnum provided by user to UltraEthernetLlr
+	SetReplayedFrameTimestamp(value UltraEthernetLlrReplayedFrameTimestampEnum) UltraEthernetLlr
+	// HasReplayedFrameTimestamp checks if ReplayedFrameTimestamp has been set in UltraEthernetLlr
+	HasReplayedFrameTimestamp() bool
+	setNil()
 }
 
 // Enables LLR reception on the port. When enabled, the port is allowed to
@@ -655,6 +686,99 @@ func (obj *ultraEthernetLlr) SetReInitOnDiscard(value bool) UltraEthernetLlr {
 	return obj
 }
 
+// The init_data carried in transmitted LLR_INIT CtlOS and echoed back in
+// LLR_INIT_ECHO (UE-Specification-1.0.3 Section 5.1.9.1.1).
+// InitData returns a UltraEthernetLlrInitData
+func (obj *ultraEthernetLlr) InitData() UltraEthernetLlrInitData {
+	if obj.obj.InitData == nil {
+		obj.obj.InitData = NewUltraEthernetLlrInitData().msg()
+	}
+	if obj.initDataHolder == nil {
+		obj.initDataHolder = &ultraEthernetLlrInitData{obj: obj.obj.InitData}
+	}
+	return obj.initDataHolder
+}
+
+// The init_data carried in transmitted LLR_INIT CtlOS and echoed back in
+// LLR_INIT_ECHO (UE-Specification-1.0.3 Section 5.1.9.1.1).
+// InitData returns a UltraEthernetLlrInitData
+func (obj *ultraEthernetLlr) HasInitData() bool {
+	return obj.obj.InitData != nil
+}
+
+// The init_data carried in transmitted LLR_INIT CtlOS and echoed back in
+// LLR_INIT_ECHO (UE-Specification-1.0.3 Section 5.1.9.1.1).
+// SetInitData sets the UltraEthernetLlrInitData value in the UltraEthernetLlr object
+func (obj *ultraEthernetLlr) SetInitData(value UltraEthernetLlrInitData) UltraEthernetLlr {
+
+	obj.initDataHolder = nil
+	obj.obj.InitData = value.msg()
+
+	return obj
+}
+
+// The initial transmit sequence number (tx_seq), carried as init_seq in the
+// first LLR_INIT CtlOS.
+// InitialSequence returns a uint32
+func (obj *ultraEthernetLlr) InitialSequence() uint32 {
+
+	return *obj.obj.InitialSequence
+
+}
+
+// The initial transmit sequence number (tx_seq), carried as init_seq in the
+// first LLR_INIT CtlOS.
+// InitialSequence returns a uint32
+func (obj *ultraEthernetLlr) HasInitialSequence() bool {
+	return obj.obj.InitialSequence != nil
+}
+
+// The initial transmit sequence number (tx_seq), carried as init_seq in the
+// first LLR_INIT CtlOS.
+// SetInitialSequence sets the uint32 value in the UltraEthernetLlr object
+func (obj *ultraEthernetLlr) SetInitialSequence(value uint32) UltraEthernetLlr {
+
+	obj.obj.InitialSequence = &value
+	return obj
+}
+
+type UltraEthernetLlrReplayedFrameTimestampEnum string
+
+// Enum of ReplayedFrameTimestamp on UltraEthernetLlr
+var UltraEthernetLlrReplayedFrameTimestamp = struct {
+	CURRENT  UltraEthernetLlrReplayedFrameTimestampEnum
+	ORIGINAL UltraEthernetLlrReplayedFrameTimestampEnum
+}{
+	CURRENT:  UltraEthernetLlrReplayedFrameTimestampEnum("current"),
+	ORIGINAL: UltraEthernetLlrReplayedFrameTimestampEnum("original"),
+}
+
+func (obj *ultraEthernetLlr) ReplayedFrameTimestamp() UltraEthernetLlrReplayedFrameTimestampEnum {
+	return UltraEthernetLlrReplayedFrameTimestampEnum(obj.obj.ReplayedFrameTimestamp.Enum().String())
+}
+
+// The timestamp placed in a replayed frame that carries a transmit
+// timestamp.
+// - current: the time of the replay.
+// - original: the timestamp of the original transmission.
+// ReplayedFrameTimestamp returns a string
+func (obj *ultraEthernetLlr) HasReplayedFrameTimestamp() bool {
+	return obj.obj.ReplayedFrameTimestamp != nil
+}
+
+func (obj *ultraEthernetLlr) SetReplayedFrameTimestamp(value UltraEthernetLlrReplayedFrameTimestampEnum) UltraEthernetLlr {
+	intValue, ok := otg.UltraEthernetLlr_ReplayedFrameTimestamp_Enum_value[string(value)]
+	if !ok {
+		obj.validationErrors = append(obj.validationErrors, fmt.Sprintf(
+			"%s is not a valid choice on UltraEthernetLlrReplayedFrameTimestampEnum", string(value)))
+		return obj
+	}
+	enumValue := otg.UltraEthernetLlr_ReplayedFrameTimestamp_Enum(intValue)
+	obj.obj.ReplayedFrameTimestamp = &enumValue
+
+	return obj
+}
+
 func (obj *ultraEthernetLlr) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -720,6 +844,21 @@ func (obj *ultraEthernetLlr) validateObj(vObj *validation, set_default bool) {
 
 	}
 
+	if obj.obj.InitData != nil {
+
+		obj.InitData().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.InitialSequence != nil {
+
+		if *obj.obj.InitialSequence > 1048575 {
+			vObj.validationErrors = append(
+				vObj.validationErrors,
+				fmt.Sprintf("0 <= UltraEthernetLlr.InitialSequence <= 1048575 but Got %d", *obj.obj.InitialSequence))
+		}
+
+	}
+
 }
 
 func (obj *ultraEthernetLlr) setDefault() {
@@ -757,6 +896,13 @@ func (obj *ultraEthernetLlr) setDefault() {
 	}
 	if obj.obj.ReInitOnDiscard == nil {
 		obj.SetReInitOnDiscard(false)
+	}
+	if obj.obj.InitialSequence == nil {
+		obj.SetInitialSequence(0)
+	}
+	if obj.obj.ReplayedFrameTimestamp == nil {
+		obj.SetReplayedFrameTimestamp(UltraEthernetLlrReplayedFrameTimestamp.CURRENT)
+
 	}
 
 }

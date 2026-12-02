@@ -178979,6 +178979,7 @@ class FlowUltraEthernet(OpenApiObject):
 
     _TYPES = {
         "llr_eligible": {"type": bool},
+        "cbfc_vc": {"type": "FlowUltraEthernetCbfcVc"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -179019,6 +179020,142 @@ class FlowUltraEthernet(OpenApiObject):
         value: bool
         """
         self._set_property("llr_eligible", value)
+
+    @property
+    def cbfc_vc(self):
+        # type: () -> FlowUltraEthernetCbfcVc
+        """cbfc_vc getter
+
+        CBFC virtual channel assignment of flow.CBFC virtual channel assignment of flow.CBFC virtual channel assignment of flow.How the frames of this flow are assigned to CBFC virtual channel (VC) on. the transmit port. Takes effect only on transmit port with CBFC sender.
+
+        Returns: FlowUltraEthernetCbfcVc
+        """
+        return self._get_property("cbfc_vc", FlowUltraEthernetCbfcVc)
+
+
+class FlowUltraEthernetCbfcVc(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "auto",
+                "manual",
+                "none",
+            ],
+        },
+        "manual": {"type": "FlowUltraEthernetCbfcVcManual"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "auto",
+    }  # type: Dict[str, Union(type)]
+
+    AUTO = "auto"  # type: str
+    MANUAL = "manual"  # type: str
+    NONE = "none"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(FlowUltraEthernetCbfcVc, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def manual(self):
+        # type: () -> FlowUltraEthernetCbfcVcManual
+        """Factory property that returns an instance of the FlowUltraEthernetCbfcVcManual class
+
+        Fixed CBFC virtual channel assignment.
+
+        Returns: FlowUltraEthernetCbfcVcManual
+        """
+        return self._get_property(
+            "manual", FlowUltraEthernetCbfcVcManual, self, "manual"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["auto"], Literal["manual"], Literal["none"]]
+        """choice getter
+
+        - auto: the VC is selected from the packet header fields using the CBFC. sender mapping, as the specification defines.. manual: the frames are charged to vc_id regardless of their header. fields. The receiver still classifies by header, so vc_id that does. not match the headers is negative test.. none: the frames bypass CBFC and use no credits.
+
+        Returns: Union[Literal["auto"], Literal["manual"], Literal["none"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        - auto: the VC is selected from the packet header fields using the CBFC. sender mapping, as the specification defines.. manual: the frames are charged to vc_id regardless of their header. fields. The receiver still classifies by header, so vc_id that does. not match the headers is negative test.. none: the frames bypass CBFC and use no credits.
+
+        value: Union[Literal["auto"], Literal["manual"], Literal["none"]]
+        """
+        self._set_property("choice", value)
+
+
+class FlowUltraEthernetCbfcVcManual(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "vc_id": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 31,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "vc_id": 0,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, vc_id=0):
+        super(FlowUltraEthernetCbfcVcManual, self).__init__()
+        self._parent = parent
+        self._set_property("vc_id", vc_id)
+
+    def set(self, vc_id=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def vc_id(self):
+        # type: () -> int
+        """vc_id getter
+
+        The zero based number of VC configured on the CBFC sender of the. transmit port.
+
+        Returns: int
+        """
+        return self._get_property("vc_id")
+
+    @vc_id.setter
+    def vc_id(self, value):
+        """vc_id setter
+
+        The zero based number of VC configured on the CBFC sender of the. transmit port.
+
+        value: int
+        """
+        self._set_property("vc_id", value)
 
 
 class FlowIter(OpenApiIter):
@@ -187703,7 +187840,7 @@ class UltraEthernetPhy(OpenApiObject):
         # type: () -> UltraEthernetPhyTxControlOrderedSet
         """tx_control_ordered_set getter
 
-        Transmit side Control Ordered Set (CtlOS) spacing and timing configuration.Transmit side Control Ordered Set (CtlOS) spacing and timing configuration.Transmit side Control Ordered Set (CtlOS) spacing and timing configuration.Transmit side Control Ordered Set spacing and timing settings.
+        Transmit side Control Ordered Set (CtlOS) spacing and timing configuration.. CtlOS are 8-byte aligned, so an implementation may round spacing values up. to multiple of bytes.Transmit side Control Ordered Set (CtlOS) spacing and timing configuration.. CtlOS are 8-byte aligned, so an implementation may round spacing values up. to multiple of bytes.Transmit side Control Ordered Set (CtlOS) spacing and timing configuration.. CtlOS are 8-byte aligned, so an implementation may round spacing values up. to multiple of bytes.Transmit side Control Ordered Set spacing and timing settings.
 
         Returns: UltraEthernetPhyTxControlOrderedSet
         """
@@ -187716,7 +187853,7 @@ class UltraEthernetPhy(OpenApiObject):
         # type: () -> UltraEthernetPhyRxControlOrderedSet
         """rx_control_ordered_set getter
 
-        Receive side Control Ordered Set (CtlOS) spacing checks. Each check is made. only when its value is set; when value is absent, that check is not made.Receive side Control Ordered Set (CtlOS) spacing checks. Each check is made. only when its value is set; when value is absent, that check is not made.Receive side Control Ordered Set (CtlOS) spacing checks. Each check is made. only when its value is set; when value is absent, that check is not made.Receive side Control Ordered Set spacing validation settings.
+        Receive side Control Ordered Set (CtlOS) spacing checks. Each check is made. only when its value is set; when value is absent, that check is not made.. An implementation may round spacing values up to multiple of bytes.Receive side Control Ordered Set (CtlOS) spacing checks. Each check is made. only when its value is set; when value is absent, that check is not made.. An implementation may round spacing values up to multiple of bytes.Receive side Control Ordered Set (CtlOS) spacing checks. Each check is made. only when its value is set; when value is absent, that check is not made.. An implementation may round spacing values up to multiple of bytes.Receive side Control Ordered Set spacing validation settings.
 
         Returns: UltraEthernetPhyRxControlOrderedSet
         """
@@ -188156,6 +188293,19 @@ class UltraEthernetLlr(OpenApiObject):
             ],
         },
         "re_init_on_discard": {"type": bool},
+        "init_data": {"type": "UltraEthernetLlrInitData"},
+        "initial_sequence": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 1048575,
+        },
+        "replayed_frame_timestamp": {
+            "type": str,
+            "enum": [
+                "current",
+                "original",
+            ],
+        },
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -188172,6 +188322,8 @@ class UltraEthernetLlr(OpenApiObject):
         "init_behavior": "best_effort",
         "flush_behavior": "best_effort",
         "re_init_on_discard": False,
+        "initial_sequence": 0,
+        "replayed_frame_timestamp": "current",
     }  # type: Dict[str, Union(type)]
 
     DISCARD = "discard"  # type: str
@@ -188181,6 +188333,9 @@ class UltraEthernetLlr(OpenApiObject):
     DISCARD = "discard"  # type: str
     BLOCK = "block"  # type: str
     BEST_EFFORT = "best_effort"  # type: str
+
+    CURRENT = "current"  # type: str
+    ORIGINAL = "original"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -188198,6 +188353,8 @@ class UltraEthernetLlr(OpenApiObject):
         init_behavior="best_effort",
         flush_behavior="best_effort",
         re_init_on_discard=False,
+        initial_sequence=0,
+        replayed_frame_timestamp="current",
     ):
         super(UltraEthernetLlr, self).__init__()
         self._parent = parent
@@ -188212,6 +188369,8 @@ class UltraEthernetLlr(OpenApiObject):
         self._set_property("init_behavior", init_behavior)
         self._set_property("flush_behavior", flush_behavior)
         self._set_property("re_init_on_discard", re_init_on_discard)
+        self._set_property("initial_sequence", initial_sequence)
+        self._set_property("replayed_frame_timestamp", replayed_frame_timestamp)
 
     def set(
         self,
@@ -188226,6 +188385,8 @@ class UltraEthernetLlr(OpenApiObject):
         init_behavior=None,
         flush_behavior=None,
         re_init_on_discard=None,
+        initial_sequence=None,
+        replayed_frame_timestamp=None,
     ):
         for property_name, property_value in locals().items():
             if property_name != "self" and property_value is not None:
@@ -188462,6 +188623,150 @@ class UltraEthernetLlr(OpenApiObject):
         """
         self._set_property("re_init_on_discard", value)
 
+    @property
+    def init_data(self):
+        # type: () -> UltraEthernetLlrInitData
+        """init_data getter
+
+        The 16-bit init_data of the LLR_INIT CtlOS. Its use by the sender is optional. and opaque to the receiver, which echoes it back.The 16-bit init_data of the LLR_INIT CtlOS. Its use by the sender is optional. and opaque to the receiver, which echoes it back.The 16-bit init_data of the LLR_INIT CtlOS. Its use by the sender is optional. and opaque to the receiver, which echoes it back.The init_data carried in transmitted LLR_INIT CtlOS and echoed back in. LLR_INIT_ECHO (UE-Specification-1.0.3 Section 5.1.9.1.1).
+
+        Returns: UltraEthernetLlrInitData
+        """
+        return self._get_property("init_data", UltraEthernetLlrInitData)
+
+    @property
+    def initial_sequence(self):
+        # type: () -> int
+        """initial_sequence getter
+
+        The initial transmit sequence number (tx_seq), carried as init_seq in the. first LLR_INIT CtlOS.
+
+        Returns: int
+        """
+        return self._get_property("initial_sequence")
+
+    @initial_sequence.setter
+    def initial_sequence(self, value):
+        """initial_sequence setter
+
+        The initial transmit sequence number (tx_seq), carried as init_seq in the. first LLR_INIT CtlOS.
+
+        value: int
+        """
+        self._set_property("initial_sequence", value)
+
+    @property
+    def replayed_frame_timestamp(self):
+        # type: () -> Union[Literal["current"], Literal["original"]]
+        """replayed_frame_timestamp getter
+
+        The timestamp placed in replayed frame that carries transmit. timestamp.. current: the time of the replay.. original: the timestamp of the original transmission.
+
+        Returns: Union[Literal["current"], Literal["original"]]
+        """
+        return self._get_property("replayed_frame_timestamp")
+
+    @replayed_frame_timestamp.setter
+    def replayed_frame_timestamp(self, value):
+        """replayed_frame_timestamp setter
+
+        The timestamp placed in replayed frame that carries transmit. timestamp.. current: the time of the replay.. original: the timestamp of the original transmission.
+
+        value: Union[Literal["current"], Literal["original"]]
+        """
+        self._set_property("replayed_frame_timestamp", value)
+
+
+class UltraEthernetLlrInitData(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "timestamp",
+                "value",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "timestamp",
+        "value": 0,
+    }  # type: Dict[str, Union(type)]
+
+    TIMESTAMP = "timestamp"  # type: str
+    VALUE = "value"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0):
+        super(UltraEthernetLlrInitData, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["timestamp"], Literal["value"]]
+        """choice getter
+
+        - timestamp: the sender places timestamp in init_data and uses the echo. to measure the link round trip time (round_trip_time_ns).. value: the sender places fixed value in init_data; the round trip. time is not measured.
+
+        Returns: Union[Literal["timestamp"], Literal["value"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        - timestamp: the sender places timestamp in init_data and uses the echo. to measure the link round trip time (round_trip_time_ns).. value: the sender places fixed value in init_data; the round trip. time is not measured.
+
+        value: Union[Literal["timestamp"], Literal["value"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        The fixed 16-bit init_data value.
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        The fixed 16-bit init_data value.
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
 
 class UltraEthernetCbfc(OpenApiObject):
     __slots__ = "_parent"
@@ -188622,7 +188927,7 @@ class UltraEthernetCbfcSender(OpenApiObject):
         # type: () -> int
         """credit_size getter
 
-        The number of bytes represented by each credit.. The specification requires support for 32, 64, 128, 256, 512, 1024 and. 2048 bytes. The sender's credit_size must be less than. or equal to the receiver's credit_size).
+        The number of bytes represented by each credit.. The specification requires support for 32, 64, 128, 256, 512, 1024 and. 2048 bytes. The sender's credit_size must be less than. or equal to the receiver's credit_size. value the implementation does. not support is an error.
 
         Returns: int
         """
@@ -188632,7 +188937,7 @@ class UltraEthernetCbfcSender(OpenApiObject):
     def credit_size(self, value):
         """credit_size setter
 
-        The number of bytes represented by each credit.. The specification requires support for 32, 64, 128, 256, 512, 1024 and. 2048 bytes. The sender's credit_size must be less than. or equal to the receiver's credit_size).
+        The number of bytes represented by each credit.. The specification requires support for 32, 64, 128, 256, 512, 1024 and. 2048 bytes. The sender's credit_size must be less than. or equal to the receiver's credit_size. value the implementation does. not support is an error.
 
         value: int
         """
@@ -188903,6 +189208,7 @@ class UltraEthernetCbfcSenderCcMessage(OpenApiObject):
             "type": str,
             "format": "mac",
         },
+        "llr_eligible": {"type": bool},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -188913,6 +189219,7 @@ class UltraEthernetCbfcSenderCcMessage(OpenApiObject):
         "company_id": "FA7ACB",
         "source_address": "00:00:00:00:00:01",
         "destination_address": "01:80:C2:00:00:01",
+        "llr_eligible": True,
     }  # type: Dict[str, Union(type)]
 
     AUTO = "auto"  # type: str
@@ -188931,6 +189238,7 @@ class UltraEthernetCbfcSenderCcMessage(OpenApiObject):
         company_id="FA7ACB",
         source_address="00:00:00:00:00:01",
         destination_address="01:80:C2:00:00:01",
+        llr_eligible=True,
     ):
         super(UltraEthernetCbfcSenderCcMessage, self).__init__()
         self._parent = parent
@@ -188939,6 +189247,7 @@ class UltraEthernetCbfcSenderCcMessage(OpenApiObject):
         self._set_property("company_id", company_id)
         self._set_property("source_address", source_address)
         self._set_property("destination_address", destination_address)
+        self._set_property("llr_eligible", llr_eligible)
 
     def set(
         self,
@@ -188947,6 +189256,7 @@ class UltraEthernetCbfcSenderCcMessage(OpenApiObject):
         company_id=None,
         source_address=None,
         destination_address=None,
+        llr_eligible=None,
     ):
         for property_name, property_value in locals().items():
             if property_name != "self" and property_value is not None:
@@ -189056,6 +189366,27 @@ class UltraEthernetCbfcSenderCcMessage(OpenApiObject):
         value: str
         """
         self._set_property("destination_address", value)
+
+    @property
+    def llr_eligible(self):
+        # type: () -> bool
+        """llr_eligible getter
+
+        Marks CC_Update packets as LLR-eligible on port that also runs LLR.. The specification requires CC_Update packets to be LLR-eligible (Section. 5.2.9); false is intended for negative tests.
+
+        Returns: bool
+        """
+        return self._get_property("llr_eligible")
+
+    @llr_eligible.setter
+    def llr_eligible(self, value):
+        """llr_eligible setter
+
+        Marks CC_Update packets as LLR-eligible on port that also runs LLR.. The specification requires CC_Update packets to be LLR-eligible (Section. 5.2.9); false is intended for negative tests.
+
+        value: bool
+        """
+        self._set_property("llr_eligible", value)
 
 
 class UltraEthernetCbfcVc(OpenApiObject):
@@ -189566,7 +189897,7 @@ class UltraEthernetCbfcReceiver(OpenApiObject):
             "maximum": 65535,
         },
         "cc_message": {"type": "UltraEthernetCbfcReceiverCcMessage"},
-        "virtual_channels": {"type": "UltraEthernetCbfcVcIter"},
+        "virtual_channels": {"type": "UltraEthernetCbfcReceiverVcIter"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -189639,7 +189970,7 @@ class UltraEthernetCbfcReceiver(OpenApiObject):
         # type: () -> int
         """credit_size getter
 
-        The number of bytes represented by each credit.. The specification requires support for 32, 64, 128, 256, 512, 1024 and. 2048 bytes. The sender's credit_size must be less than. or equal to the receiver's credit_size.
+        The number of bytes represented by each credit.. The specification requires support for 32, 64, 128, 256, 512, 1024 and. 2048 bytes. The sender's credit_size must be less than. or equal to the receiver's credit_size. value the implementation does. not support is an error.
 
         Returns: int
         """
@@ -189649,7 +189980,7 @@ class UltraEthernetCbfcReceiver(OpenApiObject):
     def credit_size(self, value):
         """credit_size setter
 
-        The number of bytes represented by each credit.. The specification requires support for 32, 64, 128, 256, 512, 1024 and. 2048 bytes. The sender's credit_size must be less than. or equal to the receiver's credit_size.
+        The number of bytes represented by each credit.. The specification requires support for 32, 64, 128, 256, 512, 1024 and. 2048 bytes. The sender's credit_size must be less than. or equal to the receiver's credit_size. value the implementation does. not support is an error.
 
         value: int
         """
@@ -189752,15 +190083,18 @@ class UltraEthernetCbfcReceiver(OpenApiObject):
 
     @property
     def virtual_channels(self):
-        # type: () -> UltraEthernetCbfcVcIter
+        # type: () -> UltraEthernetCbfcReceiverVcIter
         """virtual_channels getter
 
         The list of virtual channels (VCs). The position of VC in the list is its. VC number (zero based). maximum of 32 VCs are supported per port. The. number of VCs that can be configured as lossless is implementation. specific.
 
-        Returns: UltraEthernetCbfcVcIter
+        Returns: UltraEthernetCbfcReceiverVcIter
         """
         return self._get_property(
-            "virtual_channels", UltraEthernetCbfcVcIter, self._parent, self._choice
+            "virtual_channels",
+            UltraEthernetCbfcReceiverVcIter,
+            self._parent,
+            self._choice,
         )
 
 
@@ -189874,6 +190208,238 @@ class UltraEthernetCbfcReceiverCcMessage(OpenApiObject):
         value: int
         """
         self._set_property("cc_max_spacing", value)
+
+
+class UltraEthernetCbfcReceiverVc(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "best_effort",
+                "lossless",
+            ],
+        },
+        "best_effort": {"type": "UltraEthernetCbfcVcBestEffort"},
+        "lossless": {"type": "UltraEthernetCbfcReceiverVcLossless"},
+        "mapping": {"type": "UltraEthernetCbfcVcMapping"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "best_effort",
+    }  # type: Dict[str, Union(type)]
+
+    BEST_EFFORT = "best_effort"  # type: str
+    LOSSLESS = "lossless"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(UltraEthernetCbfcReceiverVc, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def best_effort(self):
+        # type: () -> UltraEthernetCbfcVcBestEffort
+        """Factory property that returns an instance of the UltraEthernetCbfcVcBestEffort class
+
+        Best effort virtual channel settings. best effort VC does not use CBFC. credits.
+
+        Returns: UltraEthernetCbfcVcBestEffort
+        """
+        return self._get_property(
+            "best_effort", UltraEthernetCbfcVcBestEffort, self, "best_effort"
+        )
+
+    @property
+    def lossless(self):
+        # type: () -> UltraEthernetCbfcReceiverVcLossless
+        """Factory property that returns an instance of the UltraEthernetCbfcReceiverVcLossless class
+
+        Lossless receiver virtual channel settings.
+
+        Returns: UltraEthernetCbfcReceiverVcLossless
+        """
+        return self._get_property(
+            "lossless", UltraEthernetCbfcReceiverVcLossless, self, "lossless"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["best_effort"], Literal["lossless"]]
+        """choice getter
+
+        The disposition of the virtual channel.. - best_effort: the VC does not use credits (best effort delivery).. lossless: the VC uses CBFC credits for lossless delivery.
+
+        Returns: Union[Literal["best_effort"], Literal["lossless"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The disposition of the virtual channel.. - best_effort: the VC does not use credits (best effort delivery).. lossless: the VC uses CBFC credits for lossless delivery.
+
+        value: Union[Literal["best_effort"], Literal["lossless"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def mapping(self):
+        # type: () -> UltraEthernetCbfcVcMapping
+        """mapping getter
+
+        The per virtual channel classifier values. Which classifier(s) are active for. the link is selected by the CBFC sender/receiver mapping and priority; this. object supplies the packet field values assigned to this VC for each classifier.. given value may be assigned to at most one VC, because sender and receiver. must assign the same VC to any given packet.The per virtual channel classifier values. Which classifier(s) are active for. the link is selected by the CBFC sender/receiver mapping and priority; this. object supplies the packet field values assigned to this VC for each classifier.. given value may be assigned to at most one VC, because sender and receiver. must assign the same VC to any given packet.The per virtual channel classifier values. Which classifier(s) are active for. the link is selected by the CBFC sender/receiver mapping and priority; this. object supplies the packet field values assigned to this VC for each classifier.. given value may be assigned to at most one VC, because sender and receiver. must assign the same VC to any given packet.The packet header field values that classify packets into this virtual. channel.
+
+        Returns: UltraEthernetCbfcVcMapping
+        """
+        return self._get_property("mapping", UltraEthernetCbfcVcMapping)
+
+
+class UltraEthernetCbfcReceiverVcLossless(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "credit_limit": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 524287,
+        },
+        "drain_rate": {
+            "type": float,
+            "format": "double",
+            "minimum": 0,
+            "maximum": 100,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "credit_limit": 524287,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, credit_limit=524287, drain_rate=None):
+        super(UltraEthernetCbfcReceiverVcLossless, self).__init__()
+        self._parent = parent
+        self._set_property("credit_limit", credit_limit)
+        self._set_property("drain_rate", drain_rate)
+
+    def set(self, credit_limit=None, drain_rate=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def credit_limit(self):
+        # type: () -> int
+        """credit_limit getter
+
+        The maximum number of credits allowed for this lossless VC. (VC_CreditLimit, Table 5-14). Applies only when the credit_limit choice. of the direction is per_vc.
+
+        Returns: int
+        """
+        return self._get_property("credit_limit")
+
+    @credit_limit.setter
+    def credit_limit(self, value):
+        """credit_limit setter
+
+        The maximum number of credits allowed for this lossless VC. (VC_CreditLimit, Table 5-14). Applies only when the credit_limit choice. of the direction is per_vc.
+
+        value: int
+        """
+        self._set_property("credit_limit", value)
+
+    @property
+    def drain_rate(self):
+        # type: () -> float
+        """drain_rate getter
+
+        When set, the receiver frees the buffer of this VC, and so returns credits. to the sender, at this rate, as percentage of the port line rate. Used to. emulate slow receiver and exercise credit exhaustion. When absent, the. receiver frees the buffer as fast as it receives.
+
+        Returns: float
+        """
+        return self._get_property("drain_rate")
+
+    @drain_rate.setter
+    def drain_rate(self, value):
+        """drain_rate setter
+
+        When set, the receiver frees the buffer of this VC, and so returns credits. to the sender, at this rate, as percentage of the port line rate. Used to. emulate slow receiver and exercise credit exhaustion. When absent, the. receiver frees the buffer as fast as it receives.
+
+        value: float
+        """
+        self._set_property("drain_rate", value)
+
+
+class UltraEthernetCbfcReceiverVcIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(UltraEthernetCbfcReceiverVcIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[UltraEthernetCbfcReceiverVc, UltraEthernetCbfcReceiverVcLossless, UltraEthernetCbfcVcBestEffort]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> UltraEthernetCbfcReceiverVcIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> UltraEthernetCbfcReceiverVc
+        return self._next()
+
+    def next(self):
+        # type: () -> UltraEthernetCbfcReceiverVc
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, UltraEthernetCbfcReceiverVc):
+            raise Exception("Item is not an instance of UltraEthernetCbfcReceiverVc")
+
+    def vc(self):
+        # type: () -> UltraEthernetCbfcReceiverVcIter
+        """Factory method that creates an instance of the UltraEthernetCbfcReceiverVc class
+
+        A CBFC receiver virtual channel (VC). The position of the VC in the. virtual_channels list is its VC number (zero based). The number of VCs that. can be configured as lossless is implementation specific.
+
+        Returns: UltraEthernetCbfcReceiverVcIter
+        """
+        item = UltraEthernetCbfcReceiverVc(parent=self._parent, choice=self._choice)
+        self._add(item)
+        return self
+
+    def add(self):
+        # type: () -> UltraEthernetCbfcReceiverVc
+        """Add method that creates and returns an instance of the UltraEthernetCbfcReceiverVc class
+
+        A CBFC receiver virtual channel (VC). The position of the VC in the. virtual_channels list is its VC number (zero based). The number of VCs that. can be configured as lossless is implementation specific.
+
+        Returns: UltraEthernetCbfcReceiverVc
+        """
+        item = UltraEthernetCbfcReceiverVc(parent=self._parent, choice=self._choice)
+        self._add(item)
+        return item
 
 
 class UltraEthernetImpairment(OpenApiObject):
@@ -194523,6 +195089,7 @@ class StateUltraEthernetCbfc(OpenApiObject):
         "state": {
             "type": str,
             "enum": [
+                "clear_receiver_errors",
                 "disable_all",
                 "enable_all",
                 "receiver_disable",
@@ -194537,6 +195104,7 @@ class StateUltraEthernetCbfc(OpenApiObject):
 
     _DEFAULTS = {}  # type: Dict[str, Union(type)]
 
+    CLEAR_RECEIVER_ERRORS = "clear_receiver_errors"  # type: str
     DISABLE_ALL = "disable_all"  # type: str
     ENABLE_ALL = "enable_all"  # type: str
     RECEIVER_DISABLE = "receiver_disable"  # type: str
@@ -194580,12 +195148,12 @@ class StateUltraEthernetCbfc(OpenApiObject):
 
     @property
     def state(self):
-        # type: () -> Union[Literal["disable_all"], Literal["enable_all"], Literal["receiver_disable"], Literal["receiver_enable"], Literal["sender_disable"], Literal["sender_enable"]]
+        # type: () -> Union[Literal["clear_receiver_errors"], Literal["disable_all"], Literal["enable_all"], Literal["receiver_disable"], Literal["receiver_enable"], Literal["sender_disable"], Literal["sender_enable"]]
         """state getter
 
-        The CBFC state to apply.. sender_enable sender_disable: enable or disable the CBFC sender. receiver_enable receiver_disable: enable or disable the CBFC receiver. enable_all disable_all: enable or disable both sender and receiver.
+        The CBFC state to apply.. sender_enable sender_disable: enable or disable the CBFC sender. receiver_enable receiver_disable: enable or disable the CBFC receiver. enable_all disable_all: enable or disable both sender and receiver. clear_receiver_errors: clear the latched CBFC receiver error flags. (credit limit exceeded) so that new errors can be detected.
 
-        Returns: Union[Literal["disable_all"], Literal["enable_all"], Literal["receiver_disable"], Literal["receiver_enable"], Literal["sender_disable"], Literal["sender_enable"]]
+        Returns: Union[Literal["clear_receiver_errors"], Literal["disable_all"], Literal["enable_all"], Literal["receiver_disable"], Literal["receiver_enable"], Literal["sender_disable"], Literal["sender_enable"]]
         """
         return self._get_property("state")
 
@@ -194593,9 +195161,9 @@ class StateUltraEthernetCbfc(OpenApiObject):
     def state(self, value):
         """state setter
 
-        The CBFC state to apply.. sender_enable sender_disable: enable or disable the CBFC sender. receiver_enable receiver_disable: enable or disable the CBFC receiver. enable_all disable_all: enable or disable both sender and receiver.
+        The CBFC state to apply.. sender_enable sender_disable: enable or disable the CBFC sender. receiver_enable receiver_disable: enable or disable the CBFC receiver. enable_all disable_all: enable or disable both sender and receiver. clear_receiver_errors: clear the latched CBFC receiver error flags. (credit limit exceeded) so that new errors can be detected.
 
-        value: Union[Literal["disable_all"], Literal["enable_all"], Literal["receiver_disable"], Literal["receiver_enable"], Literal["sender_disable"], Literal["sender_enable"]]
+        value: Union[Literal["clear_receiver_errors"], Literal["disable_all"], Literal["enable_all"], Literal["receiver_disable"], Literal["receiver_enable"], Literal["sender_disable"], Literal["sender_enable"]]
         """
         if value is None:
             raise TypeError("Cannot set required property state as None")
@@ -203429,6 +203997,10 @@ class UltraEthernetMetricsRequestLlrCbfcStat(OpenApiObject):
                 "cbfc_tx_cc_update_type_2",
                 "cbfc_tx_cf_update_ctl_os",
                 "cbfc_tx_cf_update_dropped",
+                "flush_data_age_timer_expired",
+                "flush_pcs_lost_status_timer_expired",
+                "flush_replay_count_max_reached",
+                "init_complete",
                 "llr_ack_nack_ctl_os_spacing_error",
                 "llr_ack_nack_ctl_os_spacing_min",
                 "llr_ack_nack_transmit_state",
@@ -203439,13 +204011,17 @@ class UltraEthernetMetricsRequestLlrCbfcStat(OpenApiObject):
                 "llr_mode_remote",
                 "llr_transmit_state",
                 "mean_time_between_phy_errors",
+                "re_init_from_flush",
+                "replay_timer_expired",
                 "replayed_byte",
+                "replayed_nack",
                 "replayed_packet",
                 "round_trip_time_ns",
                 "round_trip_time_valid",
                 "rx_ack_ctl_os",
                 "rx_ack_ctl_os_dropped",
                 "rx_ack_nack_seq_error",
+                "rx_ack_seq",
                 "rx_bad",
                 "rx_duplicate_seq",
                 "rx_expected_seq_bad",
@@ -203455,18 +204031,29 @@ class UltraEthernetMetricsRequestLlrCbfcStat(OpenApiObject):
                 "rx_init_ctl_os_dropped",
                 "rx_init_echo_ctl_os",
                 "rx_init_echo_ctl_os_dropped",
+                "rx_init_echo_seq",
+                "rx_init_seq",
                 "rx_missing_seq",
                 "rx_nack_ctl_os",
                 "rx_nack_ctl_os_dropped",
+                "rx_nack_seq",
                 "rx_next_seq",
                 "rx_ok",
                 "rx_poisoned",
                 "rx_replay",
                 "tx_ack_ctl_os",
+                "tx_ack_ctl_os_dropped",
+                "tx_ack_last_seq",
                 "tx_discard",
                 "tx_init_ctl_os",
+                "tx_init_ctl_os_dropped",
                 "tx_init_echo_ctl_os",
+                "tx_init_echo_ctl_os_dropped",
+                "tx_init_echo_last_seq",
+                "tx_init_last_seq",
                 "tx_nack_ctl_os",
+                "tx_nack_ctl_os_dropped",
+                "tx_nack_last_seq",
                 "tx_ok",
                 "tx_outstanding_seq",
                 "tx_poisoned",
@@ -203476,6 +204063,7 @@ class UltraEthernetMetricsRequestLlrCbfcStat(OpenApiObject):
                 "ue_ctl_os_spacing_min",
                 "ue_rx_ctl_os_frame_header_error",
                 "ue_rx_ctl_os_intra_frame_spacing_error",
+                "window_error",
             ],
             "itemtype": str,
         },
@@ -203507,6 +204095,12 @@ class UltraEthernetMetricsRequestLlrCbfcStat(OpenApiObject):
     CBFC_TX_CC_UPDATE_TYPE_2 = "cbfc_tx_cc_update_type_2"  # type: str
     CBFC_TX_CF_UPDATE_CTL_OS = "cbfc_tx_cf_update_ctl_os"  # type: str
     CBFC_TX_CF_UPDATE_DROPPED = "cbfc_tx_cf_update_dropped"  # type: str
+    FLUSH_DATA_AGE_TIMER_EXPIRED = "flush_data_age_timer_expired"  # type: str
+    FLUSH_PCS_LOST_STATUS_TIMER_EXPIRED = (
+        "flush_pcs_lost_status_timer_expired"
+    )  # type: str
+    FLUSH_REPLAY_COUNT_MAX_REACHED = "flush_replay_count_max_reached"  # type: str
+    INIT_COMPLETE = "init_complete"  # type: str
     LLR_ACK_NACK_CTL_OS_SPACING_ERROR = "llr_ack_nack_ctl_os_spacing_error"  # type: str
     LLR_ACK_NACK_CTL_OS_SPACING_MIN = "llr_ack_nack_ctl_os_spacing_min"  # type: str
     LLR_ACK_NACK_TRANSMIT_STATE = "llr_ack_nack_transmit_state"  # type: str
@@ -203517,13 +204111,17 @@ class UltraEthernetMetricsRequestLlrCbfcStat(OpenApiObject):
     LLR_MODE_REMOTE = "llr_mode_remote"  # type: str
     LLR_TRANSMIT_STATE = "llr_transmit_state"  # type: str
     MEAN_TIME_BETWEEN_PHY_ERRORS = "mean_time_between_phy_errors"  # type: str
+    RE_INIT_FROM_FLUSH = "re_init_from_flush"  # type: str
+    REPLAY_TIMER_EXPIRED = "replay_timer_expired"  # type: str
     REPLAYED_BYTE = "replayed_byte"  # type: str
+    REPLAYED_NACK = "replayed_nack"  # type: str
     REPLAYED_PACKET = "replayed_packet"  # type: str
     ROUND_TRIP_TIME_NS = "round_trip_time_ns"  # type: str
     ROUND_TRIP_TIME_VALID = "round_trip_time_valid"  # type: str
     RX_ACK_CTL_OS = "rx_ack_ctl_os"  # type: str
     RX_ACK_CTL_OS_DROPPED = "rx_ack_ctl_os_dropped"  # type: str
     RX_ACK_NACK_SEQ_ERROR = "rx_ack_nack_seq_error"  # type: str
+    RX_ACK_SEQ = "rx_ack_seq"  # type: str
     RX_BAD = "rx_bad"  # type: str
     RX_DUPLICATE_SEQ = "rx_duplicate_seq"  # type: str
     RX_EXPECTED_SEQ_BAD = "rx_expected_seq_bad"  # type: str
@@ -203533,18 +204131,29 @@ class UltraEthernetMetricsRequestLlrCbfcStat(OpenApiObject):
     RX_INIT_CTL_OS_DROPPED = "rx_init_ctl_os_dropped"  # type: str
     RX_INIT_ECHO_CTL_OS = "rx_init_echo_ctl_os"  # type: str
     RX_INIT_ECHO_CTL_OS_DROPPED = "rx_init_echo_ctl_os_dropped"  # type: str
+    RX_INIT_ECHO_SEQ = "rx_init_echo_seq"  # type: str
+    RX_INIT_SEQ = "rx_init_seq"  # type: str
     RX_MISSING_SEQ = "rx_missing_seq"  # type: str
     RX_NACK_CTL_OS = "rx_nack_ctl_os"  # type: str
     RX_NACK_CTL_OS_DROPPED = "rx_nack_ctl_os_dropped"  # type: str
+    RX_NACK_SEQ = "rx_nack_seq"  # type: str
     RX_NEXT_SEQ = "rx_next_seq"  # type: str
     RX_OK = "rx_ok"  # type: str
     RX_POISONED = "rx_poisoned"  # type: str
     RX_REPLAY = "rx_replay"  # type: str
     TX_ACK_CTL_OS = "tx_ack_ctl_os"  # type: str
+    TX_ACK_CTL_OS_DROPPED = "tx_ack_ctl_os_dropped"  # type: str
+    TX_ACK_LAST_SEQ = "tx_ack_last_seq"  # type: str
     TX_DISCARD = "tx_discard"  # type: str
     TX_INIT_CTL_OS = "tx_init_ctl_os"  # type: str
+    TX_INIT_CTL_OS_DROPPED = "tx_init_ctl_os_dropped"  # type: str
     TX_INIT_ECHO_CTL_OS = "tx_init_echo_ctl_os"  # type: str
+    TX_INIT_ECHO_CTL_OS_DROPPED = "tx_init_echo_ctl_os_dropped"  # type: str
+    TX_INIT_ECHO_LAST_SEQ = "tx_init_echo_last_seq"  # type: str
+    TX_INIT_LAST_SEQ = "tx_init_last_seq"  # type: str
     TX_NACK_CTL_OS = "tx_nack_ctl_os"  # type: str
+    TX_NACK_CTL_OS_DROPPED = "tx_nack_ctl_os_dropped"  # type: str
+    TX_NACK_LAST_SEQ = "tx_nack_last_seq"  # type: str
     TX_OK = "tx_ok"  # type: str
     TX_OUTSTANDING_SEQ = "tx_outstanding_seq"  # type: str
     TX_POISONED = "tx_poisoned"  # type: str
@@ -203556,6 +204165,7 @@ class UltraEthernetMetricsRequestLlrCbfcStat(OpenApiObject):
     UE_RX_CTL_OS_INTRA_FRAME_SPACING_ERROR = (
         "ue_rx_ctl_os_intra_frame_spacing_error"
     )  # type: str
+    WINDOW_ERROR = "window_error"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -203571,12 +204181,12 @@ class UltraEthernetMetricsRequestLlrCbfcStat(OpenApiObject):
 
     @property
     def column_names(self):
-        # type: () -> List[Union[Literal["cbfc_rx_cc_update_spacing_max"], Literal["cbfc_rx_cc_update_spacing_max_error"], Literal["cbfc_rx_cc_update_spacing_min"], Literal["cbfc_rx_cc_update_spacing_min_error"], Literal["cbfc_rx_cc_update_type_1"], Literal["cbfc_rx_cc_update_type_2"], Literal["cbfc_rx_cf_update_ctl_os"], Literal["cbfc_rx_cf_update_ctl_os_spacing_error"], Literal["cbfc_rx_cf_update_ctl_os_spacing_min"], Literal["cbfc_rx_cf_update_dropped"], Literal["cbfc_tx_cc_update_type_1"], Literal["cbfc_tx_cc_update_type_2"], Literal["cbfc_tx_cf_update_ctl_os"], Literal["cbfc_tx_cf_update_dropped"], Literal["llr_ack_nack_ctl_os_spacing_error"], Literal["llr_ack_nack_ctl_os_spacing_min"], Literal["llr_ack_nack_transmit_state"], Literal["llr_init_ctl_os_spacing_error"], Literal["llr_init_ctl_os_spacing_min"], Literal["llr_init_echo_init_seq_mismatch"], Literal["llr_mode_local"], Literal["llr_mode_remote"], Literal["llr_transmit_state"], Literal["mean_time_between_phy_errors"], Literal["replayed_byte"], Literal["replayed_packet"], Literal["round_trip_time_ns"], Literal["round_trip_time_valid"], Literal["rx_ack_ctl_os"], Literal["rx_ack_ctl_os_dropped"], Literal["rx_ack_nack_seq_error"], Literal["rx_bad"], Literal["rx_duplicate_seq"], Literal["rx_expected_seq_bad"], Literal["rx_expected_seq_good"], Literal["rx_expected_seq_poisoned"], Literal["rx_init_ctl_os"], Literal["rx_init_ctl_os_dropped"], Literal["rx_init_echo_ctl_os"], Literal["rx_init_echo_ctl_os_dropped"], Literal["rx_missing_seq"], Literal["rx_nack_ctl_os"], Literal["rx_nack_ctl_os_dropped"], Literal["rx_next_seq"], Literal["rx_ok"], Literal["rx_poisoned"], Literal["rx_replay"], Literal["tx_ack_ctl_os"], Literal["tx_discard"], Literal["tx_init_ctl_os"], Literal["tx_init_echo_ctl_os"], Literal["tx_nack_ctl_os"], Literal["tx_ok"], Literal["tx_outstanding_seq"], Literal["tx_poisoned"], Literal["tx_replay_event"], Literal["tx_seq"], Literal["ue_ctl_os_spacing_error"], Literal["ue_ctl_os_spacing_min"], Literal["ue_rx_ctl_os_frame_header_error"], Literal["ue_rx_ctl_os_intra_frame_spacing_error"]]]
+        # type: () -> List[Union[Literal["cbfc_rx_cc_update_spacing_max"], Literal["cbfc_rx_cc_update_spacing_max_error"], Literal["cbfc_rx_cc_update_spacing_min"], Literal["cbfc_rx_cc_update_spacing_min_error"], Literal["cbfc_rx_cc_update_type_1"], Literal["cbfc_rx_cc_update_type_2"], Literal["cbfc_rx_cf_update_ctl_os"], Literal["cbfc_rx_cf_update_ctl_os_spacing_error"], Literal["cbfc_rx_cf_update_ctl_os_spacing_min"], Literal["cbfc_rx_cf_update_dropped"], Literal["cbfc_tx_cc_update_type_1"], Literal["cbfc_tx_cc_update_type_2"], Literal["cbfc_tx_cf_update_ctl_os"], Literal["cbfc_tx_cf_update_dropped"], Literal["flush_data_age_timer_expired"], Literal["flush_pcs_lost_status_timer_expired"], Literal["flush_replay_count_max_reached"], Literal["init_complete"], Literal["llr_ack_nack_ctl_os_spacing_error"], Literal["llr_ack_nack_ctl_os_spacing_min"], Literal["llr_ack_nack_transmit_state"], Literal["llr_init_ctl_os_spacing_error"], Literal["llr_init_ctl_os_spacing_min"], Literal["llr_init_echo_init_seq_mismatch"], Literal["llr_mode_local"], Literal["llr_mode_remote"], Literal["llr_transmit_state"], Literal["mean_time_between_phy_errors"], Literal["re_init_from_flush"], Literal["replay_timer_expired"], Literal["replayed_byte"], Literal["replayed_nack"], Literal["replayed_packet"], Literal["round_trip_time_ns"], Literal["round_trip_time_valid"], Literal["rx_ack_ctl_os"], Literal["rx_ack_ctl_os_dropped"], Literal["rx_ack_nack_seq_error"], Literal["rx_ack_seq"], Literal["rx_bad"], Literal["rx_duplicate_seq"], Literal["rx_expected_seq_bad"], Literal["rx_expected_seq_good"], Literal["rx_expected_seq_poisoned"], Literal["rx_init_ctl_os"], Literal["rx_init_ctl_os_dropped"], Literal["rx_init_echo_ctl_os"], Literal["rx_init_echo_ctl_os_dropped"], Literal["rx_init_echo_seq"], Literal["rx_init_seq"], Literal["rx_missing_seq"], Literal["rx_nack_ctl_os"], Literal["rx_nack_ctl_os_dropped"], Literal["rx_nack_seq"], Literal["rx_next_seq"], Literal["rx_ok"], Literal["rx_poisoned"], Literal["rx_replay"], Literal["tx_ack_ctl_os"], Literal["tx_ack_ctl_os_dropped"], Literal["tx_ack_last_seq"], Literal["tx_discard"], Literal["tx_init_ctl_os"], Literal["tx_init_ctl_os_dropped"], Literal["tx_init_echo_ctl_os"], Literal["tx_init_echo_ctl_os_dropped"], Literal["tx_init_echo_last_seq"], Literal["tx_init_last_seq"], Literal["tx_nack_ctl_os"], Literal["tx_nack_ctl_os_dropped"], Literal["tx_nack_last_seq"], Literal["tx_ok"], Literal["tx_outstanding_seq"], Literal["tx_poisoned"], Literal["tx_replay_event"], Literal["tx_seq"], Literal["ue_ctl_os_spacing_error"], Literal["ue_ctl_os_spacing_min"], Literal["ue_rx_ctl_os_frame_header_error"], Literal["ue_rx_ctl_os_intra_frame_spacing_error"], Literal["window_error"]]]
         """column_names getter
 
         The requested list of column names for the result set. If the list is empty then metrics for all columns will be returned. The port_name identity column can not be excluded.
 
-        Returns: List[Union[Literal["cbfc_rx_cc_update_spacing_max"], Literal["cbfc_rx_cc_update_spacing_max_error"], Literal["cbfc_rx_cc_update_spacing_min"], Literal["cbfc_rx_cc_update_spacing_min_error"], Literal["cbfc_rx_cc_update_type_1"], Literal["cbfc_rx_cc_update_type_2"], Literal["cbfc_rx_cf_update_ctl_os"], Literal["cbfc_rx_cf_update_ctl_os_spacing_error"], Literal["cbfc_rx_cf_update_ctl_os_spacing_min"], Literal["cbfc_rx_cf_update_dropped"], Literal["cbfc_tx_cc_update_type_1"], Literal["cbfc_tx_cc_update_type_2"], Literal["cbfc_tx_cf_update_ctl_os"], Literal["cbfc_tx_cf_update_dropped"], Literal["llr_ack_nack_ctl_os_spacing_error"], Literal["llr_ack_nack_ctl_os_spacing_min"], Literal["llr_ack_nack_transmit_state"], Literal["llr_init_ctl_os_spacing_error"], Literal["llr_init_ctl_os_spacing_min"], Literal["llr_init_echo_init_seq_mismatch"], Literal["llr_mode_local"], Literal["llr_mode_remote"], Literal["llr_transmit_state"], Literal["mean_time_between_phy_errors"], Literal["replayed_byte"], Literal["replayed_packet"], Literal["round_trip_time_ns"], Literal["round_trip_time_valid"], Literal["rx_ack_ctl_os"], Literal["rx_ack_ctl_os_dropped"], Literal["rx_ack_nack_seq_error"], Literal["rx_bad"], Literal["rx_duplicate_seq"], Literal["rx_expected_seq_bad"], Literal["rx_expected_seq_good"], Literal["rx_expected_seq_poisoned"], Literal["rx_init_ctl_os"], Literal["rx_init_ctl_os_dropped"], Literal["rx_init_echo_ctl_os"], Literal["rx_init_echo_ctl_os_dropped"], Literal["rx_missing_seq"], Literal["rx_nack_ctl_os"], Literal["rx_nack_ctl_os_dropped"], Literal["rx_next_seq"], Literal["rx_ok"], Literal["rx_poisoned"], Literal["rx_replay"], Literal["tx_ack_ctl_os"], Literal["tx_discard"], Literal["tx_init_ctl_os"], Literal["tx_init_echo_ctl_os"], Literal["tx_nack_ctl_os"], Literal["tx_ok"], Literal["tx_outstanding_seq"], Literal["tx_poisoned"], Literal["tx_replay_event"], Literal["tx_seq"], Literal["ue_ctl_os_spacing_error"], Literal["ue_ctl_os_spacing_min"], Literal["ue_rx_ctl_os_frame_header_error"], Literal["ue_rx_ctl_os_intra_frame_spacing_error"]]]
+        Returns: List[Union[Literal["cbfc_rx_cc_update_spacing_max"], Literal["cbfc_rx_cc_update_spacing_max_error"], Literal["cbfc_rx_cc_update_spacing_min"], Literal["cbfc_rx_cc_update_spacing_min_error"], Literal["cbfc_rx_cc_update_type_1"], Literal["cbfc_rx_cc_update_type_2"], Literal["cbfc_rx_cf_update_ctl_os"], Literal["cbfc_rx_cf_update_ctl_os_spacing_error"], Literal["cbfc_rx_cf_update_ctl_os_spacing_min"], Literal["cbfc_rx_cf_update_dropped"], Literal["cbfc_tx_cc_update_type_1"], Literal["cbfc_tx_cc_update_type_2"], Literal["cbfc_tx_cf_update_ctl_os"], Literal["cbfc_tx_cf_update_dropped"], Literal["flush_data_age_timer_expired"], Literal["flush_pcs_lost_status_timer_expired"], Literal["flush_replay_count_max_reached"], Literal["init_complete"], Literal["llr_ack_nack_ctl_os_spacing_error"], Literal["llr_ack_nack_ctl_os_spacing_min"], Literal["llr_ack_nack_transmit_state"], Literal["llr_init_ctl_os_spacing_error"], Literal["llr_init_ctl_os_spacing_min"], Literal["llr_init_echo_init_seq_mismatch"], Literal["llr_mode_local"], Literal["llr_mode_remote"], Literal["llr_transmit_state"], Literal["mean_time_between_phy_errors"], Literal["re_init_from_flush"], Literal["replay_timer_expired"], Literal["replayed_byte"], Literal["replayed_nack"], Literal["replayed_packet"], Literal["round_trip_time_ns"], Literal["round_trip_time_valid"], Literal["rx_ack_ctl_os"], Literal["rx_ack_ctl_os_dropped"], Literal["rx_ack_nack_seq_error"], Literal["rx_ack_seq"], Literal["rx_bad"], Literal["rx_duplicate_seq"], Literal["rx_expected_seq_bad"], Literal["rx_expected_seq_good"], Literal["rx_expected_seq_poisoned"], Literal["rx_init_ctl_os"], Literal["rx_init_ctl_os_dropped"], Literal["rx_init_echo_ctl_os"], Literal["rx_init_echo_ctl_os_dropped"], Literal["rx_init_echo_seq"], Literal["rx_init_seq"], Literal["rx_missing_seq"], Literal["rx_nack_ctl_os"], Literal["rx_nack_ctl_os_dropped"], Literal["rx_nack_seq"], Literal["rx_next_seq"], Literal["rx_ok"], Literal["rx_poisoned"], Literal["rx_replay"], Literal["tx_ack_ctl_os"], Literal["tx_ack_ctl_os_dropped"], Literal["tx_ack_last_seq"], Literal["tx_discard"], Literal["tx_init_ctl_os"], Literal["tx_init_ctl_os_dropped"], Literal["tx_init_echo_ctl_os"], Literal["tx_init_echo_ctl_os_dropped"], Literal["tx_init_echo_last_seq"], Literal["tx_init_last_seq"], Literal["tx_nack_ctl_os"], Literal["tx_nack_ctl_os_dropped"], Literal["tx_nack_last_seq"], Literal["tx_ok"], Literal["tx_outstanding_seq"], Literal["tx_poisoned"], Literal["tx_replay_event"], Literal["tx_seq"], Literal["ue_ctl_os_spacing_error"], Literal["ue_ctl_os_spacing_min"], Literal["ue_rx_ctl_os_frame_header_error"], Literal["ue_rx_ctl_os_intra_frame_spacing_error"], Literal["window_error"]]]
         """
         return self._get_property("column_names")
 
@@ -203586,7 +204196,7 @@ class UltraEthernetMetricsRequestLlrCbfcStat(OpenApiObject):
 
         The requested list of column names for the result set. If the list is empty then metrics for all columns will be returned. The port_name identity column can not be excluded.
 
-        value: List[Union[Literal["cbfc_rx_cc_update_spacing_max"], Literal["cbfc_rx_cc_update_spacing_max_error"], Literal["cbfc_rx_cc_update_spacing_min"], Literal["cbfc_rx_cc_update_spacing_min_error"], Literal["cbfc_rx_cc_update_type_1"], Literal["cbfc_rx_cc_update_type_2"], Literal["cbfc_rx_cf_update_ctl_os"], Literal["cbfc_rx_cf_update_ctl_os_spacing_error"], Literal["cbfc_rx_cf_update_ctl_os_spacing_min"], Literal["cbfc_rx_cf_update_dropped"], Literal["cbfc_tx_cc_update_type_1"], Literal["cbfc_tx_cc_update_type_2"], Literal["cbfc_tx_cf_update_ctl_os"], Literal["cbfc_tx_cf_update_dropped"], Literal["llr_ack_nack_ctl_os_spacing_error"], Literal["llr_ack_nack_ctl_os_spacing_min"], Literal["llr_ack_nack_transmit_state"], Literal["llr_init_ctl_os_spacing_error"], Literal["llr_init_ctl_os_spacing_min"], Literal["llr_init_echo_init_seq_mismatch"], Literal["llr_mode_local"], Literal["llr_mode_remote"], Literal["llr_transmit_state"], Literal["mean_time_between_phy_errors"], Literal["replayed_byte"], Literal["replayed_packet"], Literal["round_trip_time_ns"], Literal["round_trip_time_valid"], Literal["rx_ack_ctl_os"], Literal["rx_ack_ctl_os_dropped"], Literal["rx_ack_nack_seq_error"], Literal["rx_bad"], Literal["rx_duplicate_seq"], Literal["rx_expected_seq_bad"], Literal["rx_expected_seq_good"], Literal["rx_expected_seq_poisoned"], Literal["rx_init_ctl_os"], Literal["rx_init_ctl_os_dropped"], Literal["rx_init_echo_ctl_os"], Literal["rx_init_echo_ctl_os_dropped"], Literal["rx_missing_seq"], Literal["rx_nack_ctl_os"], Literal["rx_nack_ctl_os_dropped"], Literal["rx_next_seq"], Literal["rx_ok"], Literal["rx_poisoned"], Literal["rx_replay"], Literal["tx_ack_ctl_os"], Literal["tx_discard"], Literal["tx_init_ctl_os"], Literal["tx_init_echo_ctl_os"], Literal["tx_nack_ctl_os"], Literal["tx_ok"], Literal["tx_outstanding_seq"], Literal["tx_poisoned"], Literal["tx_replay_event"], Literal["tx_seq"], Literal["ue_ctl_os_spacing_error"], Literal["ue_ctl_os_spacing_min"], Literal["ue_rx_ctl_os_frame_header_error"], Literal["ue_rx_ctl_os_intra_frame_spacing_error"]]]
+        value: List[Union[Literal["cbfc_rx_cc_update_spacing_max"], Literal["cbfc_rx_cc_update_spacing_max_error"], Literal["cbfc_rx_cc_update_spacing_min"], Literal["cbfc_rx_cc_update_spacing_min_error"], Literal["cbfc_rx_cc_update_type_1"], Literal["cbfc_rx_cc_update_type_2"], Literal["cbfc_rx_cf_update_ctl_os"], Literal["cbfc_rx_cf_update_ctl_os_spacing_error"], Literal["cbfc_rx_cf_update_ctl_os_spacing_min"], Literal["cbfc_rx_cf_update_dropped"], Literal["cbfc_tx_cc_update_type_1"], Literal["cbfc_tx_cc_update_type_2"], Literal["cbfc_tx_cf_update_ctl_os"], Literal["cbfc_tx_cf_update_dropped"], Literal["flush_data_age_timer_expired"], Literal["flush_pcs_lost_status_timer_expired"], Literal["flush_replay_count_max_reached"], Literal["init_complete"], Literal["llr_ack_nack_ctl_os_spacing_error"], Literal["llr_ack_nack_ctl_os_spacing_min"], Literal["llr_ack_nack_transmit_state"], Literal["llr_init_ctl_os_spacing_error"], Literal["llr_init_ctl_os_spacing_min"], Literal["llr_init_echo_init_seq_mismatch"], Literal["llr_mode_local"], Literal["llr_mode_remote"], Literal["llr_transmit_state"], Literal["mean_time_between_phy_errors"], Literal["re_init_from_flush"], Literal["replay_timer_expired"], Literal["replayed_byte"], Literal["replayed_nack"], Literal["replayed_packet"], Literal["round_trip_time_ns"], Literal["round_trip_time_valid"], Literal["rx_ack_ctl_os"], Literal["rx_ack_ctl_os_dropped"], Literal["rx_ack_nack_seq_error"], Literal["rx_ack_seq"], Literal["rx_bad"], Literal["rx_duplicate_seq"], Literal["rx_expected_seq_bad"], Literal["rx_expected_seq_good"], Literal["rx_expected_seq_poisoned"], Literal["rx_init_ctl_os"], Literal["rx_init_ctl_os_dropped"], Literal["rx_init_echo_ctl_os"], Literal["rx_init_echo_ctl_os_dropped"], Literal["rx_init_echo_seq"], Literal["rx_init_seq"], Literal["rx_missing_seq"], Literal["rx_nack_ctl_os"], Literal["rx_nack_ctl_os_dropped"], Literal["rx_nack_seq"], Literal["rx_next_seq"], Literal["rx_ok"], Literal["rx_poisoned"], Literal["rx_replay"], Literal["tx_ack_ctl_os"], Literal["tx_ack_ctl_os_dropped"], Literal["tx_ack_last_seq"], Literal["tx_discard"], Literal["tx_init_ctl_os"], Literal["tx_init_ctl_os_dropped"], Literal["tx_init_echo_ctl_os"], Literal["tx_init_echo_ctl_os_dropped"], Literal["tx_init_echo_last_seq"], Literal["tx_init_last_seq"], Literal["tx_nack_ctl_os"], Literal["tx_nack_ctl_os_dropped"], Literal["tx_nack_last_seq"], Literal["tx_ok"], Literal["tx_outstanding_seq"], Literal["tx_poisoned"], Literal["tx_replay_event"], Literal["tx_seq"], Literal["ue_ctl_os_spacing_error"], Literal["ue_ctl_os_spacing_min"], Literal["ue_rx_ctl_os_frame_header_error"], Literal["ue_rx_ctl_os_intra_frame_spacing_error"], Literal["window_error"]]]
         """
         self._set_property("column_names", value)
 
@@ -203604,7 +204214,7 @@ class UltraEthernetMetricsRequestSenderVcStat(OpenApiObject):
                 "s_p_cu",
                 "s_vc_cc",
                 "s_vc_cf",
-                "vc_state",
+                "vc_status",
             ],
             "itemtype": str,
         },
@@ -203620,7 +204230,7 @@ class UltraEthernetMetricsRequestSenderVcStat(OpenApiObject):
     S_P_CU = "s_p_cu"  # type: str
     S_VC_CC = "s_vc_cc"  # type: str
     S_VC_CF = "s_vc_cf"  # type: str
-    VC_STATE = "vc_state"  # type: str
+    VC_STATUS = "vc_status"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -203636,12 +204246,12 @@ class UltraEthernetMetricsRequestSenderVcStat(OpenApiObject):
 
     @property
     def column_names(self):
-        # type: () -> List[Union[Literal["excess_credit_free_error"], Literal["port_excess_credit_free_error"], Literal["received_cf_update_count"], Literal["s_p_cu"], Literal["s_vc_cc"], Literal["s_vc_cf"], Literal["vc_state"]]]
+        # type: () -> List[Union[Literal["excess_credit_free_error"], Literal["port_excess_credit_free_error"], Literal["received_cf_update_count"], Literal["s_p_cu"], Literal["s_vc_cc"], Literal["s_vc_cf"], Literal["vc_status"]]]
         """column_names getter
 
         The requested list of column names for the result set. If the list is empty then metrics for all columns will be returned. The port_name and vc_id identity columns can not be excluded.
 
-        Returns: List[Union[Literal["excess_credit_free_error"], Literal["port_excess_credit_free_error"], Literal["received_cf_update_count"], Literal["s_p_cu"], Literal["s_vc_cc"], Literal["s_vc_cf"], Literal["vc_state"]]]
+        Returns: List[Union[Literal["excess_credit_free_error"], Literal["port_excess_credit_free_error"], Literal["received_cf_update_count"], Literal["s_p_cu"], Literal["s_vc_cc"], Literal["s_vc_cf"], Literal["vc_status"]]]
         """
         return self._get_property("column_names")
 
@@ -203651,7 +204261,7 @@ class UltraEthernetMetricsRequestSenderVcStat(OpenApiObject):
 
         The requested list of column names for the result set. If the list is empty then metrics for all columns will be returned. The port_name and vc_id identity columns can not be excluded.
 
-        value: List[Union[Literal["excess_credit_free_error"], Literal["port_excess_credit_free_error"], Literal["received_cf_update_count"], Literal["s_p_cu"], Literal["s_vc_cc"], Literal["s_vc_cf"], Literal["vc_state"]]]
+        value: List[Union[Literal["excess_credit_free_error"], Literal["port_excess_credit_free_error"], Literal["received_cf_update_count"], Literal["s_p_cu"], Literal["s_vc_cc"], Literal["s_vc_cf"], Literal["vc_status"]]]
         """
         self._set_property("column_names", value)
 
@@ -203664,11 +204274,12 @@ class UltraEthernetMetricsRequestReceiverVcStat(OpenApiObject):
             "type": list,
             "enum": [
                 "credit_limit_exceed_error",
+                "drain_rate_actual",
                 "lost_credit_err",
                 "port_credit_limit_exceed_error",
                 "r_vc_cc",
                 "r_vc_cf",
-                "vc_state",
+                "vc_status",
             ],
             "itemtype": str,
         },
@@ -203679,11 +204290,12 @@ class UltraEthernetMetricsRequestReceiverVcStat(OpenApiObject):
     _DEFAULTS = {}  # type: Dict[str, Union(type)]
 
     CREDIT_LIMIT_EXCEED_ERROR = "credit_limit_exceed_error"  # type: str
+    DRAIN_RATE_ACTUAL = "drain_rate_actual"  # type: str
     LOST_CREDIT_ERR = "lost_credit_err"  # type: str
     PORT_CREDIT_LIMIT_EXCEED_ERROR = "port_credit_limit_exceed_error"  # type: str
     R_VC_CC = "r_vc_cc"  # type: str
     R_VC_CF = "r_vc_cf"  # type: str
-    VC_STATE = "vc_state"  # type: str
+    VC_STATUS = "vc_status"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -203699,12 +204311,12 @@ class UltraEthernetMetricsRequestReceiverVcStat(OpenApiObject):
 
     @property
     def column_names(self):
-        # type: () -> List[Union[Literal["credit_limit_exceed_error"], Literal["lost_credit_err"], Literal["port_credit_limit_exceed_error"], Literal["r_vc_cc"], Literal["r_vc_cf"], Literal["vc_state"]]]
+        # type: () -> List[Union[Literal["credit_limit_exceed_error"], Literal["drain_rate_actual"], Literal["lost_credit_err"], Literal["port_credit_limit_exceed_error"], Literal["r_vc_cc"], Literal["r_vc_cf"], Literal["vc_status"]]]
         """column_names getter
 
         The requested list of column names for the result set. If the list is empty then metrics for all columns will be returned. The port_name and vc_id identity columns can not be excluded.
 
-        Returns: List[Union[Literal["credit_limit_exceed_error"], Literal["lost_credit_err"], Literal["port_credit_limit_exceed_error"], Literal["r_vc_cc"], Literal["r_vc_cf"], Literal["vc_state"]]]
+        Returns: List[Union[Literal["credit_limit_exceed_error"], Literal["drain_rate_actual"], Literal["lost_credit_err"], Literal["port_credit_limit_exceed_error"], Literal["r_vc_cc"], Literal["r_vc_cf"], Literal["vc_status"]]]
         """
         return self._get_property("column_names")
 
@@ -203714,7 +204326,7 @@ class UltraEthernetMetricsRequestReceiverVcStat(OpenApiObject):
 
         The requested list of column names for the result set. If the list is empty then metrics for all columns will be returned. The port_name and vc_id identity columns can not be excluded.
 
-        value: List[Union[Literal["credit_limit_exceed_error"], Literal["lost_credit_err"], Literal["port_credit_limit_exceed_error"], Literal["r_vc_cc"], Literal["r_vc_cf"], Literal["vc_state"]]]
+        value: List[Union[Literal["credit_limit_exceed_error"], Literal["drain_rate_actual"], Literal["lost_credit_err"], Literal["port_credit_limit_exceed_error"], Literal["r_vc_cc"], Literal["r_vc_cf"], Literal["vc_status"]]]
         """
         self._set_property("column_names", value)
 
@@ -233064,8 +233676,8 @@ class UltraEthernetLlrCbfcMetric(OpenApiObject):
             ],
         },
         "round_trip_time_ns": {
-            "type": int,
-            "format": "uint64",
+            "type": float,
+            "format": "double",
         },
         "round_trip_time_valid": {"type": bool},
         "mean_time_between_phy_errors": {
@@ -233288,6 +233900,86 @@ class UltraEthernetLlrCbfcMetric(OpenApiObject):
             "type": int,
             "format": "uint64",
         },
+        "tx_ack_ctl_os_dropped": {
+            "type": int,
+            "format": "uint64",
+        },
+        "tx_nack_ctl_os_dropped": {
+            "type": int,
+            "format": "uint64",
+        },
+        "tx_init_ctl_os_dropped": {
+            "type": int,
+            "format": "uint64",
+        },
+        "tx_init_echo_ctl_os_dropped": {
+            "type": int,
+            "format": "uint64",
+        },
+        "tx_ack_last_seq": {
+            "type": int,
+            "format": "uint64",
+        },
+        "tx_nack_last_seq": {
+            "type": int,
+            "format": "uint64",
+        },
+        "tx_init_last_seq": {
+            "type": int,
+            "format": "uint64",
+        },
+        "tx_init_echo_last_seq": {
+            "type": int,
+            "format": "uint64",
+        },
+        "rx_ack_seq": {
+            "type": int,
+            "format": "uint64",
+        },
+        "rx_nack_seq": {
+            "type": int,
+            "format": "uint64",
+        },
+        "rx_init_seq": {
+            "type": int,
+            "format": "uint64",
+        },
+        "rx_init_echo_seq": {
+            "type": int,
+            "format": "uint64",
+        },
+        "init_complete": {
+            "type": int,
+            "format": "uint64",
+        },
+        "replayed_nack": {
+            "type": int,
+            "format": "uint64",
+        },
+        "replay_timer_expired": {
+            "type": int,
+            "format": "uint64",
+        },
+        "flush_pcs_lost_status_timer_expired": {
+            "type": int,
+            "format": "uint64",
+        },
+        "flush_data_age_timer_expired": {
+            "type": int,
+            "format": "uint64",
+        },
+        "flush_replay_count_max_reached": {
+            "type": int,
+            "format": "uint64",
+        },
+        "re_init_from_flush": {
+            "type": int,
+            "format": "uint64",
+        },
+        "window_error": {
+            "type": int,
+            "format": "uint64",
+        },
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -233378,6 +234070,26 @@ class UltraEthernetLlrCbfcMetric(OpenApiObject):
         cbfc_rx_cc_update_spacing_min_error=None,
         cbfc_rx_cc_update_spacing_max=None,
         cbfc_rx_cc_update_spacing_max_error=None,
+        tx_ack_ctl_os_dropped=None,
+        tx_nack_ctl_os_dropped=None,
+        tx_init_ctl_os_dropped=None,
+        tx_init_echo_ctl_os_dropped=None,
+        tx_ack_last_seq=None,
+        tx_nack_last_seq=None,
+        tx_init_last_seq=None,
+        tx_init_echo_last_seq=None,
+        rx_ack_seq=None,
+        rx_nack_seq=None,
+        rx_init_seq=None,
+        rx_init_echo_seq=None,
+        init_complete=None,
+        replayed_nack=None,
+        replay_timer_expired=None,
+        flush_pcs_lost_status_timer_expired=None,
+        flush_data_age_timer_expired=None,
+        flush_replay_count_max_reached=None,
+        re_init_from_flush=None,
+        window_error=None,
     ):
         super(UltraEthernetLlrCbfcMetric, self).__init__()
         self._parent = parent
@@ -233469,6 +234181,30 @@ class UltraEthernetLlrCbfcMetric(OpenApiObject):
         self._set_property(
             "cbfc_rx_cc_update_spacing_max_error", cbfc_rx_cc_update_spacing_max_error
         )
+        self._set_property("tx_ack_ctl_os_dropped", tx_ack_ctl_os_dropped)
+        self._set_property("tx_nack_ctl_os_dropped", tx_nack_ctl_os_dropped)
+        self._set_property("tx_init_ctl_os_dropped", tx_init_ctl_os_dropped)
+        self._set_property("tx_init_echo_ctl_os_dropped", tx_init_echo_ctl_os_dropped)
+        self._set_property("tx_ack_last_seq", tx_ack_last_seq)
+        self._set_property("tx_nack_last_seq", tx_nack_last_seq)
+        self._set_property("tx_init_last_seq", tx_init_last_seq)
+        self._set_property("tx_init_echo_last_seq", tx_init_echo_last_seq)
+        self._set_property("rx_ack_seq", rx_ack_seq)
+        self._set_property("rx_nack_seq", rx_nack_seq)
+        self._set_property("rx_init_seq", rx_init_seq)
+        self._set_property("rx_init_echo_seq", rx_init_echo_seq)
+        self._set_property("init_complete", init_complete)
+        self._set_property("replayed_nack", replayed_nack)
+        self._set_property("replay_timer_expired", replay_timer_expired)
+        self._set_property(
+            "flush_pcs_lost_status_timer_expired", flush_pcs_lost_status_timer_expired
+        )
+        self._set_property("flush_data_age_timer_expired", flush_data_age_timer_expired)
+        self._set_property(
+            "flush_replay_count_max_reached", flush_replay_count_max_reached
+        )
+        self._set_property("re_init_from_flush", re_init_from_flush)
+        self._set_property("window_error", window_error)
 
     def set(
         self,
@@ -233534,6 +234270,26 @@ class UltraEthernetLlrCbfcMetric(OpenApiObject):
         cbfc_rx_cc_update_spacing_min_error=None,
         cbfc_rx_cc_update_spacing_max=None,
         cbfc_rx_cc_update_spacing_max_error=None,
+        tx_ack_ctl_os_dropped=None,
+        tx_nack_ctl_os_dropped=None,
+        tx_init_ctl_os_dropped=None,
+        tx_init_echo_ctl_os_dropped=None,
+        tx_ack_last_seq=None,
+        tx_nack_last_seq=None,
+        tx_init_last_seq=None,
+        tx_init_echo_last_seq=None,
+        rx_ack_seq=None,
+        rx_nack_seq=None,
+        rx_init_seq=None,
+        rx_init_echo_seq=None,
+        init_complete=None,
+        replayed_nack=None,
+        replay_timer_expired=None,
+        flush_pcs_lost_status_timer_expired=None,
+        flush_data_age_timer_expired=None,
+        flush_replay_count_max_reached=None,
+        re_init_from_flush=None,
+        window_error=None,
     ):
         for property_name, property_value in locals().items():
             if property_name != "self" and property_value is not None:
@@ -233646,12 +234402,12 @@ class UltraEthernetLlrCbfcMetric(OpenApiObject):
 
     @property
     def round_trip_time_ns(self):
-        # type: () -> int
+        # type: () -> float
         """round_trip_time_ns getter
 
-        The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set handshake.
+        The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set handshake. Measured only when the LLR init_data choice is timestamp.
 
-        Returns: int
+        Returns: float
         """
         return self._get_property("round_trip_time_ns")
 
@@ -233659,9 +234415,9 @@ class UltraEthernetLlrCbfcMetric(OpenApiObject):
     def round_trip_time_ns(self, value):
         """round_trip_time_ns setter
 
-        The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set handshake.
+        The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set handshake. Measured only when the LLR init_data choice is timestamp.
 
-        value: int
+        value: float
         """
         self._set_property("round_trip_time_ns", value)
 
@@ -234841,6 +235597,426 @@ class UltraEthernetLlrCbfcMetric(OpenApiObject):
         """
         self._set_property("cbfc_rx_cc_update_spacing_max_error", value)
 
+    @property
+    def tx_ack_ctl_os_dropped(self):
+        # type: () -> int
+        """tx_ack_ctl_os_dropped getter
+
+        Number of LLR_ACK control ordered sets dropped on transmit.
+
+        Returns: int
+        """
+        return self._get_property("tx_ack_ctl_os_dropped")
+
+    @tx_ack_ctl_os_dropped.setter
+    def tx_ack_ctl_os_dropped(self, value):
+        """tx_ack_ctl_os_dropped setter
+
+        Number of LLR_ACK control ordered sets dropped on transmit.
+
+        value: int
+        """
+        self._set_property("tx_ack_ctl_os_dropped", value)
+
+    @property
+    def tx_nack_ctl_os_dropped(self):
+        # type: () -> int
+        """tx_nack_ctl_os_dropped getter
+
+        Number of LLR_NACK control ordered sets dropped on transmit.
+
+        Returns: int
+        """
+        return self._get_property("tx_nack_ctl_os_dropped")
+
+    @tx_nack_ctl_os_dropped.setter
+    def tx_nack_ctl_os_dropped(self, value):
+        """tx_nack_ctl_os_dropped setter
+
+        Number of LLR_NACK control ordered sets dropped on transmit.
+
+        value: int
+        """
+        self._set_property("tx_nack_ctl_os_dropped", value)
+
+    @property
+    def tx_init_ctl_os_dropped(self):
+        # type: () -> int
+        """tx_init_ctl_os_dropped getter
+
+        Number of LLR_INIT control ordered sets dropped on transmit.
+
+        Returns: int
+        """
+        return self._get_property("tx_init_ctl_os_dropped")
+
+    @tx_init_ctl_os_dropped.setter
+    def tx_init_ctl_os_dropped(self, value):
+        """tx_init_ctl_os_dropped setter
+
+        Number of LLR_INIT control ordered sets dropped on transmit.
+
+        value: int
+        """
+        self._set_property("tx_init_ctl_os_dropped", value)
+
+    @property
+    def tx_init_echo_ctl_os_dropped(self):
+        # type: () -> int
+        """tx_init_echo_ctl_os_dropped getter
+
+        Number of LLR_INIT_ECHO control ordered sets dropped on transmit.
+
+        Returns: int
+        """
+        return self._get_property("tx_init_echo_ctl_os_dropped")
+
+    @tx_init_echo_ctl_os_dropped.setter
+    def tx_init_echo_ctl_os_dropped(self, value):
+        """tx_init_echo_ctl_os_dropped setter
+
+        Number of LLR_INIT_ECHO control ordered sets dropped on transmit.
+
+        value: int
+        """
+        self._set_property("tx_init_echo_ctl_os_dropped", value)
+
+    @property
+    def tx_ack_last_seq(self):
+        # type: () -> int
+        """tx_ack_last_seq getter
+
+        The sequence number carried in the last transmitted LLR_ACK.
+
+        Returns: int
+        """
+        return self._get_property("tx_ack_last_seq")
+
+    @tx_ack_last_seq.setter
+    def tx_ack_last_seq(self, value):
+        """tx_ack_last_seq setter
+
+        The sequence number carried in the last transmitted LLR_ACK.
+
+        value: int
+        """
+        self._set_property("tx_ack_last_seq", value)
+
+    @property
+    def tx_nack_last_seq(self):
+        # type: () -> int
+        """tx_nack_last_seq getter
+
+        The sequence number carried in the last transmitted LLR_NACK.
+
+        Returns: int
+        """
+        return self._get_property("tx_nack_last_seq")
+
+    @tx_nack_last_seq.setter
+    def tx_nack_last_seq(self, value):
+        """tx_nack_last_seq setter
+
+        The sequence number carried in the last transmitted LLR_NACK.
+
+        value: int
+        """
+        self._set_property("tx_nack_last_seq", value)
+
+    @property
+    def tx_init_last_seq(self):
+        # type: () -> int
+        """tx_init_last_seq getter
+
+        The init_seq carried in the last transmitted LLR_INIT.
+
+        Returns: int
+        """
+        return self._get_property("tx_init_last_seq")
+
+    @tx_init_last_seq.setter
+    def tx_init_last_seq(self, value):
+        """tx_init_last_seq setter
+
+        The init_seq carried in the last transmitted LLR_INIT.
+
+        value: int
+        """
+        self._set_property("tx_init_last_seq", value)
+
+    @property
+    def tx_init_echo_last_seq(self):
+        # type: () -> int
+        """tx_init_echo_last_seq getter
+
+        The init_seq carried in the last transmitted LLR_INIT_ECHO.
+
+        Returns: int
+        """
+        return self._get_property("tx_init_echo_last_seq")
+
+    @tx_init_echo_last_seq.setter
+    def tx_init_echo_last_seq(self, value):
+        """tx_init_echo_last_seq setter
+
+        The init_seq carried in the last transmitted LLR_INIT_ECHO.
+
+        value: int
+        """
+        self._set_property("tx_init_echo_last_seq", value)
+
+    @property
+    def rx_ack_seq(self):
+        # type: () -> int
+        """rx_ack_seq getter
+
+        The sequence number carried in the last received LLR_ACK.
+
+        Returns: int
+        """
+        return self._get_property("rx_ack_seq")
+
+    @rx_ack_seq.setter
+    def rx_ack_seq(self, value):
+        """rx_ack_seq setter
+
+        The sequence number carried in the last received LLR_ACK.
+
+        value: int
+        """
+        self._set_property("rx_ack_seq", value)
+
+    @property
+    def rx_nack_seq(self):
+        # type: () -> int
+        """rx_nack_seq getter
+
+        The sequence number carried in the last received LLR_NACK.
+
+        Returns: int
+        """
+        return self._get_property("rx_nack_seq")
+
+    @rx_nack_seq.setter
+    def rx_nack_seq(self, value):
+        """rx_nack_seq setter
+
+        The sequence number carried in the last received LLR_NACK.
+
+        value: int
+        """
+        self._set_property("rx_nack_seq", value)
+
+    @property
+    def rx_init_seq(self):
+        # type: () -> int
+        """rx_init_seq getter
+
+        The init_seq carried in the last received LLR_INIT.
+
+        Returns: int
+        """
+        return self._get_property("rx_init_seq")
+
+    @rx_init_seq.setter
+    def rx_init_seq(self, value):
+        """rx_init_seq setter
+
+        The init_seq carried in the last received LLR_INIT.
+
+        value: int
+        """
+        self._set_property("rx_init_seq", value)
+
+    @property
+    def rx_init_echo_seq(self):
+        # type: () -> int
+        """rx_init_echo_seq getter
+
+        The init_seq carried in the last received LLR_INIT_ECHO.
+
+        Returns: int
+        """
+        return self._get_property("rx_init_echo_seq")
+
+    @rx_init_echo_seq.setter
+    def rx_init_echo_seq(self, value):
+        """rx_init_echo_seq setter
+
+        The init_seq carried in the last received LLR_INIT_ECHO.
+
+        value: int
+        """
+        self._set_property("rx_init_echo_seq", value)
+
+    @property
+    def init_complete(self):
+        # type: () -> int
+        """init_complete getter
+
+        Number of times LLR initialization completed (the transmit state machine left INIT after matching LLR_INIT_ECHO).
+
+        Returns: int
+        """
+        return self._get_property("init_complete")
+
+    @init_complete.setter
+    def init_complete(self, value):
+        """init_complete setter
+
+        Number of times LLR initialization completed (the transmit state machine left INIT after matching LLR_INIT_ECHO).
+
+        value: int
+        """
+        self._set_property("init_complete", value)
+
+    @property
+    def replayed_nack(self):
+        # type: () -> int
+        """replayed_nack getter
+
+        Number of replays started by received LLR_NACK.
+
+        Returns: int
+        """
+        return self._get_property("replayed_nack")
+
+    @replayed_nack.setter
+    def replayed_nack(self, value):
+        """replayed_nack setter
+
+        Number of replays started by received LLR_NACK.
+
+        value: int
+        """
+        self._set_property("replayed_nack", value)
+
+    @property
+    def replay_timer_expired(self):
+        # type: () -> int
+        """replay_timer_expired getter
+
+        Number of replays started because the replay timer (replay_timer_max) expired.
+
+        Returns: int
+        """
+        return self._get_property("replay_timer_expired")
+
+    @replay_timer_expired.setter
+    def replay_timer_expired(self, value):
+        """replay_timer_expired setter
+
+        Number of replays started because the replay timer (replay_timer_max) expired.
+
+        value: int
+        """
+        self._set_property("replay_timer_expired", value)
+
+    @property
+    def flush_pcs_lost_status_timer_expired(self):
+        # type: () -> int
+        """flush_pcs_lost_status_timer_expired getter
+
+        Number of transitions to FLUSH because the PCS lost status timer (pcs_lost_status_timer_max) expired.
+
+        Returns: int
+        """
+        return self._get_property("flush_pcs_lost_status_timer_expired")
+
+    @flush_pcs_lost_status_timer_expired.setter
+    def flush_pcs_lost_status_timer_expired(self, value):
+        """flush_pcs_lost_status_timer_expired setter
+
+        Number of transitions to FLUSH because the PCS lost status timer (pcs_lost_status_timer_max) expired.
+
+        value: int
+        """
+        self._set_property("flush_pcs_lost_status_timer_expired", value)
+
+    @property
+    def flush_data_age_timer_expired(self):
+        # type: () -> int
+        """flush_data_age_timer_expired getter
+
+        Number of transitions to FLUSH because the data age timer (data_age_timer_max) expired.
+
+        Returns: int
+        """
+        return self._get_property("flush_data_age_timer_expired")
+
+    @flush_data_age_timer_expired.setter
+    def flush_data_age_timer_expired(self, value):
+        """flush_data_age_timer_expired setter
+
+        Number of transitions to FLUSH because the data age timer (data_age_timer_max) expired.
+
+        value: int
+        """
+        self._set_property("flush_data_age_timer_expired", value)
+
+    @property
+    def flush_replay_count_max_reached(self):
+        # type: () -> int
+        """flush_replay_count_max_reached getter
+
+        Number of transitions to FLUSH because the replay count reached replay_count_max.
+
+        Returns: int
+        """
+        return self._get_property("flush_replay_count_max_reached")
+
+    @flush_replay_count_max_reached.setter
+    def flush_replay_count_max_reached(self, value):
+        """flush_replay_count_max_reached setter
+
+        Number of transitions to FLUSH because the replay count reached replay_count_max.
+
+        value: int
+        """
+        self._set_property("flush_replay_count_max_reached", value)
+
+    @property
+    def re_init_from_flush(self):
+        # type: () -> int
+        """re_init_from_flush getter
+
+        Number of re-initializations from the FLUSH state.
+
+        Returns: int
+        """
+        return self._get_property("re_init_from_flush")
+
+    @re_init_from_flush.setter
+    def re_init_from_flush(self, value):
+        """re_init_from_flush setter
+
+        Number of re-initializations from the FLUSH state.
+
+        value: int
+        """
+        self._set_property("re_init_from_flush", value)
+
+    @property
+    def window_error(self):
+        # type: () -> int
+        """window_error getter
+
+        Number of received frames or acknowledgements whose sequence number was outside the valid LLR sequence window.
+
+        Returns: int
+        """
+        return self._get_property("window_error")
+
+    @window_error.setter
+    def window_error(self, value):
+        """window_error setter
+
+        Number of received frames or acknowledgements whose sequence number was outside the valid LLR sequence window.
+
+        value: int
+        """
+        self._set_property("window_error", value)
+
 
 class UltraEthernetSenderVcMetric(OpenApiObject):
     __slots__ = "_parent"
@@ -234860,13 +236036,7 @@ class UltraEthernetSenderVcMetric(OpenApiObject):
             "type": int,
             "format": "uint32",
         },
-        "vc_state": {
-            "type": str,
-            "enum": [
-                "best_effort",
-                "lossless",
-            ],
-        },
+        "vc_status": {"type": str},
         "excess_credit_free_error": {"type": bool},
         "s_vc_cc": {
             "type": int,
@@ -234882,9 +236052,6 @@ class UltraEthernetSenderVcMetric(OpenApiObject):
 
     _DEFAULTS = {}  # type: Dict[str, Union(type)]
 
-    BEST_EFFORT = "best_effort"  # type: str
-    LOSSLESS = "lossless"  # type: str
-
     _STATUS = {}  # type: Dict[str, Union(type)]
 
     def __init__(
@@ -234895,7 +236062,7 @@ class UltraEthernetSenderVcMetric(OpenApiObject):
         received_cf_update_count=None,
         port_excess_credit_free_error=None,
         vc_id=None,
-        vc_state=None,
+        vc_status=None,
         excess_credit_free_error=None,
         s_vc_cc=None,
         s_vc_cf=None,
@@ -234909,7 +236076,7 @@ class UltraEthernetSenderVcMetric(OpenApiObject):
             "port_excess_credit_free_error", port_excess_credit_free_error
         )
         self._set_property("vc_id", vc_id)
-        self._set_property("vc_state", vc_state)
+        self._set_property("vc_status", vc_status)
         self._set_property("excess_credit_free_error", excess_credit_free_error)
         self._set_property("s_vc_cc", s_vc_cc)
         self._set_property("s_vc_cf", s_vc_cf)
@@ -234921,7 +236088,7 @@ class UltraEthernetSenderVcMetric(OpenApiObject):
         received_cf_update_count=None,
         port_excess_credit_free_error=None,
         vc_id=None,
-        vc_state=None,
+        vc_status=None,
         excess_credit_free_error=None,
         s_vc_cc=None,
         s_vc_cf=None,
@@ -235036,25 +236203,25 @@ class UltraEthernetSenderVcMetric(OpenApiObject):
         self._set_property("vc_id", value)
 
     @property
-    def vc_state(self):
-        # type: () -> Union[Literal["best_effort"], Literal["lossless"]]
-        """vc_state getter
+    def vc_status(self):
+        # type: () -> str
+        """vc_status getter
 
-        The current operational state of the VC.
+        The operational status of the VC as reported by the implementation. The values are implementation specific and informational.
 
-        Returns: Union[Literal["best_effort"], Literal["lossless"]]
+        Returns: str
         """
-        return self._get_property("vc_state")
+        return self._get_property("vc_status")
 
-    @vc_state.setter
-    def vc_state(self, value):
-        """vc_state setter
+    @vc_status.setter
+    def vc_status(self, value):
+        """vc_status setter
 
-        The current operational state of the VC.
+        The operational status of the VC as reported by the implementation. The values are implementation specific and informational.
 
-        value: Union[Literal["best_effort"], Literal["lossless"]]
+        value: str
         """
-        self._set_property("vc_state", value)
+        self._set_property("vc_status", value)
 
     @property
     def excess_credit_free_error(self):
@@ -235130,13 +236297,7 @@ class UltraEthernetReceiverVcMetric(OpenApiObject):
             "type": int,
             "format": "uint32",
         },
-        "vc_state": {
-            "type": str,
-            "enum": [
-                "best_effort",
-                "lossless",
-            ],
-        },
+        "vc_status": {"type": str},
         "credit_limit_exceed_error": {"type": bool},
         "lost_credit_err": {"type": bool},
         "r_vc_cc": {
@@ -235147,14 +236308,15 @@ class UltraEthernetReceiverVcMetric(OpenApiObject):
             "type": int,
             "format": "uint64",
         },
+        "drain_rate_actual": {
+            "type": float,
+            "format": "double",
+        },
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
 
     _DEFAULTS = {}  # type: Dict[str, Union(type)]
-
-    BEST_EFFORT = "best_effort"  # type: str
-    LOSSLESS = "lossless"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -235164,11 +236326,12 @@ class UltraEthernetReceiverVcMetric(OpenApiObject):
         port_name=None,
         port_credit_limit_exceed_error=None,
         vc_id=None,
-        vc_state=None,
+        vc_status=None,
         credit_limit_exceed_error=None,
         lost_credit_err=None,
         r_vc_cc=None,
         r_vc_cf=None,
+        drain_rate_actual=None,
     ):
         super(UltraEthernetReceiverVcMetric, self).__init__()
         self._parent = parent
@@ -235177,22 +236340,24 @@ class UltraEthernetReceiverVcMetric(OpenApiObject):
             "port_credit_limit_exceed_error", port_credit_limit_exceed_error
         )
         self._set_property("vc_id", vc_id)
-        self._set_property("vc_state", vc_state)
+        self._set_property("vc_status", vc_status)
         self._set_property("credit_limit_exceed_error", credit_limit_exceed_error)
         self._set_property("lost_credit_err", lost_credit_err)
         self._set_property("r_vc_cc", r_vc_cc)
         self._set_property("r_vc_cf", r_vc_cf)
+        self._set_property("drain_rate_actual", drain_rate_actual)
 
     def set(
         self,
         port_name=None,
         port_credit_limit_exceed_error=None,
         vc_id=None,
-        vc_state=None,
+        vc_status=None,
         credit_limit_exceed_error=None,
         lost_credit_err=None,
         r_vc_cc=None,
         r_vc_cf=None,
+        drain_rate_actual=None,
     ):
         for property_name, property_value in locals().items():
             if property_name != "self" and property_value is not None:
@@ -235262,25 +236427,25 @@ class UltraEthernetReceiverVcMetric(OpenApiObject):
         self._set_property("vc_id", value)
 
     @property
-    def vc_state(self):
-        # type: () -> Union[Literal["best_effort"], Literal["lossless"]]
-        """vc_state getter
+    def vc_status(self):
+        # type: () -> str
+        """vc_status getter
 
-        The current operational state of the VC.
+        The operational status of the VC as reported by the implementation. The values are implementation specific and informational.
 
-        Returns: Union[Literal["best_effort"], Literal["lossless"]]
+        Returns: str
         """
-        return self._get_property("vc_state")
+        return self._get_property("vc_status")
 
-    @vc_state.setter
-    def vc_state(self, value):
-        """vc_state setter
+    @vc_status.setter
+    def vc_status(self, value):
+        """vc_status setter
 
-        The current operational state of the VC.
+        The operational status of the VC as reported by the implementation. The values are implementation specific and informational.
 
-        value: Union[Literal["best_effort"], Literal["lossless"]]
+        value: str
         """
-        self._set_property("vc_state", value)
+        self._set_property("vc_status", value)
 
     @property
     def credit_limit_exceed_error(self):
@@ -235365,6 +236530,27 @@ class UltraEthernetReceiverVcMetric(OpenApiObject):
         value: int
         """
         self._set_property("r_vc_cf", value)
+
+    @property
+    def drain_rate_actual(self):
+        # type: () -> float
+        """drain_rate_actual getter
+
+        The drain rate, as percentage of the port line rate, that the receiver actually applies to this lossless VC after rounding to the implementation granularity. Reported only when the VC drain_rate is set.
+
+        Returns: float
+        """
+        return self._get_property("drain_rate_actual")
+
+    @drain_rate_actual.setter
+    def drain_rate_actual(self, value):
+        """drain_rate_actual setter
+
+        The drain rate, as percentage of the port line rate, that the receiver actually applies to this lossless VC after rounding to the implementation granularity. Reported only when the VC drain_rate is set.
+
+        value: float
+        """
+        self._set_property("drain_rate_actual", value)
 
 
 class UltraEthernetImpairmentMetric(OpenApiObject):
@@ -235618,8 +236804,28 @@ class UltraEthernetMetricIter(OpenApiIter):
         cbfc_rx_cc_update_spacing_min_error=None,
         cbfc_rx_cc_update_spacing_max=None,
         cbfc_rx_cc_update_spacing_max_error=None,
+        tx_ack_ctl_os_dropped=None,
+        tx_nack_ctl_os_dropped=None,
+        tx_init_ctl_os_dropped=None,
+        tx_init_echo_ctl_os_dropped=None,
+        tx_ack_last_seq=None,
+        tx_nack_last_seq=None,
+        tx_init_last_seq=None,
+        tx_init_echo_last_seq=None,
+        rx_ack_seq=None,
+        rx_nack_seq=None,
+        rx_init_seq=None,
+        rx_init_echo_seq=None,
+        init_complete=None,
+        replayed_nack=None,
+        replay_timer_expired=None,
+        flush_pcs_lost_status_timer_expired=None,
+        flush_data_age_timer_expired=None,
+        flush_replay_count_max_reached=None,
+        re_init_from_flush=None,
+        window_error=None,
     ):
-        # type: (str,Union[Literal["off"], Literal["on"]],Union[Literal["off"], Literal["on"]],Union[Literal["advance"], Literal["flush"], Literal["init"], Literal["off"], Literal["replay"]],Union[Literal["nack_sent"], Literal["off"], Literal["send_acks"], Literal["send_nack"]],int,bool,float,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> UltraEthernetMetricIter
+        # type: (str,Union[Literal["off"], Literal["on"]],Union[Literal["off"], Literal["on"]],Union[Literal["advance"], Literal["flush"], Literal["init"], Literal["off"], Literal["replay"]],Union[Literal["nack_sent"], Literal["off"], Literal["send_acks"], Literal["send_nack"]],float,bool,float,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> UltraEthernetMetricIter
         """Factory method that creates an instance of the UltraEthernetLlrCbfcMetric class
 
         Ultra Ethernet per port LLR, CBFC and PHY/CtlOS statistics.
@@ -235639,12 +236845,12 @@ class UltraEthernetMetricIter(OpenApiIter):
         received_cf_update_count=None,
         port_excess_credit_free_error=None,
         vc_id=None,
-        vc_state=None,
+        vc_status=None,
         excess_credit_free_error=None,
         s_vc_cc=None,
         s_vc_cf=None,
     ):
-        # type: (str,int,int,bool,int,Union[Literal["best_effort"], Literal["lossless"]],bool,int,int) -> UltraEthernetMetricIter
+        # type: (str,int,int,bool,int,str,bool,int,int) -> UltraEthernetMetricIter
         """Factory method that creates an instance of the UltraEthernetSenderVcMetric class
 
         CBFC sender per virtual channel (VC) state (the Port/VC State of the CBFC sender). Each row is identified by port_name and vc_id.
@@ -235662,13 +236868,14 @@ class UltraEthernetMetricIter(OpenApiIter):
         port_name=None,
         port_credit_limit_exceed_error=None,
         vc_id=None,
-        vc_state=None,
+        vc_status=None,
         credit_limit_exceed_error=None,
         lost_credit_err=None,
         r_vc_cc=None,
         r_vc_cf=None,
+        drain_rate_actual=None,
     ):
-        # type: (str,bool,int,Union[Literal["best_effort"], Literal["lossless"]],bool,bool,int,int) -> UltraEthernetMetricIter
+        # type: (str,bool,int,str,bool,bool,int,int,float) -> UltraEthernetMetricIter
         """Factory method that creates an instance of the UltraEthernetReceiverVcMetric class
 
         CBFC receiver per virtual channel (VC) state (the Port/VC State of the CBFC receiver). Each row is identified by port_name and vc_id.

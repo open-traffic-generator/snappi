@@ -18,7 +18,7 @@ type ultraEthernetCbfcReceiver struct {
 	unMarshaller          unMarshalUltraEthernetCbfcReceiver
 	creditLimitHolder     UltraEthernetCbfcCreditLimit
 	ccMessageHolder       UltraEthernetCbfcReceiverCcMessage
-	virtualChannelsHolder UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+	virtualChannelsHolder UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter
 }
 
 func NewUltraEthernetCbfcReceiver() UltraEthernetCbfcReceiver {
@@ -326,8 +326,8 @@ type UltraEthernetCbfcReceiver interface {
 	SetCcMessage(value UltraEthernetCbfcReceiverCcMessage) UltraEthernetCbfcReceiver
 	// HasCcMessage checks if CcMessage has been set in UltraEthernetCbfcReceiver
 	HasCcMessage() bool
-	// VirtualChannels returns UltraEthernetCbfcReceiverUltraEthernetCbfcVcIterIter, set in UltraEthernetCbfcReceiver
-	VirtualChannels() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+	// VirtualChannels returns UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIterIter, set in UltraEthernetCbfcReceiver
+	VirtualChannels() UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter
 	setNil()
 }
 
@@ -365,7 +365,8 @@ func (obj *ultraEthernetCbfcReceiver) SetCreditLimit(value UltraEthernetCbfcCred
 // The number of bytes represented by each credit.
 // The specification requires support for 32, 64, 128, 256, 512, 1024 and
 // 2048 bytes. The sender's credit_size must be less than
-// or equal to the receiver's credit_size.
+// or equal to the receiver's credit_size. A value the implementation does
+// not support is an error.
 // CreditSize returns a uint32
 func (obj *ultraEthernetCbfcReceiver) CreditSize() uint32 {
 
@@ -376,7 +377,8 @@ func (obj *ultraEthernetCbfcReceiver) CreditSize() uint32 {
 // The number of bytes represented by each credit.
 // The specification requires support for 32, 64, 128, 256, 512, 1024 and
 // 2048 bytes. The sender's credit_size must be less than
-// or equal to the receiver's credit_size.
+// or equal to the receiver's credit_size. A value the implementation does
+// not support is an error.
 // CreditSize returns a uint32
 func (obj *ultraEthernetCbfcReceiver) HasCreditSize() bool {
 	return obj.obj.CreditSize != nil
@@ -385,7 +387,8 @@ func (obj *ultraEthernetCbfcReceiver) HasCreditSize() bool {
 // The number of bytes represented by each credit.
 // The specification requires support for 32, 64, 128, 256, 512, 1024 and
 // 2048 bytes. The sender's credit_size must be less than
-// or equal to the receiver's credit_size.
+// or equal to the receiver's credit_size. A value the implementation does
+// not support is an error.
 // SetCreditSize sets the uint32 value in the UltraEthernetCbfcReceiver object
 func (obj *ultraEthernetCbfcReceiver) SetCreditSize(value uint32) UltraEthernetCbfcReceiver {
 
@@ -579,89 +582,89 @@ func (obj *ultraEthernetCbfcReceiver) SetCcMessage(value UltraEthernetCbfcReceiv
 // VC number (zero based). A maximum of 32 VCs are supported per port. The
 // number of VCs that can be configured as lossless is implementation
 // specific.
-// VirtualChannels returns a []UltraEthernetCbfcVc
-func (obj *ultraEthernetCbfcReceiver) VirtualChannels() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+// VirtualChannels returns a []UltraEthernetCbfcReceiverVc
+func (obj *ultraEthernetCbfcReceiver) VirtualChannels() UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter {
 	if len(obj.obj.VirtualChannels) == 0 {
-		obj.obj.VirtualChannels = []*otg.UltraEthernetCbfcVc{}
+		obj.obj.VirtualChannels = []*otg.UltraEthernetCbfcReceiverVc{}
 	}
 	if obj.virtualChannelsHolder == nil {
-		obj.virtualChannelsHolder = newUltraEthernetCbfcReceiverUltraEthernetCbfcVcIter(&obj.obj.VirtualChannels).setMsg(obj)
+		obj.virtualChannelsHolder = newUltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter(&obj.obj.VirtualChannels).setMsg(obj)
 	}
 	return obj.virtualChannelsHolder
 }
 
-type ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter struct {
-	obj                      *ultraEthernetCbfcReceiver
-	ultraEthernetCbfcVcSlice []UltraEthernetCbfcVc
-	fieldPtr                 *[]*otg.UltraEthernetCbfcVc
+type ultraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter struct {
+	obj                              *ultraEthernetCbfcReceiver
+	ultraEthernetCbfcReceiverVcSlice []UltraEthernetCbfcReceiverVc
+	fieldPtr                         *[]*otg.UltraEthernetCbfcReceiverVc
 }
 
-func newUltraEthernetCbfcReceiverUltraEthernetCbfcVcIter(ptr *[]*otg.UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
-	return &ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter{fieldPtr: ptr}
+func newUltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter(ptr *[]*otg.UltraEthernetCbfcReceiverVc) UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter {
+	return &ultraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter{fieldPtr: ptr}
 }
 
-type UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter interface {
-	setMsg(*ultraEthernetCbfcReceiver) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
-	Items() []UltraEthernetCbfcVc
-	Add() UltraEthernetCbfcVc
-	Append(items ...UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
-	Set(index int, newObj UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
-	Clear() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
-	clearHolderSlice() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
-	appendHolderSlice(item UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter
+type UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter interface {
+	setMsg(*ultraEthernetCbfcReceiver) UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter
+	Items() []UltraEthernetCbfcReceiverVc
+	Add() UltraEthernetCbfcReceiverVc
+	Append(items ...UltraEthernetCbfcReceiverVc) UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter
+	Set(index int, newObj UltraEthernetCbfcReceiverVc) UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter
+	Clear() UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter
+	clearHolderSlice() UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter
+	appendHolderSlice(item UltraEthernetCbfcReceiverVc) UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter
 }
 
-func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) setMsg(msg *ultraEthernetCbfcReceiver) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter) setMsg(msg *ultraEthernetCbfcReceiver) UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter {
 	obj.clearHolderSlice()
 	for _, val := range *obj.fieldPtr {
-		obj.appendHolderSlice(&ultraEthernetCbfcVc{obj: val})
+		obj.appendHolderSlice(&ultraEthernetCbfcReceiverVc{obj: val})
 	}
 	obj.obj = msg
 	return obj
 }
 
-func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) Items() []UltraEthernetCbfcVc {
-	return obj.ultraEthernetCbfcVcSlice
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter) Items() []UltraEthernetCbfcReceiverVc {
+	return obj.ultraEthernetCbfcReceiverVcSlice
 }
 
-func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) Add() UltraEthernetCbfcVc {
-	newObj := &otg.UltraEthernetCbfcVc{}
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter) Add() UltraEthernetCbfcReceiverVc {
+	newObj := &otg.UltraEthernetCbfcReceiverVc{}
 	*obj.fieldPtr = append(*obj.fieldPtr, newObj)
-	newLibObj := &ultraEthernetCbfcVc{obj: newObj}
+	newLibObj := &ultraEthernetCbfcReceiverVc{obj: newObj}
 	newLibObj.setDefault()
-	obj.ultraEthernetCbfcVcSlice = append(obj.ultraEthernetCbfcVcSlice, newLibObj)
+	obj.ultraEthernetCbfcReceiverVcSlice = append(obj.ultraEthernetCbfcReceiverVcSlice, newLibObj)
 	return newLibObj
 }
 
-func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) Append(items ...UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter) Append(items ...UltraEthernetCbfcReceiverVc) UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter {
 	for _, item := range items {
 		newObj := item.msg()
 		*obj.fieldPtr = append(*obj.fieldPtr, newObj)
-		obj.ultraEthernetCbfcVcSlice = append(obj.ultraEthernetCbfcVcSlice, item)
+		obj.ultraEthernetCbfcReceiverVcSlice = append(obj.ultraEthernetCbfcReceiverVcSlice, item)
 	}
 	return obj
 }
 
-func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) Set(index int, newObj UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter) Set(index int, newObj UltraEthernetCbfcReceiverVc) UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter {
 	(*obj.fieldPtr)[index] = newObj.msg()
-	obj.ultraEthernetCbfcVcSlice[index] = newObj
+	obj.ultraEthernetCbfcReceiverVcSlice[index] = newObj
 	return obj
 }
-func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) Clear() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter) Clear() UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter {
 	if len(*obj.fieldPtr) > 0 {
-		*obj.fieldPtr = []*otg.UltraEthernetCbfcVc{}
-		obj.ultraEthernetCbfcVcSlice = []UltraEthernetCbfcVc{}
+		*obj.fieldPtr = []*otg.UltraEthernetCbfcReceiverVc{}
+		obj.ultraEthernetCbfcReceiverVcSlice = []UltraEthernetCbfcReceiverVc{}
 	}
 	return obj
 }
-func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) clearHolderSlice() UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
-	if len(obj.ultraEthernetCbfcVcSlice) > 0 {
-		obj.ultraEthernetCbfcVcSlice = []UltraEthernetCbfcVc{}
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter) clearHolderSlice() UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter {
+	if len(obj.ultraEthernetCbfcReceiverVcSlice) > 0 {
+		obj.ultraEthernetCbfcReceiverVcSlice = []UltraEthernetCbfcReceiverVc{}
 	}
 	return obj
 }
-func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcVcIter) appendHolderSlice(item UltraEthernetCbfcVc) UltraEthernetCbfcReceiverUltraEthernetCbfcVcIter {
-	obj.ultraEthernetCbfcVcSlice = append(obj.ultraEthernetCbfcVcSlice, item)
+func (obj *ultraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter) appendHolderSlice(item UltraEthernetCbfcReceiverVc) UltraEthernetCbfcReceiverUltraEthernetCbfcReceiverVcIter {
+	obj.ultraEthernetCbfcReceiverVcSlice = append(obj.ultraEthernetCbfcReceiverVcSlice, item)
 	return obj
 }
 
@@ -715,7 +718,7 @@ func (obj *ultraEthernetCbfcReceiver) validateObj(vObj *validation, set_default 
 		if set_default {
 			obj.VirtualChannels().clearHolderSlice()
 			for _, item := range obj.obj.VirtualChannels {
-				obj.VirtualChannels().appendHolderSlice(&ultraEthernetCbfcVc{obj: item})
+				obj.VirtualChannels().appendHolderSlice(&ultraEthernetCbfcReceiverVc{obj: item})
 			}
 		}
 		for _, item := range obj.VirtualChannels().Items() {

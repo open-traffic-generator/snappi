@@ -307,19 +307,21 @@ type StateUltraEthernetCbfcStateEnum string
 
 // Enum of State on StateUltraEthernetCbfc
 var StateUltraEthernetCbfcState = struct {
-	SENDER_ENABLE    StateUltraEthernetCbfcStateEnum
-	SENDER_DISABLE   StateUltraEthernetCbfcStateEnum
-	RECEIVER_ENABLE  StateUltraEthernetCbfcStateEnum
-	RECEIVER_DISABLE StateUltraEthernetCbfcStateEnum
-	ENABLE_ALL       StateUltraEthernetCbfcStateEnum
-	DISABLE_ALL      StateUltraEthernetCbfcStateEnum
+	SENDER_ENABLE         StateUltraEthernetCbfcStateEnum
+	SENDER_DISABLE        StateUltraEthernetCbfcStateEnum
+	RECEIVER_ENABLE       StateUltraEthernetCbfcStateEnum
+	RECEIVER_DISABLE      StateUltraEthernetCbfcStateEnum
+	ENABLE_ALL            StateUltraEthernetCbfcStateEnum
+	DISABLE_ALL           StateUltraEthernetCbfcStateEnum
+	CLEAR_RECEIVER_ERRORS StateUltraEthernetCbfcStateEnum
 }{
-	SENDER_ENABLE:    StateUltraEthernetCbfcStateEnum("sender_enable"),
-	SENDER_DISABLE:   StateUltraEthernetCbfcStateEnum("sender_disable"),
-	RECEIVER_ENABLE:  StateUltraEthernetCbfcStateEnum("receiver_enable"),
-	RECEIVER_DISABLE: StateUltraEthernetCbfcStateEnum("receiver_disable"),
-	ENABLE_ALL:       StateUltraEthernetCbfcStateEnum("enable_all"),
-	DISABLE_ALL:      StateUltraEthernetCbfcStateEnum("disable_all"),
+	SENDER_ENABLE:         StateUltraEthernetCbfcStateEnum("sender_enable"),
+	SENDER_DISABLE:        StateUltraEthernetCbfcStateEnum("sender_disable"),
+	RECEIVER_ENABLE:       StateUltraEthernetCbfcStateEnum("receiver_enable"),
+	RECEIVER_DISABLE:      StateUltraEthernetCbfcStateEnum("receiver_disable"),
+	ENABLE_ALL:            StateUltraEthernetCbfcStateEnum("enable_all"),
+	DISABLE_ALL:           StateUltraEthernetCbfcStateEnum("disable_all"),
+	CLEAR_RECEIVER_ERRORS: StateUltraEthernetCbfcStateEnum("clear_receiver_errors"),
 }
 
 func (obj *stateUltraEthernetCbfc) State() StateUltraEthernetCbfcStateEnum {

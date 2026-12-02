@@ -16,6 +16,7 @@ type flowUltraEthernet struct {
 	obj          *otg.FlowUltraEthernet
 	marshaller   marshalFlowUltraEthernet
 	unMarshaller unMarshalFlowUltraEthernet
+	cbfcVcHolder FlowUltraEthernetCbfcVc
 }
 
 func NewFlowUltraEthernet() FlowUltraEthernet {
@@ -29,7 +30,7 @@ func (obj *flowUltraEthernet) msg() *otg.FlowUltraEthernet {
 }
 
 func (obj *flowUltraEthernet) setMsg(msg *otg.FlowUltraEthernet) FlowUltraEthernet {
-
+	obj.setNil()
 	proto.Merge(obj.obj, msg)
 	return obj
 }
@@ -112,7 +113,7 @@ func (m *unMarshalflowUltraEthernet) FromPbText(value string) error {
 	if retObj != nil {
 		return retObj
 	}
-
+	m.obj.setNil()
 	vErr := m.obj.validateToAndFrom()
 	if vErr != nil {
 		return vErr
@@ -158,7 +159,7 @@ func (m *unMarshalflowUltraEthernet) FromYaml(value string) error {
 		return fmt.Errorf("unmarshal error %s", strings.Replace(
 			uError.Error(), "\u00a0", " ", -1)[7:])
 	}
-
+	m.obj.setNil()
 	vErr := m.obj.validateToAndFrom()
 	if vErr != nil {
 		return vErr
@@ -197,7 +198,7 @@ func (m *unMarshalflowUltraEthernet) FromJson(value string) error {
 		return fmt.Errorf("unmarshal error %s", strings.Replace(
 			uError.Error(), "\u00a0", " ", -1)[7:])
 	}
-
+	m.obj.setNil()
 	err := m.obj.validateToAndFrom()
 	if err != nil {
 		return err
@@ -242,6 +243,13 @@ func (obj *flowUltraEthernet) Clone() (FlowUltraEthernet, error) {
 	return newObj, nil
 }
 
+func (obj *flowUltraEthernet) setNil() {
+	obj.cbfcVcHolder = nil
+	obj.validationErrors = nil
+	obj.warnings = nil
+	obj.constraints = make(map[string]map[string]Constraints)
+}
+
 // FlowUltraEthernet is per flow Ultra Ethernet (UEC) settings.
 //
 // Reference: UE-Specification-1.0.3 Section 5.1.
@@ -272,6 +280,15 @@ type FlowUltraEthernet interface {
 	SetLlrEligible(value bool) FlowUltraEthernet
 	// HasLlrEligible checks if LlrEligible has been set in FlowUltraEthernet
 	HasLlrEligible() bool
+	// CbfcVc returns FlowUltraEthernetCbfcVc, set in FlowUltraEthernet.
+	// FlowUltraEthernetCbfcVc is cBFC virtual channel assignment of a flow.
+	CbfcVc() FlowUltraEthernetCbfcVc
+	// SetCbfcVc assigns FlowUltraEthernetCbfcVc provided by user to FlowUltraEthernet.
+	// FlowUltraEthernetCbfcVc is cBFC virtual channel assignment of a flow.
+	SetCbfcVc(value FlowUltraEthernetCbfcVc) FlowUltraEthernet
+	// HasCbfcVc checks if CbfcVc has been set in FlowUltraEthernet
+	HasCbfcVc() bool
+	setNil()
 }
 
 // Marks the frames of this flow as LLR-eligible (frame_desire_llr,
@@ -311,9 +328,45 @@ func (obj *flowUltraEthernet) SetLlrEligible(value bool) FlowUltraEthernet {
 	return obj
 }
 
+// How the frames of this flow are assigned to a CBFC virtual channel (VC) on
+// the transmit port. Takes effect only on a transmit port with a CBFC sender.
+// CbfcVc returns a FlowUltraEthernetCbfcVc
+func (obj *flowUltraEthernet) CbfcVc() FlowUltraEthernetCbfcVc {
+	if obj.obj.CbfcVc == nil {
+		obj.obj.CbfcVc = NewFlowUltraEthernetCbfcVc().msg()
+	}
+	if obj.cbfcVcHolder == nil {
+		obj.cbfcVcHolder = &flowUltraEthernetCbfcVc{obj: obj.obj.CbfcVc}
+	}
+	return obj.cbfcVcHolder
+}
+
+// How the frames of this flow are assigned to a CBFC virtual channel (VC) on
+// the transmit port. Takes effect only on a transmit port with a CBFC sender.
+// CbfcVc returns a FlowUltraEthernetCbfcVc
+func (obj *flowUltraEthernet) HasCbfcVc() bool {
+	return obj.obj.CbfcVc != nil
+}
+
+// How the frames of this flow are assigned to a CBFC virtual channel (VC) on
+// the transmit port. Takes effect only on a transmit port with a CBFC sender.
+// SetCbfcVc sets the FlowUltraEthernetCbfcVc value in the FlowUltraEthernet object
+func (obj *flowUltraEthernet) SetCbfcVc(value FlowUltraEthernetCbfcVc) FlowUltraEthernet {
+
+	obj.cbfcVcHolder = nil
+	obj.obj.CbfcVc = value.msg()
+
+	return obj
+}
+
 func (obj *flowUltraEthernet) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
+	}
+
+	if obj.obj.CbfcVc != nil {
+
+		obj.CbfcVc().validateObj(vObj, set_default)
 	}
 
 }

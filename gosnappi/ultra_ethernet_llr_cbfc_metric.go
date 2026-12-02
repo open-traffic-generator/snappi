@@ -294,10 +294,10 @@ type UltraEthernetLlrCbfcMetric interface {
 	SetLlrAckNackTransmitState(value UltraEthernetLlrCbfcMetricLlrAckNackTransmitStateEnum) UltraEthernetLlrCbfcMetric
 	// HasLlrAckNackTransmitState checks if LlrAckNackTransmitState has been set in UltraEthernetLlrCbfcMetric
 	HasLlrAckNackTransmitState() bool
-	// RoundTripTimeNs returns uint64, set in UltraEthernetLlrCbfcMetric.
-	RoundTripTimeNs() uint64
-	// SetRoundTripTimeNs assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
-	SetRoundTripTimeNs(value uint64) UltraEthernetLlrCbfcMetric
+	// RoundTripTimeNs returns float64, set in UltraEthernetLlrCbfcMetric.
+	RoundTripTimeNs() float64
+	// SetRoundTripTimeNs assigns float64 provided by user to UltraEthernetLlrCbfcMetric
+	SetRoundTripTimeNs(value float64) UltraEthernetLlrCbfcMetric
 	// HasRoundTripTimeNs checks if RoundTripTimeNs has been set in UltraEthernetLlrCbfcMetric
 	HasRoundTripTimeNs() bool
 	// RoundTripTimeValid returns bool, set in UltraEthernetLlrCbfcMetric.
@@ -636,6 +636,126 @@ type UltraEthernetLlrCbfcMetric interface {
 	SetCbfcRxCcUpdateSpacingMaxError(value uint64) UltraEthernetLlrCbfcMetric
 	// HasCbfcRxCcUpdateSpacingMaxError checks if CbfcRxCcUpdateSpacingMaxError has been set in UltraEthernetLlrCbfcMetric
 	HasCbfcRxCcUpdateSpacingMaxError() bool
+	// TxAckCtlOsDropped returns uint64, set in UltraEthernetLlrCbfcMetric.
+	TxAckCtlOsDropped() uint64
+	// SetTxAckCtlOsDropped assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetTxAckCtlOsDropped(value uint64) UltraEthernetLlrCbfcMetric
+	// HasTxAckCtlOsDropped checks if TxAckCtlOsDropped has been set in UltraEthernetLlrCbfcMetric
+	HasTxAckCtlOsDropped() bool
+	// TxNackCtlOsDropped returns uint64, set in UltraEthernetLlrCbfcMetric.
+	TxNackCtlOsDropped() uint64
+	// SetTxNackCtlOsDropped assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetTxNackCtlOsDropped(value uint64) UltraEthernetLlrCbfcMetric
+	// HasTxNackCtlOsDropped checks if TxNackCtlOsDropped has been set in UltraEthernetLlrCbfcMetric
+	HasTxNackCtlOsDropped() bool
+	// TxInitCtlOsDropped returns uint64, set in UltraEthernetLlrCbfcMetric.
+	TxInitCtlOsDropped() uint64
+	// SetTxInitCtlOsDropped assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetTxInitCtlOsDropped(value uint64) UltraEthernetLlrCbfcMetric
+	// HasTxInitCtlOsDropped checks if TxInitCtlOsDropped has been set in UltraEthernetLlrCbfcMetric
+	HasTxInitCtlOsDropped() bool
+	// TxInitEchoCtlOsDropped returns uint64, set in UltraEthernetLlrCbfcMetric.
+	TxInitEchoCtlOsDropped() uint64
+	// SetTxInitEchoCtlOsDropped assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetTxInitEchoCtlOsDropped(value uint64) UltraEthernetLlrCbfcMetric
+	// HasTxInitEchoCtlOsDropped checks if TxInitEchoCtlOsDropped has been set in UltraEthernetLlrCbfcMetric
+	HasTxInitEchoCtlOsDropped() bool
+	// TxAckLastSeq returns uint64, set in UltraEthernetLlrCbfcMetric.
+	TxAckLastSeq() uint64
+	// SetTxAckLastSeq assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetTxAckLastSeq(value uint64) UltraEthernetLlrCbfcMetric
+	// HasTxAckLastSeq checks if TxAckLastSeq has been set in UltraEthernetLlrCbfcMetric
+	HasTxAckLastSeq() bool
+	// TxNackLastSeq returns uint64, set in UltraEthernetLlrCbfcMetric.
+	TxNackLastSeq() uint64
+	// SetTxNackLastSeq assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetTxNackLastSeq(value uint64) UltraEthernetLlrCbfcMetric
+	// HasTxNackLastSeq checks if TxNackLastSeq has been set in UltraEthernetLlrCbfcMetric
+	HasTxNackLastSeq() bool
+	// TxInitLastSeq returns uint64, set in UltraEthernetLlrCbfcMetric.
+	TxInitLastSeq() uint64
+	// SetTxInitLastSeq assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetTxInitLastSeq(value uint64) UltraEthernetLlrCbfcMetric
+	// HasTxInitLastSeq checks if TxInitLastSeq has been set in UltraEthernetLlrCbfcMetric
+	HasTxInitLastSeq() bool
+	// TxInitEchoLastSeq returns uint64, set in UltraEthernetLlrCbfcMetric.
+	TxInitEchoLastSeq() uint64
+	// SetTxInitEchoLastSeq assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetTxInitEchoLastSeq(value uint64) UltraEthernetLlrCbfcMetric
+	// HasTxInitEchoLastSeq checks if TxInitEchoLastSeq has been set in UltraEthernetLlrCbfcMetric
+	HasTxInitEchoLastSeq() bool
+	// RxAckSeq returns uint64, set in UltraEthernetLlrCbfcMetric.
+	RxAckSeq() uint64
+	// SetRxAckSeq assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetRxAckSeq(value uint64) UltraEthernetLlrCbfcMetric
+	// HasRxAckSeq checks if RxAckSeq has been set in UltraEthernetLlrCbfcMetric
+	HasRxAckSeq() bool
+	// RxNackSeq returns uint64, set in UltraEthernetLlrCbfcMetric.
+	RxNackSeq() uint64
+	// SetRxNackSeq assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetRxNackSeq(value uint64) UltraEthernetLlrCbfcMetric
+	// HasRxNackSeq checks if RxNackSeq has been set in UltraEthernetLlrCbfcMetric
+	HasRxNackSeq() bool
+	// RxInitSeq returns uint64, set in UltraEthernetLlrCbfcMetric.
+	RxInitSeq() uint64
+	// SetRxInitSeq assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetRxInitSeq(value uint64) UltraEthernetLlrCbfcMetric
+	// HasRxInitSeq checks if RxInitSeq has been set in UltraEthernetLlrCbfcMetric
+	HasRxInitSeq() bool
+	// RxInitEchoSeq returns uint64, set in UltraEthernetLlrCbfcMetric.
+	RxInitEchoSeq() uint64
+	// SetRxInitEchoSeq assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetRxInitEchoSeq(value uint64) UltraEthernetLlrCbfcMetric
+	// HasRxInitEchoSeq checks if RxInitEchoSeq has been set in UltraEthernetLlrCbfcMetric
+	HasRxInitEchoSeq() bool
+	// InitComplete returns uint64, set in UltraEthernetLlrCbfcMetric.
+	InitComplete() uint64
+	// SetInitComplete assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetInitComplete(value uint64) UltraEthernetLlrCbfcMetric
+	// HasInitComplete checks if InitComplete has been set in UltraEthernetLlrCbfcMetric
+	HasInitComplete() bool
+	// ReplayedNack returns uint64, set in UltraEthernetLlrCbfcMetric.
+	ReplayedNack() uint64
+	// SetReplayedNack assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetReplayedNack(value uint64) UltraEthernetLlrCbfcMetric
+	// HasReplayedNack checks if ReplayedNack has been set in UltraEthernetLlrCbfcMetric
+	HasReplayedNack() bool
+	// ReplayTimerExpired returns uint64, set in UltraEthernetLlrCbfcMetric.
+	ReplayTimerExpired() uint64
+	// SetReplayTimerExpired assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetReplayTimerExpired(value uint64) UltraEthernetLlrCbfcMetric
+	// HasReplayTimerExpired checks if ReplayTimerExpired has been set in UltraEthernetLlrCbfcMetric
+	HasReplayTimerExpired() bool
+	// FlushPcsLostStatusTimerExpired returns uint64, set in UltraEthernetLlrCbfcMetric.
+	FlushPcsLostStatusTimerExpired() uint64
+	// SetFlushPcsLostStatusTimerExpired assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetFlushPcsLostStatusTimerExpired(value uint64) UltraEthernetLlrCbfcMetric
+	// HasFlushPcsLostStatusTimerExpired checks if FlushPcsLostStatusTimerExpired has been set in UltraEthernetLlrCbfcMetric
+	HasFlushPcsLostStatusTimerExpired() bool
+	// FlushDataAgeTimerExpired returns uint64, set in UltraEthernetLlrCbfcMetric.
+	FlushDataAgeTimerExpired() uint64
+	// SetFlushDataAgeTimerExpired assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetFlushDataAgeTimerExpired(value uint64) UltraEthernetLlrCbfcMetric
+	// HasFlushDataAgeTimerExpired checks if FlushDataAgeTimerExpired has been set in UltraEthernetLlrCbfcMetric
+	HasFlushDataAgeTimerExpired() bool
+	// FlushReplayCountMaxReached returns uint64, set in UltraEthernetLlrCbfcMetric.
+	FlushReplayCountMaxReached() uint64
+	// SetFlushReplayCountMaxReached assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetFlushReplayCountMaxReached(value uint64) UltraEthernetLlrCbfcMetric
+	// HasFlushReplayCountMaxReached checks if FlushReplayCountMaxReached has been set in UltraEthernetLlrCbfcMetric
+	HasFlushReplayCountMaxReached() bool
+	// ReInitFromFlush returns uint64, set in UltraEthernetLlrCbfcMetric.
+	ReInitFromFlush() uint64
+	// SetReInitFromFlush assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetReInitFromFlush(value uint64) UltraEthernetLlrCbfcMetric
+	// HasReInitFromFlush checks if ReInitFromFlush has been set in UltraEthernetLlrCbfcMetric
+	HasReInitFromFlush() bool
+	// WindowError returns uint64, set in UltraEthernetLlrCbfcMetric.
+	WindowError() uint64
+	// SetWindowError assigns uint64 provided by user to UltraEthernetLlrCbfcMetric
+	SetWindowError(value uint64) UltraEthernetLlrCbfcMetric
+	// HasWindowError checks if WindowError has been set in UltraEthernetLlrCbfcMetric
+	HasWindowError() bool
 }
 
 // The name of the port.
@@ -806,23 +926,23 @@ func (obj *ultraEthernetLlrCbfcMetric) SetLlrAckNackTransmitState(value UltraEth
 	return obj
 }
 
-// The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set handshake.
-// RoundTripTimeNs returns a uint64
-func (obj *ultraEthernetLlrCbfcMetric) RoundTripTimeNs() uint64 {
+// The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set handshake. Measured only when the LLR init_data choice is timestamp.
+// RoundTripTimeNs returns a float64
+func (obj *ultraEthernetLlrCbfcMetric) RoundTripTimeNs() float64 {
 
 	return *obj.obj.RoundTripTimeNs
 
 }
 
-// The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set handshake.
-// RoundTripTimeNs returns a uint64
+// The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set handshake. Measured only when the LLR init_data choice is timestamp.
+// RoundTripTimeNs returns a float64
 func (obj *ultraEthernetLlrCbfcMetric) HasRoundTripTimeNs() bool {
 	return obj.obj.RoundTripTimeNs != nil
 }
 
-// The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set handshake.
-// SetRoundTripTimeNs sets the uint64 value in the UltraEthernetLlrCbfcMetric object
-func (obj *ultraEthernetLlrCbfcMetric) SetRoundTripTimeNs(value uint64) UltraEthernetLlrCbfcMetric {
+// The measured round trip time, in nanoseconds, of the LLR_INIT control ordered set handshake. Measured only when the LLR init_data choice is timestamp.
+// SetRoundTripTimeNs sets the float64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetRoundTripTimeNs(value float64) UltraEthernetLlrCbfcMetric {
 
 	obj.obj.RoundTripTimeNs = &value
 	return obj
@@ -2057,6 +2177,446 @@ func (obj *ultraEthernetLlrCbfcMetric) HasCbfcRxCcUpdateSpacingMaxError() bool {
 func (obj *ultraEthernetLlrCbfcMetric) SetCbfcRxCcUpdateSpacingMaxError(value uint64) UltraEthernetLlrCbfcMetric {
 
 	obj.obj.CbfcRxCcUpdateSpacingMaxError = &value
+	return obj
+}
+
+// Number of LLR_ACK control ordered sets dropped on transmit.
+// TxAckCtlOsDropped returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) TxAckCtlOsDropped() uint64 {
+
+	return *obj.obj.TxAckCtlOsDropped
+
+}
+
+// Number of LLR_ACK control ordered sets dropped on transmit.
+// TxAckCtlOsDropped returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasTxAckCtlOsDropped() bool {
+	return obj.obj.TxAckCtlOsDropped != nil
+}
+
+// Number of LLR_ACK control ordered sets dropped on transmit.
+// SetTxAckCtlOsDropped sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetTxAckCtlOsDropped(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.TxAckCtlOsDropped = &value
+	return obj
+}
+
+// Number of LLR_NACK control ordered sets dropped on transmit.
+// TxNackCtlOsDropped returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) TxNackCtlOsDropped() uint64 {
+
+	return *obj.obj.TxNackCtlOsDropped
+
+}
+
+// Number of LLR_NACK control ordered sets dropped on transmit.
+// TxNackCtlOsDropped returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasTxNackCtlOsDropped() bool {
+	return obj.obj.TxNackCtlOsDropped != nil
+}
+
+// Number of LLR_NACK control ordered sets dropped on transmit.
+// SetTxNackCtlOsDropped sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetTxNackCtlOsDropped(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.TxNackCtlOsDropped = &value
+	return obj
+}
+
+// Number of LLR_INIT control ordered sets dropped on transmit.
+// TxInitCtlOsDropped returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) TxInitCtlOsDropped() uint64 {
+
+	return *obj.obj.TxInitCtlOsDropped
+
+}
+
+// Number of LLR_INIT control ordered sets dropped on transmit.
+// TxInitCtlOsDropped returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasTxInitCtlOsDropped() bool {
+	return obj.obj.TxInitCtlOsDropped != nil
+}
+
+// Number of LLR_INIT control ordered sets dropped on transmit.
+// SetTxInitCtlOsDropped sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetTxInitCtlOsDropped(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.TxInitCtlOsDropped = &value
+	return obj
+}
+
+// Number of LLR_INIT_ECHO control ordered sets dropped on transmit.
+// TxInitEchoCtlOsDropped returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) TxInitEchoCtlOsDropped() uint64 {
+
+	return *obj.obj.TxInitEchoCtlOsDropped
+
+}
+
+// Number of LLR_INIT_ECHO control ordered sets dropped on transmit.
+// TxInitEchoCtlOsDropped returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasTxInitEchoCtlOsDropped() bool {
+	return obj.obj.TxInitEchoCtlOsDropped != nil
+}
+
+// Number of LLR_INIT_ECHO control ordered sets dropped on transmit.
+// SetTxInitEchoCtlOsDropped sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetTxInitEchoCtlOsDropped(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.TxInitEchoCtlOsDropped = &value
+	return obj
+}
+
+// The sequence number carried in the last transmitted LLR_ACK.
+// TxAckLastSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) TxAckLastSeq() uint64 {
+
+	return *obj.obj.TxAckLastSeq
+
+}
+
+// The sequence number carried in the last transmitted LLR_ACK.
+// TxAckLastSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasTxAckLastSeq() bool {
+	return obj.obj.TxAckLastSeq != nil
+}
+
+// The sequence number carried in the last transmitted LLR_ACK.
+// SetTxAckLastSeq sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetTxAckLastSeq(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.TxAckLastSeq = &value
+	return obj
+}
+
+// The sequence number carried in the last transmitted LLR_NACK.
+// TxNackLastSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) TxNackLastSeq() uint64 {
+
+	return *obj.obj.TxNackLastSeq
+
+}
+
+// The sequence number carried in the last transmitted LLR_NACK.
+// TxNackLastSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasTxNackLastSeq() bool {
+	return obj.obj.TxNackLastSeq != nil
+}
+
+// The sequence number carried in the last transmitted LLR_NACK.
+// SetTxNackLastSeq sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetTxNackLastSeq(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.TxNackLastSeq = &value
+	return obj
+}
+
+// The init_seq carried in the last transmitted LLR_INIT.
+// TxInitLastSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) TxInitLastSeq() uint64 {
+
+	return *obj.obj.TxInitLastSeq
+
+}
+
+// The init_seq carried in the last transmitted LLR_INIT.
+// TxInitLastSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasTxInitLastSeq() bool {
+	return obj.obj.TxInitLastSeq != nil
+}
+
+// The init_seq carried in the last transmitted LLR_INIT.
+// SetTxInitLastSeq sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetTxInitLastSeq(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.TxInitLastSeq = &value
+	return obj
+}
+
+// The init_seq carried in the last transmitted LLR_INIT_ECHO.
+// TxInitEchoLastSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) TxInitEchoLastSeq() uint64 {
+
+	return *obj.obj.TxInitEchoLastSeq
+
+}
+
+// The init_seq carried in the last transmitted LLR_INIT_ECHO.
+// TxInitEchoLastSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasTxInitEchoLastSeq() bool {
+	return obj.obj.TxInitEchoLastSeq != nil
+}
+
+// The init_seq carried in the last transmitted LLR_INIT_ECHO.
+// SetTxInitEchoLastSeq sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetTxInitEchoLastSeq(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.TxInitEchoLastSeq = &value
+	return obj
+}
+
+// The sequence number carried in the last received LLR_ACK.
+// RxAckSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) RxAckSeq() uint64 {
+
+	return *obj.obj.RxAckSeq
+
+}
+
+// The sequence number carried in the last received LLR_ACK.
+// RxAckSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasRxAckSeq() bool {
+	return obj.obj.RxAckSeq != nil
+}
+
+// The sequence number carried in the last received LLR_ACK.
+// SetRxAckSeq sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetRxAckSeq(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.RxAckSeq = &value
+	return obj
+}
+
+// The sequence number carried in the last received LLR_NACK.
+// RxNackSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) RxNackSeq() uint64 {
+
+	return *obj.obj.RxNackSeq
+
+}
+
+// The sequence number carried in the last received LLR_NACK.
+// RxNackSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasRxNackSeq() bool {
+	return obj.obj.RxNackSeq != nil
+}
+
+// The sequence number carried in the last received LLR_NACK.
+// SetRxNackSeq sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetRxNackSeq(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.RxNackSeq = &value
+	return obj
+}
+
+// The init_seq carried in the last received LLR_INIT.
+// RxInitSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) RxInitSeq() uint64 {
+
+	return *obj.obj.RxInitSeq
+
+}
+
+// The init_seq carried in the last received LLR_INIT.
+// RxInitSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasRxInitSeq() bool {
+	return obj.obj.RxInitSeq != nil
+}
+
+// The init_seq carried in the last received LLR_INIT.
+// SetRxInitSeq sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetRxInitSeq(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.RxInitSeq = &value
+	return obj
+}
+
+// The init_seq carried in the last received LLR_INIT_ECHO.
+// RxInitEchoSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) RxInitEchoSeq() uint64 {
+
+	return *obj.obj.RxInitEchoSeq
+
+}
+
+// The init_seq carried in the last received LLR_INIT_ECHO.
+// RxInitEchoSeq returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasRxInitEchoSeq() bool {
+	return obj.obj.RxInitEchoSeq != nil
+}
+
+// The init_seq carried in the last received LLR_INIT_ECHO.
+// SetRxInitEchoSeq sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetRxInitEchoSeq(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.RxInitEchoSeq = &value
+	return obj
+}
+
+// Number of times LLR initialization completed (the transmit state machine left INIT after a matching LLR_INIT_ECHO).
+// InitComplete returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) InitComplete() uint64 {
+
+	return *obj.obj.InitComplete
+
+}
+
+// Number of times LLR initialization completed (the transmit state machine left INIT after a matching LLR_INIT_ECHO).
+// InitComplete returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasInitComplete() bool {
+	return obj.obj.InitComplete != nil
+}
+
+// Number of times LLR initialization completed (the transmit state machine left INIT after a matching LLR_INIT_ECHO).
+// SetInitComplete sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetInitComplete(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.InitComplete = &value
+	return obj
+}
+
+// Number of replays started by a received LLR_NACK.
+// ReplayedNack returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) ReplayedNack() uint64 {
+
+	return *obj.obj.ReplayedNack
+
+}
+
+// Number of replays started by a received LLR_NACK.
+// ReplayedNack returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasReplayedNack() bool {
+	return obj.obj.ReplayedNack != nil
+}
+
+// Number of replays started by a received LLR_NACK.
+// SetReplayedNack sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetReplayedNack(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.ReplayedNack = &value
+	return obj
+}
+
+// Number of replays started because the replay timer (replay_timer_max) expired.
+// ReplayTimerExpired returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) ReplayTimerExpired() uint64 {
+
+	return *obj.obj.ReplayTimerExpired
+
+}
+
+// Number of replays started because the replay timer (replay_timer_max) expired.
+// ReplayTimerExpired returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasReplayTimerExpired() bool {
+	return obj.obj.ReplayTimerExpired != nil
+}
+
+// Number of replays started because the replay timer (replay_timer_max) expired.
+// SetReplayTimerExpired sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetReplayTimerExpired(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.ReplayTimerExpired = &value
+	return obj
+}
+
+// Number of transitions to FLUSH because the PCS lost status timer (pcs_lost_status_timer_max) expired.
+// FlushPcsLostStatusTimerExpired returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) FlushPcsLostStatusTimerExpired() uint64 {
+
+	return *obj.obj.FlushPcsLostStatusTimerExpired
+
+}
+
+// Number of transitions to FLUSH because the PCS lost status timer (pcs_lost_status_timer_max) expired.
+// FlushPcsLostStatusTimerExpired returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasFlushPcsLostStatusTimerExpired() bool {
+	return obj.obj.FlushPcsLostStatusTimerExpired != nil
+}
+
+// Number of transitions to FLUSH because the PCS lost status timer (pcs_lost_status_timer_max) expired.
+// SetFlushPcsLostStatusTimerExpired sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetFlushPcsLostStatusTimerExpired(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.FlushPcsLostStatusTimerExpired = &value
+	return obj
+}
+
+// Number of transitions to FLUSH because the data age timer (data_age_timer_max) expired.
+// FlushDataAgeTimerExpired returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) FlushDataAgeTimerExpired() uint64 {
+
+	return *obj.obj.FlushDataAgeTimerExpired
+
+}
+
+// Number of transitions to FLUSH because the data age timer (data_age_timer_max) expired.
+// FlushDataAgeTimerExpired returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasFlushDataAgeTimerExpired() bool {
+	return obj.obj.FlushDataAgeTimerExpired != nil
+}
+
+// Number of transitions to FLUSH because the data age timer (data_age_timer_max) expired.
+// SetFlushDataAgeTimerExpired sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetFlushDataAgeTimerExpired(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.FlushDataAgeTimerExpired = &value
+	return obj
+}
+
+// Number of transitions to FLUSH because the replay count reached replay_count_max.
+// FlushReplayCountMaxReached returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) FlushReplayCountMaxReached() uint64 {
+
+	return *obj.obj.FlushReplayCountMaxReached
+
+}
+
+// Number of transitions to FLUSH because the replay count reached replay_count_max.
+// FlushReplayCountMaxReached returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasFlushReplayCountMaxReached() bool {
+	return obj.obj.FlushReplayCountMaxReached != nil
+}
+
+// Number of transitions to FLUSH because the replay count reached replay_count_max.
+// SetFlushReplayCountMaxReached sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetFlushReplayCountMaxReached(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.FlushReplayCountMaxReached = &value
+	return obj
+}
+
+// Number of re-initializations from the FLUSH state.
+// ReInitFromFlush returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) ReInitFromFlush() uint64 {
+
+	return *obj.obj.ReInitFromFlush
+
+}
+
+// Number of re-initializations from the FLUSH state.
+// ReInitFromFlush returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasReInitFromFlush() bool {
+	return obj.obj.ReInitFromFlush != nil
+}
+
+// Number of re-initializations from the FLUSH state.
+// SetReInitFromFlush sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetReInitFromFlush(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.ReInitFromFlush = &value
+	return obj
+}
+
+// Number of received frames or acknowledgements whose sequence number was outside the valid LLR sequence window.
+// WindowError returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) WindowError() uint64 {
+
+	return *obj.obj.WindowError
+
+}
+
+// Number of received frames or acknowledgements whose sequence number was outside the valid LLR sequence window.
+// WindowError returns a uint64
+func (obj *ultraEthernetLlrCbfcMetric) HasWindowError() bool {
+	return obj.obj.WindowError != nil
+}
+
+// Number of received frames or acknowledgements whose sequence number was outside the valid LLR sequence window.
+// SetWindowError sets the uint64 value in the UltraEthernetLlrCbfcMetric object
+func (obj *ultraEthernetLlrCbfcMetric) SetWindowError(value uint64) UltraEthernetLlrCbfcMetric {
+
+	obj.obj.WindowError = &value
 	return obj
 }
 

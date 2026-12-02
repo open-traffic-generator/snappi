@@ -275,18 +275,20 @@ type UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum string
 // Enum of ColumnNames on UltraEthernetMetricsRequestReceiverVcStat
 var UltraEthernetMetricsRequestReceiverVcStatColumnNames = struct {
 	PORT_CREDIT_LIMIT_EXCEED_ERROR UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum
-	VC_STATE                       UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum
+	VC_STATUS                      UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum
 	CREDIT_LIMIT_EXCEED_ERROR      UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum
 	LOST_CREDIT_ERR                UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum
 	R_VC_CC                        UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum
 	R_VC_CF                        UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum
+	DRAIN_RATE_ACTUAL              UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum
 }{
 	PORT_CREDIT_LIMIT_EXCEED_ERROR: UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum("port_credit_limit_exceed_error"),
-	VC_STATE:                       UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum("vc_state"),
+	VC_STATUS:                      UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum("vc_status"),
 	CREDIT_LIMIT_EXCEED_ERROR:      UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum("credit_limit_exceed_error"),
 	LOST_CREDIT_ERR:                UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum("lost_credit_err"),
 	R_VC_CC:                        UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum("r_vc_cc"),
 	R_VC_CF:                        UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum("r_vc_cf"),
+	DRAIN_RATE_ACTUAL:              UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum("drain_rate_actual"),
 }
 
 func (obj *ultraEthernetMetricsRequestReceiverVcStat) ColumnNames() []UltraEthernetMetricsRequestReceiverVcStatColumnNamesEnum {

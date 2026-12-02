@@ -294,12 +294,12 @@ type UltraEthernetSenderVcMetric interface {
 	SetVcId(value uint32) UltraEthernetSenderVcMetric
 	// HasVcId checks if VcId has been set in UltraEthernetSenderVcMetric
 	HasVcId() bool
-	// VcState returns UltraEthernetSenderVcMetricVcStateEnum, set in UltraEthernetSenderVcMetric
-	VcState() UltraEthernetSenderVcMetricVcStateEnum
-	// SetVcState assigns UltraEthernetSenderVcMetricVcStateEnum provided by user to UltraEthernetSenderVcMetric
-	SetVcState(value UltraEthernetSenderVcMetricVcStateEnum) UltraEthernetSenderVcMetric
-	// HasVcState checks if VcState has been set in UltraEthernetSenderVcMetric
-	HasVcState() bool
+	// VcStatus returns string, set in UltraEthernetSenderVcMetric.
+	VcStatus() string
+	// SetVcStatus assigns string provided by user to UltraEthernetSenderVcMetric
+	SetVcStatus(value string) UltraEthernetSenderVcMetric
+	// HasVcStatus checks if VcStatus has been set in UltraEthernetSenderVcMetric
+	HasVcStatus() bool
 	// ExcessCreditFreeError returns bool, set in UltraEthernetSenderVcMetric.
 	ExcessCreditFreeError() bool
 	// SetExcessCreditFreeError assigns bool provided by user to UltraEthernetSenderVcMetric
@@ -430,37 +430,25 @@ func (obj *ultraEthernetSenderVcMetric) SetVcId(value uint32) UltraEthernetSende
 	return obj
 }
 
-type UltraEthernetSenderVcMetricVcStateEnum string
+// The operational status of the VC as reported by the implementation. The values are implementation specific and informational.
+// VcStatus returns a string
+func (obj *ultraEthernetSenderVcMetric) VcStatus() string {
 
-// Enum of VcState on UltraEthernetSenderVcMetric
-var UltraEthernetSenderVcMetricVcState = struct {
-	BEST_EFFORT UltraEthernetSenderVcMetricVcStateEnum
-	LOSSLESS    UltraEthernetSenderVcMetricVcStateEnum
-}{
-	BEST_EFFORT: UltraEthernetSenderVcMetricVcStateEnum("best_effort"),
-	LOSSLESS:    UltraEthernetSenderVcMetricVcStateEnum("lossless"),
+	return *obj.obj.VcStatus
+
 }
 
-func (obj *ultraEthernetSenderVcMetric) VcState() UltraEthernetSenderVcMetricVcStateEnum {
-	return UltraEthernetSenderVcMetricVcStateEnum(obj.obj.VcState.Enum().String())
+// The operational status of the VC as reported by the implementation. The values are implementation specific and informational.
+// VcStatus returns a string
+func (obj *ultraEthernetSenderVcMetric) HasVcStatus() bool {
+	return obj.obj.VcStatus != nil
 }
 
-// The current operational state of the VC.
-// VcState returns a string
-func (obj *ultraEthernetSenderVcMetric) HasVcState() bool {
-	return obj.obj.VcState != nil
-}
+// The operational status of the VC as reported by the implementation. The values are implementation specific and informational.
+// SetVcStatus sets the string value in the UltraEthernetSenderVcMetric object
+func (obj *ultraEthernetSenderVcMetric) SetVcStatus(value string) UltraEthernetSenderVcMetric {
 
-func (obj *ultraEthernetSenderVcMetric) SetVcState(value UltraEthernetSenderVcMetricVcStateEnum) UltraEthernetSenderVcMetric {
-	intValue, ok := otg.UltraEthernetSenderVcMetric_VcState_Enum_value[string(value)]
-	if !ok {
-		obj.validationErrors = append(obj.validationErrors, fmt.Sprintf(
-			"%s is not a valid choice on UltraEthernetSenderVcMetricVcStateEnum", string(value)))
-		return obj
-	}
-	enumValue := otg.UltraEthernetSenderVcMetric_VcState_Enum(intValue)
-	obj.obj.VcState = &enumValue
-
+	obj.obj.VcStatus = &value
 	return obj
 }
 

@@ -277,7 +277,7 @@ var UltraEthernetMetricsRequestSenderVcStatColumnNames = struct {
 	S_P_CU                        UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum
 	RECEIVED_CF_UPDATE_COUNT      UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum
 	PORT_EXCESS_CREDIT_FREE_ERROR UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum
-	VC_STATE                      UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum
+	VC_STATUS                     UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum
 	EXCESS_CREDIT_FREE_ERROR      UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum
 	S_VC_CC                       UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum
 	S_VC_CF                       UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum
@@ -285,7 +285,7 @@ var UltraEthernetMetricsRequestSenderVcStatColumnNames = struct {
 	S_P_CU:                        UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum("s_p_cu"),
 	RECEIVED_CF_UPDATE_COUNT:      UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum("received_cf_update_count"),
 	PORT_EXCESS_CREDIT_FREE_ERROR: UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum("port_excess_credit_free_error"),
-	VC_STATE:                      UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum("vc_state"),
+	VC_STATUS:                     UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum("vc_status"),
 	EXCESS_CREDIT_FREE_ERROR:      UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum("excess_credit_free_error"),
 	S_VC_CC:                       UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum("s_vc_cc"),
 	S_VC_CF:                       UltraEthernetMetricsRequestSenderVcStatColumnNamesEnum("s_vc_cf"),

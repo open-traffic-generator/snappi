@@ -282,12 +282,12 @@ type UltraEthernetReceiverVcMetric interface {
 	SetVcId(value uint32) UltraEthernetReceiverVcMetric
 	// HasVcId checks if VcId has been set in UltraEthernetReceiverVcMetric
 	HasVcId() bool
-	// VcState returns UltraEthernetReceiverVcMetricVcStateEnum, set in UltraEthernetReceiverVcMetric
-	VcState() UltraEthernetReceiverVcMetricVcStateEnum
-	// SetVcState assigns UltraEthernetReceiverVcMetricVcStateEnum provided by user to UltraEthernetReceiverVcMetric
-	SetVcState(value UltraEthernetReceiverVcMetricVcStateEnum) UltraEthernetReceiverVcMetric
-	// HasVcState checks if VcState has been set in UltraEthernetReceiverVcMetric
-	HasVcState() bool
+	// VcStatus returns string, set in UltraEthernetReceiverVcMetric.
+	VcStatus() string
+	// SetVcStatus assigns string provided by user to UltraEthernetReceiverVcMetric
+	SetVcStatus(value string) UltraEthernetReceiverVcMetric
+	// HasVcStatus checks if VcStatus has been set in UltraEthernetReceiverVcMetric
+	HasVcStatus() bool
 	// CreditLimitExceedError returns bool, set in UltraEthernetReceiverVcMetric.
 	CreditLimitExceedError() bool
 	// SetCreditLimitExceedError assigns bool provided by user to UltraEthernetReceiverVcMetric
@@ -312,6 +312,12 @@ type UltraEthernetReceiverVcMetric interface {
 	SetRVcCf(value uint64) UltraEthernetReceiverVcMetric
 	// HasRVcCf checks if RVcCf has been set in UltraEthernetReceiverVcMetric
 	HasRVcCf() bool
+	// DrainRateActual returns float64, set in UltraEthernetReceiverVcMetric.
+	DrainRateActual() float64
+	// SetDrainRateActual assigns float64 provided by user to UltraEthernetReceiverVcMetric
+	SetDrainRateActual(value float64) UltraEthernetReceiverVcMetric
+	// HasDrainRateActual checks if DrainRateActual has been set in UltraEthernetReceiverVcMetric
+	HasDrainRateActual() bool
 }
 
 // The name of the port. Together with vc_id, identifies the row.
@@ -380,37 +386,25 @@ func (obj *ultraEthernetReceiverVcMetric) SetVcId(value uint32) UltraEthernetRec
 	return obj
 }
 
-type UltraEthernetReceiverVcMetricVcStateEnum string
+// The operational status of the VC as reported by the implementation. The values are implementation specific and informational.
+// VcStatus returns a string
+func (obj *ultraEthernetReceiverVcMetric) VcStatus() string {
 
-// Enum of VcState on UltraEthernetReceiverVcMetric
-var UltraEthernetReceiverVcMetricVcState = struct {
-	BEST_EFFORT UltraEthernetReceiverVcMetricVcStateEnum
-	LOSSLESS    UltraEthernetReceiverVcMetricVcStateEnum
-}{
-	BEST_EFFORT: UltraEthernetReceiverVcMetricVcStateEnum("best_effort"),
-	LOSSLESS:    UltraEthernetReceiverVcMetricVcStateEnum("lossless"),
+	return *obj.obj.VcStatus
+
 }
 
-func (obj *ultraEthernetReceiverVcMetric) VcState() UltraEthernetReceiverVcMetricVcStateEnum {
-	return UltraEthernetReceiverVcMetricVcStateEnum(obj.obj.VcState.Enum().String())
+// The operational status of the VC as reported by the implementation. The values are implementation specific and informational.
+// VcStatus returns a string
+func (obj *ultraEthernetReceiverVcMetric) HasVcStatus() bool {
+	return obj.obj.VcStatus != nil
 }
 
-// The current operational state of the VC.
-// VcState returns a string
-func (obj *ultraEthernetReceiverVcMetric) HasVcState() bool {
-	return obj.obj.VcState != nil
-}
+// The operational status of the VC as reported by the implementation. The values are implementation specific and informational.
+// SetVcStatus sets the string value in the UltraEthernetReceiverVcMetric object
+func (obj *ultraEthernetReceiverVcMetric) SetVcStatus(value string) UltraEthernetReceiverVcMetric {
 
-func (obj *ultraEthernetReceiverVcMetric) SetVcState(value UltraEthernetReceiverVcMetricVcStateEnum) UltraEthernetReceiverVcMetric {
-	intValue, ok := otg.UltraEthernetReceiverVcMetric_VcState_Enum_value[string(value)]
-	if !ok {
-		obj.validationErrors = append(obj.validationErrors, fmt.Sprintf(
-			"%s is not a valid choice on UltraEthernetReceiverVcMetricVcStateEnum", string(value)))
-		return obj
-	}
-	enumValue := otg.UltraEthernetReceiverVcMetric_VcState_Enum(intValue)
-	obj.obj.VcState = &enumValue
-
+	obj.obj.VcStatus = &value
 	return obj
 }
 
@@ -499,6 +493,28 @@ func (obj *ultraEthernetReceiverVcMetric) HasRVcCf() bool {
 func (obj *ultraEthernetReceiverVcMetric) SetRVcCf(value uint64) UltraEthernetReceiverVcMetric {
 
 	obj.obj.RVcCf = &value
+	return obj
+}
+
+// The drain rate, as a percentage of the port line rate, that the receiver actually applies to this lossless VC after rounding to the implementation granularity. Reported only when the VC drain_rate is set.
+// DrainRateActual returns a float64
+func (obj *ultraEthernetReceiverVcMetric) DrainRateActual() float64 {
+
+	return *obj.obj.DrainRateActual
+
+}
+
+// The drain rate, as a percentage of the port line rate, that the receiver actually applies to this lossless VC after rounding to the implementation granularity. Reported only when the VC drain_rate is set.
+// DrainRateActual returns a float64
+func (obj *ultraEthernetReceiverVcMetric) HasDrainRateActual() bool {
+	return obj.obj.DrainRateActual != nil
+}
+
+// The drain rate, as a percentage of the port line rate, that the receiver actually applies to this lossless VC after rounding to the implementation granularity. Reported only when the VC drain_rate is set.
+// SetDrainRateActual sets the float64 value in the UltraEthernetReceiverVcMetric object
+func (obj *ultraEthernetReceiverVcMetric) SetDrainRateActual(value float64) UltraEthernetReceiverVcMetric {
+
+	obj.obj.DrainRateActual = &value
 	return obj
 }
 
