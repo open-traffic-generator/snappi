@@ -6443,6 +6443,7 @@ class Layer1(OpenApiObject):
         "auto_negotiate": {"type": bool},
         "auto_negotiation": {"type": "Layer1AutoNegotiation"},
         "flow_control": {"type": "Layer1FlowControl"},
+        "pfc_pause_generation": {"type": "Layer1PfcPauseGeneration"},
         "name": {"type": str},
         "mode": {
             "type": str,
@@ -6742,6 +6743,17 @@ class Layer1(OpenApiObject):
         Returns: Layer1FlowControl
         """
         return self._get_property("flow_control", Layer1FlowControl)
+
+    @property
+    def pfc_pause_generation(self):
+        # type: () -> Layer1PfcPauseGeneration
+        """pfc_pause_generation getter
+
+        PFC (IEEE 802.1Q Priority-based Flow Control; frame format IEEE 802.3 Annex 31D) pause generation. When this object is present, each port in port_names emulates congested receiver: received packets are classified into per-priority emulated ingress buffer, the buffer drains at consumption_rate, and the port starts sending PFC pause for priority when the fill of its buffer reaches high_threshold and stops when the fill falls to low_threshold. The thresholds, buffer and drain rate are test-equipment emulation parameters; they are not defined by IEEE 802.1Q. Generated frames use destination 01:80:C2:00:00:01. The pause time values and the refresh interval of generated frames are implementation specific. Generation is per physical port; each LAG member keeps its own buffers. Generation does not depend on the flow_control settings of the same port. Applied at set_config; changing it requires new set_config. receiving test port reacts to the generated pause according to its own flow_control.ieee_802_1qbb settings: it honours the pause for priority only if that priority is in its enabled_pfc_priorities, and then treats it as pause of the priority group given by its pfc_class_N (with the default mapping the group number equals the priority); per-port PFC counters of the receiving port count the frame under that group. peer that does not honour priority ignores the generated pause for it. User-crafted pause frames are sent with flows that use the pfcpause packet header. An implementation that restricts port in layer1 mode mode_rocev2 to RoCEv2 traffic rejects such flows on that port; this object is then the only way to send PFC from that port. If port in port_names does not support PFC pause generation, an error shall be returned.PFC (IEEE 802.1Q Priority-based Flow Control; frame format IEEE 802.3 Annex 31D) pause generation. When this object is present, each port in port_names emulates congested receiver: received packets are classified into per-priority emulated ingress buffer, the buffer drains at consumption_rate, and the port starts sending PFC pause for priority when the fill of its buffer reaches high_threshold and stops when the fill falls to low_threshold. The thresholds, buffer and drain rate are test-equipment emulation parameters; they are not defined by IEEE 802.1Q. Generated frames use destination 01:80:C2:00:00:01. The pause time values and the refresh interval of generated frames are implementation specific. Generation is per physical port; each LAG member keeps its own buffers. Generation does not depend on the flow_control settings of the same port. Applied at set_config; changing it requires new set_config. receiving test port reacts to the generated pause according to its own flow_control.ieee_802_1qbb settings: it honours the pause for priority only if that priority is in its enabled_pfc_priorities, and then treats it as pause of the priority group given by its pfc_class_N (with the default mapping the group number equals the priority); per-port PFC counters of the receiving port count the frame under that group. peer that does not honour priority ignores the generated pause for it. User-crafted pause frames are sent with flows that use the pfcpause packet header. An implementation that restricts port in layer1 mode mode_rocev2 to RoCEv2 traffic rejects such flows on that port; this object is then the only way to send PFC from that port. If port in port_names does not support PFC pause generation, an error shall be returned.PFC (IEEE 802.1Q Priority-based Flow Control; frame format IEEE 802.3 Annex 31D) pause generation. When this object is present, each port in port_names emulates congested receiver: received packets are classified into per-priority emulated ingress buffer, the buffer drains at consumption_rate, and the port starts sending PFC pause for priority when the fill of its buffer reaches high_threshold and stops when the fill falls to low_threshold. The thresholds, buffer and drain rate are test-equipment emulation parameters; they are not defined by IEEE 802.1Q. Generated frames use destination 01:80:C2:00:00:01. The pause time values and the refresh interval of generated frames are implementation specific. Generation is per physical port; each LAG member keeps its own buffers. Generation does not depend on the flow_control settings of the same port. Applied at set_config; changing it requires new set_config. receiving test port reacts to the generated pause according to its own flow_control.ieee_802_1qbb settings: it honours the pause for priority only if that priority is in its enabled_pfc_priorities, and then treats it as pause of the priority group given by its pfc_class_N (with the default mapping the group number equals the priority); per-port PFC counters of the receiving port count the frame under that group. peer that does not honour priority ignores the generated pause for it. User-crafted pause frames are sent with flows that use the pfcpause packet header. An implementation that restricts port in layer1 mode mode_rocev2 to RoCEv2 traffic rejects such flows on that port; this object is then the only way to send PFC from that port. If port in port_names does not support PFC pause generation, an error shall be returned.PFC pause generation by this port acting as an emulated congested receiver. See Layer1.PfcPauseGeneration.
+
+        Returns: Layer1PfcPauseGeneration
+        """
+        return self._get_property("pfc_pause_generation", Layer1PfcPauseGeneration)
 
     @property
     def name(self):
@@ -7502,6 +7514,444 @@ class Layer1Ieee8023x(OpenApiObject):
     def __init__(self, parent=None):
         super(Layer1Ieee8023x, self).__init__()
         self._parent = parent
+
+
+class Layer1PfcPauseGeneration(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "source_address": {
+            "type": str,
+            "format": "mac",
+        },
+        "high_threshold": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 100,
+        },
+        "low_threshold": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 100,
+        },
+        "priorities": {"type": "Layer1PfcPauseGenerationPriorityIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("priorities",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "high_threshold": 90,
+        "low_threshold": 10,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {
+        "self": "Layer1PfcPauseGeneration is under_review, This feature is currently under review for pending exploration on use cases.",
+    }  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self, parent=None, source_address=None, high_threshold=90, low_threshold=10
+    ):
+        super(Layer1PfcPauseGeneration, self).__init__()
+        self._parent = parent
+        self._set_property("source_address", source_address)
+        self._set_property("high_threshold", high_threshold)
+        self._set_property("low_threshold", low_threshold)
+
+    def set(self, source_address=None, high_threshold=None, low_threshold=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def source_address(self):
+        # type: () -> str
+        """source_address getter
+
+        Source MAC address of the generated PFC frames. When omitted, an implementation-specific source address is used.
+
+        Returns: str
+        """
+        return self._get_property("source_address")
+
+    @source_address.setter
+    def source_address(self, value):
+        """source_address setter
+
+        Source MAC address of the generated PFC frames. When omitted, an implementation-specific source address is used.
+
+        value: str
+        """
+        self._set_property("source_address", value)
+
+    @property
+    def high_threshold(self):
+        # type: () -> int
+        """high_threshold getter
+
+        Fill level of each enabled priority's emulated ingress buffer, in percent of that priority's buffer_size, at which the port starts sending PFC pause for the priority. Shall be greater than low_threshold; an implementation shall reject the configuration otherwise.
+
+        Returns: int
+        """
+        return self._get_property("high_threshold")
+
+    @high_threshold.setter
+    def high_threshold(self, value):
+        """high_threshold setter
+
+        Fill level of each enabled priority's emulated ingress buffer, in percent of that priority's buffer_size, at which the port starts sending PFC pause for the priority. Shall be greater than low_threshold; an implementation shall reject the configuration otherwise.
+
+        value: int
+        """
+        self._set_property("high_threshold", value)
+
+    @property
+    def low_threshold(self):
+        # type: () -> int
+        """low_threshold getter
+
+        Fill level, in percent of buffer_size, at which the port stops pausing the priority. Shall be less than high_threshold.
+
+        Returns: int
+        """
+        return self._get_property("low_threshold")
+
+    @low_threshold.setter
+    def low_threshold(self, value):
+        """low_threshold setter
+
+        Fill level, in percent of buffer_size, at which the port stops pausing the priority. Shall be less than high_threshold.
+
+        value: int
+        """
+        self._set_property("low_threshold", value)
+
+    @property
+    def priorities(self):
+        # type: () -> Layer1PfcPauseGenerationPriorityIter
+        """priorities getter
+
+        The IEEE 802.1Q priorities that generate pause; at least one entry is required. priority absent from this list never generates pause. Each priority shall appear at most once, and the classifier values of different entries shall not overlap; an implementation shall reject configuration that violates either rule. list of objects rather than of integers is used because each priority carries its own classifier, buffer and drain rate.
+
+        Returns: Layer1PfcPauseGenerationPriorityIter
+        """
+        return self._get_property(
+            "priorities",
+            Layer1PfcPauseGenerationPriorityIter,
+            self._parent,
+            self._choice,
+        )
+
+
+class Layer1PfcPauseGenerationPriority(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "priority": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 7,
+        },
+        "classifier": {"type": "Layer1PfcPauseGenerationClassifier"},
+        "consumption_rate": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 100,
+        },
+        "buffer_size": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("priority", "classifier")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "consumption_rate": 50,
+        "buffer_size": 2048,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self, parent=None, priority=None, consumption_rate=50, buffer_size=2048
+    ):
+        super(Layer1PfcPauseGenerationPriority, self).__init__()
+        self._parent = parent
+        self._set_property("priority", priority)
+        self._set_property("consumption_rate", consumption_rate)
+        self._set_property("buffer_size", buffer_size)
+
+    def set(self, priority=None, consumption_rate=None, buffer_size=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def priority(self):
+        # type: () -> int
+        """priority getter
+
+        The IEEE 802.1Q priority (0-7) whose bit is set in the priority-enable vector of the generated PFC frames.
+
+        Returns: int
+        """
+        return self._get_property("priority")
+
+    @priority.setter
+    def priority(self, value):
+        """priority setter
+
+        The IEEE 802.1Q priority (0-7) whose bit is set in the priority-enable vector of the generated PFC frames.
+
+        value: int
+        """
+        if value is None:
+            raise TypeError("Cannot set required property priority as None")
+        self._set_property("priority", value)
+
+    @property
+    def classifier(self):
+        # type: () -> Layer1PfcPauseGenerationClassifier
+        """classifier getter
+
+        Packet classification for one priority of PFC pause generation.Packet classification for one priority of PFC pause generation.Packet classification for one priority of PFC pause generation.Selects which received packets are counted into this priority's emulated ingress buffer. All entries of priorities shall use the same classifier choice; an implementation may reject mix of choices.
+
+        Returns: Layer1PfcPauseGenerationClassifier
+        """
+        return self._get_property("classifier", Layer1PfcPauseGenerationClassifier)
+
+    @property
+    def consumption_rate(self):
+        # type: () -> int
+        """consumption_rate getter
+
+        Rate, in percent of the port line rate, at which this priority's emulated buffer drains. Received traffic of this priority above this rate fills the buffer.
+
+        Returns: int
+        """
+        return self._get_property("consumption_rate")
+
+    @consumption_rate.setter
+    def consumption_rate(self, value):
+        """consumption_rate setter
+
+        Rate, in percent of the port line rate, at which this priority's emulated buffer drains. Received traffic of this priority above this rate fills the buffer.
+
+        value: int
+        """
+        self._set_property("consumption_rate", value)
+
+    @property
+    def buffer_size(self):
+        # type: () -> int
+        """buffer_size getter
+
+        Size of this priority's emulated ingress buffer, in kilobytes. If the port cannot provide the requested size, an error shall be returned.
+
+        Returns: int
+        """
+        return self._get_property("buffer_size")
+
+    @buffer_size.setter
+    def buffer_size(self, value):
+        """buffer_size setter
+
+        Size of this priority's emulated ingress buffer, in kilobytes. If the port cannot provide the requested size, an error shall be returned.
+
+        value: int
+        """
+        self._set_property("buffer_size", value)
+
+
+class Layer1PfcPauseGenerationClassifier(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "dscp",
+            ],
+        },
+        "dscp": {"type": "Layer1PfcPauseGenerationClassifierDscp"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "dscp",
+    }  # type: Dict[str, Union(type)]
+
+    DSCP = "dscp"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(Layer1PfcPauseGenerationClassifier, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def dscp(self):
+        # type: () -> Layer1PfcPauseGenerationClassifierDscp
+        """Factory property that returns an instance of the Layer1PfcPauseGenerationClassifierDscp class
+
+        Classification by IPv4/IPv6 DSCP (RFC 2474). DSCP is not carried in the generated PFC frames; it only selects which received traffic fills the buffer.
+
+        Returns: Layer1PfcPauseGenerationClassifierDscp
+        """
+        return self._get_property(
+            "dscp", Layer1PfcPauseGenerationClassifierDscp, self, "dscp"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["dscp"]]
+        """choice getter
+
+        The packet field used for classification.
+
+        Returns: Union[Literal["dscp"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The packet field used for classification.
+
+        value: Union[Literal["dscp"]]
+        """
+        self._set_property("choice", value)
+
+
+class Layer1PfcPauseGenerationClassifierDscp(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+            "maximum": 63,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("values",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, values=None):
+        super(Layer1PfcPauseGenerationClassifierDscp, self).__init__()
+        self._parent = parent
+        self._set_property("values", values)
+
+    def set(self, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        DSCP values counted into this priority's buffer. DSCP value shall not appear in more than one entry of priorities; an implementation shall reject an overlapping configuration.
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        DSCP values counted into this priority's buffer. DSCP value shall not appear in more than one entry of priorities; an implementation shall reject an overlapping configuration.
+
+        value: List[int]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property values as None")
+        self._set_property("values", value)
+
+
+class Layer1PfcPauseGenerationPriorityIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(Layer1PfcPauseGenerationPriorityIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[Layer1PfcPauseGenerationPriority]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> Layer1PfcPauseGenerationPriorityIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> Layer1PfcPauseGenerationPriority
+        return self._next()
+
+    def next(self):
+        # type: () -> Layer1PfcPauseGenerationPriority
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, Layer1PfcPauseGenerationPriority):
+            raise Exception(
+                "Item is not an instance of Layer1PfcPauseGenerationPriority"
+            )
+
+    def priority(self, priority=None, consumption_rate=50, buffer_size=2048):
+        # type: (int,int,int) -> Layer1PfcPauseGenerationPriorityIter
+        """Factory method that creates an instance of the Layer1PfcPauseGenerationPriority class
+
+        Pause generation settings of one IEEE 802.1Q priority.
+
+        Returns: Layer1PfcPauseGenerationPriorityIter
+        """
+        item = Layer1PfcPauseGenerationPriority(
+            parent=self._parent,
+            priority=priority,
+            consumption_rate=consumption_rate,
+            buffer_size=buffer_size,
+        )
+        self._add(item)
+        return self
+
+    def add(self, priority=None, consumption_rate=50, buffer_size=2048):
+        # type: (int,int,int) -> Layer1PfcPauseGenerationPriority
+        """Add method that creates and returns an instance of the Layer1PfcPauseGenerationPriority class
+
+        Pause generation settings of one IEEE 802.1Q priority.
+
+        Returns: Layer1PfcPauseGenerationPriority
+        """
+        item = Layer1PfcPauseGenerationPriority(
+            parent=self._parent,
+            priority=priority,
+            consumption_rate=consumption_rate,
+            buffer_size=buffer_size,
+        )
+        self._add(item)
+        return item
 
 
 class Layer1Iter(OpenApiIter):

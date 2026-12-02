@@ -58,6 +58,11 @@ from .snappi import Layer1AutoNegotiation
 from .snappi import Layer1FlowControl
 from .snappi import Layer1Ieee8021qbb
 from .snappi import Layer1Ieee8023x
+from .snappi import Layer1PfcPauseGeneration
+from .snappi import Layer1PfcPauseGenerationPriority
+from .snappi import Layer1PfcPauseGenerationClassifier
+from .snappi import Layer1PfcPauseGenerationClassifierDscp
+from .snappi import Layer1PfcPauseGenerationPriorityIter
 from .snappi import Layer1Iter
 from .snappi import Capture
 from .snappi import CaptureFilter

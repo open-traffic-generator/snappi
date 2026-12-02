@@ -13,11 +13,12 @@ import (
 // ***** Layer1 *****
 type layer1 struct {
 	validation
-	obj                   *otg.Layer1
-	marshaller            marshalLayer1
-	unMarshaller          unMarshalLayer1
-	autoNegotiationHolder Layer1AutoNegotiation
-	flowControlHolder     Layer1FlowControl
+	obj                      *otg.Layer1
+	marshaller               marshalLayer1
+	unMarshaller             unMarshalLayer1
+	autoNegotiationHolder    Layer1AutoNegotiation
+	flowControlHolder        Layer1FlowControl
+	pfcPauseGenerationHolder Layer1PfcPauseGeneration
 }
 
 func NewLayer1() Layer1 {
@@ -247,6 +248,7 @@ func (obj *layer1) Clone() (Layer1, error) {
 func (obj *layer1) setNil() {
 	obj.autoNegotiationHolder = nil
 	obj.flowControlHolder = nil
+	obj.pfcPauseGenerationHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -334,6 +336,18 @@ type Layer1 interface {
 	SetFlowControl(value Layer1FlowControl) Layer1
 	// HasFlowControl checks if FlowControl has been set in Layer1
 	HasFlowControl() bool
+	// PfcPauseGeneration returns Layer1PfcPauseGeneration, set in Layer1.
+	// Layer1PfcPauseGeneration is under Review: This feature is currently under review for pending exploration on use cases.
+	//
+	// PFC (IEEE 802.1Q Priority-based Flow Control; frame format IEEE 802.3 Annex 31D) pause generation. When this object is present, each port in port_names emulates a congested receiver: received packets are classified into a per-priority emulated ingress buffer, the buffer drains at consumption_rate, and the port starts sending PFC pause for a priority when the fill of its buffer reaches high_threshold and stops when the fill falls to low_threshold. The thresholds, buffer and drain rate are test-equipment emulation parameters; they are not defined by IEEE 802.1Q. Generated frames use destination 01:80:C2:00:00:01. The pause time values and the refresh interval of generated frames are implementation specific. Generation is per physical port; each LAG member keeps its own buffers. Generation does not depend on the flow_control settings of the same port. Applied at set_config; changing it requires a new set_config. A receiving test port reacts to the generated pause according to its own flow_control.ieee_802_1qbb settings: it honours the pause for a priority only if that priority is in its enabled_pfc_priorities, and then treats it as a pause of the priority group given by its pfc_class_N (with the default mapping the group number equals the priority); per-port PFC counters of the receiving port count the frame under that group. A peer that does not honour a priority ignores the generated pause for it. User-crafted pause frames are sent with flows that use the pfcpause packet header. An implementation that restricts a port in layer1 mode mode_rocev2 to RoCEv2 traffic rejects such flows on that port; this object is then the only way to send PFC from that port. If a port in port_names does not support PFC pause generation, an error shall be returned.
+	PfcPauseGeneration() Layer1PfcPauseGeneration
+	// SetPfcPauseGeneration assigns Layer1PfcPauseGeneration provided by user to Layer1.
+	// Layer1PfcPauseGeneration is under Review: This feature is currently under review for pending exploration on use cases.
+	//
+	// PFC (IEEE 802.1Q Priority-based Flow Control; frame format IEEE 802.3 Annex 31D) pause generation. When this object is present, each port in port_names emulates a congested receiver: received packets are classified into a per-priority emulated ingress buffer, the buffer drains at consumption_rate, and the port starts sending PFC pause for a priority when the fill of its buffer reaches high_threshold and stops when the fill falls to low_threshold. The thresholds, buffer and drain rate are test-equipment emulation parameters; they are not defined by IEEE 802.1Q. Generated frames use destination 01:80:C2:00:00:01. The pause time values and the refresh interval of generated frames are implementation specific. Generation is per physical port; each LAG member keeps its own buffers. Generation does not depend on the flow_control settings of the same port. Applied at set_config; changing it requires a new set_config. A receiving test port reacts to the generated pause according to its own flow_control.ieee_802_1qbb settings: it honours the pause for a priority only if that priority is in its enabled_pfc_priorities, and then treats it as a pause of the priority group given by its pfc_class_N (with the default mapping the group number equals the priority); per-port PFC counters of the receiving port count the frame under that group. A peer that does not honour a priority ignores the generated pause for it. User-crafted pause frames are sent with flows that use the pfcpause packet header. An implementation that restricts a port in layer1 mode mode_rocev2 to RoCEv2 traffic rejects such flows on that port; this object is then the only way to send PFC from that port. If a port in port_names does not support PFC pause generation, an error shall be returned.
+	SetPfcPauseGeneration(value Layer1PfcPauseGeneration) Layer1
+	// HasPfcPauseGeneration checks if PfcPauseGeneration has been set in Layer1
+	HasPfcPauseGeneration() bool
 	// Name returns string, set in Layer1.
 	Name() string
 	// SetName assigns string provided by user to Layer1
@@ -653,6 +667,34 @@ func (obj *layer1) SetFlowControl(value Layer1FlowControl) Layer1 {
 	return obj
 }
 
+// PFC pause generation by this port acting as an emulated congested receiver. See Layer1.PfcPauseGeneration.
+// PfcPauseGeneration returns a Layer1PfcPauseGeneration
+func (obj *layer1) PfcPauseGeneration() Layer1PfcPauseGeneration {
+	if obj.obj.PfcPauseGeneration == nil {
+		obj.obj.PfcPauseGeneration = NewLayer1PfcPauseGeneration().msg()
+	}
+	if obj.pfcPauseGenerationHolder == nil {
+		obj.pfcPauseGenerationHolder = &layer1PfcPauseGeneration{obj: obj.obj.PfcPauseGeneration}
+	}
+	return obj.pfcPauseGenerationHolder
+}
+
+// PFC pause generation by this port acting as an emulated congested receiver. See Layer1.PfcPauseGeneration.
+// PfcPauseGeneration returns a Layer1PfcPauseGeneration
+func (obj *layer1) HasPfcPauseGeneration() bool {
+	return obj.obj.PfcPauseGeneration != nil
+}
+
+// PFC pause generation by this port acting as an emulated congested receiver. See Layer1.PfcPauseGeneration.
+// SetPfcPauseGeneration sets the Layer1PfcPauseGeneration value in the Layer1 object
+func (obj *layer1) SetPfcPauseGeneration(value Layer1PfcPauseGeneration) Layer1 {
+
+	obj.pfcPauseGenerationHolder = nil
+	obj.obj.PfcPauseGeneration = value.msg()
+
+	return obj
+}
+
 // Globally unique name of an object. It also serves as the primary key for arrays of objects.
 // Name returns a string
 func (obj *layer1) Name() string {
@@ -865,6 +907,11 @@ func (obj *layer1) validateObj(vObj *validation, set_default bool) {
 	if obj.obj.FlowControl != nil {
 
 		obj.FlowControl().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.PfcPauseGeneration != nil {
+
+		obj.PfcPauseGeneration().validateObj(vObj, set_default)
 	}
 
 	// Name is required

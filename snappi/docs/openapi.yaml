@@ -3445,6 +3445,11 @@ components:
         flow_control:
           $ref: '#/components/schemas/Layer1.FlowControl'
           x-field-uid: 9
+        pfc_pause_generation:
+          description: |-
+            PFC pause generation by this port acting as an emulated congested receiver. See Layer1.PfcPauseGeneration.
+          $ref: '#/components/schemas/Layer1.PfcPauseGeneration'
+          x-field-uid: 14
         name:
           x-field-uid: 10
           description: |-
@@ -3829,6 +3834,125 @@ components:
             minimum: 0
             maximum: 7
           x-field-uid: 10
+    Layer1.PfcPauseGeneration:
+      description: |-
+        PFC (IEEE 802.1Q Priority-based Flow Control; frame format IEEE 802.3 Annex 31D) pause generation. When this object is present, each port in port_names emulates a congested receiver: received packets are classified into a per-priority emulated ingress buffer, the buffer drains at consumption_rate, and the port starts sending PFC pause for a priority when the fill of its buffer reaches high_threshold and stops when the fill falls to low_threshold. The thresholds, buffer and drain rate are test-equipment emulation parameters; they are not defined by IEEE 802.1Q. Generated frames use destination 01:80:C2:00:00:01. The pause time values and the refresh interval of generated frames are implementation specific. Generation is per physical port; each LAG member keeps its own buffers. Generation does not depend on the flow_control settings of the same port. Applied at set_config; changing it requires a new set_config. A receiving test port reacts to the generated pause according to its own flow_control.ieee_802_1qbb settings: it honours the pause for a priority only if that priority is in its enabled_pfc_priorities, and then treats it as a pause of the priority group given by its pfc_class_N (with the default mapping the group number equals the priority); per-port PFC counters of the receiving port count the frame under that group. A peer that does not honour a priority ignores the generated pause for it. User-crafted pause frames are sent with flows that use the pfcpause packet header. An implementation that restricts a port in layer1 mode mode_rocev2 to RoCEv2 traffic rejects such flows on that port; this object is then the only way to send PFC from that port. If a port in port_names does not support PFC pause generation, an error shall be returned.
+      type: object
+      required:
+      - priorities
+      x-status:
+        status: under_review
+        information: This feature is currently under review for pending exploration
+          on use cases.
+      properties:
+        source_address:
+          description: |-
+            Source MAC address of the generated PFC frames. When omitted, an implementation-specific source address is used.
+          type: string
+          format: mac
+          x-field-uid: 1
+        high_threshold:
+          description: |-
+            Fill level of each enabled priority's emulated ingress buffer, in percent of that priority's buffer_size, at which the port starts sending PFC pause for the priority. Shall be greater than low_threshold; an implementation shall reject the configuration otherwise.
+          type: integer
+          format: uint32
+          maximum: 100
+          default: 90
+          x-field-uid: 2
+        low_threshold:
+          description: |-
+            Fill level, in percent of buffer_size, at which the port stops pausing the priority. Shall be less than high_threshold.
+          type: integer
+          format: uint32
+          maximum: 100
+          default: 10
+          x-field-uid: 3
+        priorities:
+          description: |-
+            The IEEE 802.1Q priorities that generate pause; at least one entry is required. A priority absent from this list never generates pause. Each priority shall appear at most once, and the classifier values of different entries shall not overlap; an implementation shall reject a configuration that violates either rule. A list of objects rather than of integers is used because each priority carries its own classifier, buffer and drain rate.
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/Layer1.PfcPauseGeneration.Priority'
+          x-field-uid: 4
+    Layer1.PfcPauseGeneration.Priority:
+      description: |-
+        Pause generation settings of one IEEE 802.1Q priority.
+      type: object
+      required:
+      - priority
+      - classifier
+      properties:
+        priority:
+          description: |-
+            The IEEE 802.1Q priority (0-7) whose bit is set in the priority-enable vector of the generated PFC frames.
+          type: integer
+          format: uint32
+          maximum: 7
+          x-field-uid: 1
+        classifier:
+          description: |-
+            Selects which received packets are counted into this priority's emulated ingress buffer. All entries of priorities shall use the same classifier choice; an implementation may reject a mix of choices.
+          $ref: '#/components/schemas/Layer1.PfcPauseGeneration.Classifier'
+          x-field-uid: 2
+        consumption_rate:
+          description: |-
+            Rate, in percent of the port line rate, at which this priority's emulated buffer drains. Received traffic of this priority above this rate fills the buffer.
+          type: integer
+          format: uint32
+          minimum: 1
+          maximum: 100
+          default: 50
+          x-field-uid: 3
+        buffer_size:
+          description: |-
+            Size of this priority's emulated ingress buffer, in kilobytes. If the port cannot provide the requested size, an error shall be returned.
+          type: integer
+          format: uint32
+          minimum: 1
+          default: 2048
+          x-field-uid: 4
+    Layer1.PfcPauseGeneration.Classifier:
+      description: |-
+        Packet classification for one priority of PFC pause generation.
+      type: object
+      properties:
+        choice:
+          description: |-
+            The packet field used for classification.
+          type: string
+          default: dscp
+          x-enum:
+            dscp:
+              x-field-uid: 1
+          x-field-uid: 1
+          enum:
+          - dscp
+        dscp:
+          description: |-
+            Classification by the DSCP of received IPv4/IPv6 packets.
+          $ref: '#/components/schemas/Layer1.PfcPauseGeneration.Classifier.Dscp'
+          x-field-uid: 2
+    Layer1.PfcPauseGeneration.Classifier.Dscp:
+      description: |-
+        Classification by IPv4/IPv6 DSCP (RFC 2474). DSCP is not carried in the generated PFC frames; it only selects which received traffic fills the buffer.
+      type: object
+      required:
+      - values
+      properties:
+        values:
+          description: |-
+            DSCP values counted into this priority's buffer. A DSCP value shall not appear in more than one entry of priorities; an implementation shall reject an overlapping configuration.
+          type: array
+          minItems: 1
+          maxItems: 64
+          uniqueItems: true
+          items:
+            type: integer
+            format: uint32
+            maximum: 63
+          x-field-uid: 1
     Capture:
       description: |-
         Configuration for capture settings.
