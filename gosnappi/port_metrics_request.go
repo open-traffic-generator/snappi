@@ -321,6 +321,7 @@ var PortMetricsRequestColumnNames = struct {
 	BYTES_RX_RATE  PortMetricsRequestColumnNamesEnum
 	LAST_CHANGE    PortMetricsRequestColumnNamesEnum
 	SPEED          PortMetricsRequestColumnNamesEnum
+	PFC            PortMetricsRequestColumnNamesEnum
 }{
 	TRANSMIT:       PortMetricsRequestColumnNamesEnum("transmit"),
 	LOCATION:       PortMetricsRequestColumnNamesEnum("location"),
@@ -336,6 +337,7 @@ var PortMetricsRequestColumnNames = struct {
 	BYTES_RX_RATE:  PortMetricsRequestColumnNamesEnum("bytes_rx_rate"),
 	LAST_CHANGE:    PortMetricsRequestColumnNamesEnum("last_change"),
 	SPEED:          PortMetricsRequestColumnNamesEnum("speed"),
+	PFC:            PortMetricsRequestColumnNamesEnum("pfc"),
 }
 
 func (obj *portMetricsRequest) ColumnNames() []PortMetricsRequestColumnNamesEnum {

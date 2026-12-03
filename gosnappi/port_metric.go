@@ -17,6 +17,7 @@ type portMetric struct {
 	marshaller          marshalPortMetric
 	unMarshaller        unMarshalPortMetric
 	dataIntegrityHolder MetricDataIntegrity
+	pfcHolder           MetricPfc
 }
 
 func NewPortMetric() PortMetric {
@@ -245,12 +246,13 @@ func (obj *portMetric) Clone() (PortMetric, error) {
 
 func (obj *portMetric) setNil() {
 	obj.dataIntegrityHolder = nil
+	obj.pfcHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
 }
 
-// PortMetric is description is TBD
+// PortMetric is the per-port result metrics.
 type PortMetric interface {
 	Validation
 	// msg marshals PortMetric to protobuf object *otg.PortMetric
@@ -372,6 +374,14 @@ type PortMetric interface {
 	SetSpeed(value uint64) PortMetric
 	// HasSpeed checks if Speed has been set in PortMetric
 	HasSpeed() bool
+	// Pfc returns MetricPfc, set in PortMetric.
+	// MetricPfc is priority-based Flow Control (PFC, IEEE 802.1Q clause 36; PFC frame format IEEE 802.3 Annex 31D) receive counters of the port, one entry per priority group in effect on the port. Priorities are assigned to priority groups by layer1[].flow_control.ieee_802_1qbb.pfc_class_N, and only the priorities in enabled_pfc_priorities belong to a group. The number of priority groups is implementation-specific; priorities not mapped to any group are not counted. When every priority is in its own group (pfc_class_N = N, the default), a group number equals the priority number. When the port is not configured for PFC, priority_groups is empty. Counters are per physical port; LAG metrics carry no PFC counters. Collective communications results carry a separate per-run aggregate (pause_frames_rx).
+	Pfc() MetricPfc
+	// SetPfc assigns MetricPfc provided by user to PortMetric.
+	// MetricPfc is priority-based Flow Control (PFC, IEEE 802.1Q clause 36; PFC frame format IEEE 802.3 Annex 31D) receive counters of the port, one entry per priority group in effect on the port. Priorities are assigned to priority groups by layer1[].flow_control.ieee_802_1qbb.pfc_class_N, and only the priorities in enabled_pfc_priorities belong to a group. The number of priority groups is implementation-specific; priorities not mapped to any group are not counted. When every priority is in its own group (pfc_class_N = N, the default), a group number equals the priority number. When the port is not configured for PFC, priority_groups is empty. Counters are per physical port; LAG metrics carry no PFC counters. Collective communications results carry a separate per-run aggregate (pause_frames_rx).
+	SetPfc(value MetricPfc) PortMetric
+	// HasPfc checks if Pfc has been set in PortMetric
+	HasPfc() bool
 	setNil()
 }
 
@@ -793,6 +803,34 @@ func (obj *portMetric) SetSpeed(value uint64) PortMetric {
 	return obj
 }
 
+// Priority-based Flow Control (PFC) receive counters of the port, per priority group. Selected by the column name pfc.
+// Pfc returns a MetricPfc
+func (obj *portMetric) Pfc() MetricPfc {
+	if obj.obj.Pfc == nil {
+		obj.obj.Pfc = NewMetricPfc().msg()
+	}
+	if obj.pfcHolder == nil {
+		obj.pfcHolder = &metricPfc{obj: obj.obj.Pfc}
+	}
+	return obj.pfcHolder
+}
+
+// Priority-based Flow Control (PFC) receive counters of the port, per priority group. Selected by the column name pfc.
+// Pfc returns a MetricPfc
+func (obj *portMetric) HasPfc() bool {
+	return obj.obj.Pfc != nil
+}
+
+// Priority-based Flow Control (PFC) receive counters of the port, per priority group. Selected by the column name pfc.
+// SetPfc sets the MetricPfc value in the PortMetric object
+func (obj *portMetric) SetPfc(value MetricPfc) PortMetric {
+
+	obj.pfcHolder = nil
+	obj.obj.Pfc = value.msg()
+
+	return obj
+}
+
 func (obj *portMetric) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -801,6 +839,11 @@ func (obj *portMetric) validateObj(vObj *validation, set_default bool) {
 	if obj.obj.DataIntegrity != nil {
 
 		obj.DataIntegrity().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.Pfc != nil {
+
+		obj.Pfc().validateObj(vObj, set_default)
 	}
 
 }

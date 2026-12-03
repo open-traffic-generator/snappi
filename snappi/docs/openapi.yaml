@@ -24582,6 +24582,8 @@ components:
                 x-field-uid: 13
               speed:
                 x-field-uid: 14
+              pfc:
+                x-field-uid: 15
             enum:
             - transmit
             - location
@@ -24597,8 +24599,11 @@ components:
             - bytes_rx_rate
             - last_change
             - speed
+            - pfc
           x-field-uid: 2
     Port.Metric:
+      description: |-
+        The per-port result metrics.
       type: object
       properties:
         name:
@@ -24713,6 +24718,41 @@ components:
           type: integer
           format: uint64
           x-field-uid: 16
+        pfc:
+          description: |-
+            Priority-based Flow Control (PFC) receive counters of the port, per priority group. Selected by the column name pfc.
+          $ref: '#/components/schemas/Metric.Pfc'
+          x-field-uid: 17
+    Metric.Pfc:
+      description: |-
+        Priority-based Flow Control (PFC, IEEE 802.1Q clause 36; PFC frame format IEEE 802.3 Annex 31D) receive counters of the port, one entry per priority group in effect on the port. Priorities are assigned to priority groups by layer1[].flow_control.ieee_802_1qbb.pfc_class_N, and only the priorities in enabled_pfc_priorities belong to a group. The number of priority groups is implementation-specific; priorities not mapped to any group are not counted. When every priority is in its own group (pfc_class_N = N, the default), a group number equals the priority number. When the port is not configured for PFC, priority_groups is empty. Counters are per physical port; LAG metrics carry no PFC counters. Collective communications results carry a separate per-run aggregate (pause_frames_rx).
+      type: object
+      properties:
+        priority_groups:
+          description: |-
+            PFC counters per priority group, one entry per group in effect on the port, identified by priority_group.
+          type: array
+          items:
+            $ref: '#/components/schemas/Metric.Pfc.PriorityGroup'
+          x-field-uid: 1
+    Metric.Pfc.PriorityGroup:
+      description: |-
+        PFC receive counters of one priority group.
+      type: object
+      properties:
+        priority_group:
+          description: |-
+            The priority group (0-7), as assigned by pfc_class_N, that these counters apply to. With the default mapping (pfc_class_N = N), group N is priority N, which requests the peer to pause priority N traffic. Priority N corresponds to PCP N, whose default traffic type in IEEE 802.1Q Annex I is: 0 Best Effort, 1 Background, 2 Excellent Effort, 3 Critical Applications, 4 Video, 5 Voice, 6 Internetwork Control, 7 Network Control. IEEE 802.1Qbb does not itself define the use of each priority; the traffic type mapping is the IEEE 802.1Q default and operators can remap it.
+          type: integer
+          format: uint32
+          maximum: 7
+          x-field-uid: 1
+        frames_rx:
+          description: |-
+            The number of IEEE 802.1Qbb PFC pause frames received on this port whose priority-enable vector has the bit set for at least one priority of this group, requesting the peer to pause the traffic of the priorities in this group. A frame that enables priorities in several groups is counted in each of those groups, and once per group even if it enables several priorities of the same group. Frames whose time value is 0 (resume) are included.
+          type: integer
+          format: uint64
+          x-field-uid: 2
     Metric.DataIntegrity:
       description: "The container for data integrity metrics. The container will be\
         \ empty if \noptions.port_options.data_integrity has not been enabled during\

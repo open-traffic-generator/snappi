@@ -1830,6 +1830,9 @@ from .snappi import MetricsResponse
 from .snappi import MetricsPaginationResponse
 from .snappi import PortMetric
 from .snappi import MetricDataIntegrity
+from .snappi import MetricPfc
+from .snappi import MetricPfcPriorityGroup
+from .snappi import MetricPfcPriorityGroupIter
 from .snappi import PortMetricIter
 from .snappi import FlowMetric
 from .snappi import MetricTimestamp
