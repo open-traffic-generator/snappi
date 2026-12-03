@@ -21,6 +21,10 @@ type flowCfmSelectOpCode struct {
 	lbrHolder    FlowCfmLbr
 	dmmHolder    FlowCfmDmm
 	dmrHolder    FlowCfmDmr
+	exmHolder    FlowCfmExm
+	exrHolder    FlowCfmExr
+	slmHolder    FlowCfmSlm
+	slrHolder    FlowCfmSlr
 }
 
 func NewFlowCfmSelectOpCode() FlowCfmSelectOpCode {
@@ -253,12 +257,16 @@ func (obj *flowCfmSelectOpCode) setNil() {
 	obj.lbrHolder = nil
 	obj.dmmHolder = nil
 	obj.dmrHolder = nil
+	obj.exmHolder = nil
+	obj.exrHolder = nil
+	obj.slmHolder = nil
+	obj.slrHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
 }
 
-// FlowCfmSelectOpCode is select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm 3 (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clause 9.15). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.
+// FlowCfmSelectOpCode is select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm 3 (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clauses 9.16 and 9.15), exr 48 and exm 49 (clauses 9.18 and 9.17), slr 54 and slm 55 (clauses 9.23 and 9.22). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.
 type FlowCfmSelectOpCode interface {
 	Validation
 	// msg marshals FlowCfmSelectOpCode to protobuf object *otg.FlowCfmSelectOpCode
@@ -330,6 +338,46 @@ type FlowCfmSelectOpCode interface {
 	SetDmr(value FlowCfmDmr) FlowCfmSelectOpCode
 	// HasDmr checks if Dmr has been set in FlowCfmSelectOpCode
 	HasDmr() bool
+	// Exm returns FlowCfmExm, set in FlowCfmSelectOpCode.
+	// FlowCfmExm is experimental OAM Message (EXM, OpCode 49) is the request half of the experimental OAM pair; the answer is the Experimental OAM Reply (EXR, OpCode 48). It carries OAM operations outside the scope of the standard and is intended for experimental purposes only (ITU-T G.8013/Y.1731 clause 7.10, PDU format clause 9.17). The implementation sets OpCode 49, TLV Offset 4 and a zero flags byte in the CFM common header; the Recommendation leaves flags and TLV Offset to the organization using the PDU.
+	// The EXM PDU body is a 3-octet Organizationally Unique Identifier (OUI) followed by a 1-octet Sub-OpCode. The organization identified by the OUI defines the Sub-OpCode namespace and the meaning of any TLVs that follow. All fields are sent as configured.
+	Exm() FlowCfmExm
+	// SetExm assigns FlowCfmExm provided by user to FlowCfmSelectOpCode.
+	// FlowCfmExm is experimental OAM Message (EXM, OpCode 49) is the request half of the experimental OAM pair; the answer is the Experimental OAM Reply (EXR, OpCode 48). It carries OAM operations outside the scope of the standard and is intended for experimental purposes only (ITU-T G.8013/Y.1731 clause 7.10, PDU format clause 9.17). The implementation sets OpCode 49, TLV Offset 4 and a zero flags byte in the CFM common header; the Recommendation leaves flags and TLV Offset to the organization using the PDU.
+	// The EXM PDU body is a 3-octet Organizationally Unique Identifier (OUI) followed by a 1-octet Sub-OpCode. The organization identified by the OUI defines the Sub-OpCode namespace and the meaning of any TLVs that follow. All fields are sent as configured.
+	SetExm(value FlowCfmExm) FlowCfmSelectOpCode
+	// HasExm checks if Exm has been set in FlowCfmSelectOpCode
+	HasExm() bool
+	// Exr returns FlowCfmExr, set in FlowCfmSelectOpCode.
+	// FlowCfmExr is experimental OAM Reply (EXR, OpCode 48) is the reply half of the experimental OAM pair; the request is the Experimental OAM Message (EXM, OpCode 49). It carries OAM operations outside the scope of the standard and is intended for experimental purposes only (ITU-T G.8013/Y.1731 clause 7.10, PDU format clause 9.18). The implementation sets OpCode 48, TLV Offset 4 and a zero flags byte in the CFM common header; the Recommendation leaves flags and TLV Offset to the organization using the PDU. A conforming EXR copies MEG level, version and OUI from the EXM it answers.
+	// The EXR PDU body is a 3-octet Organizationally Unique Identifier (OUI) followed by a 1-octet Sub-OpCode. The organization identified by the OUI defines the Sub-OpCode namespace and the meaning of any TLVs that follow. All fields are sent as configured.
+	Exr() FlowCfmExr
+	// SetExr assigns FlowCfmExr provided by user to FlowCfmSelectOpCode.
+	// FlowCfmExr is experimental OAM Reply (EXR, OpCode 48) is the reply half of the experimental OAM pair; the request is the Experimental OAM Message (EXM, OpCode 49). It carries OAM operations outside the scope of the standard and is intended for experimental purposes only (ITU-T G.8013/Y.1731 clause 7.10, PDU format clause 9.18). The implementation sets OpCode 48, TLV Offset 4 and a zero flags byte in the CFM common header; the Recommendation leaves flags and TLV Offset to the organization using the PDU. A conforming EXR copies MEG level, version and OUI from the EXM it answers.
+	// The EXR PDU body is a 3-octet Organizationally Unique Identifier (OUI) followed by a 1-octet Sub-OpCode. The organization identified by the OUI defines the Sub-OpCode namespace and the meaning of any TLVs that follow. All fields are sent as configured.
+	SetExr(value FlowCfmExr) FlowCfmSelectOpCode
+	// HasExr checks if Exr has been set in FlowCfmSelectOpCode
+	HasExr() bool
+	// Slm returns FlowCfmSlm, set in FlowCfmSelectOpCode.
+	// FlowCfmSlm is synthetic Loss Message (SLM, OpCode 55) is sent by a MEP to a peer MEP to measure frame loss using synthetic (test) frames rather than service traffic (ITU-T G.8013/Y.1731 clause 8.4, PDU format clause 9.22). The peer answers with a Synthetic Loss Reply (SLR, OpCode 54). The implementation sets OpCode 55 and TLV Offset 16 in the CFM common header and emits the flags byte as zero (all bits reserved).
+	// A conforming SLM is sent in an Ethernet frame with EtherType 0x8902, normally to the unicast MAC address of the peer MEP; set both in the Ethernet header. RFC-style requirements (MUST / MUST NOT) described for this PDU apply to a conforming frame. The model does not enforce them, so any value the fields can encode may be configured for conformance and negative testing.
+	Slm() FlowCfmSlm
+	// SetSlm assigns FlowCfmSlm provided by user to FlowCfmSelectOpCode.
+	// FlowCfmSlm is synthetic Loss Message (SLM, OpCode 55) is sent by a MEP to a peer MEP to measure frame loss using synthetic (test) frames rather than service traffic (ITU-T G.8013/Y.1731 clause 8.4, PDU format clause 9.22). The peer answers with a Synthetic Loss Reply (SLR, OpCode 54). The implementation sets OpCode 55 and TLV Offset 16 in the CFM common header and emits the flags byte as zero (all bits reserved).
+	// A conforming SLM is sent in an Ethernet frame with EtherType 0x8902, normally to the unicast MAC address of the peer MEP; set both in the Ethernet header. RFC-style requirements (MUST / MUST NOT) described for this PDU apply to a conforming frame. The model does not enforce them, so any value the fields can encode may be configured for conformance and negative testing.
+	SetSlm(value FlowCfmSlm) FlowCfmSelectOpCode
+	// HasSlm checks if Slm has been set in FlowCfmSelectOpCode
+	HasSlm() bool
+	// Slr returns FlowCfmSlr, set in FlowCfmSelectOpCode.
+	// FlowCfmSlr is synthetic Loss Reply (SLR, OpCode 54) is sent by a MEP in reply to a Synthetic Loss Message (SLM, OpCode 55) (ITU-T G.8013/Y.1731 clause 8.4, PDU format clause 9.23). The implementation sets OpCode 54, TLV Offset 16 and a zero flags byte in the CFM common header; a conforming SLR copies MEG level, version, flags, TLV Offset, TLVs and End TLV from the SLM it answers.
+	// A conforming SLR is sent in an Ethernet frame with EtherType 0x8902 to the unicast MAC address of the MEP that sent the SLM; set both in the Ethernet header. All fields are sent as configured: an SLR flow does not answer received SLMs, so it is for testing how a DUT that sends SLMs handles replies with known test ID and frame counts. RFC- style requirements (MUST / MUST NOT) described for this PDU apply to a conforming frame. The model does not enforce them, so any value the fields can encode may be configured for conformance and negative testing.
+	Slr() FlowCfmSlr
+	// SetSlr assigns FlowCfmSlr provided by user to FlowCfmSelectOpCode.
+	// FlowCfmSlr is synthetic Loss Reply (SLR, OpCode 54) is sent by a MEP in reply to a Synthetic Loss Message (SLM, OpCode 55) (ITU-T G.8013/Y.1731 clause 8.4, PDU format clause 9.23). The implementation sets OpCode 54, TLV Offset 16 and a zero flags byte in the CFM common header; a conforming SLR copies MEG level, version, flags, TLV Offset, TLVs and End TLV from the SLM it answers.
+	// A conforming SLR is sent in an Ethernet frame with EtherType 0x8902 to the unicast MAC address of the MEP that sent the SLM; set both in the Ethernet header. All fields are sent as configured: an SLR flow does not answer received SLMs, so it is for testing how a DUT that sends SLMs handles replies with known test ID and frame counts. RFC- style requirements (MUST / MUST NOT) described for this PDU apply to a conforming frame. The model does not enforce them, so any value the fields can encode may be configured for conformance and negative testing.
+	SetSlr(value FlowCfmSlr) FlowCfmSelectOpCode
+	// HasSlr checks if Slr has been set in FlowCfmSelectOpCode
+	HasSlr() bool
 	setNil()
 }
 
@@ -342,12 +390,20 @@ var FlowCfmSelectOpCodeChoice = struct {
 	LBR FlowCfmSelectOpCodeChoiceEnum
 	DMM FlowCfmSelectOpCodeChoiceEnum
 	DMR FlowCfmSelectOpCodeChoiceEnum
+	EXM FlowCfmSelectOpCodeChoiceEnum
+	EXR FlowCfmSelectOpCodeChoiceEnum
+	SLM FlowCfmSelectOpCodeChoiceEnum
+	SLR FlowCfmSelectOpCodeChoiceEnum
 }{
 	CCM: FlowCfmSelectOpCodeChoiceEnum("ccm"),
 	LBM: FlowCfmSelectOpCodeChoiceEnum("lbm"),
 	LBR: FlowCfmSelectOpCodeChoiceEnum("lbr"),
 	DMM: FlowCfmSelectOpCodeChoiceEnum("dmm"),
 	DMR: FlowCfmSelectOpCodeChoiceEnum("dmr"),
+	EXM: FlowCfmSelectOpCodeChoiceEnum("exm"),
+	EXR: FlowCfmSelectOpCodeChoiceEnum("exr"),
+	SLM: FlowCfmSelectOpCodeChoiceEnum("slm"),
+	SLR: FlowCfmSelectOpCodeChoiceEnum("slr"),
 }
 
 func (obj *flowCfmSelectOpCode) Choice() FlowCfmSelectOpCodeChoiceEnum {
@@ -369,6 +425,14 @@ func (obj *flowCfmSelectOpCode) setChoice(value FlowCfmSelectOpCodeChoiceEnum) F
 	}
 	enumValue := otg.FlowCfmSelectOpCode_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.Slr = nil
+	obj.slrHolder = nil
+	obj.obj.Slm = nil
+	obj.slmHolder = nil
+	obj.obj.Exr = nil
+	obj.exrHolder = nil
+	obj.obj.Exm = nil
+	obj.exmHolder = nil
 	obj.obj.Dmr = nil
 	obj.dmrHolder = nil
 	obj.obj.Dmm = nil
@@ -398,6 +462,22 @@ func (obj *flowCfmSelectOpCode) setChoice(value FlowCfmSelectOpCodeChoiceEnum) F
 
 	if value == FlowCfmSelectOpCodeChoice.DMR {
 		obj.obj.Dmr = NewFlowCfmDmr().msg()
+	}
+
+	if value == FlowCfmSelectOpCodeChoice.EXM {
+		obj.obj.Exm = NewFlowCfmExm().msg()
+	}
+
+	if value == FlowCfmSelectOpCodeChoice.EXR {
+		obj.obj.Exr = NewFlowCfmExr().msg()
+	}
+
+	if value == FlowCfmSelectOpCodeChoice.SLM {
+		obj.obj.Slm = NewFlowCfmSlm().msg()
+	}
+
+	if value == FlowCfmSelectOpCodeChoice.SLR {
+		obj.obj.Slr = NewFlowCfmSlr().msg()
 	}
 
 	return obj
@@ -543,6 +623,118 @@ func (obj *flowCfmSelectOpCode) SetDmr(value FlowCfmDmr) FlowCfmSelectOpCode {
 	return obj
 }
 
+// description is TBD
+// Exm returns a FlowCfmExm
+func (obj *flowCfmSelectOpCode) Exm() FlowCfmExm {
+	if obj.obj.Exm == nil {
+		obj.setChoice(FlowCfmSelectOpCodeChoice.EXM)
+	}
+	if obj.exmHolder == nil {
+		obj.exmHolder = &flowCfmExm{obj: obj.obj.Exm}
+	}
+	return obj.exmHolder
+}
+
+// description is TBD
+// Exm returns a FlowCfmExm
+func (obj *flowCfmSelectOpCode) HasExm() bool {
+	return obj.obj.Exm != nil
+}
+
+// description is TBD
+// SetExm sets the FlowCfmExm value in the FlowCfmSelectOpCode object
+func (obj *flowCfmSelectOpCode) SetExm(value FlowCfmExm) FlowCfmSelectOpCode {
+	obj.setChoice(FlowCfmSelectOpCodeChoice.EXM)
+	obj.exmHolder = nil
+	obj.obj.Exm = value.msg()
+
+	return obj
+}
+
+// description is TBD
+// Exr returns a FlowCfmExr
+func (obj *flowCfmSelectOpCode) Exr() FlowCfmExr {
+	if obj.obj.Exr == nil {
+		obj.setChoice(FlowCfmSelectOpCodeChoice.EXR)
+	}
+	if obj.exrHolder == nil {
+		obj.exrHolder = &flowCfmExr{obj: obj.obj.Exr}
+	}
+	return obj.exrHolder
+}
+
+// description is TBD
+// Exr returns a FlowCfmExr
+func (obj *flowCfmSelectOpCode) HasExr() bool {
+	return obj.obj.Exr != nil
+}
+
+// description is TBD
+// SetExr sets the FlowCfmExr value in the FlowCfmSelectOpCode object
+func (obj *flowCfmSelectOpCode) SetExr(value FlowCfmExr) FlowCfmSelectOpCode {
+	obj.setChoice(FlowCfmSelectOpCodeChoice.EXR)
+	obj.exrHolder = nil
+	obj.obj.Exr = value.msg()
+
+	return obj
+}
+
+// description is TBD
+// Slm returns a FlowCfmSlm
+func (obj *flowCfmSelectOpCode) Slm() FlowCfmSlm {
+	if obj.obj.Slm == nil {
+		obj.setChoice(FlowCfmSelectOpCodeChoice.SLM)
+	}
+	if obj.slmHolder == nil {
+		obj.slmHolder = &flowCfmSlm{obj: obj.obj.Slm}
+	}
+	return obj.slmHolder
+}
+
+// description is TBD
+// Slm returns a FlowCfmSlm
+func (obj *flowCfmSelectOpCode) HasSlm() bool {
+	return obj.obj.Slm != nil
+}
+
+// description is TBD
+// SetSlm sets the FlowCfmSlm value in the FlowCfmSelectOpCode object
+func (obj *flowCfmSelectOpCode) SetSlm(value FlowCfmSlm) FlowCfmSelectOpCode {
+	obj.setChoice(FlowCfmSelectOpCodeChoice.SLM)
+	obj.slmHolder = nil
+	obj.obj.Slm = value.msg()
+
+	return obj
+}
+
+// description is TBD
+// Slr returns a FlowCfmSlr
+func (obj *flowCfmSelectOpCode) Slr() FlowCfmSlr {
+	if obj.obj.Slr == nil {
+		obj.setChoice(FlowCfmSelectOpCodeChoice.SLR)
+	}
+	if obj.slrHolder == nil {
+		obj.slrHolder = &flowCfmSlr{obj: obj.obj.Slr}
+	}
+	return obj.slrHolder
+}
+
+// description is TBD
+// Slr returns a FlowCfmSlr
+func (obj *flowCfmSelectOpCode) HasSlr() bool {
+	return obj.obj.Slr != nil
+}
+
+// description is TBD
+// SetSlr sets the FlowCfmSlr value in the FlowCfmSelectOpCode object
+func (obj *flowCfmSelectOpCode) SetSlr(value FlowCfmSlr) FlowCfmSelectOpCode {
+	obj.setChoice(FlowCfmSelectOpCodeChoice.SLR)
+	obj.slrHolder = nil
+	obj.obj.Slr = value.msg()
+
+	return obj
+}
+
 func (obj *flowCfmSelectOpCode) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -571,6 +763,26 @@ func (obj *flowCfmSelectOpCode) validateObj(vObj *validation, set_default bool) 
 	if obj.obj.Dmr != nil {
 
 		obj.Dmr().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.Exm != nil {
+
+		obj.Exm().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.Exr != nil {
+
+		obj.Exr().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.Slm != nil {
+
+		obj.Slm().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.Slr != nil {
+
+		obj.Slr().validateObj(vObj, set_default)
 	}
 
 }
@@ -602,6 +814,26 @@ func (obj *flowCfmSelectOpCode) setDefault() {
 	if obj.obj.Dmr != nil {
 		choices_set += 1
 		choice = FlowCfmSelectOpCodeChoice.DMR
+	}
+
+	if obj.obj.Exm != nil {
+		choices_set += 1
+		choice = FlowCfmSelectOpCodeChoice.EXM
+	}
+
+	if obj.obj.Exr != nil {
+		choices_set += 1
+		choice = FlowCfmSelectOpCodeChoice.EXR
+	}
+
+	if obj.obj.Slm != nil {
+		choices_set += 1
+		choice = FlowCfmSelectOpCodeChoice.SLM
+	}
+
+	if obj.obj.Slr != nil {
+		choices_set += 1
+		choice = FlowCfmSelectOpCodeChoice.SLR
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

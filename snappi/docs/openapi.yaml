@@ -18487,7 +18487,7 @@ components:
           x-field-uid: 3
     Flow.Cfm.SelectOpCode:
       description: |-
-        Select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm 3 (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clause 9.15). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.
+        Select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm 3 (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clauses 9.16 and 9.15), exr 48 and exm 49 (clauses 9.18 and 9.17), slr 54 and slm 55 (clauses 9.23 and 9.22). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.
       type: object
       properties:
         choice:
@@ -18505,12 +18505,24 @@ components:
               x-field-uid: 4
             dmr:
               x-field-uid: 5
+            exm:
+              x-field-uid: 6
+            exr:
+              x-field-uid: 7
+            slm:
+              x-field-uid: 8
+            slr:
+              x-field-uid: 9
           enum:
           - ccm
           - lbm
           - lbr
           - dmm
           - dmr
+          - exm
+          - exr
+          - slm
+          - slr
         ccm:
           $ref: '#/components/schemas/Flow.Cfm.Ccm'
           x-field-uid: 2
@@ -18526,6 +18538,18 @@ components:
         dmr:
           $ref: '#/components/schemas/Flow.Cfm.Dmr'
           x-field-uid: 6
+        exm:
+          $ref: '#/components/schemas/Flow.Cfm.Exm'
+          x-field-uid: 7
+        exr:
+          $ref: '#/components/schemas/Flow.Cfm.Exr'
+          x-field-uid: 8
+        slm:
+          $ref: '#/components/schemas/Flow.Cfm.Slm'
+          x-field-uid: 9
+        slr:
+          $ref: '#/components/schemas/Flow.Cfm.Slr'
+          x-field-uid: 10
     Flow.Cfm.Ccm:
       description: |-
         CCM is a multicast PDU used to detect continuity and configuration errors within a Maintenance Association (MA). As defined in IEEE 802.1Q-2018 Section 12.14.6.
@@ -18842,6 +18866,147 @@ components:
           type: boolean
           default: false
           x-field-uid: 1
+    Flow.Cfm.Exm:
+      description: |-
+        Experimental OAM Message (EXM, OpCode 49) is the request half of the experimental OAM pair; the answer is the Experimental OAM Reply (EXR, OpCode 48). It carries OAM operations outside the scope of the standard and is intended for experimental purposes only (ITU-T G.8013/Y.1731 clause 7.10, PDU format clause 9.17). The implementation sets OpCode 49, TLV Offset 4 and a zero flags byte in the CFM common header; the Recommendation leaves flags and TLV Offset to the organization using the PDU.
+        The EXM PDU body is a 3-octet Organizationally Unique Identifier (OUI) followed by a 1-octet Sub-OpCode. The organization identified by the OUI defines the Sub-OpCode namespace and the meaning of any TLVs that follow. All fields are sent as configured.
+      type: object
+      properties:
+        oui:
+          x-field-uid: 1
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exm.Oui'
+        sub_opcode:
+          x-field-uid: 2
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exm.SubOpcode'
+        data:
+          $ref: '#/components/schemas/Flow.Cfm.ExperimentalData'
+          x-field-uid: 3
+        append_end_tlv:
+          description: |-
+            When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with a deliberately missing End TLV.
+          type: boolean
+          default: true
+          x-field-uid: 4
+    Flow.Cfm.Exr:
+      description: |-
+        Experimental OAM Reply (EXR, OpCode 48) is the reply half of the experimental OAM pair; the request is the Experimental OAM Message (EXM, OpCode 49). It carries OAM operations outside the scope of the standard and is intended for experimental purposes only (ITU-T G.8013/Y.1731 clause 7.10, PDU format clause 9.18). The implementation sets OpCode 48, TLV Offset 4 and a zero flags byte in the CFM common header; the Recommendation leaves flags and TLV Offset to the organization using the PDU. A conforming EXR copies MEG level, version and OUI from the EXM it answers.
+        The EXR PDU body is a 3-octet Organizationally Unique Identifier (OUI) followed by a 1-octet Sub-OpCode. The organization identified by the OUI defines the Sub-OpCode namespace and the meaning of any TLVs that follow. All fields are sent as configured.
+      type: object
+      properties:
+        oui:
+          x-field-uid: 1
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exr.Oui'
+        sub_opcode:
+          x-field-uid: 2
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exr.SubOpcode'
+        data:
+          $ref: '#/components/schemas/Flow.Cfm.ExperimentalData'
+          x-field-uid: 3
+        append_end_tlv:
+          description: |-
+            When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with a deliberately missing End TLV.
+          type: boolean
+          default: true
+          x-field-uid: 4
+    Flow.Cfm.Slm:
+      description: |-
+        Synthetic Loss Message (SLM, OpCode 55) is sent by a MEP to a peer MEP to measure frame loss using synthetic (test) frames rather than service traffic (ITU-T G.8013/Y.1731 clause 8.4, PDU format clause 9.22). The peer answers with a Synthetic Loss Reply (SLR, OpCode 54). The implementation sets OpCode 55 and TLV Offset 16 in the CFM common header and emits the flags byte as zero (all bits reserved).
+        A conforming SLM is sent in an Ethernet frame with EtherType 0x8902, normally to the unicast MAC address of the peer MEP; set both in the Ethernet header. RFC-style requirements (MUST / MUST NOT) described for this PDU apply to a conforming frame. The model does not enforce them, so any value the fields can encode may be configured for conformance and negative testing.
+      type: object
+      properties:
+        src_mep_id:
+          x-field-uid: 1
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.SrcMepId'
+        reserved1:
+          x-field-uid: 2
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.Reserved1'
+        test_id:
+          x-field-uid: 3
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.TestId'
+        tx_fcf:
+          x-field-uid: 4
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.TxFcf'
+        reserved2:
+          x-field-uid: 5
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.Reserved2'
+        tlvs:
+          description: |-
+            Optional TLVs placed after the SLM fields. A Data TLV may be used to pad the frame to the size under test. Note the default TLV choice is sender_id, so choose data explicitly.
+          type: array
+          items:
+            $ref: '#/components/schemas/Flow.Cfm.Tlvs'
+          x-field-uid: 6
+        append_end_tlv:
+          description: |-
+            When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with a deliberately missing End TLV.
+          type: boolean
+          default: true
+          x-field-uid: 7
+    Flow.Cfm.Slr:
+      description: |-
+        Synthetic Loss Reply (SLR, OpCode 54) is sent by a MEP in reply to a Synthetic Loss Message (SLM, OpCode 55) (ITU-T G.8013/Y.1731 clause 8.4, PDU format clause 9.23). The implementation sets OpCode 54, TLV Offset 16 and a zero flags byte in the CFM common header; a conforming SLR copies MEG level, version, flags, TLV Offset, TLVs and End TLV from the SLM it answers.
+        A conforming SLR is sent in an Ethernet frame with EtherType 0x8902 to the unicast MAC address of the MEP that sent the SLM; set both in the Ethernet header. All fields are sent as configured: an SLR flow does not answer received SLMs, so it is for testing how a DUT that sends SLMs handles replies with known test ID and frame counts. RFC- style requirements (MUST / MUST NOT) described for this PDU apply to a conforming frame. The model does not enforce them, so any value the fields can encode may be configured for conformance and negative testing.
+      type: object
+      properties:
+        src_mep_id:
+          x-field-uid: 1
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.SrcMepId'
+        rsp_mep_id:
+          x-field-uid: 2
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.RspMepId'
+        test_id:
+          x-field-uid: 3
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.TestId'
+        tx_fcf:
+          x-field-uid: 4
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.TxFcf'
+        tx_fcb:
+          x-field-uid: 5
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.TxFcb'
+        tlvs:
+          description: |-
+            Optional TLVs placed after the SLR fields. A responder normally returns the Data TLV of the SLM it answers, so set the same Data TLV as the SLM to build a realistic reply. Note the default TLV choice is sender_id, so choose data explicitly.
+          type: array
+          items:
+            $ref: '#/components/schemas/Flow.Cfm.Tlvs'
+          x-field-uid: 6
+        append_end_tlv:
+          description: |-
+            When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with a deliberately missing End TLV.
+          type: boolean
+          default: true
+          x-field-uid: 7
+    Flow.Cfm.ExperimentalData:
+      description: |-
+        Content of the experimental PDU body after the Sub-OpCode: the EXM / EXR Data of ITU-T G.8013/Y.1731 clauses 9.17.1 and 9.18.1, whose format and length are defined by the organization identified by the OUI and need not be TLV-encoded. Choose raw_data for octets that are not TLV-encoded, or tlvs for one or more TLVs. The implementation derives the TLV Offset in the CFM common header from the choice: 4 plus the number of raw_data octets, or 4 when TLVs start directly after the Sub-OpCode.
+      type: object
+      properties:
+        choice:
+          type: string
+          default: raw_data
+          x-enum:
+            raw_data:
+              x-field-uid: 1
+            tlvs:
+              x-field-uid: 2
+          x-field-uid: 1
+          enum:
+          - raw_data
+          - tlvs
+        raw_data:
+          description: |-
+            Raw data octets placed between the Sub-OpCode and the End TLV, not TLV-encoded. Hex string: two characters per octet, even length, no spaces or colons, case-insensitive. The implementation sets the TLV Offset to 4 plus the number of octets here, and the offset is one octet, so at most 251 octets may be configured. When empty, no data octets are sent and the TLV Offset is 4.
+          type: string
+          format: hex
+          default: ''
+          x-field-uid: 2
+        tlvs:
+          description: |-
+            TLVs placed directly after the Sub-OpCode, so the TLV Offset stays 4. Their content and meaning are defined by the organization identified by the OUI. Note the default TLV choice is sender_id, so choose another type explicitly when needed.
+          type: array
+          items:
+            $ref: '#/components/schemas/Flow.Cfm.Tlvs'
+          x-field-uid: 3
     Flow.Cfm.Tlvs:
       description: |-
         CFM TLV entry. The Type byte (IEEE 802.1Q-2018 Table 21-17) is set automatically from the choice: Sender ID=1, Port Status=2, Data=3, Interface Status=4. Length (2 octets) and Value are defined per TLV type.
@@ -18860,11 +19025,17 @@ components:
               x-field-uid: 3
             data:
               x-field-uid: 4
+            organization_specific:
+              x-field-uid: 5
+            custom:
+              x-field-uid: 6
           enum:
           - sender_id
           - port_status
           - interface_status
           - data
+          - organization_specific
+          - custom
         length:
           x-field-uid: 2
           $ref: '#/components/schemas/Pattern.Flow.Cfm.Tlvs.Length'
@@ -18880,6 +19051,12 @@ components:
         data:
           $ref: '#/components/schemas/Flow.Cfm.DataTlv'
           x-field-uid: 6
+        organization_specific:
+          $ref: '#/components/schemas/Flow.Cfm.OrganizationSpecificTlv'
+          x-field-uid: 7
+        custom:
+          $ref: '#/components/schemas/Flow.Cfm.CustomTlv'
+          x-field-uid: 8
     Flow.Cfm.SenderIdTlv:
       description: |-
         Sender ID TLV (Type 1) carries the sender's chassis identity and optionally a Management Address so that the receiving MEP can identify and reach back to the sender, as defined in IEEE 802.1Q-2018 Section 21.5.5, Table 21-16.
@@ -19107,6 +19284,54 @@ components:
           format: hex
           default: '00'
           x-field-uid: 1
+    Flow.Cfm.OrganizationSpecificTlv:
+      description: |-
+        Organization-Specific TLV (Type 31, IEEE 802.1Q-2018 Table 21-17): OUI (3 octets), Sub-Type (1 octet) and an optional value. When the parent TLV length is auto, it is 4 plus the number of value octets.
+      type: object
+      properties:
+        oui:
+          description: |-
+            Organizationally Unique Identifier, 3 octets as 6 hex characters, first octet first ("001AC5" is the same three octets as the integer 0x001AC5 used by the EXM / EXR oui).
+          type: string
+          format: hex
+          minLength: 6
+          maxLength: 6
+          default: '000000'
+          x-field-uid: 1
+        sub_type:
+          description: |-
+            Sub-Type defined by the organization identified by the OUI.
+          type: integer
+          format: uint32
+          maximum: 255
+          default: 0
+          x-field-uid: 2
+        value:
+          description: |-
+            Optional value defined by the organization. Hex string, two characters per octet, no spaces or colons.
+          type: string
+          format: hex
+          x-field-uid: 3
+    Flow.Cfm.CustomTlv:
+      description: |-
+        TLV with a configured Type and a hex value, for TLV types the model has no object for (IEEE 802.1 reserved 9-30 and 64-255, ITU-T defined 32-63). Type 0 is the End TLV and is added by append_end_tlv, so it is not valid here; types 1-8 and 31 have their own choices or are not modeled.
+      type: object
+      properties:
+        type:
+          description: |-
+            TLV Type byte.
+          type: integer
+          format: uint32
+          maximum: 255
+          default: 64
+          x-field-uid: 1
+        value:
+          description: |-
+            TLV value. Hex string, two characters per octet, no spaces or colons. The parent TLV length is auto-derived from its octet count.
+          type: string
+          format: hex
+          default: '00'
+          x-field-uid: 2
     Flow.Cfm.Length:
       description: |-
         Length field with auto-compute or explicit-value choice. When auto, the implementation derives the value from the associated data field.
@@ -63216,6 +63441,914 @@ components:
           x-field-uid: 5
         decrement:
           $ref: '#/components/schemas/Pattern.Flow.Cfm.Dmr.ReservedForDmrReceiver.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Exm.Oui.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+          maximum: 16777215
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 16777215
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+          maximum: 16777216
+    Pattern.Flow.Cfm.Exm.Oui:
+      description: |-
+        Organizationally Unique Identifier: a 3-octet value assigned by the IEEE Registration Authority that identifies the organization defining the Sub-OpCode namespace. Transmitted in network byte order with the first assigned octet in the most significant byte.
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+          maximum: 16777215
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+            maximum: 16777215
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exm.Oui.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exm.Oui.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Exm.SubOpcode.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+          maximum: 255
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 255
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+          maximum: 256
+    Pattern.Flow.Cfm.Exm.SubOpcode:
+      description: |-
+        Vendor-defined selector that identifies the specific experimental OAM operation. Values are defined by the organization identified by the OUI.
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+          maximum: 255
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+            maximum: 255
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exm.SubOpcode.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exm.SubOpcode.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Exr.Oui.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+          maximum: 16777215
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 16777215
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+          maximum: 16777216
+    Pattern.Flow.Cfm.Exr.Oui:
+      description: |-
+        Organizationally Unique Identifier: a 3-octet value assigned by the IEEE Registration Authority that identifies the organization defining the Sub-OpCode namespace. Transmitted in network byte order with the first assigned octet in the most significant byte.
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+          maximum: 16777215
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+            maximum: 16777215
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exr.Oui.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exr.Oui.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Exr.SubOpcode.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+          maximum: 255
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 255
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+          maximum: 256
+    Pattern.Flow.Cfm.Exr.SubOpcode:
+      description: |-
+        Vendor-defined selector that identifies the specific experimental OAM operation. Values are defined by the organization identified by the OUI.
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+          maximum: 255
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+            maximum: 255
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exr.SubOpcode.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Exr.SubOpcode.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Slm.SrcMepId.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 1
+          format: uint32
+          maximum: 65535
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 65535
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+          maximum: 65536
+    Pattern.Flow.Cfm.Slm.SrcMepId:
+      description: |-
+        Source MEP ID: identifier (1-8191, IEEE 802.1Q-2018 Clause 19.2) of the MEP that originates the SLM.
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 65535
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+            maximum: 65535
+          x-field-uid: 3
+          default:
+          - 1
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.SrcMepId.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.SrcMepId.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Slm.Reserved1.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+          maximum: 65535
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 65535
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+          maximum: 65536
+    Pattern.Flow.Cfm.Slm.Reserved1:
+      description: |-
+        Reserved (ITU-T G.8013/Y.1731 clause 9.22): zero in a conforming SLM. On the wire the responder repurposes these 2 octets for the SLR Responder MEP ID. A non-zero value is sent as configured.
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+          maximum: 65535
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+            maximum: 65535
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.Reserved1.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.Reserved1.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Slm.TestId.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+    Pattern.Flow.Cfm.Slm.TestId:
+      description: |-
+        Test ID identifying the synthetic loss measurement session (ITU-T G.8013/Y.1731 clause 9.22). The responder copies this value into the SLR.
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.TestId.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.TestId.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Slm.TxFcf.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+    Pattern.Flow.Cfm.Slm.TxFcf:
+      description: |-
+        TxFCf: the originator's cumulative count of SLM frames transmitted up to and including this one, in the direction of the responder (ITU-T G.8013/Y.1731 clause 9.22).
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.TxFcf.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.TxFcf.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Slm.Reserved2.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+    Pattern.Flow.Cfm.Slm.Reserved2:
+      description: |-
+        Reserved for TxFCb (ITU-T G.8013/Y.1731 clause 9.22): zero in a conforming SLM. The responder records its cumulative SLR transmit count here when forming the SLR. A non-zero value is sent as configured.
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.Reserved2.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slm.Reserved2.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Slr.SrcMepId.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 1
+          format: uint32
+          maximum: 65535
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 65535
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+          maximum: 65536
+    Pattern.Flow.Cfm.Slr.SrcMepId:
+      description: |-
+        Source MEP ID: a conforming SLR copies this value from the SLM it answers (ITU-T G.8013/Y.1731 clause 9.23).
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 65535
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+            maximum: 65535
+          x-field-uid: 3
+          default:
+          - 1
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.SrcMepId.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.SrcMepId.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Slr.RspMepId.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 1
+          format: uint32
+          maximum: 65535
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 65535
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+          maximum: 65536
+    Pattern.Flow.Cfm.Slr.RspMepId:
+      description: |-
+        Responder MEP ID: identifier (1-8191, IEEE 802.1Q-2018 Clause 19.2) of the MEP that transmits the SLR. Carried in the 2 octets that are Reserved in the SLM (ITU-T G.8013/Y.1731 clause 9.23).
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+          maximum: 65535
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+            maximum: 65535
+          x-field-uid: 3
+          default:
+          - 1
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.RspMepId.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.RspMepId.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Slr.TestId.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+    Pattern.Flow.Cfm.Slr.TestId:
+      description: |-
+        Test ID: a conforming SLR copies this value from the SLM it answers (ITU-T G.8013/Y.1731 clause 9.23).
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.TestId.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.TestId.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Slr.TxFcf.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+    Pattern.Flow.Cfm.Slr.TxFcf:
+      description: |-
+        TxFCf: a conforming SLR copies the originator's SLM TxFCf value so the initiator can correlate near-end loss (ITU-T G.8013/Y.1731 clause 9.23).
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.TxFcf.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.TxFcf.Counter'
+          x-field-uid: 6
+    Pattern.Flow.Cfm.Slr.TxFcb.Counter:
+      description: |-
+        integer counter pattern
+      type: object
+      properties:
+        start:
+          type: integer
+          x-field-uid: 1
+          default: 0
+          format: uint32
+        step:
+          type: integer
+          x-field-uid: 2
+          default: 1
+          format: uint32
+        count:
+          type: integer
+          x-field-uid: 3
+          default: 1
+          format: uint32
+    Pattern.Flow.Cfm.Slr.TxFcb:
+      description: |-
+        TxFCb: the responder's cumulative count of SLR frames transmitted up to and including this one, used by the initiator to compute far-end loss (ITU-T G.8013/Y.1731 clause 9.23).
+      type: object
+      properties:
+        choice:
+          type: string
+          x-enum:
+            value:
+              x-field-uid: 2
+            values:
+              x-field-uid: 3
+            increment:
+              x-field-uid: 4
+            decrement:
+              x-field-uid: 5
+          default: value
+          x-field-uid: 1
+          enum:
+          - value
+          - values
+          - increment
+          - decrement
+        value:
+          type: integer
+          x-field-uid: 2
+          default: 0
+          format: uint32
+        values:
+          type: array
+          items:
+            type: integer
+            format: uint32
+          x-field-uid: 3
+          default:
+          - 0
+        increment:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.TxFcb.Counter'
+          x-field-uid: 5
+        decrement:
+          $ref: '#/components/schemas/Pattern.Flow.Cfm.Slr.TxFcb.Counter'
           x-field-uid: 6
     Pattern.Flow.Cfm.Tlvs.Length.Counter:
       description: |-

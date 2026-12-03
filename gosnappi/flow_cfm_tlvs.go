@@ -13,14 +13,16 @@ import (
 // ***** FlowCfmTlvs *****
 type flowCfmTlvs struct {
 	validation
-	obj                   *otg.FlowCfmTlvs
-	marshaller            marshalFlowCfmTlvs
-	unMarshaller          unMarshalFlowCfmTlvs
-	lengthHolder          PatternFlowCfmTlvsLength
-	senderIdHolder        FlowCfmSenderIdTlv
-	portStatusHolder      FlowCfmPortStatusTlv
-	interfaceStatusHolder FlowCfmInterfaceStatusTlv
-	dataHolder            FlowCfmDataTlv
+	obj                        *otg.FlowCfmTlvs
+	marshaller                 marshalFlowCfmTlvs
+	unMarshaller               unMarshalFlowCfmTlvs
+	lengthHolder               PatternFlowCfmTlvsLength
+	senderIdHolder             FlowCfmSenderIdTlv
+	portStatusHolder           FlowCfmPortStatusTlv
+	interfaceStatusHolder      FlowCfmInterfaceStatusTlv
+	dataHolder                 FlowCfmDataTlv
+	organizationSpecificHolder FlowCfmOrganizationSpecificTlv
+	customHolder               FlowCfmCustomTlv
 }
 
 func NewFlowCfmTlvs() FlowCfmTlvs {
@@ -253,6 +255,8 @@ func (obj *flowCfmTlvs) setNil() {
 	obj.portStatusHolder = nil
 	obj.interfaceStatusHolder = nil
 	obj.dataHolder = nil
+	obj.organizationSpecificHolder = nil
+	obj.customHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -326,6 +330,22 @@ type FlowCfmTlvs interface {
 	SetData(value FlowCfmDataTlv) FlowCfmTlvs
 	// HasData checks if Data has been set in FlowCfmTlvs
 	HasData() bool
+	// OrganizationSpecific returns FlowCfmOrganizationSpecificTlv, set in FlowCfmTlvs.
+	// FlowCfmOrganizationSpecificTlv is organization-Specific TLV (Type 31, IEEE 802.1Q-2018 Table 21-17): OUI (3 octets), Sub-Type (1 octet) and an optional value. When the parent TLV length is auto, it is 4 plus the number of value octets.
+	OrganizationSpecific() FlowCfmOrganizationSpecificTlv
+	// SetOrganizationSpecific assigns FlowCfmOrganizationSpecificTlv provided by user to FlowCfmTlvs.
+	// FlowCfmOrganizationSpecificTlv is organization-Specific TLV (Type 31, IEEE 802.1Q-2018 Table 21-17): OUI (3 octets), Sub-Type (1 octet) and an optional value. When the parent TLV length is auto, it is 4 plus the number of value octets.
+	SetOrganizationSpecific(value FlowCfmOrganizationSpecificTlv) FlowCfmTlvs
+	// HasOrganizationSpecific checks if OrganizationSpecific has been set in FlowCfmTlvs
+	HasOrganizationSpecific() bool
+	// Custom returns FlowCfmCustomTlv, set in FlowCfmTlvs.
+	// FlowCfmCustomTlv is tLV with a configured Type and a hex value, for TLV types the model has no object for (IEEE 802.1 reserved 9-30 and 64-255, ITU-T defined 32-63). Type 0 is the End TLV and is added by append_end_tlv, so it is not valid here; types 1-8 and 31 have their own choices or are not modeled.
+	Custom() FlowCfmCustomTlv
+	// SetCustom assigns FlowCfmCustomTlv provided by user to FlowCfmTlvs.
+	// FlowCfmCustomTlv is tLV with a configured Type and a hex value, for TLV types the model has no object for (IEEE 802.1 reserved 9-30 and 64-255, ITU-T defined 32-63). Type 0 is the End TLV and is added by append_end_tlv, so it is not valid here; types 1-8 and 31 have their own choices or are not modeled.
+	SetCustom(value FlowCfmCustomTlv) FlowCfmTlvs
+	// HasCustom checks if Custom has been set in FlowCfmTlvs
+	HasCustom() bool
 	setNil()
 }
 
@@ -333,15 +353,19 @@ type FlowCfmTlvsChoiceEnum string
 
 // Enum of Choice on FlowCfmTlvs
 var FlowCfmTlvsChoice = struct {
-	SENDER_ID        FlowCfmTlvsChoiceEnum
-	PORT_STATUS      FlowCfmTlvsChoiceEnum
-	INTERFACE_STATUS FlowCfmTlvsChoiceEnum
-	DATA             FlowCfmTlvsChoiceEnum
+	SENDER_ID             FlowCfmTlvsChoiceEnum
+	PORT_STATUS           FlowCfmTlvsChoiceEnum
+	INTERFACE_STATUS      FlowCfmTlvsChoiceEnum
+	DATA                  FlowCfmTlvsChoiceEnum
+	ORGANIZATION_SPECIFIC FlowCfmTlvsChoiceEnum
+	CUSTOM                FlowCfmTlvsChoiceEnum
 }{
-	SENDER_ID:        FlowCfmTlvsChoiceEnum("sender_id"),
-	PORT_STATUS:      FlowCfmTlvsChoiceEnum("port_status"),
-	INTERFACE_STATUS: FlowCfmTlvsChoiceEnum("interface_status"),
-	DATA:             FlowCfmTlvsChoiceEnum("data"),
+	SENDER_ID:             FlowCfmTlvsChoiceEnum("sender_id"),
+	PORT_STATUS:           FlowCfmTlvsChoiceEnum("port_status"),
+	INTERFACE_STATUS:      FlowCfmTlvsChoiceEnum("interface_status"),
+	DATA:                  FlowCfmTlvsChoiceEnum("data"),
+	ORGANIZATION_SPECIFIC: FlowCfmTlvsChoiceEnum("organization_specific"),
+	CUSTOM:                FlowCfmTlvsChoiceEnum("custom"),
 }
 
 func (obj *flowCfmTlvs) Choice() FlowCfmTlvsChoiceEnum {
@@ -363,6 +387,10 @@ func (obj *flowCfmTlvs) setChoice(value FlowCfmTlvsChoiceEnum) FlowCfmTlvs {
 	}
 	enumValue := otg.FlowCfmTlvs_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.Custom = nil
+	obj.customHolder = nil
+	obj.obj.OrganizationSpecific = nil
+	obj.organizationSpecificHolder = nil
 	obj.obj.Data = nil
 	obj.dataHolder = nil
 	obj.obj.InterfaceStatus = nil
@@ -386,6 +414,14 @@ func (obj *flowCfmTlvs) setChoice(value FlowCfmTlvsChoiceEnum) FlowCfmTlvs {
 
 	if value == FlowCfmTlvsChoice.DATA {
 		obj.obj.Data = NewFlowCfmDataTlv().msg()
+	}
+
+	if value == FlowCfmTlvsChoice.ORGANIZATION_SPECIFIC {
+		obj.obj.OrganizationSpecific = NewFlowCfmOrganizationSpecificTlv().msg()
+	}
+
+	if value == FlowCfmTlvsChoice.CUSTOM {
+		obj.obj.Custom = NewFlowCfmCustomTlv().msg()
 	}
 
 	return obj
@@ -531,6 +567,62 @@ func (obj *flowCfmTlvs) SetData(value FlowCfmDataTlv) FlowCfmTlvs {
 	return obj
 }
 
+// description is TBD
+// OrganizationSpecific returns a FlowCfmOrganizationSpecificTlv
+func (obj *flowCfmTlvs) OrganizationSpecific() FlowCfmOrganizationSpecificTlv {
+	if obj.obj.OrganizationSpecific == nil {
+		obj.setChoice(FlowCfmTlvsChoice.ORGANIZATION_SPECIFIC)
+	}
+	if obj.organizationSpecificHolder == nil {
+		obj.organizationSpecificHolder = &flowCfmOrganizationSpecificTlv{obj: obj.obj.OrganizationSpecific}
+	}
+	return obj.organizationSpecificHolder
+}
+
+// description is TBD
+// OrganizationSpecific returns a FlowCfmOrganizationSpecificTlv
+func (obj *flowCfmTlvs) HasOrganizationSpecific() bool {
+	return obj.obj.OrganizationSpecific != nil
+}
+
+// description is TBD
+// SetOrganizationSpecific sets the FlowCfmOrganizationSpecificTlv value in the FlowCfmTlvs object
+func (obj *flowCfmTlvs) SetOrganizationSpecific(value FlowCfmOrganizationSpecificTlv) FlowCfmTlvs {
+	obj.setChoice(FlowCfmTlvsChoice.ORGANIZATION_SPECIFIC)
+	obj.organizationSpecificHolder = nil
+	obj.obj.OrganizationSpecific = value.msg()
+
+	return obj
+}
+
+// description is TBD
+// Custom returns a FlowCfmCustomTlv
+func (obj *flowCfmTlvs) Custom() FlowCfmCustomTlv {
+	if obj.obj.Custom == nil {
+		obj.setChoice(FlowCfmTlvsChoice.CUSTOM)
+	}
+	if obj.customHolder == nil {
+		obj.customHolder = &flowCfmCustomTlv{obj: obj.obj.Custom}
+	}
+	return obj.customHolder
+}
+
+// description is TBD
+// Custom returns a FlowCfmCustomTlv
+func (obj *flowCfmTlvs) HasCustom() bool {
+	return obj.obj.Custom != nil
+}
+
+// description is TBD
+// SetCustom sets the FlowCfmCustomTlv value in the FlowCfmTlvs object
+func (obj *flowCfmTlvs) SetCustom(value FlowCfmCustomTlv) FlowCfmTlvs {
+	obj.setChoice(FlowCfmTlvsChoice.CUSTOM)
+	obj.customHolder = nil
+	obj.obj.Custom = value.msg()
+
+	return obj
+}
+
 func (obj *flowCfmTlvs) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -561,6 +653,16 @@ func (obj *flowCfmTlvs) validateObj(vObj *validation, set_default bool) {
 		obj.Data().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.OrganizationSpecific != nil {
+
+		obj.OrganizationSpecific().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.Custom != nil {
+
+		obj.Custom().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *flowCfmTlvs) setDefault() {
@@ -585,6 +687,16 @@ func (obj *flowCfmTlvs) setDefault() {
 	if obj.obj.Data != nil {
 		choices_set += 1
 		choice = FlowCfmTlvsChoice.DATA
+	}
+
+	if obj.obj.OrganizationSpecific != nil {
+		choices_set += 1
+		choice = FlowCfmTlvsChoice.ORGANIZATION_SPECIFIC
+	}
+
+	if obj.obj.Custom != nil {
+		choices_set += 1
+		choice = FlowCfmTlvsChoice.CUSTOM
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {
