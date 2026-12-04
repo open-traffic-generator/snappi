@@ -1,4 +1,4 @@
-# Open Traffic Generator API 1.68.0
+# Open Traffic Generator API 1.69.0
 # License: MIT
 
 import importlib
@@ -164403,7 +164403,7 @@ class FlowCfm(OpenApiObject):
         # type: () -> FlowCfmSelectOpCode
         """op_code getter
 
-        Select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clause 9.15). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.Select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clause 9.15). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.Select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clause 9.15). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.Select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clause 9.15). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.
+        Select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clauses 9.16 and 9.15), exr 48 and exm 49 (clauses 9.18 and 9.17), slr 54 and slm 55 (clauses 9.23 and 9.22). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.Select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clauses 9.16 and 9.15), exr 48 and exm 49 (clauses 9.18 and 9.17), slr 54 and slm 55 (clauses 9.23 and 9.22). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.Select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clauses 9.16 and 9.15), exr 48 and exm 49 (clauses 9.18 and 9.17), slr 54 and slm 55 (clauses 9.23 and 9.22). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.Select the CFM PDU. The OpCode byte in the CFM common header is set automatically from the choice: ccm 1, lbr 2, lbm (IEEE 802.1Q-2018 Clause 21), dmr 46 and dmm 47 (ITU-T G.8013/Y.1731 clauses 9.16 and 9.15), exr 48 and exm 49 (clauses 9.18 and 9.17), slr 54 and slm 55 (clauses 9.23 and 9.22). OpCodes 1-31 are assigned by IEEE 802.1 and 32-63 by ITU-T G.8013/Y.1731.
 
         Returns: FlowCfmSelectOpCode
         """
@@ -164422,6 +164422,10 @@ class FlowCfmSelectOpCode(OpenApiObject):
                 "lbr",
                 "dmm",
                 "dmr",
+                "exm",
+                "exr",
+                "slm",
+                "slr",
             ],
         },
         "ccm": {"type": "FlowCfmCcm"},
@@ -164429,6 +164433,10 @@ class FlowCfmSelectOpCode(OpenApiObject):
         "lbr": {"type": "FlowCfmLbr"},
         "dmm": {"type": "FlowCfmDmm"},
         "dmr": {"type": "FlowCfmDmr"},
+        "exm": {"type": "FlowCfmExm"},
+        "exr": {"type": "FlowCfmExr"},
+        "slm": {"type": "FlowCfmSlm"},
+        "slr": {"type": "FlowCfmSlr"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -164442,6 +164450,10 @@ class FlowCfmSelectOpCode(OpenApiObject):
     LBR = "lbr"  # type: str
     DMM = "dmm"  # type: str
     DMR = "dmr"  # type: str
+    EXM = "exm"  # type: str
+    EXR = "exr"  # type: str
+    SLM = "slm"  # type: str
+    SLR = "slr"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -164513,13 +164525,57 @@ class FlowCfmSelectOpCode(OpenApiObject):
         return self._get_property("dmr", FlowCfmDmr, self, "dmr")
 
     @property
+    def exm(self):
+        # type: () -> FlowCfmExm
+        """Factory property that returns an instance of the FlowCfmExm class
+
+        Experimental OAM Message (EXM, OpCode 49) is the request half of the experimental OAM pair; the answer is the Experimental OAM Reply (EXR, OpCode 48). It carries OAM operations outside the scope of the standard and is intended for experimental purposes only (ITU-T G.8013/Y.1731 clause 7.10, PDU format clause 9.17). The implementation sets OpCode 49, TLV Offset and zero flags byte in the CFM common header; the Recommendation leaves flags and TLV Offset to the organization using the PDU.. The EXM PDU body is 3-octet Organizationally Unique Identifier (OUI) followed by 1-octet Sub-OpCode. The organization identified by the OUI defines the Sub-OpCode namespace and the meaning of any TLVs that follow. All fields are sent as configured.
+
+        Returns: FlowCfmExm
+        """
+        return self._get_property("exm", FlowCfmExm, self, "exm")
+
+    @property
+    def exr(self):
+        # type: () -> FlowCfmExr
+        """Factory property that returns an instance of the FlowCfmExr class
+
+        Experimental OAM Reply (EXR, OpCode 48) is the reply half of the experimental OAM pair; the request is the Experimental OAM Message (EXM, OpCode 49). It carries OAM operations outside the scope of the standard and is intended for experimental purposes only (ITU-T G.8013/Y.1731 clause 7.10, PDU format clause 9.18). The implementation sets OpCode 48, TLV Offset and zero flags byte in the CFM common header; the Recommendation leaves flags and TLV Offset to the organization using the PDU. conforming EXR copies MEG level, version and OUI from the EXM it answers.. The EXR PDU body is 3-octet Organizationally Unique Identifier (OUI) followed by 1-octet Sub-OpCode. The organization identified by the OUI defines the Sub-OpCode namespace and the meaning of any TLVs that follow. All fields are sent as configured.
+
+        Returns: FlowCfmExr
+        """
+        return self._get_property("exr", FlowCfmExr, self, "exr")
+
+    @property
+    def slm(self):
+        # type: () -> FlowCfmSlm
+        """Factory property that returns an instance of the FlowCfmSlm class
+
+        Synthetic Loss Message (SLM, OpCode 55) is sent by MEP to peer MEP to measure frame loss using synthetic (test) frames rather than service traffic (ITU-T G.8013/Y.1731 clause 8.4, PDU format clause 9.22). The peer answers with Synthetic Loss Reply (SLR, OpCode 54). The implementation sets OpCode 55 and TLV Offset 16 in the CFM common header and emits the flags byte as zero (all bits reserved).. conforming SLM is sent in an Ethernet frame with EtherType 0x8902, normally to the unicast MAC address of the peer MEP; set both in the Ethernet header. RFC-style requirements (MUST MUST NOT) described for this PDU apply to conforming frame. The model does not enforce them, so any value the fields can encode may be configured for conformance and negative testing.
+
+        Returns: FlowCfmSlm
+        """
+        return self._get_property("slm", FlowCfmSlm, self, "slm")
+
+    @property
+    def slr(self):
+        # type: () -> FlowCfmSlr
+        """Factory property that returns an instance of the FlowCfmSlr class
+
+        Synthetic Loss Reply (SLR, OpCode 54) is sent by MEP in reply to Synthetic Loss Message (SLM, OpCode 55) (ITU-T G.8013/Y.1731 clause 8.4, PDU format clause 9.23). The implementation sets OpCode 54, TLV Offset 16 and zero flags byte in the CFM common header; conforming SLR copies MEG level, version, flags, TLV Offset, TLVs and End TLV from the SLM it answers.. conforming SLR is sent in an Ethernet frame with EtherType 0x8902 to the unicast MAC address of the MEP that sent the SLM; set both in the Ethernet header. All fields are sent as configured: an SLR flow does not answer received SLMs, so it is for testing how DUT that sends SLMs handles replies with known test ID and frame counts. RFC- style requirements (MUST MUST NOT) described for this PDU apply to conforming frame. The model does not enforce them, so any value the fields can encode may be configured for conformance and negative testing.
+
+        Returns: FlowCfmSlr
+        """
+        return self._get_property("slr", FlowCfmSlr, self, "slr")
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["ccm"], Literal["dmm"], Literal["dmr"], Literal["lbm"], Literal["lbr"]]
+        # type: () -> Union[Literal["ccm"], Literal["dmm"], Literal["dmr"], Literal["exm"], Literal["exr"], Literal["lbm"], Literal["lbr"], Literal["slm"], Literal["slr"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["ccm"], Literal["dmm"], Literal["dmr"], Literal["lbm"], Literal["lbr"]]
+        Returns: Union[Literal["ccm"], Literal["dmm"], Literal["dmr"], Literal["exm"], Literal["exr"], Literal["lbm"], Literal["lbr"], Literal["slm"], Literal["slr"]]
         """
         return self._get_property("choice")
 
@@ -164529,7 +164585,7 @@ class FlowCfmSelectOpCode(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["ccm"], Literal["dmm"], Literal["dmr"], Literal["lbm"], Literal["lbr"]]
+        value: Union[Literal["ccm"], Literal["dmm"], Literal["dmr"], Literal["exm"], Literal["exr"], Literal["lbm"], Literal["lbr"], Literal["slm"], Literal["slr"]]
         """
         self._set_property("choice", value)
 
@@ -165872,6 +165928,8 @@ class FlowCfmTlvs(OpenApiObject):
                 "port_status",
                 "interface_status",
                 "data",
+                "organization_specific",
+                "custom",
             ],
         },
         "length": {"type": "PatternFlowCfmTlvsLength"},
@@ -165879,6 +165937,8 @@ class FlowCfmTlvs(OpenApiObject):
         "port_status": {"type": "FlowCfmPortStatusTlv"},
         "interface_status": {"type": "FlowCfmInterfaceStatusTlv"},
         "data": {"type": "FlowCfmDataTlv"},
+        "organization_specific": {"type": "FlowCfmOrganizationSpecificTlv"},
+        "custom": {"type": "FlowCfmCustomTlv"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -165891,6 +165951,8 @@ class FlowCfmTlvs(OpenApiObject):
     PORT_STATUS = "port_status"  # type: str
     INTERFACE_STATUS = "interface_status"  # type: str
     DATA = "data"  # type: str
+    ORGANIZATION_SPECIFIC = "organization_specific"  # type: str
+    CUSTOM = "custom"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -165955,13 +166017,40 @@ class FlowCfmTlvs(OpenApiObject):
         return self._get_property("data", FlowCfmDataTlv, self, "data")
 
     @property
+    def organization_specific(self):
+        # type: () -> FlowCfmOrganizationSpecificTlv
+        """Factory property that returns an instance of the FlowCfmOrganizationSpecificTlv class
+
+        Organization-Specific TLV (Type 31, IEEE 802.1Q-2018 Table 21-17): OUI (3 octets), Sub-Type (1 octet) and an optional value. When the parent TLV length is auto, it is plus the number of value octets.
+
+        Returns: FlowCfmOrganizationSpecificTlv
+        """
+        return self._get_property(
+            "organization_specific",
+            FlowCfmOrganizationSpecificTlv,
+            self,
+            "organization_specific",
+        )
+
+    @property
+    def custom(self):
+        # type: () -> FlowCfmCustomTlv
+        """Factory property that returns an instance of the FlowCfmCustomTlv class
+
+        TLV with configured Type and hex value, for TLV types the model has no object for (IEEE 802.1 reserved 9-30 and 64-255, ITU-T defined 32-63). Type is the End TLV and is added by append_end_tlv, so it is not valid here; types 1-8 and 31 have their own choices or are not modeled.
+
+        Returns: FlowCfmCustomTlv
+        """
+        return self._get_property("custom", FlowCfmCustomTlv, self, "custom")
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["data"], Literal["interface_status"], Literal["port_status"], Literal["sender_id"]]
+        # type: () -> Union[Literal["custom"], Literal["data"], Literal["interface_status"], Literal["organization_specific"], Literal["port_status"], Literal["sender_id"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["data"], Literal["interface_status"], Literal["port_status"], Literal["sender_id"]]
+        Returns: Union[Literal["custom"], Literal["data"], Literal["interface_status"], Literal["organization_specific"], Literal["port_status"], Literal["sender_id"]]
         """
         return self._get_property("choice")
 
@@ -165971,7 +166060,7 @@ class FlowCfmTlvs(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["data"], Literal["interface_status"], Literal["port_status"], Literal["sender_id"]]
+        value: Union[Literal["custom"], Literal["data"], Literal["interface_status"], Literal["organization_specific"], Literal["port_status"], Literal["sender_id"]]
         """
         self._set_property("choice", value)
 
@@ -166998,6 +167087,190 @@ class FlowCfmDataTlv(OpenApiObject):
         self._set_property("data", value)
 
 
+class FlowCfmOrganizationSpecificTlv(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "oui": {
+            "type": str,
+            "format": "hex",
+            "minLength": 6,
+            "maxLength": 6,
+        },
+        "sub_type": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "value": {
+            "type": str,
+            "format": "hex",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "oui": "000000",
+        "sub_type": 0,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, oui="000000", sub_type=0, value=None):
+        super(FlowCfmOrganizationSpecificTlv, self).__init__()
+        self._parent = parent
+        self._set_property("oui", oui)
+        self._set_property("sub_type", sub_type)
+        self._set_property("value", value)
+
+    def set(self, oui=None, sub_type=None, value=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def oui(self):
+        # type: () -> str
+        """oui getter
+
+        Organizationally Unique Identifier, octets as hex characters, first octet first ("001AC5" is the same three octets as the integer 0x001AC5 used by the EXM EXR oui).
+
+        Returns: str
+        """
+        return self._get_property("oui")
+
+    @oui.setter
+    def oui(self, value):
+        """oui setter
+
+        Organizationally Unique Identifier, octets as hex characters, first octet first ("001AC5" is the same three octets as the integer 0x001AC5 used by the EXM EXR oui).
+
+        value: str
+        """
+        self._set_property("oui", value)
+
+    @property
+    def sub_type(self):
+        # type: () -> int
+        """sub_type getter
+
+        Sub-Type defined by the organization identified by the OUI.
+
+        Returns: int
+        """
+        return self._get_property("sub_type")
+
+    @sub_type.setter
+    def sub_type(self, value):
+        """sub_type setter
+
+        Sub-Type defined by the organization identified by the OUI.
+
+        value: int
+        """
+        self._set_property("sub_type", value)
+
+    @property
+    def value(self):
+        # type: () -> str
+        """value getter
+
+        Optional value defined by the organization. Hex string, two characters per octet, no spaces or colons.
+
+        Returns: str
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        Optional value defined by the organization. Hex string, two characters per octet, no spaces or colons.
+
+        value: str
+        """
+        self._set_property("value", value)
+
+
+class FlowCfmCustomTlv(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "type": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "value": {
+            "type": str,
+            "format": "hex",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "type": 64,
+        "value": "00",
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, type=64, value="00"):
+        super(FlowCfmCustomTlv, self).__init__()
+        self._parent = parent
+        self._set_property("type", type)
+        self._set_property("value", value)
+
+    def set(self, type=None, value=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def type(self):
+        # type: () -> int
+        """type getter
+
+        TLV Type byte.
+
+        Returns: int
+        """
+        return self._get_property("type")
+
+    @type.setter
+    def type(self, value):
+        """type setter
+
+        TLV Type byte.
+
+        value: int
+        """
+        self._set_property("type", value)
+
+    @property
+    def value(self):
+        # type: () -> str
+        """value getter
+
+        TLV value. Hex string, two characters per octet, no spaces or colons. The parent TLV length is auto-derived from its octet count.
+
+        Returns: str
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TLV value. Hex string, two characters per octet, no spaces or colons. The parent TLV length is auto-derived from its octet count.
+
+        value: str
+        """
+        self._set_property("value", value)
+
+
 class FlowCfmTlvsIter(OpenApiIter):
     __slots__ = ("_parent", "_choice")
 
@@ -167009,7 +167282,7 @@ class FlowCfmTlvsIter(OpenApiIter):
         self._choice = choice
 
     def __getitem__(self, key):
-        # type: (str) -> Union[FlowCfmDataTlv, FlowCfmInterfaceStatusTlv, FlowCfmPortStatusTlv, FlowCfmSenderIdTlv, FlowCfmTlvs]
+        # type: (str) -> Union[FlowCfmCustomTlv, FlowCfmDataTlv, FlowCfmInterfaceStatusTlv, FlowCfmOrganizationSpecificTlv, FlowCfmPortStatusTlv, FlowCfmSenderIdTlv, FlowCfmTlvs]
         return self._getitem(key)
 
     def __iter__(self):
@@ -169976,6 +170249,4108 @@ class PatternFlowCfmDmrReservedForDmrReceiverCounter(OpenApiObject):
 
     def __init__(self, parent=None, start=0, step=1, count=1):
         super(PatternFlowCfmDmrReservedForDmrReceiverCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class FlowCfmExm(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "oui": {"type": "PatternFlowCfmExmOui"},
+        "sub_opcode": {"type": "PatternFlowCfmExmSubOpcode"},
+        "data": {"type": "FlowCfmExperimentalData"},
+        "append_end_tlv": {"type": bool},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "append_end_tlv": True,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, append_end_tlv=True):
+        super(FlowCfmExm, self).__init__()
+        self._parent = parent
+        self._set_property("append_end_tlv", append_end_tlv)
+
+    def set(self, append_end_tlv=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def oui(self):
+        # type: () -> PatternFlowCfmExmOui
+        """oui getter
+
+        Organizationally Unique Identifier: 3-octet value assigned by the IEEE Registration Authority that identifies the organization defining the Sub-OpCode namespace. Transmitted in network byte order with the first assigned octet in the most significant byte.Organizationally Unique Identifier: 3-octet value assigned by the IEEE Registration Authority that identifies the organization defining the Sub-OpCode namespace. Transmitted in network byte order with the first assigned octet in the most significant byte.Organizationally Unique Identifier: 3-octet value assigned by the IEEE Registration Authority that identifies the organization defining the Sub-OpCode namespace. Transmitted in network byte order with the first assigned octet in the most significant byte.Organizationally Unique Identifier: 3-octet value assigned by the IEEE Registration Authority that identifies the organization defining the Sub-OpCode namespace. Transmitted in network byte order with the first assigned octet in the most significant byte.
+
+        Returns: PatternFlowCfmExmOui
+        """
+        return self._get_property("oui", PatternFlowCfmExmOui)
+
+    @property
+    def sub_opcode(self):
+        # type: () -> PatternFlowCfmExmSubOpcode
+        """sub_opcode getter
+
+        Vendor-defined selector that identifies the specific experimental OAM operation. Values are defined by the organization identified by the OUI.Vendor-defined selector that identifies the specific experimental OAM operation. Values are defined by the organization identified by the OUI.Vendor-defined selector that identifies the specific experimental OAM operation. Values are defined by the organization identified by the OUI.Vendor-defined selector that identifies the specific experimental OAM operation. Values are defined by the organization identified by the OUI.
+
+        Returns: PatternFlowCfmExmSubOpcode
+        """
+        return self._get_property("sub_opcode", PatternFlowCfmExmSubOpcode)
+
+    @property
+    def data(self):
+        # type: () -> FlowCfmExperimentalData
+        """data getter
+
+        Content of the experimental PDU body after the Sub-OpCode: the EXM EXR Data of ITU-T G.8013/Y.1731 clauses 9.17.1 and 9.18.1, whose format and length are defined by the organization identified by the OUI and need not be TLV-encoded. Choose raw_data for octets that are not TLV-encoded, or tlvs for one or more TLVs. The implementation derives the TLV Offset in the CFM common header from the choice: plus the number of raw_data octets, or when TLVs start directly after the Sub-OpCode.Content of the experimental PDU body after the Sub-OpCode: the EXM EXR Data of ITU-T G.8013/Y.1731 clauses 9.17.1 and 9.18.1, whose format and length are defined by the organization identified by the OUI and need not be TLV-encoded. Choose raw_data for octets that are not TLV-encoded, or tlvs for one or more TLVs. The implementation derives the TLV Offset in the CFM common header from the choice: plus the number of raw_data octets, or when TLVs start directly after the Sub-OpCode.Content of the experimental PDU body after the Sub-OpCode: the EXM EXR Data of ITU-T G.8013/Y.1731 clauses 9.17.1 and 9.18.1, whose format and length are defined by the organization identified by the OUI and need not be TLV-encoded. Choose raw_data for octets that are not TLV-encoded, or tlvs for one or more TLVs. The implementation derives the TLV Offset in the CFM common header from the choice: plus the number of raw_data octets, or when TLVs start directly after the Sub-OpCode.Content of the experimental PDU body after the Sub-OpCode: the EXM EXR Data of ITU-T G.8013/Y.1731 clauses 9.17.1 and 9.18.1, whose format and length are defined by the organization identified by the OUI and need not be TLV-encoded. Choose raw_data for octets that are not TLV-encoded, or tlvs for one or more TLVs. The implementation derives the TLV Offset in the CFM common header from the choice: plus the number of raw_data octets, or when TLVs start directly after the Sub-OpCode.
+
+        Returns: FlowCfmExperimentalData
+        """
+        return self._get_property("data", FlowCfmExperimentalData)
+
+    @property
+    def append_end_tlv(self):
+        # type: () -> bool
+        """append_end_tlv getter
+
+        When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with deliberately missing End TLV.
+
+        Returns: bool
+        """
+        return self._get_property("append_end_tlv")
+
+    @append_end_tlv.setter
+    def append_end_tlv(self, value):
+        """append_end_tlv setter
+
+        When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with deliberately missing End TLV.
+
+        value: bool
+        """
+        self._set_property("append_end_tlv", value)
+
+
+class PatternFlowCfmExmOui(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 16777215,
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+            "maximum": 16777215,
+        },
+        "increment": {"type": "PatternFlowCfmExmOuiCounter"},
+        "decrement": {"type": "PatternFlowCfmExmOuiCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmExmOui, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmExmOuiCounter
+        """Factory property that returns an instance of the PatternFlowCfmExmOuiCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmExmOuiCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmExmOuiCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmExmOuiCounter
+        """Factory property that returns an instance of the PatternFlowCfmExmOuiCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmExmOuiCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmExmOuiCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmExmOuiCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 16777215,
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 16777215,
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 16777216,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmExmOuiCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PatternFlowCfmExmSubOpcode(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+            "maximum": 255,
+        },
+        "increment": {"type": "PatternFlowCfmExmSubOpcodeCounter"},
+        "decrement": {"type": "PatternFlowCfmExmSubOpcodeCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmExmSubOpcode, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmExmSubOpcodeCounter
+        """Factory property that returns an instance of the PatternFlowCfmExmSubOpcodeCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmExmSubOpcodeCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmExmSubOpcodeCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmExmSubOpcodeCounter
+        """Factory property that returns an instance of the PatternFlowCfmExmSubOpcodeCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmExmSubOpcodeCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmExmSubOpcodeCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmExmSubOpcodeCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 256,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmExmSubOpcodeCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class FlowCfmExperimentalData(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "raw_data",
+                "tlvs",
+            ],
+        },
+        "raw_data": {
+            "type": str,
+            "format": "hex",
+        },
+        "tlvs": {"type": "FlowCfmTlvsIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "raw_data",
+        "raw_data": "",
+    }  # type: Dict[str, Union(type)]
+
+    RAW_DATA = "raw_data"  # type: str
+    TLVS = "tlvs"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, raw_data=""):
+        super(FlowCfmExperimentalData, self).__init__()
+        self._parent = parent
+        self._set_property("raw_data", raw_data)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, raw_data=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["raw_data"], Literal["tlvs"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["raw_data"], Literal["tlvs"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["raw_data"], Literal["tlvs"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def raw_data(self):
+        # type: () -> str
+        """raw_data getter
+
+        Raw data octets placed between the Sub-OpCode and the End TLV, not TLV-encoded. Hex string: two characters per octet, even length, no spaces or colons, case-insensitive. The implementation sets the TLV Offset to plus the number of octets here, and the offset is one octet, so at most 251 octets may be configured. When empty, no data octets are sent and the TLV Offset is 4.
+
+        Returns: str
+        """
+        return self._get_property("raw_data")
+
+    @raw_data.setter
+    def raw_data(self, value):
+        """raw_data setter
+
+        Raw data octets placed between the Sub-OpCode and the End TLV, not TLV-encoded. Hex string: two characters per octet, even length, no spaces or colons, case-insensitive. The implementation sets the TLV Offset to plus the number of octets here, and the offset is one octet, so at most 251 octets may be configured. When empty, no data octets are sent and the TLV Offset is 4.
+
+        value: str
+        """
+        self._set_property("raw_data", value, "raw_data")
+
+    @property
+    def tlvs(self):
+        # type: () -> FlowCfmTlvsIter
+        """tlvs getter
+
+        TLVs placed directly after the Sub-OpCode, so the TLV Offset stays 4. Their content and meaning are defined by the organization identified by the OUI. Note the default TLV choice is sender_id, so choose another type explicitly when needed.
+
+        Returns: FlowCfmTlvsIter
+        """
+        return self._get_property("tlvs", FlowCfmTlvsIter, self._parent, self._choice)
+
+
+class FlowCfmExr(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "oui": {"type": "PatternFlowCfmExrOui"},
+        "sub_opcode": {"type": "PatternFlowCfmExrSubOpcode"},
+        "data": {"type": "FlowCfmExperimentalData"},
+        "append_end_tlv": {"type": bool},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "append_end_tlv": True,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, append_end_tlv=True):
+        super(FlowCfmExr, self).__init__()
+        self._parent = parent
+        self._set_property("append_end_tlv", append_end_tlv)
+
+    def set(self, append_end_tlv=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def oui(self):
+        # type: () -> PatternFlowCfmExrOui
+        """oui getter
+
+        Organizationally Unique Identifier: 3-octet value assigned by the IEEE Registration Authority that identifies the organization defining the Sub-OpCode namespace. Transmitted in network byte order with the first assigned octet in the most significant byte.Organizationally Unique Identifier: 3-octet value assigned by the IEEE Registration Authority that identifies the organization defining the Sub-OpCode namespace. Transmitted in network byte order with the first assigned octet in the most significant byte.Organizationally Unique Identifier: 3-octet value assigned by the IEEE Registration Authority that identifies the organization defining the Sub-OpCode namespace. Transmitted in network byte order with the first assigned octet in the most significant byte.Organizationally Unique Identifier: 3-octet value assigned by the IEEE Registration Authority that identifies the organization defining the Sub-OpCode namespace. Transmitted in network byte order with the first assigned octet in the most significant byte.
+
+        Returns: PatternFlowCfmExrOui
+        """
+        return self._get_property("oui", PatternFlowCfmExrOui)
+
+    @property
+    def sub_opcode(self):
+        # type: () -> PatternFlowCfmExrSubOpcode
+        """sub_opcode getter
+
+        Vendor-defined selector that identifies the specific experimental OAM operation. Values are defined by the organization identified by the OUI.Vendor-defined selector that identifies the specific experimental OAM operation. Values are defined by the organization identified by the OUI.Vendor-defined selector that identifies the specific experimental OAM operation. Values are defined by the organization identified by the OUI.Vendor-defined selector that identifies the specific experimental OAM operation. Values are defined by the organization identified by the OUI.
+
+        Returns: PatternFlowCfmExrSubOpcode
+        """
+        return self._get_property("sub_opcode", PatternFlowCfmExrSubOpcode)
+
+    @property
+    def data(self):
+        # type: () -> FlowCfmExperimentalData
+        """data getter
+
+        Content of the experimental PDU body after the Sub-OpCode: the EXM EXR Data of ITU-T G.8013/Y.1731 clauses 9.17.1 and 9.18.1, whose format and length are defined by the organization identified by the OUI and need not be TLV-encoded. Choose raw_data for octets that are not TLV-encoded, or tlvs for one or more TLVs. The implementation derives the TLV Offset in the CFM common header from the choice: plus the number of raw_data octets, or when TLVs start directly after the Sub-OpCode.Content of the experimental PDU body after the Sub-OpCode: the EXM EXR Data of ITU-T G.8013/Y.1731 clauses 9.17.1 and 9.18.1, whose format and length are defined by the organization identified by the OUI and need not be TLV-encoded. Choose raw_data for octets that are not TLV-encoded, or tlvs for one or more TLVs. The implementation derives the TLV Offset in the CFM common header from the choice: plus the number of raw_data octets, or when TLVs start directly after the Sub-OpCode.Content of the experimental PDU body after the Sub-OpCode: the EXM EXR Data of ITU-T G.8013/Y.1731 clauses 9.17.1 and 9.18.1, whose format and length are defined by the organization identified by the OUI and need not be TLV-encoded. Choose raw_data for octets that are not TLV-encoded, or tlvs for one or more TLVs. The implementation derives the TLV Offset in the CFM common header from the choice: plus the number of raw_data octets, or when TLVs start directly after the Sub-OpCode.Content of the experimental PDU body after the Sub-OpCode: the EXM EXR Data of ITU-T G.8013/Y.1731 clauses 9.17.1 and 9.18.1, whose format and length are defined by the organization identified by the OUI and need not be TLV-encoded. Choose raw_data for octets that are not TLV-encoded, or tlvs for one or more TLVs. The implementation derives the TLV Offset in the CFM common header from the choice: plus the number of raw_data octets, or when TLVs start directly after the Sub-OpCode.
+
+        Returns: FlowCfmExperimentalData
+        """
+        return self._get_property("data", FlowCfmExperimentalData)
+
+    @property
+    def append_end_tlv(self):
+        # type: () -> bool
+        """append_end_tlv getter
+
+        When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with deliberately missing End TLV.
+
+        Returns: bool
+        """
+        return self._get_property("append_end_tlv")
+
+    @append_end_tlv.setter
+    def append_end_tlv(self, value):
+        """append_end_tlv setter
+
+        When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with deliberately missing End TLV.
+
+        value: bool
+        """
+        self._set_property("append_end_tlv", value)
+
+
+class PatternFlowCfmExrOui(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 16777215,
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+            "maximum": 16777215,
+        },
+        "increment": {"type": "PatternFlowCfmExrOuiCounter"},
+        "decrement": {"type": "PatternFlowCfmExrOuiCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmExrOui, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmExrOuiCounter
+        """Factory property that returns an instance of the PatternFlowCfmExrOuiCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmExrOuiCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmExrOuiCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmExrOuiCounter
+        """Factory property that returns an instance of the PatternFlowCfmExrOuiCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmExrOuiCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmExrOuiCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmExrOuiCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 16777215,
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 16777215,
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 16777216,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmExrOuiCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PatternFlowCfmExrSubOpcode(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+            "maximum": 255,
+        },
+        "increment": {"type": "PatternFlowCfmExrSubOpcodeCounter"},
+        "decrement": {"type": "PatternFlowCfmExrSubOpcodeCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmExrSubOpcode, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmExrSubOpcodeCounter
+        """Factory property that returns an instance of the PatternFlowCfmExrSubOpcodeCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmExrSubOpcodeCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmExrSubOpcodeCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmExrSubOpcodeCounter
+        """Factory property that returns an instance of the PatternFlowCfmExrSubOpcodeCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmExrSubOpcodeCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmExrSubOpcodeCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmExrSubOpcodeCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 256,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmExrSubOpcodeCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class FlowCfmSlm(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "src_mep_id": {"type": "PatternFlowCfmSlmSrcMepId"},
+        "reserved1": {"type": "PatternFlowCfmSlmReserved1"},
+        "test_id": {"type": "PatternFlowCfmSlmTestId"},
+        "tx_fcf": {"type": "PatternFlowCfmSlmTxFcf"},
+        "reserved2": {"type": "PatternFlowCfmSlmReserved2"},
+        "tlvs": {"type": "FlowCfmTlvsIter"},
+        "append_end_tlv": {"type": bool},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "append_end_tlv": True,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, append_end_tlv=True):
+        super(FlowCfmSlm, self).__init__()
+        self._parent = parent
+        self._set_property("append_end_tlv", append_end_tlv)
+
+    def set(self, append_end_tlv=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def src_mep_id(self):
+        # type: () -> PatternFlowCfmSlmSrcMepId
+        """src_mep_id getter
+
+        Source MEP ID: identifier (1-8191, IEEE 802.1Q-2018 Clause 19.2) of the MEP that originates the SLM.Source MEP ID: identifier (1-8191, IEEE 802.1Q-2018 Clause 19.2) of the MEP that originates the SLM.Source MEP ID: identifier (1-8191, IEEE 802.1Q-2018 Clause 19.2) of the MEP that originates the SLM.Source MEP ID: identifier (1-8191, IEEE 802.1Q-2018 Clause 19.2) of the MEP that originates the SLM.
+
+        Returns: PatternFlowCfmSlmSrcMepId
+        """
+        return self._get_property("src_mep_id", PatternFlowCfmSlmSrcMepId)
+
+    @property
+    def reserved1(self):
+        # type: () -> PatternFlowCfmSlmReserved1
+        """reserved1 getter
+
+        Reserved (ITU-T G.8013/Y.1731 clause 9.22): zero in conforming SLM. On the wire the responder repurposes these octets for the SLR Responder MEP ID. non-zero value is sent as configured.Reserved (ITU-T G.8013/Y.1731 clause 9.22): zero in conforming SLM. On the wire the responder repurposes these octets for the SLR Responder MEP ID. non-zero value is sent as configured.Reserved (ITU-T G.8013/Y.1731 clause 9.22): zero in conforming SLM. On the wire the responder repurposes these octets for the SLR Responder MEP ID. non-zero value is sent as configured.Reserved (ITU-T G.8013/Y.1731 clause 9.22): zero in conforming SLM. On the wire the responder repurposes these octets for the SLR Responder MEP ID. non-zero value is sent as configured.
+
+        Returns: PatternFlowCfmSlmReserved1
+        """
+        return self._get_property("reserved1", PatternFlowCfmSlmReserved1)
+
+    @property
+    def test_id(self):
+        # type: () -> PatternFlowCfmSlmTestId
+        """test_id getter
+
+        Test ID identifying the synthetic loss measurement session (ITU-T G.8013/Y.1731 clause 9.22). The responder copies this value into the SLR.Test ID identifying the synthetic loss measurement session (ITU-T G.8013/Y.1731 clause 9.22). The responder copies this value into the SLR.Test ID identifying the synthetic loss measurement session (ITU-T G.8013/Y.1731 clause 9.22). The responder copies this value into the SLR.Test ID identifying the synthetic loss measurement session (ITU-T G.8013/Y.1731 clause 9.22). The responder copies this value into the SLR.
+
+        Returns: PatternFlowCfmSlmTestId
+        """
+        return self._get_property("test_id", PatternFlowCfmSlmTestId)
+
+    @property
+    def tx_fcf(self):
+        # type: () -> PatternFlowCfmSlmTxFcf
+        """tx_fcf getter
+
+        TxFCf: the originator's cumulative count of SLM frames transmitted up to and including this one, in the direction of the responder (ITU-T G.8013/Y.1731 clause 9.22).TxFCf: the originator's cumulative count of SLM frames transmitted up to and including this one, in the direction of the responder (ITU-T G.8013/Y.1731 clause 9.22).TxFCf: the originator's cumulative count of SLM frames transmitted up to and including this one, in the direction of the responder (ITU-T G.8013/Y.1731 clause 9.22).TxFCf: the originator's cumulative count of SLM frames transmitted up to and including this one, in the direction of the responder (ITU-T G.8013/Y.1731 clause 9.22).
+
+        Returns: PatternFlowCfmSlmTxFcf
+        """
+        return self._get_property("tx_fcf", PatternFlowCfmSlmTxFcf)
+
+    @property
+    def reserved2(self):
+        # type: () -> PatternFlowCfmSlmReserved2
+        """reserved2 getter
+
+        Reserved for TxFCb (ITU-T G.8013/Y.1731 clause 9.22): zero in conforming SLM. The responder records its cumulative SLR transmit count here when forming the SLR. non-zero value is sent as configured.Reserved for TxFCb (ITU-T G.8013/Y.1731 clause 9.22): zero in conforming SLM. The responder records its cumulative SLR transmit count here when forming the SLR. non-zero value is sent as configured.Reserved for TxFCb (ITU-T G.8013/Y.1731 clause 9.22): zero in conforming SLM. The responder records its cumulative SLR transmit count here when forming the SLR. non-zero value is sent as configured.Reserved for TxFCb (ITU-T G.8013/Y.1731 clause 9.22): zero in conforming SLM. The responder records its cumulative SLR transmit count here when forming the SLR. non-zero value is sent as configured.
+
+        Returns: PatternFlowCfmSlmReserved2
+        """
+        return self._get_property("reserved2", PatternFlowCfmSlmReserved2)
+
+    @property
+    def tlvs(self):
+        # type: () -> FlowCfmTlvsIter
+        """tlvs getter
+
+        Optional TLVs placed after the SLM fields. Data TLV may be used to pad the frame to the size under test. Note the default TLV choice is sender_id, so choose data explicitly.
+
+        Returns: FlowCfmTlvsIter
+        """
+        return self._get_property("tlvs", FlowCfmTlvsIter, self._parent, self._choice)
+
+    @property
+    def append_end_tlv(self):
+        # type: () -> bool
+        """append_end_tlv getter
+
+        When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with deliberately missing End TLV.
+
+        Returns: bool
+        """
+        return self._get_property("append_end_tlv")
+
+    @append_end_tlv.setter
+    def append_end_tlv(self, value):
+        """append_end_tlv setter
+
+        When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with deliberately missing End TLV.
+
+        value: bool
+        """
+        self._set_property("append_end_tlv", value)
+
+
+class PatternFlowCfmSlmSrcMepId(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+            "maximum": 65535,
+        },
+        "increment": {"type": "PatternFlowCfmSlmSrcMepIdCounter"},
+        "decrement": {"type": "PatternFlowCfmSlmSrcMepIdCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 1,
+        "values": [1],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=1, values=[1]):
+        super(PatternFlowCfmSlmSrcMepId, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmSlmSrcMepIdCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlmSrcMepIdCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlmSrcMepIdCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmSlmSrcMepIdCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmSlmSrcMepIdCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlmSrcMepIdCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlmSrcMepIdCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmSlmSrcMepIdCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmSlmSrcMepIdCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65536,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 1,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=1, step=1, count=1):
+        super(PatternFlowCfmSlmSrcMepIdCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PatternFlowCfmSlmReserved1(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+            "maximum": 65535,
+        },
+        "increment": {"type": "PatternFlowCfmSlmReserved1Counter"},
+        "decrement": {"type": "PatternFlowCfmSlmReserved1Counter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmSlmReserved1, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmSlmReserved1Counter
+        """Factory property that returns an instance of the PatternFlowCfmSlmReserved1Counter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlmReserved1Counter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmSlmReserved1Counter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmSlmReserved1Counter
+        """Factory property that returns an instance of the PatternFlowCfmSlmReserved1Counter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlmReserved1Counter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmSlmReserved1Counter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmSlmReserved1Counter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65536,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmSlmReserved1Counter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PatternFlowCfmSlmTestId(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+        },
+        "increment": {"type": "PatternFlowCfmSlmTestIdCounter"},
+        "decrement": {"type": "PatternFlowCfmSlmTestIdCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmSlmTestId, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmSlmTestIdCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlmTestIdCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlmTestIdCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmSlmTestIdCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmSlmTestIdCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlmTestIdCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlmTestIdCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmSlmTestIdCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmSlmTestIdCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmSlmTestIdCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PatternFlowCfmSlmTxFcf(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+        },
+        "increment": {"type": "PatternFlowCfmSlmTxFcfCounter"},
+        "decrement": {"type": "PatternFlowCfmSlmTxFcfCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmSlmTxFcf, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmSlmTxFcfCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlmTxFcfCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlmTxFcfCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmSlmTxFcfCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmSlmTxFcfCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlmTxFcfCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlmTxFcfCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmSlmTxFcfCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmSlmTxFcfCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmSlmTxFcfCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PatternFlowCfmSlmReserved2(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+        },
+        "increment": {"type": "PatternFlowCfmSlmReserved2Counter"},
+        "decrement": {"type": "PatternFlowCfmSlmReserved2Counter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmSlmReserved2, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmSlmReserved2Counter
+        """Factory property that returns an instance of the PatternFlowCfmSlmReserved2Counter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlmReserved2Counter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmSlmReserved2Counter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmSlmReserved2Counter
+        """Factory property that returns an instance of the PatternFlowCfmSlmReserved2Counter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlmReserved2Counter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmSlmReserved2Counter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmSlmReserved2Counter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmSlmReserved2Counter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class FlowCfmSlr(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "src_mep_id": {"type": "PatternFlowCfmSlrSrcMepId"},
+        "rsp_mep_id": {"type": "PatternFlowCfmSlrRspMepId"},
+        "test_id": {"type": "PatternFlowCfmSlrTestId"},
+        "tx_fcf": {"type": "PatternFlowCfmSlrTxFcf"},
+        "tx_fcb": {"type": "PatternFlowCfmSlrTxFcb"},
+        "tlvs": {"type": "FlowCfmTlvsIter"},
+        "append_end_tlv": {"type": bool},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "append_end_tlv": True,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, append_end_tlv=True):
+        super(FlowCfmSlr, self).__init__()
+        self._parent = parent
+        self._set_property("append_end_tlv", append_end_tlv)
+
+    def set(self, append_end_tlv=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def src_mep_id(self):
+        # type: () -> PatternFlowCfmSlrSrcMepId
+        """src_mep_id getter
+
+        Source MEP ID: conforming SLR copies this value from the SLM it answers (ITU-T G.8013/Y.1731 clause 9.23).Source MEP ID: conforming SLR copies this value from the SLM it answers (ITU-T G.8013/Y.1731 clause 9.23).Source MEP ID: conforming SLR copies this value from the SLM it answers (ITU-T G.8013/Y.1731 clause 9.23).Source MEP ID: conforming SLR copies this value from the SLM it answers (ITU-T G.8013/Y.1731 clause 9.23).
+
+        Returns: PatternFlowCfmSlrSrcMepId
+        """
+        return self._get_property("src_mep_id", PatternFlowCfmSlrSrcMepId)
+
+    @property
+    def rsp_mep_id(self):
+        # type: () -> PatternFlowCfmSlrRspMepId
+        """rsp_mep_id getter
+
+        Responder MEP ID: identifier (1-8191, IEEE 802.1Q-2018 Clause 19.2) of the MEP that transmits the SLR. Carried in the octets that are Reserved in the SLM (ITU-T G.8013/Y.1731 clause 9.23).Responder MEP ID: identifier (1-8191, IEEE 802.1Q-2018 Clause 19.2) of the MEP that transmits the SLR. Carried in the octets that are Reserved in the SLM (ITU-T G.8013/Y.1731 clause 9.23).Responder MEP ID: identifier (1-8191, IEEE 802.1Q-2018 Clause 19.2) of the MEP that transmits the SLR. Carried in the octets that are Reserved in the SLM (ITU-T G.8013/Y.1731 clause 9.23).Responder MEP ID: identifier (1-8191, IEEE 802.1Q-2018 Clause 19.2) of the MEP that transmits the SLR. Carried in the octets that are Reserved in the SLM (ITU-T G.8013/Y.1731 clause 9.23).
+
+        Returns: PatternFlowCfmSlrRspMepId
+        """
+        return self._get_property("rsp_mep_id", PatternFlowCfmSlrRspMepId)
+
+    @property
+    def test_id(self):
+        # type: () -> PatternFlowCfmSlrTestId
+        """test_id getter
+
+        Test ID: conforming SLR copies this value from the SLM it answers (ITU-T G.8013/Y.1731 clause 9.23).Test ID: conforming SLR copies this value from the SLM it answers (ITU-T G.8013/Y.1731 clause 9.23).Test ID: conforming SLR copies this value from the SLM it answers (ITU-T G.8013/Y.1731 clause 9.23).Test ID: conforming SLR copies this value from the SLM it answers (ITU-T G.8013/Y.1731 clause 9.23).
+
+        Returns: PatternFlowCfmSlrTestId
+        """
+        return self._get_property("test_id", PatternFlowCfmSlrTestId)
+
+    @property
+    def tx_fcf(self):
+        # type: () -> PatternFlowCfmSlrTxFcf
+        """tx_fcf getter
+
+        TxFCf: conforming SLR copies the originator's SLM TxFCf value so the initiator can correlate near-end loss (ITU-T G.8013/Y.1731 clause 9.23).TxFCf: conforming SLR copies the originator's SLM TxFCf value so the initiator can correlate near-end loss (ITU-T G.8013/Y.1731 clause 9.23).TxFCf: conforming SLR copies the originator's SLM TxFCf value so the initiator can correlate near-end loss (ITU-T G.8013/Y.1731 clause 9.23).TxFCf: conforming SLR copies the originator's SLM TxFCf value so the initiator can correlate near-end loss (ITU-T G.8013/Y.1731 clause 9.23).
+
+        Returns: PatternFlowCfmSlrTxFcf
+        """
+        return self._get_property("tx_fcf", PatternFlowCfmSlrTxFcf)
+
+    @property
+    def tx_fcb(self):
+        # type: () -> PatternFlowCfmSlrTxFcb
+        """tx_fcb getter
+
+        TxFCb: the responder's cumulative count of SLR frames transmitted up to and including this one, used by the initiator to compute far-end loss (ITU-T G.8013/Y.1731 clause 9.23).TxFCb: the responder's cumulative count of SLR frames transmitted up to and including this one, used by the initiator to compute far-end loss (ITU-T G.8013/Y.1731 clause 9.23).TxFCb: the responder's cumulative count of SLR frames transmitted up to and including this one, used by the initiator to compute far-end loss (ITU-T G.8013/Y.1731 clause 9.23).TxFCb: the responder's cumulative count of SLR frames transmitted up to and including this one, used by the initiator to compute far-end loss (ITU-T G.8013/Y.1731 clause 9.23).
+
+        Returns: PatternFlowCfmSlrTxFcb
+        """
+        return self._get_property("tx_fcb", PatternFlowCfmSlrTxFcb)
+
+    @property
+    def tlvs(self):
+        # type: () -> FlowCfmTlvsIter
+        """tlvs getter
+
+        Optional TLVs placed after the SLR fields. responder normally returns the Data TLV of the SLM it answers, so set the same Data TLV as the SLM to build realistic reply. Note the default TLV choice is sender_id, so choose data explicitly.
+
+        Returns: FlowCfmTlvsIter
+        """
+        return self._get_property("tlvs", FlowCfmTlvsIter, self._parent, self._choice)
+
+    @property
+    def append_end_tlv(self):
+        # type: () -> bool
+        """append_end_tlv getter
+
+        When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with deliberately missing End TLV.
+
+        Returns: bool
+        """
+        return self._get_property("append_end_tlv")
+
+    @append_end_tlv.setter
+    def append_end_tlv(self, value):
+        """append_end_tlv setter
+
+        When true, the implementation appends an End TLV (Type 0, IEEE 802.1Q-2018 Table 21-17) after all TLVs in the tlvs list. Set to false only when testing DUT behaviour with deliberately missing End TLV.
+
+        value: bool
+        """
+        self._set_property("append_end_tlv", value)
+
+
+class PatternFlowCfmSlrSrcMepId(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+            "maximum": 65535,
+        },
+        "increment": {"type": "PatternFlowCfmSlrSrcMepIdCounter"},
+        "decrement": {"type": "PatternFlowCfmSlrSrcMepIdCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 1,
+        "values": [1],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=1, values=[1]):
+        super(PatternFlowCfmSlrSrcMepId, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmSlrSrcMepIdCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlrSrcMepIdCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlrSrcMepIdCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmSlrSrcMepIdCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmSlrSrcMepIdCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlrSrcMepIdCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlrSrcMepIdCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmSlrSrcMepIdCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmSlrSrcMepIdCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65536,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 1,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=1, step=1, count=1):
+        super(PatternFlowCfmSlrSrcMepIdCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PatternFlowCfmSlrRspMepId(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+            "maximum": 65535,
+        },
+        "increment": {"type": "PatternFlowCfmSlrRspMepIdCounter"},
+        "decrement": {"type": "PatternFlowCfmSlrRspMepIdCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 1,
+        "values": [1],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=1, values=[1]):
+        super(PatternFlowCfmSlrRspMepId, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmSlrRspMepIdCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlrRspMepIdCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlrRspMepIdCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmSlrRspMepIdCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmSlrRspMepIdCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlrRspMepIdCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlrRspMepIdCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmSlrRspMepIdCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmSlrRspMepIdCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65536,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 1,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=1, step=1, count=1):
+        super(PatternFlowCfmSlrRspMepIdCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PatternFlowCfmSlrTestId(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+        },
+        "increment": {"type": "PatternFlowCfmSlrTestIdCounter"},
+        "decrement": {"type": "PatternFlowCfmSlrTestIdCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmSlrTestId, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmSlrTestIdCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlrTestIdCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlrTestIdCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmSlrTestIdCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmSlrTestIdCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlrTestIdCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlrTestIdCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmSlrTestIdCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmSlrTestIdCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmSlrTestIdCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PatternFlowCfmSlrTxFcf(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+        },
+        "increment": {"type": "PatternFlowCfmSlrTxFcfCounter"},
+        "decrement": {"type": "PatternFlowCfmSlrTxFcfCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmSlrTxFcf, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmSlrTxFcfCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlrTxFcfCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlrTxFcfCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmSlrTxFcfCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmSlrTxFcfCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlrTxFcfCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlrTxFcfCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmSlrTxFcfCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmSlrTxFcfCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmSlrTxFcfCounter, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+        self._set_property("step", step)
+        self._set_property("count", count)
+
+    def set(self, start=None, step=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("start", value)
+
+    @property
+    def step(self):
+        # type: () -> int
+        """step getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("step")
+
+    @step.setter
+    def step(self, value):
+        """step setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("step", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PatternFlowCfmSlrTxFcb(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "value",
+                "values",
+                "increment",
+                "decrement",
+            ],
+        },
+        "value": {
+            "type": int,
+            "format": "uint32",
+        },
+        "values": {
+            "type": list,
+            "itemtype": int,
+            "itemformat": "uint32",
+        },
+        "increment": {"type": "PatternFlowCfmSlrTxFcbCounter"},
+        "decrement": {"type": "PatternFlowCfmSlrTxFcbCounter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "value",
+        "value": 0,
+        "values": [0],
+    }  # type: Dict[str, Union(type)]
+
+    VALUE = "value"  # type: str
+    VALUES = "values"  # type: str
+    INCREMENT = "increment"  # type: str
+    DECREMENT = "decrement"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, value=0, values=[0]):
+        super(PatternFlowCfmSlrTxFcb, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+        self._set_property("values", values)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, value=None, values=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> PatternFlowCfmSlrTxFcbCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlrTxFcbCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlrTxFcbCounter
+        """
+        return self._get_property(
+            "increment", PatternFlowCfmSlrTxFcbCounter, self, "increment"
+        )
+
+    @property
+    def decrement(self):
+        # type: () -> PatternFlowCfmSlrTxFcbCounter
+        """Factory property that returns an instance of the PatternFlowCfmSlrTxFcbCounter class
+
+        integer counter pattern
+
+        Returns: PatternFlowCfmSlrTxFcbCounter
+        """
+        return self._get_property(
+            "decrement", PatternFlowCfmSlrTxFcbCounter, self, "decrement"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["decrement"], Literal["increment"], Literal["value"], Literal["values"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        TBD
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        TBD
+
+        value: int
+        """
+        self._set_property("value", value, "value")
+
+    @property
+    def values(self):
+        # type: () -> List[int]
+        """values getter
+
+        TBD
+
+        Returns: List[int]
+        """
+        return self._get_property("values")
+
+    @values.setter
+    def values(self, value):
+        """values setter
+
+        TBD
+
+        value: List[int]
+        """
+        self._set_property("values", value, "values")
+
+
+class PatternFlowCfmSlrTxFcbCounter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+        },
+        "step": {
+            "type": int,
+            "format": "uint32",
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 0,
+        "step": 1,
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=0, step=1, count=1):
+        super(PatternFlowCfmSlrTxFcbCounter, self).__init__()
         self._parent = parent
         self._set_property("start", start)
         self._set_property("step", step)
@@ -253476,8 +257851,8 @@ class Api(object):
 
     def __init__(self, **kwargs):
         self._version_meta = self.version()
-        self._version_meta.api_spec_version = "1.68.0"
-        self._version_meta.sdk_version = "1.68.0"
+        self._version_meta.api_spec_version = "1.69.0"
+        self._version_meta.sdk_version = "1.69.0"
         self._version_check = kwargs.get("version_check")
         if self._version_check is None:
             self._version_check = False
