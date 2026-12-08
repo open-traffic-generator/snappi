@@ -7,7 +7,7 @@ info:
     \ issue](https://github.com/open-traffic-generator/models/issues) in the models\
     \ repository\n- [fork the models repository](https://github.com/open-traffic-generator/models)\
     \ and submit a PR"
-  version: 1.69.0
+  version: 1.70.0
   contact:
     url: https://github.com/open-traffic-generator/models
   license:
@@ -21954,6 +21954,15 @@ components:
         connection_type:
           $ref: '#/components/schemas/Rocev2.QPConnectionType'
           x-field-uid: 2
+        data_traffic:
+          description: |-
+            Default DSCP and ECN values for the RDMA data packets sent from this port.
+
+            Applies to RoCEv2 data traffic with no queue pair in the config, such as a
+            collective communications workload. A queue pair configured on a RoCEv2 peer
+            uses its own dscp and ecn.
+          $ref: '#/components/schemas/Rocev2.DataTraffic'
+          x-field-uid: 5
         dcqcn_settings:
           $ref: '#/components/schemas/Rocev2.DCQCN'
           x-field-uid: 3
@@ -22011,6 +22020,45 @@ components:
           minimum: 0
           maximum: 255
           x-field-uid: 4
+    Rocev2.DataTraffic:
+      description: |-
+        DSCP and ECN code points for the RDMA data packets sent from this port.
+      type: object
+      properties:
+        choice:
+          type: string
+          default: ip_dscp
+          x-enum:
+            ip_dscp:
+              x-field-uid: 1
+          x-field-uid: 1
+          enum:
+          - ip_dscp
+        ip_dscp:
+          description: |-
+            IP DSCP value for the RDMA data packets.
+          $ref: '#/components/schemas/Rocev2.DataTrafficPriorityValue'
+          x-field-uid: 2
+        ecn_value:
+          description: |-
+            ECN code point to add in the RDMA data packets.
+          type: string
+          default: ect_1
+          x-enum:
+            non_ect:
+              x-field-uid: 1
+            ect_1:
+              x-field-uid: 2
+            ect_0:
+              x-field-uid: 3
+            ce:
+              x-field-uid: 4
+          x-field-uid: 3
+          enum:
+          - non_ect
+          - ect_1
+          - ect_0
+          - ce
     Rocev2.QPConnectionType:
       description: |-
         Specifies the connection type for the QP, determining what and how the QP transfers data.
@@ -22169,6 +22217,19 @@ components:
           format: uint32
           default: 48
           minimum: 0
+          maximum: 63
+          x-field-uid: 1
+    Rocev2.DataTrafficPriorityValue:
+      description: |-
+        Priority value for the RDMA data packets.
+      type: object
+      properties:
+        value:
+          description: |-
+            IP DSCP value for the RDMA data packets.
+          type: integer
+          format: uint32
+          default: 24
           maximum: 63
           x-field-uid: 1
     Rocev2.DCQCN:

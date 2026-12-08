@@ -1,4 +1,4 @@
-/* Open Traffic Generator API 1.69.0
+/* Open Traffic Generator API 1.70.0
  * Open Traffic Generator API defines a model-driven, vendor-neutral and standard
  * interface for emulating layer 2-7 network devices and generating test traffic.
  * 
@@ -17116,6 +17116,13 @@ message Rocev2PerPortSettings {
   // Description missing in models
   Rocev2QPConnectionType connection_type = 2;
 
+  // Default DSCP and ECN values for the RDMA data packets sent from this port.
+  // 
+  // Applies to RoCEv2 data traffic with no queue pair in the config, such as a
+  // collective communications workload. A queue pair configured on a RoCEv2 peer
+  // uses its own dscp and ecn.
+  Rocev2DataTraffic data_traffic = 5;
+
   // Description missing in models
   Rocev2DCQCN dcqcn_settings = 3;
 
@@ -17157,6 +17164,36 @@ message Rocev2CNP {
   // specified in microseconds.
   // default = 55
   optional uint32 cnp_delay_timer = 4;
+}
+
+// DSCP and ECN code points for the RDMA data packets sent from this port.
+message Rocev2DataTraffic {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      ip_dscp = 1;
+    }
+  }
+  // Description missing in models
+  // default = Choice.Enum.ip_dscp
+  optional Choice.Enum choice = 1;
+
+  // IP DSCP value for the RDMA data packets.
+  Rocev2DataTrafficPriorityValue ip_dscp = 2;
+
+  message EcnValue {
+    enum Enum {
+      unspecified = 0;
+      non_ect = 1;
+      ect_1 = 2;
+      ect_0 = 3;
+      ce = 4;
+    }
+  }
+  // ECN code point to add in the RDMA data packets.
+  // default = EcnValue.Enum.ect_1
+  optional EcnValue.Enum ecn_value = 3;
 }
 
 // Specifies the connection type for the QP, determining what and how the QP transfers
@@ -17275,6 +17312,14 @@ message Rocev2PriorityValue {
 
   // Description missing in models
   // default = 48
+  optional uint32 value = 1;
+}
+
+// Priority value for the RDMA data packets.
+message Rocev2DataTrafficPriorityValue {
+
+  // IP DSCP value for the RDMA data packets.
+  // default = 24
   optional uint32 value = 1;
 }
 

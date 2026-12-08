@@ -1644,6 +1644,8 @@ from .snappi import Rocev2QPConnectionType
 from .snappi import Rocev2AckAndNak
 from .snappi import Rocev2ACK
 from .snappi import Rocev2NAK
+from .snappi import Rocev2DataTraffic
+from .snappi import Rocev2DataTrafficPriorityValue
 from .snappi import Rocev2DCQCN
 from .snappi import MacsecPerPortSettings
 from .snappi import MacsecHardwareAcceleration

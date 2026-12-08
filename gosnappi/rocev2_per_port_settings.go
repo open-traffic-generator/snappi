@@ -18,6 +18,7 @@ type rocev2PerPortSettings struct {
 	unMarshaller         unMarshalRocev2PerPortSettings
 	cnpHolder            Rocev2CNP
 	connectionTypeHolder Rocev2QPConnectionType
+	dataTrafficHolder    Rocev2DataTraffic
 	dcqcnSettingsHolder  Rocev2DCQCN
 }
 
@@ -248,6 +249,7 @@ func (obj *rocev2PerPortSettings) Clone() (Rocev2PerPortSettings, error) {
 func (obj *rocev2PerPortSettings) setNil() {
 	obj.cnpHolder = nil
 	obj.connectionTypeHolder = nil
+	obj.dataTrafficHolder = nil
 	obj.dcqcnSettingsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
@@ -292,6 +294,14 @@ type Rocev2PerPortSettings interface {
 	SetConnectionType(value Rocev2QPConnectionType) Rocev2PerPortSettings
 	// HasConnectionType checks if ConnectionType has been set in Rocev2PerPortSettings
 	HasConnectionType() bool
+	// DataTraffic returns Rocev2DataTraffic, set in Rocev2PerPortSettings.
+	// Rocev2DataTraffic is dSCP and ECN code points for the RDMA data packets sent from this port.
+	DataTraffic() Rocev2DataTraffic
+	// SetDataTraffic assigns Rocev2DataTraffic provided by user to Rocev2PerPortSettings.
+	// Rocev2DataTraffic is dSCP and ECN code points for the RDMA data packets sent from this port.
+	SetDataTraffic(value Rocev2DataTraffic) Rocev2PerPortSettings
+	// HasDataTraffic checks if DataTraffic has been set in Rocev2PerPortSettings
+	HasDataTraffic() bool
 	// DcqcnSettings returns Rocev2DCQCN, set in Rocev2PerPortSettings.
 	// Rocev2DCQCN is roCEv2 DCQCN Settings.
 	DcqcnSettings() Rocev2DCQCN
@@ -365,6 +375,46 @@ func (obj *rocev2PerPortSettings) SetConnectionType(value Rocev2QPConnectionType
 	return obj
 }
 
+// Default DSCP and ECN values for the RDMA data packets sent from this port.
+//
+// Applies to RoCEv2 data traffic with no queue pair in the config, such as a
+// collective communications workload. A queue pair configured on a RoCEv2 peer
+// uses its own dscp and ecn.
+// DataTraffic returns a Rocev2DataTraffic
+func (obj *rocev2PerPortSettings) DataTraffic() Rocev2DataTraffic {
+	if obj.obj.DataTraffic == nil {
+		obj.obj.DataTraffic = NewRocev2DataTraffic().msg()
+	}
+	if obj.dataTrafficHolder == nil {
+		obj.dataTrafficHolder = &rocev2DataTraffic{obj: obj.obj.DataTraffic}
+	}
+	return obj.dataTrafficHolder
+}
+
+// Default DSCP and ECN values for the RDMA data packets sent from this port.
+//
+// Applies to RoCEv2 data traffic with no queue pair in the config, such as a
+// collective communications workload. A queue pair configured on a RoCEv2 peer
+// uses its own dscp and ecn.
+// DataTraffic returns a Rocev2DataTraffic
+func (obj *rocev2PerPortSettings) HasDataTraffic() bool {
+	return obj.obj.DataTraffic != nil
+}
+
+// Default DSCP and ECN values for the RDMA data packets sent from this port.
+//
+// Applies to RoCEv2 data traffic with no queue pair in the config, such as a
+// collective communications workload. A queue pair configured on a RoCEv2 peer
+// uses its own dscp and ecn.
+// SetDataTraffic sets the Rocev2DataTraffic value in the Rocev2PerPortSettings object
+func (obj *rocev2PerPortSettings) SetDataTraffic(value Rocev2DataTraffic) Rocev2PerPortSettings {
+
+	obj.dataTrafficHolder = nil
+	obj.obj.DataTraffic = value.msg()
+
+	return obj
+}
+
 // description is TBD
 // DcqcnSettings returns a Rocev2DCQCN
 func (obj *rocev2PerPortSettings) DcqcnSettings() Rocev2DCQCN {
@@ -428,6 +478,11 @@ func (obj *rocev2PerPortSettings) validateObj(vObj *validation, set_default bool
 	if obj.obj.ConnectionType != nil {
 
 		obj.ConnectionType().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.DataTraffic != nil {
+
+		obj.DataTraffic().validateObj(vObj, set_default)
 	}
 
 	if obj.obj.DcqcnSettings != nil {

@@ -1,4 +1,4 @@
-# Open Traffic Generator API 1.69.0
+# Open Traffic Generator API 1.70.0
 # License: MIT
 
 import importlib
@@ -183944,6 +183944,7 @@ class Rocev2PerPortSettings(OpenApiObject):
     _TYPES = {
         "cnp": {"type": "Rocev2CNP"},
         "connection_type": {"type": "Rocev2QPConnectionType"},
+        "data_traffic": {"type": "Rocev2DataTraffic"},
         "dcqcn_settings": {"type": "Rocev2DCQCN"},
         "enable_rx_reordering": {"type": bool},
     }  # type: Dict[str, str]
@@ -183987,6 +183988,17 @@ class Rocev2PerPortSettings(OpenApiObject):
         Returns: Rocev2QPConnectionType
         """
         return self._get_property("connection_type", Rocev2QPConnectionType)
+
+    @property
+    def data_traffic(self):
+        # type: () -> Rocev2DataTraffic
+        """data_traffic getter
+
+        DSCP and ECN code points for the RDMA data packets sent from this port.DSCP and ECN code points for the RDMA data packets sent from this port.DSCP and ECN code points for the RDMA data packets sent from this port.DSCP and ECN code points for the RDMA data packets sent from this port.Default DSCP and ECN values for the RDMA data packets sent from this port.. Applies to RoCEv2 data traffic with no queue pair in the config, such as a. collective communications workload. queue pair configured on RoCEv2 peer. uses its own dscp and ecn.
+
+        Returns: Rocev2DataTraffic
+        """
+        return self._get_property("data_traffic", Rocev2DataTraffic)
 
     @property
     def dcqcn_settings(self):
@@ -184704,6 +184716,169 @@ class Rocev2NAK(OpenApiObject):
         value: Union[Literal["ce"], Literal["ect_0"], Literal["ect_1"], Literal["non_ect"]]
         """
         self._set_property("ecn_value", value)
+
+
+class Rocev2DataTraffic(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "ip_dscp",
+            ],
+        },
+        "ip_dscp": {"type": "Rocev2DataTrafficPriorityValue"},
+        "ecn_value": {
+            "type": str,
+            "enum": [
+                "non_ect",
+                "ect_1",
+                "ect_0",
+                "ce",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "ip_dscp",
+        "ecn_value": "ect_1",
+    }  # type: Dict[str, Union(type)]
+
+    IP_DSCP = "ip_dscp"  # type: str
+
+    NON_ECT = "non_ect"  # type: str
+    ECT_1 = "ect_1"  # type: str
+    ECT_0 = "ect_0"  # type: str
+    CE = "ce"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, ecn_value="ect_1"):
+        super(Rocev2DataTraffic, self).__init__()
+        self._parent = parent
+        self._set_property("ecn_value", ecn_value)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, ecn_value=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def ip_dscp(self):
+        # type: () -> Rocev2DataTrafficPriorityValue
+        """Factory property that returns an instance of the Rocev2DataTrafficPriorityValue class
+
+        Priority value for the RDMA data packets.
+
+        Returns: Rocev2DataTrafficPriorityValue
+        """
+        return self._get_property(
+            "ip_dscp", Rocev2DataTrafficPriorityValue, self, "ip_dscp"
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["ip_dscp"]]
+        """choice getter
+
+        TBD
+
+        Returns: Union[Literal["ip_dscp"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        TBD
+
+        value: Union[Literal["ip_dscp"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def ecn_value(self):
+        # type: () -> Union[Literal["ce"], Literal["ect_0"], Literal["ect_1"], Literal["non_ect"]]
+        """ecn_value getter
+
+        ECN code point to add in the RDMA data packets.
+
+        Returns: Union[Literal["ce"], Literal["ect_0"], Literal["ect_1"], Literal["non_ect"]]
+        """
+        return self._get_property("ecn_value")
+
+    @ecn_value.setter
+    def ecn_value(self, value):
+        """ecn_value setter
+
+        ECN code point to add in the RDMA data packets.
+
+        value: Union[Literal["ce"], Literal["ect_0"], Literal["ect_1"], Literal["non_ect"]]
+        """
+        self._set_property("ecn_value", value)
+
+
+class Rocev2DataTrafficPriorityValue(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "value": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 63,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "value": 24,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, value=24):
+        super(Rocev2DataTrafficPriorityValue, self).__init__()
+        self._parent = parent
+        self._set_property("value", value)
+
+    def set(self, value=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def value(self):
+        # type: () -> int
+        """value getter
+
+        IP DSCP value for the RDMA data packets.
+
+        Returns: int
+        """
+        return self._get_property("value")
+
+    @value.setter
+    def value(self, value):
+        """value setter
+
+        IP DSCP value for the RDMA data packets.
+
+        value: int
+        """
+        self._set_property("value", value)
 
 
 class Rocev2DCQCN(OpenApiObject):
@@ -257851,8 +258026,8 @@ class Api(object):
 
     def __init__(self, **kwargs):
         self._version_meta = self.version()
-        self._version_meta.api_spec_version = "1.69.0"
-        self._version_meta.sdk_version = "1.69.1"
+        self._version_meta.api_spec_version = "1.70.0"
+        self._version_meta.sdk_version = "1.70.0"
         self._version_check = kwargs.get("version_check")
         if self._version_check is None:
             self._version_check = False
