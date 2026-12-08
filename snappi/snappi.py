@@ -1,4 +1,4 @@
-# Open Traffic Generator API 1.70.0
+# Open Traffic Generator API 1.71.0
 # License: MIT
 
 import importlib
@@ -184016,7 +184016,7 @@ class Rocev2PerPortSettings(OpenApiObject):
         # type: () -> bool
         """enable_rx_reordering getter
 
-        Enable receive-side out-of-order packet handling for this port.
+        Receive-side setting. When true, the responder side of every RoCEv2 reliable connection that receives on this port accepts data packet whose BTH PSN is ahead of the expected PSN, provided the packet falls within an implementation-specific reorder window, and counts it in the reordered_rx flow metric. When false, or for packets outside the reorder window, standard reliable-connection behaviour applies: the out-of-sequence packet is discarded, NAK (PSN sequence error) is returned and the requester retransmits from the expected PSN (go-back-N). This setting does not generate reordered traffic; reordering must be introduced between the ports, for example by DUT using ECMP or packet spraying. port without rocev2 entry in per_port_options uses false. An implementation that supports only single setting for all ports shall return an error if this value differs between ports that receive RoCEv2 traffic. Applied at set_config.
 
         Returns: bool
         """
@@ -184026,7 +184026,7 @@ class Rocev2PerPortSettings(OpenApiObject):
     def enable_rx_reordering(self, value):
         """enable_rx_reordering setter
 
-        Enable receive-side out-of-order packet handling for this port.
+        Receive-side setting. When true, the responder side of every RoCEv2 reliable connection that receives on this port accepts data packet whose BTH PSN is ahead of the expected PSN, provided the packet falls within an implementation-specific reorder window, and counts it in the reordered_rx flow metric. When false, or for packets outside the reorder window, standard reliable-connection behaviour applies: the out-of-sequence packet is discarded, NAK (PSN sequence error) is returned and the requester retransmits from the expected PSN (go-back-N). This setting does not generate reordered traffic; reordering must be introduced between the ports, for example by DUT using ECMP or packet spraying. port without rocev2 entry in per_port_options uses false. An implementation that supports only single setting for all ports shall return an error if this value differs between ports that receive RoCEv2 traffic. Applied at set_config.
 
         value: bool
         """
@@ -201662,6 +201662,7 @@ class Rocev2FlowColumnNames(OpenApiObject):
                 "nak_tx",
                 "port_rx",
                 "port_tx",
+                "reordered_rx",
                 "rx_bytes",
                 "src_ipv4",
                 "src_qp",
@@ -201703,6 +201704,7 @@ class Rocev2FlowColumnNames(OpenApiObject):
     NAK_TX = "nak_tx"  # type: str
     PORT_RX = "port_rx"  # type: str
     PORT_TX = "port_tx"  # type: str
+    REORDERED_RX = "reordered_rx"  # type: str
     RX_BYTES = "rx_bytes"  # type: str
     SRC_IPV4 = "src_ipv4"  # type: str
     SRC_QP = "src_qp"  # type: str
@@ -201722,12 +201724,12 @@ class Rocev2FlowColumnNames(OpenApiObject):
 
     @property
     def column_names(self):
-        # type: () -> List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["data_frames_retransmitted"], Literal["data_frames_rx"], Literal["data_frames_tx"], Literal["data_rx_rate"], Literal["data_tx_rate"], Literal["dest_ipv4"], Literal["dest_qp"], Literal["ecn_ce_rx"], Literal["first_timestamp"], Literal["flow_completion_time"], Literal["flow_name"], Literal["frame_delta"], Literal["frame_sequence_error"], Literal["last_timestamp"], Literal["max_latency"], Literal["message_complete_rx"], Literal["message_fail"], Literal["message_tx"], Literal["min_latency"], Literal["nak_rx"], Literal["nak_tx"], Literal["port_rx"], Literal["port_tx"], Literal["rx_bytes"], Literal["src_ipv4"], Literal["src_qp"], Literal["tx_bytes"]]]
+        # type: () -> List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["data_frames_retransmitted"], Literal["data_frames_rx"], Literal["data_frames_tx"], Literal["data_rx_rate"], Literal["data_tx_rate"], Literal["dest_ipv4"], Literal["dest_qp"], Literal["ecn_ce_rx"], Literal["first_timestamp"], Literal["flow_completion_time"], Literal["flow_name"], Literal["frame_delta"], Literal["frame_sequence_error"], Literal["last_timestamp"], Literal["max_latency"], Literal["message_complete_rx"], Literal["message_fail"], Literal["message_tx"], Literal["min_latency"], Literal["nak_rx"], Literal["nak_tx"], Literal["port_rx"], Literal["port_tx"], Literal["reordered_rx"], Literal["rx_bytes"], Literal["src_ipv4"], Literal["src_qp"], Literal["tx_bytes"]]]
         """column_names getter
 
         The list of column names that the returned result set will contain. If the list is empty then all columns will be returned except for any result_groups. The name of the Flow cannot be excluded.
 
-        Returns: List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["data_frames_retransmitted"], Literal["data_frames_rx"], Literal["data_frames_tx"], Literal["data_rx_rate"], Literal["data_tx_rate"], Literal["dest_ipv4"], Literal["dest_qp"], Literal["ecn_ce_rx"], Literal["first_timestamp"], Literal["flow_completion_time"], Literal["flow_name"], Literal["frame_delta"], Literal["frame_sequence_error"], Literal["last_timestamp"], Literal["max_latency"], Literal["message_complete_rx"], Literal["message_fail"], Literal["message_tx"], Literal["min_latency"], Literal["nak_rx"], Literal["nak_tx"], Literal["port_rx"], Literal["port_tx"], Literal["rx_bytes"], Literal["src_ipv4"], Literal["src_qp"], Literal["tx_bytes"]]]
+        Returns: List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["data_frames_retransmitted"], Literal["data_frames_rx"], Literal["data_frames_tx"], Literal["data_rx_rate"], Literal["data_tx_rate"], Literal["dest_ipv4"], Literal["dest_qp"], Literal["ecn_ce_rx"], Literal["first_timestamp"], Literal["flow_completion_time"], Literal["flow_name"], Literal["frame_delta"], Literal["frame_sequence_error"], Literal["last_timestamp"], Literal["max_latency"], Literal["message_complete_rx"], Literal["message_fail"], Literal["message_tx"], Literal["min_latency"], Literal["nak_rx"], Literal["nak_tx"], Literal["port_rx"], Literal["port_tx"], Literal["reordered_rx"], Literal["rx_bytes"], Literal["src_ipv4"], Literal["src_qp"], Literal["tx_bytes"]]]
         """
         return self._get_property("column_names")
 
@@ -201737,7 +201739,7 @@ class Rocev2FlowColumnNames(OpenApiObject):
 
         The list of column names that the returned result set will contain. If the list is empty then all columns will be returned except for any result_groups. The name of the Flow cannot be excluded.
 
-        value: List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["data_frames_retransmitted"], Literal["data_frames_rx"], Literal["data_frames_tx"], Literal["data_rx_rate"], Literal["data_tx_rate"], Literal["dest_ipv4"], Literal["dest_qp"], Literal["ecn_ce_rx"], Literal["first_timestamp"], Literal["flow_completion_time"], Literal["flow_name"], Literal["frame_delta"], Literal["frame_sequence_error"], Literal["last_timestamp"], Literal["max_latency"], Literal["message_complete_rx"], Literal["message_fail"], Literal["message_tx"], Literal["min_latency"], Literal["nak_rx"], Literal["nak_tx"], Literal["port_rx"], Literal["port_tx"], Literal["rx_bytes"], Literal["src_ipv4"], Literal["src_qp"], Literal["tx_bytes"]]]
+        value: List[Union[Literal["ack_rx"], Literal["ack_tx"], Literal["avg_latency"], Literal["cnp_rx"], Literal["cnp_tx"], Literal["data_frames_retransmitted"], Literal["data_frames_rx"], Literal["data_frames_tx"], Literal["data_rx_rate"], Literal["data_tx_rate"], Literal["dest_ipv4"], Literal["dest_qp"], Literal["ecn_ce_rx"], Literal["first_timestamp"], Literal["flow_completion_time"], Literal["flow_name"], Literal["frame_delta"], Literal["frame_sequence_error"], Literal["last_timestamp"], Literal["max_latency"], Literal["message_complete_rx"], Literal["message_fail"], Literal["message_tx"], Literal["min_latency"], Literal["nak_rx"], Literal["nak_tx"], Literal["port_rx"], Literal["port_tx"], Literal["reordered_rx"], Literal["rx_bytes"], Literal["src_ipv4"], Literal["src_qp"], Literal["tx_bytes"]]]
         """
         self._set_property("column_names", value)
 
@@ -218939,6 +218941,10 @@ class Rocev2FlowMetricPerQP(OpenApiObject):
         },
         "first_timestamp": {"type": str},
         "last_timestamp": {"type": str},
+        "reordered_rx": {
+            "type": int,
+            "format": "uint64",
+        },
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -218982,6 +218988,7 @@ class Rocev2FlowMetricPerQP(OpenApiObject):
         nak_rx=None,
         first_timestamp=None,
         last_timestamp=None,
+        reordered_rx=None,
     ):
         super(Rocev2FlowMetricPerQP, self).__init__()
         self._parent = parent
@@ -219017,6 +219024,7 @@ class Rocev2FlowMetricPerQP(OpenApiObject):
         self._set_property("nak_rx", nak_rx)
         self._set_property("first_timestamp", first_timestamp)
         self._set_property("last_timestamp", last_timestamp)
+        self._set_property("reordered_rx", reordered_rx)
 
     def set(
         self,
@@ -219052,6 +219060,7 @@ class Rocev2FlowMetricPerQP(OpenApiObject):
         nak_rx=None,
         first_timestamp=None,
         last_timestamp=None,
+        reordered_rx=None,
     ):
         for property_name, property_value in locals().items():
             if property_name != "self" and property_value is not None:
@@ -219729,6 +219738,27 @@ class Rocev2FlowMetricPerQP(OpenApiObject):
         """
         self._set_property("last_timestamp", value)
 
+    @property
+    def reordered_rx(self):
+        # type: () -> int
+        """reordered_rx getter
+
+        Current number of out-of-order packets accepted by the Rx port because they were within the reordering window range.
+
+        Returns: int
+        """
+        return self._get_property("reordered_rx")
+
+    @reordered_rx.setter
+    def reordered_rx(self, value):
+        """reordered_rx setter
+
+        Current number of out-of-order packets accepted by the Rx port because they were within the reordering window range.
+
+        value: int
+        """
+        self._set_property("reordered_rx", value)
+
 
 class Rocev2FlowMetricPerQPIter(OpenApiIter):
     __slots__ = ("_parent", "_choice")
@@ -219794,8 +219824,9 @@ class Rocev2FlowMetricPerQPIter(OpenApiIter):
         nak_rx=None,
         first_timestamp=None,
         last_timestamp=None,
+        reordered_rx=None,
     ):
-        # type: (str,str,str,int,int,str,str,int,int,int,int,int,int,int,float,float,int,int,int,int,int,int,int,int,int,int,int,int,int,int,str,str) -> Rocev2FlowMetricPerQPIter
+        # type: (str,str,str,int,int,str,str,int,int,int,int,int,int,int,float,float,int,int,int,int,int,int,int,int,int,int,int,int,int,int,str,str,int) -> Rocev2FlowMetricPerQPIter
         """Factory method that creates an instance of the Rocev2FlowMetricPerQP class
 
         RoCEv2 Flow statistics information.
@@ -219836,6 +219867,7 @@ class Rocev2FlowMetricPerQPIter(OpenApiIter):
             nak_rx=nak_rx,
             first_timestamp=first_timestamp,
             last_timestamp=last_timestamp,
+            reordered_rx=reordered_rx,
         )
         self._add(item)
         return self
@@ -219874,8 +219906,9 @@ class Rocev2FlowMetricPerQPIter(OpenApiIter):
         nak_rx=None,
         first_timestamp=None,
         last_timestamp=None,
+        reordered_rx=None,
     ):
-        # type: (str,str,str,int,int,str,str,int,int,int,int,int,int,int,float,float,int,int,int,int,int,int,int,int,int,int,int,int,int,int,str,str) -> Rocev2FlowMetricPerQP
+        # type: (str,str,str,int,int,str,str,int,int,int,int,int,int,int,float,float,int,int,int,int,int,int,int,int,int,int,int,int,int,int,str,str,int) -> Rocev2FlowMetricPerQP
         """Add method that creates and returns an instance of the Rocev2FlowMetricPerQP class
 
         RoCEv2 Flow statistics information.
@@ -219916,6 +219949,7 @@ class Rocev2FlowMetricPerQPIter(OpenApiIter):
             nak_rx=nak_rx,
             first_timestamp=first_timestamp,
             last_timestamp=last_timestamp,
+            reordered_rx=reordered_rx,
         )
         self._add(item)
         return item
@@ -258026,8 +258060,8 @@ class Api(object):
 
     def __init__(self, **kwargs):
         self._version_meta = self.version()
-        self._version_meta.api_spec_version = "1.70.0"
-        self._version_meta.sdk_version = "1.70.0"
+        self._version_meta.api_spec_version = "1.71.0"
+        self._version_meta.sdk_version = "1.71.0"
         self._version_check = kwargs.get("version_check")
         if self._version_check is None:
             self._version_check = False

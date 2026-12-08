@@ -1,4 +1,4 @@
-/* Open Traffic Generator API 1.70.0
+/* Open Traffic Generator API 1.71.0
  * Open Traffic Generator API defines a model-driven, vendor-neutral and standard
  * interface for emulating layer 2-7 network devices and generating test traffic.
  * 
@@ -17126,7 +17126,18 @@ message Rocev2PerPortSettings {
   // Description missing in models
   Rocev2DCQCN dcqcn_settings = 3;
 
-  // Enable receive-side out-of-order packet handling for this port.
+  // Receive-side setting. When true, the responder side of every RoCEv2 reliable connection
+  // that receives on this port accepts a data packet whose BTH PSN is ahead of the expected
+  // PSN, provided the packet falls within an implementation-specific reorder window,
+  // and counts it in the reordered_rx flow metric. When false, or for packets outside
+  // the reorder window, standard reliable-connection behaviour applies: the out-of-sequence
+  // packet is discarded, a NAK (PSN sequence error) is returned and the requester retransmits
+  // from the expected PSN (go-back-N). This setting does not generate reordered traffic;
+  // reordering must be introduced between the ports, for example by a DUT using ECMP
+  // or packet spraying. A port without a rocev2 entry in per_port_options uses false.
+  // An implementation that supports only a single setting for all ports shall return
+  // an error if this value differs between ports that receive RoCEv2 traffic. Applied
+  // at set_config.
   // default = False
   optional bool enable_rx_reordering = 4;
 }
@@ -21889,6 +21900,7 @@ message Rocev2FlowColumnNames {
       nak_rx = 30;
       first_timestamp = 31;
       last_timestamp = 32;
+      reordered_rx = 33;
     }
   }
   // The list of column names that the returned result set will contain. If the list is
@@ -21995,6 +22007,10 @@ message Rocev2FlowMetricPerQP {
 
   // Last Timestamp.
   optional string last_timestamp = 32;
+
+  // Current number of out-of-order packets accepted by the Rx port because they were
+  // within the reordering window range.
+  optional uint64 reordered_rx = 33;
 }
 
 // The container for a egress only tracking metric request.

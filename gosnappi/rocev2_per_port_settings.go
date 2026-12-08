@@ -443,7 +443,7 @@ func (obj *rocev2PerPortSettings) SetDcqcnSettings(value Rocev2DCQCN) Rocev2PerP
 	return obj
 }
 
-// Enable receive-side out-of-order packet handling for this port.
+// Receive-side setting. When true, the responder side of every RoCEv2 reliable connection that receives on this port accepts a data packet whose BTH PSN is ahead of the expected PSN, provided the packet falls within an implementation-specific reorder window, and counts it in the reordered_rx flow metric. When false, or for packets outside the reorder window, standard reliable-connection behaviour applies: the out-of-sequence packet is discarded, a NAK (PSN sequence error) is returned and the requester retransmits from the expected PSN (go-back-N). This setting does not generate reordered traffic; reordering must be introduced between the ports, for example by a DUT using ECMP or packet spraying. A port without a rocev2 entry in per_port_options uses false. An implementation that supports only a single setting for all ports shall return an error if this value differs between ports that receive RoCEv2 traffic. Applied at set_config.
 // EnableRxReordering returns a bool
 func (obj *rocev2PerPortSettings) EnableRxReordering() bool {
 
@@ -451,13 +451,13 @@ func (obj *rocev2PerPortSettings) EnableRxReordering() bool {
 
 }
 
-// Enable receive-side out-of-order packet handling for this port.
+// Receive-side setting. When true, the responder side of every RoCEv2 reliable connection that receives on this port accepts a data packet whose BTH PSN is ahead of the expected PSN, provided the packet falls within an implementation-specific reorder window, and counts it in the reordered_rx flow metric. When false, or for packets outside the reorder window, standard reliable-connection behaviour applies: the out-of-sequence packet is discarded, a NAK (PSN sequence error) is returned and the requester retransmits from the expected PSN (go-back-N). This setting does not generate reordered traffic; reordering must be introduced between the ports, for example by a DUT using ECMP or packet spraying. A port without a rocev2 entry in per_port_options uses false. An implementation that supports only a single setting for all ports shall return an error if this value differs between ports that receive RoCEv2 traffic. Applied at set_config.
 // EnableRxReordering returns a bool
 func (obj *rocev2PerPortSettings) HasEnableRxReordering() bool {
 	return obj.obj.EnableRxReordering != nil
 }
 
-// Enable receive-side out-of-order packet handling for this port.
+// Receive-side setting. When true, the responder side of every RoCEv2 reliable connection that receives on this port accepts a data packet whose BTH PSN is ahead of the expected PSN, provided the packet falls within an implementation-specific reorder window, and counts it in the reordered_rx flow metric. When false, or for packets outside the reorder window, standard reliable-connection behaviour applies: the out-of-sequence packet is discarded, a NAK (PSN sequence error) is returned and the requester retransmits from the expected PSN (go-back-N). This setting does not generate reordered traffic; reordering must be introduced between the ports, for example by a DUT using ECMP or packet spraying. A port without a rocev2 entry in per_port_options uses false. An implementation that supports only a single setting for all ports shall return an error if this value differs between ports that receive RoCEv2 traffic. Applied at set_config.
 // SetEnableRxReordering sets the bool value in the Rocev2PerPortSettings object
 func (obj *rocev2PerPortSettings) SetEnableRxReordering(value bool) Rocev2PerPortSettings {
 

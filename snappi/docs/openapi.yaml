@@ -7,7 +7,7 @@ info:
     \ issue](https://github.com/open-traffic-generator/models/issues) in the models\
     \ repository\n- [fork the models repository](https://github.com/open-traffic-generator/models)\
     \ and submit a PR"
-  version: 1.70.0
+  version: 1.71.0
   contact:
     url: https://github.com/open-traffic-generator/models
   license:
@@ -21968,7 +21968,7 @@ components:
           x-field-uid: 3
         enable_rx_reordering:
           description: |-
-            Enable receive-side out-of-order packet handling for this port.
+            Receive-side setting. When true, the responder side of every RoCEv2 reliable connection that receives on this port accepts a data packet whose BTH PSN is ahead of the expected PSN, provided the packet falls within an implementation-specific reorder window, and counts it in the reordered_rx flow metric. When false, or for packets outside the reorder window, standard reliable-connection behaviour applies: the out-of-sequence packet is discarded, a NAK (PSN sequence error) is returned and the requester retransmits from the expected PSN (go-back-N). This setting does not generate reordered traffic; reordering must be introduced between the ports, for example by a DUT using ECMP or packet spraying. A port without a rocev2 entry in per_port_options uses false. An implementation that supports only a single setting for all ports shall return an error if this value differs between ports that receive RoCEv2 traffic. Applied at set_config.
           type: boolean
           default: false
           x-field-uid: 4
@@ -29044,6 +29044,8 @@ components:
                 x-field-uid: 31
               last_timestamp:
                 x-field-uid: 32
+              reordered_rx:
+                x-field-uid: 33
             enum:
             - flow_name
             - port_tx
@@ -29077,6 +29079,7 @@ components:
             - nak_rx
             - first_timestamp
             - last_timestamp
+            - reordered_rx
           x-field-uid: 1
     Rocev2Flow.Metric.PerQP:
       description: |-
@@ -29270,6 +29273,12 @@ components:
             Last Timestamp.
           type: string
           x-field-uid: 32
+        reordered_rx:
+          description: |-
+            Current number of out-of-order packets accepted by the Rx port because they were within the reordering window range.
+          type: integer
+          format: uint64
+          x-field-uid: 33
     EgressOnlyTracking.Metrics.Request:
       description: |-
         The container for a egress only tracking metric request.

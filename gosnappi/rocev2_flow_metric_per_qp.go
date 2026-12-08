@@ -456,6 +456,12 @@ type Rocev2FlowMetricPerQP interface {
 	SetLastTimestamp(value string) Rocev2FlowMetricPerQP
 	// HasLastTimestamp checks if LastTimestamp has been set in Rocev2FlowMetricPerQP
 	HasLastTimestamp() bool
+	// ReorderedRx returns uint64, set in Rocev2FlowMetricPerQP.
+	ReorderedRx() uint64
+	// SetReorderedRx assigns uint64 provided by user to Rocev2FlowMetricPerQP
+	SetReorderedRx(value uint64) Rocev2FlowMetricPerQP
+	// HasReorderedRx checks if ReorderedRx has been set in Rocev2FlowMetricPerQP
+	HasReorderedRx() bool
 }
 
 // Flow Name.
@@ -1159,6 +1165,28 @@ func (obj *rocev2FlowMetricPerQP) HasLastTimestamp() bool {
 func (obj *rocev2FlowMetricPerQP) SetLastTimestamp(value string) Rocev2FlowMetricPerQP {
 
 	obj.obj.LastTimestamp = &value
+	return obj
+}
+
+// Current number of out-of-order packets accepted by the Rx port because they were within the reordering window range.
+// ReorderedRx returns a uint64
+func (obj *rocev2FlowMetricPerQP) ReorderedRx() uint64 {
+
+	return *obj.obj.ReorderedRx
+
+}
+
+// Current number of out-of-order packets accepted by the Rx port because they were within the reordering window range.
+// ReorderedRx returns a uint64
+func (obj *rocev2FlowMetricPerQP) HasReorderedRx() bool {
+	return obj.obj.ReorderedRx != nil
+}
+
+// Current number of out-of-order packets accepted by the Rx port because they were within the reordering window range.
+// SetReorderedRx sets the uint64 value in the Rocev2FlowMetricPerQP object
+func (obj *rocev2FlowMetricPerQP) SetReorderedRx(value uint64) Rocev2FlowMetricPerQP {
+
+	obj.obj.ReorderedRx = &value
 	return obj
 }
 
