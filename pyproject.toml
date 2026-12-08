@@ -38,7 +38,7 @@ version      = { file = "version.txt" }
 dependencies = { file = "requirements.txt" }
 
 [project.optional-dependencies]
-ixnetwork = ["snappi_ixnetwork == 1.61.2"]
+ixnetwork = ["snappi_ixnetwork == 1.69.0"]
 trex      = ["snappi_trex"]
 testing   = ["pytest", "flask"]
 telemetry = [
