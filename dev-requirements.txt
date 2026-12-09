@@ -1,4 +1,4 @@
 --prefer-binary
 requests
-openapiart==0.3.44
+openapiart==0.3.45
 build

@@ -308,8 +308,8 @@ type Layer1AutoNegotiation interface {
 	HasRsFec() bool
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 1000 megabits per second, then this speed will be advertised.
 // Advertise1000Mbps returns a bool
 func (obj *layer1AutoNegotiation) Advertise1000Mbps() bool {
 
@@ -317,15 +317,15 @@ func (obj *layer1AutoNegotiation) Advertise1000Mbps() bool {
 
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 1000 megabits per second, then this speed will be advertised.
 // Advertise1000Mbps returns a bool
 func (obj *layer1AutoNegotiation) HasAdvertise1000Mbps() bool {
 	return obj.obj.Advertise_1000Mbps != nil
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 1000 megabits per second, then this speed will be advertised.
 // SetAdvertise1000Mbps sets the bool value in the Layer1AutoNegotiation object
 func (obj *layer1AutoNegotiation) SetAdvertise1000Mbps(value bool) Layer1AutoNegotiation {
 
@@ -333,8 +333,8 @@ func (obj *layer1AutoNegotiation) SetAdvertise1000Mbps(value bool) Layer1AutoNeg
 	return obj
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 100 megabits per second full-duplex, then this speed will be advertised.
 // Advertise100FdMbps returns a bool
 func (obj *layer1AutoNegotiation) Advertise100FdMbps() bool {
 
@@ -342,15 +342,15 @@ func (obj *layer1AutoNegotiation) Advertise100FdMbps() bool {
 
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 100 megabits per second full-duplex, then this speed will be advertised.
 // Advertise100FdMbps returns a bool
 func (obj *layer1AutoNegotiation) HasAdvertise100FdMbps() bool {
 	return obj.obj.Advertise_100FdMbps != nil
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 100 megabits per second full-duplex, then this speed will be advertised.
 // SetAdvertise100FdMbps sets the bool value in the Layer1AutoNegotiation object
 func (obj *layer1AutoNegotiation) SetAdvertise100FdMbps(value bool) Layer1AutoNegotiation {
 
@@ -358,8 +358,8 @@ func (obj *layer1AutoNegotiation) SetAdvertise100FdMbps(value bool) Layer1AutoNe
 	return obj
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 100 megabits per second, half-duplex, then this speed will be advertised.
 // Advertise100HdMbps returns a bool
 func (obj *layer1AutoNegotiation) Advertise100HdMbps() bool {
 
@@ -367,15 +367,15 @@ func (obj *layer1AutoNegotiation) Advertise100HdMbps() bool {
 
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 100 megabits per second, half-duplex, then this speed will be advertised.
 // Advertise100HdMbps returns a bool
 func (obj *layer1AutoNegotiation) HasAdvertise100HdMbps() bool {
 	return obj.obj.Advertise_100HdMbps != nil
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 100 megabits per second, half-duplex, then this speed will be advertised.
 // SetAdvertise100HdMbps sets the bool value in the Layer1AutoNegotiation object
 func (obj *layer1AutoNegotiation) SetAdvertise100HdMbps(value bool) Layer1AutoNegotiation {
 
@@ -383,8 +383,8 @@ func (obj *layer1AutoNegotiation) SetAdvertise100HdMbps(value bool) Layer1AutoNe
 	return obj
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 10 megabits per second, full-duplex, then this speed will be advertised.
 // Advertise10FdMbps returns a bool
 func (obj *layer1AutoNegotiation) Advertise10FdMbps() bool {
 
@@ -392,15 +392,15 @@ func (obj *layer1AutoNegotiation) Advertise10FdMbps() bool {
 
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 10 megabits per second, full-duplex, then this speed will be advertised.
 // Advertise10FdMbps returns a bool
 func (obj *layer1AutoNegotiation) HasAdvertise10FdMbps() bool {
 	return obj.obj.Advertise_10FdMbps != nil
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 10 megabits per second, full-duplex, then this speed will be advertised.
 // SetAdvertise10FdMbps sets the bool value in the Layer1AutoNegotiation object
 func (obj *layer1AutoNegotiation) SetAdvertise10FdMbps(value bool) Layer1AutoNegotiation {
 
@@ -408,8 +408,8 @@ func (obj *layer1AutoNegotiation) SetAdvertise10FdMbps(value bool) Layer1AutoNeg
 	return obj
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 10 megabits per second, half-duplex, then this speed will be advertised.
 // Advertise10HdMbps returns a bool
 func (obj *layer1AutoNegotiation) Advertise10HdMbps() bool {
 
@@ -417,15 +417,15 @@ func (obj *layer1AutoNegotiation) Advertise10HdMbps() bool {
 
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 10 megabits per second, half-duplex, then this speed will be advertised.
 // Advertise10HdMbps returns a bool
 func (obj *layer1AutoNegotiation) HasAdvertise10HdMbps() bool {
 	return obj.obj.Advertise_10HdMbps != nil
 }
 
-// If auto_negotiate is true and the interface supports this option
-// then this speed will be advertised.
+// If auto_negotiate is true and the interface supports
+// 10 megabits per second, half-duplex, then this speed will be advertised.
 // SetAdvertise10HdMbps sets the bool value in the Layer1AutoNegotiation object
 func (obj *layer1AutoNegotiation) SetAdvertise10HdMbps(value bool) Layer1AutoNegotiation {
 
@@ -455,7 +455,18 @@ func (obj *layer1AutoNegotiation) SetLinkTraining(value bool) Layer1AutoNegotiat
 	return obj
 }
 
-// Enable/disable gigabit ethernet reed solomon forward error correction (RS FEC).
+// Deprecated: This property is deprecated in favor of the `fec_mode` field
+//
+// Enables setting the Forward Error Correction mode for the link through
+// auto-negotiation.
+//
+// If both this field and `auto_negotiate` are set, the Clause 91 Reed-Solomon
+// FEC mode will be advertised and requested during negotiation. Otherwise, FEC
+// will remain disabled, unless a specific mode is mandated by the link speed,
+// in which case that one will be applied.
+//
+// This field is deprecated in favor of the `fec_mode` field and will be ignored
+// if the latter is set to anything other than `default`.
 // RsFec returns a bool
 func (obj *layer1AutoNegotiation) RsFec() bool {
 
@@ -463,13 +474,35 @@ func (obj *layer1AutoNegotiation) RsFec() bool {
 
 }
 
-// Enable/disable gigabit ethernet reed solomon forward error correction (RS FEC).
+// Deprecated: This property is deprecated in favor of the `fec_mode` field
+//
+// Enables setting the Forward Error Correction mode for the link through
+// auto-negotiation.
+//
+// If both this field and `auto_negotiate` are set, the Clause 91 Reed-Solomon
+// FEC mode will be advertised and requested during negotiation. Otherwise, FEC
+// will remain disabled, unless a specific mode is mandated by the link speed,
+// in which case that one will be applied.
+//
+// This field is deprecated in favor of the `fec_mode` field and will be ignored
+// if the latter is set to anything other than `default`.
 // RsFec returns a bool
 func (obj *layer1AutoNegotiation) HasRsFec() bool {
 	return obj.obj.RsFec != nil
 }
 
-// Enable/disable gigabit ethernet reed solomon forward error correction (RS FEC).
+// Deprecated: This property is deprecated in favor of the `fec_mode` field
+//
+// Enables setting the Forward Error Correction mode for the link through
+// auto-negotiation.
+//
+// If both this field and `auto_negotiate` are set, the Clause 91 Reed-Solomon
+// FEC mode will be advertised and requested during negotiation. Otherwise, FEC
+// will remain disabled, unless a specific mode is mandated by the link speed,
+// in which case that one will be applied.
+//
+// This field is deprecated in favor of the `fec_mode` field and will be ignored
+// if the latter is set to anything other than `default`.
 // SetRsFec sets the bool value in the Layer1AutoNegotiation object
 func (obj *layer1AutoNegotiation) SetRsFec(value bool) Layer1AutoNegotiation {
 
@@ -480,6 +513,11 @@ func (obj *layer1AutoNegotiation) SetRsFec(value bool) Layer1AutoNegotiation {
 func (obj *layer1AutoNegotiation) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
+	}
+
+	// RsFec is deprecated
+	if obj.obj.RsFec != nil {
+		obj.addWarnings("RsFec property in schema Layer1AutoNegotiation is deprecated, This property is deprecated in favor of the `fec_mode` field")
 	}
 
 }

@@ -13,33 +13,34 @@ import (
 // ***** MetricsResponse *****
 type metricsResponse struct {
 	validation
-	obj                             *otg.MetricsResponse
-	marshaller                      marshalMetricsResponse
-	unMarshaller                    unMarshalMetricsResponse
-	portMetricsHolder               MetricsResponsePortMetricIter
-	flowMetricsHolder               MetricsResponseFlowMetricIter
-	bgpv4MetricsHolder              MetricsResponseBgpv4MetricIter
-	bgpv6MetricsHolder              MetricsResponseBgpv6MetricIter
-	isisMetricsHolder               MetricsResponseIsisMetricIter
-	lagMetricsHolder                MetricsResponseLagMetricIter
-	lacpMetricsHolder               MetricsResponseLacpMetricIter
-	lldpMetricsHolder               MetricsResponseLldpMetricIter
-	rsvpMetricsHolder               MetricsResponseRsvpMetricIter
-	dhcpv4ClientMetricsHolder       MetricsResponseDhcpv4ClientMetricIter
-	dhcpv4ServerMetricsHolder       MetricsResponseDhcpv4ServerMetricIter
-	dhcpv6ClientMetricsHolder       MetricsResponseDhcpv6ClientMetricIter
-	dhcpv6ServerMetricsHolder       MetricsResponseDhcpv6ServerMetricIter
-	ospfv2MetricsHolder             MetricsResponseOspfv2MetricIter
-	convergenceMetricsHolder        MetricsResponseConvergenceMetricIter
-	macsecMetricsHolder             MetricsResponseMacsecMetricIter
-	mkaMetricsHolder                MetricsResponseMkaMetricIter
-	ospfv3MetricsHolder             MetricsResponseOspfv3MetricIter
-	rocev2Ipv4PerPeerMetricsHolder  MetricsResponseRocev2IPv4MetricPerPeerIter
-	rocev2Ipv6PerPeerMetricsHolder  MetricsResponseRocev2IPv6MetricPerPeerIter
-	rocev2FlowPerQpMetricsHolder    MetricsResponseRocev2FlowMetricPerQPIter
-	egressOnlyTrackingMetricsHolder MetricsResponseEgressOnlyTrackingMetricIter
-	bmpServerMetricsHolder          MetricsResponseBmpServerMetricIter
-	ldpMetricsHolder                MetricsResponseLdpMetricIter
+	obj                                   *otg.MetricsResponse
+	marshaller                            marshalMetricsResponse
+	unMarshaller                          unMarshalMetricsResponse
+	paginationHolder                      MetricsPaginationResponse
+	portMetricsHolder                     MetricsResponsePortMetricIter
+	flowMetricsHolder                     MetricsResponseFlowMetricIter
+	bgpv4MetricsHolder                    MetricsResponseBgpv4MetricIter
+	bgpv6MetricsHolder                    MetricsResponseBgpv6MetricIter
+	isisMetricsHolder                     MetricsResponseIsisMetricIter
+	lagMetricsHolder                      MetricsResponseLagMetricIter
+	lacpMetricsHolder                     MetricsResponseLacpMetricIter
+	lldpMetricsHolder                     MetricsResponseLldpMetricIter
+	rsvpMetricsHolder                     MetricsResponseRsvpMetricIter
+	dhcpv4ClientMetricsHolder             MetricsResponseDhcpv4ClientMetricIter
+	dhcpv4ServerMetricsHolder             MetricsResponseDhcpv4ServerMetricIter
+	dhcpv6ClientMetricsHolder             MetricsResponseDhcpv6ClientMetricIter
+	dhcpv6ServerMetricsHolder             MetricsResponseDhcpv6ServerMetricIter
+	ospfv2MetricsHolder                   MetricsResponseOspfv2MetricIter
+	convergenceMetricsHolder              MetricsResponseConvergenceMetricIter
+	macsecMetricsHolder                   MetricsResponseMacsecMetricIter
+	mkaMetricsHolder                      MetricsResponseMkaMetricIter
+	ospfv3MetricsHolder                   MetricsResponseOspfv3MetricIter
+	rocev2Ipv4PerPeerMetricsHolder        MetricsResponseRocev2IPv4MetricPerPeerIter
+	rocev2Ipv6PerPeerMetricsHolder        MetricsResponseRocev2IPv6MetricPerPeerIter
+	rocev2FlowPerQpMetricsHolder          MetricsResponseRocev2FlowMetricPerQPIter
+	egressOnlyTrackingMetricsHolder       MetricsResponseEgressOnlyTrackingMetricIter
+	bmpServerMetricsHolder                MetricsResponseBmpServerMetricIter
+	collectiveCommunicationsMetricsHolder CollectiveCommunicationsMetricsResponse
 }
 
 func NewMetricsResponse() MetricsResponse {
@@ -267,6 +268,7 @@ func (obj *metricsResponse) Clone() (MetricsResponse, error) {
 }
 
 func (obj *metricsResponse) setNil() {
+	obj.paginationHolder = nil
 	obj.portMetricsHolder = nil
 	obj.flowMetricsHolder = nil
 	obj.bgpv4MetricsHolder = nil
@@ -290,7 +292,7 @@ func (obj *metricsResponse) setNil() {
 	obj.rocev2FlowPerQpMetricsHolder = nil
 	obj.egressOnlyTrackingMetricsHolder = nil
 	obj.bmpServerMetricsHolder = nil
-	obj.ldpMetricsHolder = nil
+	obj.collectiveCommunicationsMetricsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -318,6 +320,14 @@ type MetricsResponse interface {
 	validateToAndFrom() error
 	validateObj(vObj *validation, set_default bool)
 	setDefault()
+	// Pagination returns MetricsPaginationResponse, set in MetricsResponse.
+	// MetricsPaginationResponse is metadata describing the rows returned for a metrics request and how they relate to the full result set.
+	Pagination() MetricsPaginationResponse
+	// SetPagination assigns MetricsPaginationResponse provided by user to MetricsResponse.
+	// MetricsPaginationResponse is metadata describing the rows returned for a metrics request and how they relate to the full result set.
+	SetPagination(value MetricsPaginationResponse) MetricsResponse
+	// HasPagination checks if Pagination has been set in MetricsResponse
+	HasPagination() bool
 	// Choice returns MetricsResponseChoiceEnum, set in MetricsResponse
 	Choice() MetricsResponseChoiceEnum
 	// setChoice assigns MetricsResponseChoiceEnum provided by user to MetricsResponse
@@ -378,64 +388,98 @@ type MetricsResponse interface {
 	EgressOnlyTrackingMetrics() MetricsResponseEgressOnlyTrackingMetricIter
 	// BmpServerMetrics returns MetricsResponseBmpServerMetricIterIter, set in MetricsResponse
 	BmpServerMetrics() MetricsResponseBmpServerMetricIter
-	// LdpMetrics returns MetricsResponseLdpMetricIterIter, set in MetricsResponse
-	LdpMetrics() MetricsResponseLdpMetricIter
+	// CollectiveCommunicationsMetrics returns CollectiveCommunicationsMetricsResponse, set in MetricsResponse.
+	// CollectiveCommunicationsMetricsResponse is response containing Collective Communications metrics of the chosen type.
+	CollectiveCommunicationsMetrics() CollectiveCommunicationsMetricsResponse
+	// SetCollectiveCommunicationsMetrics assigns CollectiveCommunicationsMetricsResponse provided by user to MetricsResponse.
+	// CollectiveCommunicationsMetricsResponse is response containing Collective Communications metrics of the chosen type.
+	SetCollectiveCommunicationsMetrics(value CollectiveCommunicationsMetricsResponse) MetricsResponse
+	// HasCollectiveCommunicationsMetrics checks if CollectiveCommunicationsMetrics has been set in MetricsResponse
+	HasCollectiveCommunicationsMetrics() bool
 	setNil()
+}
+
+// description is TBD
+// Pagination returns a MetricsPaginationResponse
+func (obj *metricsResponse) Pagination() MetricsPaginationResponse {
+	if obj.obj.Pagination == nil {
+		obj.obj.Pagination = NewMetricsPaginationResponse().msg()
+	}
+	if obj.paginationHolder == nil {
+		obj.paginationHolder = &metricsPaginationResponse{obj: obj.obj.Pagination}
+	}
+	return obj.paginationHolder
+}
+
+// description is TBD
+// Pagination returns a MetricsPaginationResponse
+func (obj *metricsResponse) HasPagination() bool {
+	return obj.obj.Pagination != nil
+}
+
+// description is TBD
+// SetPagination sets the MetricsPaginationResponse value in the MetricsResponse object
+func (obj *metricsResponse) SetPagination(value MetricsPaginationResponse) MetricsResponse {
+
+	obj.paginationHolder = nil
+	obj.obj.Pagination = value.msg()
+
+	return obj
 }
 
 type MetricsResponseChoiceEnum string
 
 // Enum of Choice on MetricsResponse
 var MetricsResponseChoice = struct {
-	FLOW_METRICS                 MetricsResponseChoiceEnum
-	PORT_METRICS                 MetricsResponseChoiceEnum
-	BGPV4_METRICS                MetricsResponseChoiceEnum
-	BGPV6_METRICS                MetricsResponseChoiceEnum
-	ISIS_METRICS                 MetricsResponseChoiceEnum
-	LAG_METRICS                  MetricsResponseChoiceEnum
-	LACP_METRICS                 MetricsResponseChoiceEnum
-	LLDP_METRICS                 MetricsResponseChoiceEnum
-	RSVP_METRICS                 MetricsResponseChoiceEnum
-	DHCPV4_CLIENT                MetricsResponseChoiceEnum
-	DHCPV4_SERVER                MetricsResponseChoiceEnum
-	DHCPV6_CLIENT                MetricsResponseChoiceEnum
-	DHCPV6_SERVER                MetricsResponseChoiceEnum
-	OSPFV2_METRICS               MetricsResponseChoiceEnum
-	CONVERGENCE_METRICS          MetricsResponseChoiceEnum
-	MACSEC_METRICS               MetricsResponseChoiceEnum
-	MKA_METRICS                  MetricsResponseChoiceEnum
-	OSPFV3_METRICS               MetricsResponseChoiceEnum
-	ROCEV2_IPV4_PER_PEER_METRICS MetricsResponseChoiceEnum
-	ROCEV2_IPV6_PER_PEER_METRICS MetricsResponseChoiceEnum
-	ROCEV2_FLOW_PER_QP_METRICS   MetricsResponseChoiceEnum
-	EGRESS_ONLY_TRACKING_METRICS MetricsResponseChoiceEnum
-	BMP_SERVER_METRICS           MetricsResponseChoiceEnum
-	LDP_METRICS                  MetricsResponseChoiceEnum
+	FLOW_METRICS                      MetricsResponseChoiceEnum
+	PORT_METRICS                      MetricsResponseChoiceEnum
+	BGPV4_METRICS                     MetricsResponseChoiceEnum
+	BGPV6_METRICS                     MetricsResponseChoiceEnum
+	ISIS_METRICS                      MetricsResponseChoiceEnum
+	LAG_METRICS                       MetricsResponseChoiceEnum
+	LACP_METRICS                      MetricsResponseChoiceEnum
+	LLDP_METRICS                      MetricsResponseChoiceEnum
+	RSVP_METRICS                      MetricsResponseChoiceEnum
+	DHCPV4_CLIENT                     MetricsResponseChoiceEnum
+	DHCPV4_SERVER                     MetricsResponseChoiceEnum
+	DHCPV6_CLIENT                     MetricsResponseChoiceEnum
+	DHCPV6_SERVER                     MetricsResponseChoiceEnum
+	OSPFV2_METRICS                    MetricsResponseChoiceEnum
+	CONVERGENCE_METRICS               MetricsResponseChoiceEnum
+	MACSEC_METRICS                    MetricsResponseChoiceEnum
+	MKA_METRICS                       MetricsResponseChoiceEnum
+	OSPFV3_METRICS                    MetricsResponseChoiceEnum
+	ROCEV2_IPV4_PER_PEER_METRICS      MetricsResponseChoiceEnum
+	ROCEV2_IPV6_PER_PEER_METRICS      MetricsResponseChoiceEnum
+	ROCEV2_FLOW_PER_QP_METRICS        MetricsResponseChoiceEnum
+	EGRESS_ONLY_TRACKING_METRICS      MetricsResponseChoiceEnum
+	BMP_SERVER_METRICS                MetricsResponseChoiceEnum
+	COLLECTIVE_COMMUNICATIONS_METRICS MetricsResponseChoiceEnum
 }{
-	FLOW_METRICS:                 MetricsResponseChoiceEnum("flow_metrics"),
-	PORT_METRICS:                 MetricsResponseChoiceEnum("port_metrics"),
-	BGPV4_METRICS:                MetricsResponseChoiceEnum("bgpv4_metrics"),
-	BGPV6_METRICS:                MetricsResponseChoiceEnum("bgpv6_metrics"),
-	ISIS_METRICS:                 MetricsResponseChoiceEnum("isis_metrics"),
-	LAG_METRICS:                  MetricsResponseChoiceEnum("lag_metrics"),
-	LACP_METRICS:                 MetricsResponseChoiceEnum("lacp_metrics"),
-	LLDP_METRICS:                 MetricsResponseChoiceEnum("lldp_metrics"),
-	RSVP_METRICS:                 MetricsResponseChoiceEnum("rsvp_metrics"),
-	DHCPV4_CLIENT:                MetricsResponseChoiceEnum("dhcpv4_client"),
-	DHCPV4_SERVER:                MetricsResponseChoiceEnum("dhcpv4_server"),
-	DHCPV6_CLIENT:                MetricsResponseChoiceEnum("dhcpv6_client"),
-	DHCPV6_SERVER:                MetricsResponseChoiceEnum("dhcpv6_server"),
-	OSPFV2_METRICS:               MetricsResponseChoiceEnum("ospfv2_metrics"),
-	CONVERGENCE_METRICS:          MetricsResponseChoiceEnum("convergence_metrics"),
-	MACSEC_METRICS:               MetricsResponseChoiceEnum("macsec_metrics"),
-	MKA_METRICS:                  MetricsResponseChoiceEnum("mka_metrics"),
-	OSPFV3_METRICS:               MetricsResponseChoiceEnum("ospfv3_metrics"),
-	ROCEV2_IPV4_PER_PEER_METRICS: MetricsResponseChoiceEnum("rocev2_ipv4_per_peer_metrics"),
-	ROCEV2_IPV6_PER_PEER_METRICS: MetricsResponseChoiceEnum("rocev2_ipv6_per_peer_metrics"),
-	ROCEV2_FLOW_PER_QP_METRICS:   MetricsResponseChoiceEnum("rocev2_flow_per_qp_metrics"),
-	EGRESS_ONLY_TRACKING_METRICS: MetricsResponseChoiceEnum("egress_only_tracking_metrics"),
-	BMP_SERVER_METRICS:           MetricsResponseChoiceEnum("bmp_server_metrics"),
-	LDP_METRICS:                  MetricsResponseChoiceEnum("ldp_metrics"),
+	FLOW_METRICS:                      MetricsResponseChoiceEnum("flow_metrics"),
+	PORT_METRICS:                      MetricsResponseChoiceEnum("port_metrics"),
+	BGPV4_METRICS:                     MetricsResponseChoiceEnum("bgpv4_metrics"),
+	BGPV6_METRICS:                     MetricsResponseChoiceEnum("bgpv6_metrics"),
+	ISIS_METRICS:                      MetricsResponseChoiceEnum("isis_metrics"),
+	LAG_METRICS:                       MetricsResponseChoiceEnum("lag_metrics"),
+	LACP_METRICS:                      MetricsResponseChoiceEnum("lacp_metrics"),
+	LLDP_METRICS:                      MetricsResponseChoiceEnum("lldp_metrics"),
+	RSVP_METRICS:                      MetricsResponseChoiceEnum("rsvp_metrics"),
+	DHCPV4_CLIENT:                     MetricsResponseChoiceEnum("dhcpv4_client"),
+	DHCPV4_SERVER:                     MetricsResponseChoiceEnum("dhcpv4_server"),
+	DHCPV6_CLIENT:                     MetricsResponseChoiceEnum("dhcpv6_client"),
+	DHCPV6_SERVER:                     MetricsResponseChoiceEnum("dhcpv6_server"),
+	OSPFV2_METRICS:                    MetricsResponseChoiceEnum("ospfv2_metrics"),
+	CONVERGENCE_METRICS:               MetricsResponseChoiceEnum("convergence_metrics"),
+	MACSEC_METRICS:                    MetricsResponseChoiceEnum("macsec_metrics"),
+	MKA_METRICS:                       MetricsResponseChoiceEnum("mka_metrics"),
+	OSPFV3_METRICS:                    MetricsResponseChoiceEnum("ospfv3_metrics"),
+	ROCEV2_IPV4_PER_PEER_METRICS:      MetricsResponseChoiceEnum("rocev2_ipv4_per_peer_metrics"),
+	ROCEV2_IPV6_PER_PEER_METRICS:      MetricsResponseChoiceEnum("rocev2_ipv6_per_peer_metrics"),
+	ROCEV2_FLOW_PER_QP_METRICS:        MetricsResponseChoiceEnum("rocev2_flow_per_qp_metrics"),
+	EGRESS_ONLY_TRACKING_METRICS:      MetricsResponseChoiceEnum("egress_only_tracking_metrics"),
+	BMP_SERVER_METRICS:                MetricsResponseChoiceEnum("bmp_server_metrics"),
+	COLLECTIVE_COMMUNICATIONS_METRICS: MetricsResponseChoiceEnum("collective_communications_metrics"),
 }
 
 func (obj *metricsResponse) Choice() MetricsResponseChoiceEnum {
@@ -477,8 +521,8 @@ func (obj *metricsResponse) setChoice(value MetricsResponseChoiceEnum) MetricsRe
 	}
 	enumValue := otg.MetricsResponse_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
-	obj.obj.LdpMetrics = nil
-	obj.ldpMetricsHolder = nil
+	obj.obj.CollectiveCommunicationsMetrics = nil
+	obj.collectiveCommunicationsMetricsHolder = nil
 	obj.obj.BmpServerMetrics = nil
 	obj.bmpServerMetricsHolder = nil
 	obj.obj.EgressOnlyTrackingMetrics = nil
@@ -594,8 +638,8 @@ func (obj *metricsResponse) setChoice(value MetricsResponseChoiceEnum) MetricsRe
 		obj.obj.BmpServerMetrics = []*otg.BmpServerMetric{}
 	}
 
-	if value == MetricsResponseChoice.LDP_METRICS {
-		obj.obj.LdpMetrics = []*otg.LdpMetric{}
+	if value == MetricsResponseChoice.COLLECTIVE_COMMUNICATIONS_METRICS {
+		obj.obj.CollectiveCommunicationsMetrics = NewCollectiveCommunicationsMetricsResponse().msg()
 	}
 
 	return obj
@@ -2603,95 +2647,41 @@ func (obj *metricsResponseBmpServerMetricIter) appendHolderSlice(item BmpServerM
 }
 
 // description is TBD
-// LdpMetrics returns a []LdpMetric
-func (obj *metricsResponse) LdpMetrics() MetricsResponseLdpMetricIter {
-	if len(obj.obj.LdpMetrics) == 0 {
-		obj.setChoice(MetricsResponseChoice.LDP_METRICS)
+// CollectiveCommunicationsMetrics returns a CollectiveCommunicationsMetricsResponse
+func (obj *metricsResponse) CollectiveCommunicationsMetrics() CollectiveCommunicationsMetricsResponse {
+	if obj.obj.CollectiveCommunicationsMetrics == nil {
+		obj.setChoice(MetricsResponseChoice.COLLECTIVE_COMMUNICATIONS_METRICS)
 	}
-	if obj.ldpMetricsHolder == nil {
-		obj.ldpMetricsHolder = newMetricsResponseLdpMetricIter(&obj.obj.LdpMetrics).setMsg(obj)
+	if obj.collectiveCommunicationsMetricsHolder == nil {
+		obj.collectiveCommunicationsMetricsHolder = &collectiveCommunicationsMetricsResponse{obj: obj.obj.CollectiveCommunicationsMetrics}
 	}
-	return obj.ldpMetricsHolder
+	return obj.collectiveCommunicationsMetricsHolder
 }
 
-type metricsResponseLdpMetricIter struct {
-	obj            *metricsResponse
-	ldpMetricSlice []LdpMetric
-	fieldPtr       *[]*otg.LdpMetric
+// description is TBD
+// CollectiveCommunicationsMetrics returns a CollectiveCommunicationsMetricsResponse
+func (obj *metricsResponse) HasCollectiveCommunicationsMetrics() bool {
+	return obj.obj.CollectiveCommunicationsMetrics != nil
 }
 
-func newMetricsResponseLdpMetricIter(ptr *[]*otg.LdpMetric) MetricsResponseLdpMetricIter {
-	return &metricsResponseLdpMetricIter{fieldPtr: ptr}
-}
+// description is TBD
+// SetCollectiveCommunicationsMetrics sets the CollectiveCommunicationsMetricsResponse value in the MetricsResponse object
+func (obj *metricsResponse) SetCollectiveCommunicationsMetrics(value CollectiveCommunicationsMetricsResponse) MetricsResponse {
+	obj.setChoice(MetricsResponseChoice.COLLECTIVE_COMMUNICATIONS_METRICS)
+	obj.collectiveCommunicationsMetricsHolder = nil
+	obj.obj.CollectiveCommunicationsMetrics = value.msg()
 
-type MetricsResponseLdpMetricIter interface {
-	setMsg(*metricsResponse) MetricsResponseLdpMetricIter
-	Items() []LdpMetric
-	Add() LdpMetric
-	Append(items ...LdpMetric) MetricsResponseLdpMetricIter
-	Set(index int, newObj LdpMetric) MetricsResponseLdpMetricIter
-	Clear() MetricsResponseLdpMetricIter
-	clearHolderSlice() MetricsResponseLdpMetricIter
-	appendHolderSlice(item LdpMetric) MetricsResponseLdpMetricIter
-}
-
-func (obj *metricsResponseLdpMetricIter) setMsg(msg *metricsResponse) MetricsResponseLdpMetricIter {
-	obj.clearHolderSlice()
-	for _, val := range *obj.fieldPtr {
-		obj.appendHolderSlice(&ldpMetric{obj: val})
-	}
-	obj.obj = msg
-	return obj
-}
-
-func (obj *metricsResponseLdpMetricIter) Items() []LdpMetric {
-	return obj.ldpMetricSlice
-}
-
-func (obj *metricsResponseLdpMetricIter) Add() LdpMetric {
-	newObj := &otg.LdpMetric{}
-	*obj.fieldPtr = append(*obj.fieldPtr, newObj)
-	newLibObj := &ldpMetric{obj: newObj}
-	newLibObj.setDefault()
-	obj.ldpMetricSlice = append(obj.ldpMetricSlice, newLibObj)
-	return newLibObj
-}
-
-func (obj *metricsResponseLdpMetricIter) Append(items ...LdpMetric) MetricsResponseLdpMetricIter {
-	for _, item := range items {
-		newObj := item.msg()
-		*obj.fieldPtr = append(*obj.fieldPtr, newObj)
-		obj.ldpMetricSlice = append(obj.ldpMetricSlice, item)
-	}
-	return obj
-}
-
-func (obj *metricsResponseLdpMetricIter) Set(index int, newObj LdpMetric) MetricsResponseLdpMetricIter {
-	(*obj.fieldPtr)[index] = newObj.msg()
-	obj.ldpMetricSlice[index] = newObj
-	return obj
-}
-func (obj *metricsResponseLdpMetricIter) Clear() MetricsResponseLdpMetricIter {
-	if len(*obj.fieldPtr) > 0 {
-		*obj.fieldPtr = []*otg.LdpMetric{}
-		obj.ldpMetricSlice = []LdpMetric{}
-	}
-	return obj
-}
-func (obj *metricsResponseLdpMetricIter) clearHolderSlice() MetricsResponseLdpMetricIter {
-	if len(obj.ldpMetricSlice) > 0 {
-		obj.ldpMetricSlice = []LdpMetric{}
-	}
-	return obj
-}
-func (obj *metricsResponseLdpMetricIter) appendHolderSlice(item LdpMetric) MetricsResponseLdpMetricIter {
-	obj.ldpMetricSlice = append(obj.ldpMetricSlice, item)
 	return obj
 }
 
 func (obj *metricsResponse) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
+	}
+
+	if obj.obj.Pagination != nil {
+
+		obj.Pagination().validateObj(vObj, set_default)
 	}
 
 	if len(obj.obj.PortMetrics) != 0 {
@@ -3016,18 +3006,9 @@ func (obj *metricsResponse) validateObj(vObj *validation, set_default bool) {
 
 	}
 
-	if len(obj.obj.LdpMetrics) != 0 {
+	if obj.obj.CollectiveCommunicationsMetrics != nil {
 
-		if set_default {
-			obj.LdpMetrics().clearHolderSlice()
-			for _, item := range obj.obj.LdpMetrics {
-				obj.LdpMetrics().appendHolderSlice(&ldpMetric{obj: item})
-			}
-		}
-		for _, item := range obj.LdpMetrics().Items() {
-			item.validateObj(vObj, set_default)
-		}
-
+		obj.CollectiveCommunicationsMetrics().validateObj(vObj, set_default)
 	}
 
 }
@@ -3131,9 +3112,9 @@ func (obj *metricsResponse) setDefault() {
 		choice = MetricsResponseChoice.BMP_SERVER_METRICS
 	}
 
-	if len(obj.obj.LdpMetrics) > 0 {
+	if obj.obj.CollectiveCommunicationsMetrics != nil {
 		choices_set += 1
-		choice = MetricsResponseChoice.LDP_METRICS
+		choice = MetricsResponseChoice.COLLECTIVE_COMMUNICATIONS_METRICS
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

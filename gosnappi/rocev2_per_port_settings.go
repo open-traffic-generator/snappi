@@ -18,6 +18,7 @@ type rocev2PerPortSettings struct {
 	unMarshaller         unMarshalRocev2PerPortSettings
 	cnpHolder            Rocev2CNP
 	connectionTypeHolder Rocev2QPConnectionType
+	dataTrafficHolder    Rocev2DataTraffic
 	dcqcnSettingsHolder  Rocev2DCQCN
 }
 
@@ -248,6 +249,7 @@ func (obj *rocev2PerPortSettings) Clone() (Rocev2PerPortSettings, error) {
 func (obj *rocev2PerPortSettings) setNil() {
 	obj.cnpHolder = nil
 	obj.connectionTypeHolder = nil
+	obj.dataTrafficHolder = nil
 	obj.dcqcnSettingsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
@@ -292,6 +294,14 @@ type Rocev2PerPortSettings interface {
 	SetConnectionType(value Rocev2QPConnectionType) Rocev2PerPortSettings
 	// HasConnectionType checks if ConnectionType has been set in Rocev2PerPortSettings
 	HasConnectionType() bool
+	// DataTraffic returns Rocev2DataTraffic, set in Rocev2PerPortSettings.
+	// Rocev2DataTraffic is dSCP and ECN code points for the RDMA data packets sent from this port.
+	DataTraffic() Rocev2DataTraffic
+	// SetDataTraffic assigns Rocev2DataTraffic provided by user to Rocev2PerPortSettings.
+	// Rocev2DataTraffic is dSCP and ECN code points for the RDMA data packets sent from this port.
+	SetDataTraffic(value Rocev2DataTraffic) Rocev2PerPortSettings
+	// HasDataTraffic checks if DataTraffic has been set in Rocev2PerPortSettings
+	HasDataTraffic() bool
 	// DcqcnSettings returns Rocev2DCQCN, set in Rocev2PerPortSettings.
 	// Rocev2DCQCN is roCEv2 DCQCN Settings.
 	DcqcnSettings() Rocev2DCQCN
@@ -300,6 +310,12 @@ type Rocev2PerPortSettings interface {
 	SetDcqcnSettings(value Rocev2DCQCN) Rocev2PerPortSettings
 	// HasDcqcnSettings checks if DcqcnSettings has been set in Rocev2PerPortSettings
 	HasDcqcnSettings() bool
+	// EnableRxReordering returns bool, set in Rocev2PerPortSettings.
+	EnableRxReordering() bool
+	// SetEnableRxReordering assigns bool provided by user to Rocev2PerPortSettings
+	SetEnableRxReordering(value bool) Rocev2PerPortSettings
+	// HasEnableRxReordering checks if EnableRxReordering has been set in Rocev2PerPortSettings
+	HasEnableRxReordering() bool
 	setNil()
 }
 
@@ -359,6 +375,46 @@ func (obj *rocev2PerPortSettings) SetConnectionType(value Rocev2QPConnectionType
 	return obj
 }
 
+// Default DSCP and ECN values for the RDMA data packets sent from this port.
+//
+// Applies to RoCEv2 data traffic with no queue pair in the config, such as a
+// collective communications workload. A queue pair configured on a RoCEv2 peer
+// uses its own dscp and ecn.
+// DataTraffic returns a Rocev2DataTraffic
+func (obj *rocev2PerPortSettings) DataTraffic() Rocev2DataTraffic {
+	if obj.obj.DataTraffic == nil {
+		obj.obj.DataTraffic = NewRocev2DataTraffic().msg()
+	}
+	if obj.dataTrafficHolder == nil {
+		obj.dataTrafficHolder = &rocev2DataTraffic{obj: obj.obj.DataTraffic}
+	}
+	return obj.dataTrafficHolder
+}
+
+// Default DSCP and ECN values for the RDMA data packets sent from this port.
+//
+// Applies to RoCEv2 data traffic with no queue pair in the config, such as a
+// collective communications workload. A queue pair configured on a RoCEv2 peer
+// uses its own dscp and ecn.
+// DataTraffic returns a Rocev2DataTraffic
+func (obj *rocev2PerPortSettings) HasDataTraffic() bool {
+	return obj.obj.DataTraffic != nil
+}
+
+// Default DSCP and ECN values for the RDMA data packets sent from this port.
+//
+// Applies to RoCEv2 data traffic with no queue pair in the config, such as a
+// collective communications workload. A queue pair configured on a RoCEv2 peer
+// uses its own dscp and ecn.
+// SetDataTraffic sets the Rocev2DataTraffic value in the Rocev2PerPortSettings object
+func (obj *rocev2PerPortSettings) SetDataTraffic(value Rocev2DataTraffic) Rocev2PerPortSettings {
+
+	obj.dataTrafficHolder = nil
+	obj.obj.DataTraffic = value.msg()
+
+	return obj
+}
+
 // description is TBD
 // DcqcnSettings returns a Rocev2DCQCN
 func (obj *rocev2PerPortSettings) DcqcnSettings() Rocev2DCQCN {
@@ -387,6 +443,28 @@ func (obj *rocev2PerPortSettings) SetDcqcnSettings(value Rocev2DCQCN) Rocev2PerP
 	return obj
 }
 
+// Receive-side setting. When true, the responder side of every RoCEv2 reliable connection that receives on this port accepts a data packet whose BTH PSN is ahead of the expected PSN, provided the packet falls within an implementation-specific reorder window, and counts it in the reordered_rx flow metric. When false, or for packets outside the reorder window, standard reliable-connection behaviour applies: the out-of-sequence packet is discarded, a NAK (PSN sequence error) is returned and the requester retransmits from the expected PSN (go-back-N). This setting does not generate reordered traffic; reordering must be introduced between the ports, for example by a DUT using ECMP or packet spraying. A port without a rocev2 entry in per_port_options uses false. An implementation that supports only a single setting for all ports shall return an error if this value differs between ports that receive RoCEv2 traffic. Applied at set_config.
+// EnableRxReordering returns a bool
+func (obj *rocev2PerPortSettings) EnableRxReordering() bool {
+
+	return *obj.obj.EnableRxReordering
+
+}
+
+// Receive-side setting. When true, the responder side of every RoCEv2 reliable connection that receives on this port accepts a data packet whose BTH PSN is ahead of the expected PSN, provided the packet falls within an implementation-specific reorder window, and counts it in the reordered_rx flow metric. When false, or for packets outside the reorder window, standard reliable-connection behaviour applies: the out-of-sequence packet is discarded, a NAK (PSN sequence error) is returned and the requester retransmits from the expected PSN (go-back-N). This setting does not generate reordered traffic; reordering must be introduced between the ports, for example by a DUT using ECMP or packet spraying. A port without a rocev2 entry in per_port_options uses false. An implementation that supports only a single setting for all ports shall return an error if this value differs between ports that receive RoCEv2 traffic. Applied at set_config.
+// EnableRxReordering returns a bool
+func (obj *rocev2PerPortSettings) HasEnableRxReordering() bool {
+	return obj.obj.EnableRxReordering != nil
+}
+
+// Receive-side setting. When true, the responder side of every RoCEv2 reliable connection that receives on this port accepts a data packet whose BTH PSN is ahead of the expected PSN, provided the packet falls within an implementation-specific reorder window, and counts it in the reordered_rx flow metric. When false, or for packets outside the reorder window, standard reliable-connection behaviour applies: the out-of-sequence packet is discarded, a NAK (PSN sequence error) is returned and the requester retransmits from the expected PSN (go-back-N). This setting does not generate reordered traffic; reordering must be introduced between the ports, for example by a DUT using ECMP or packet spraying. A port without a rocev2 entry in per_port_options uses false. An implementation that supports only a single setting for all ports shall return an error if this value differs between ports that receive RoCEv2 traffic. Applied at set_config.
+// SetEnableRxReordering sets the bool value in the Rocev2PerPortSettings object
+func (obj *rocev2PerPortSettings) SetEnableRxReordering(value bool) Rocev2PerPortSettings {
+
+	obj.obj.EnableRxReordering = &value
+	return obj
+}
+
 func (obj *rocev2PerPortSettings) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -402,6 +480,11 @@ func (obj *rocev2PerPortSettings) validateObj(vObj *validation, set_default bool
 		obj.ConnectionType().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.DataTraffic != nil {
+
+		obj.DataTraffic().validateObj(vObj, set_default)
+	}
+
 	if obj.obj.DcqcnSettings != nil {
 
 		obj.DcqcnSettings().validateObj(vObj, set_default)
@@ -410,5 +493,8 @@ func (obj *rocev2PerPortSettings) validateObj(vObj *validation, set_default bool
 }
 
 func (obj *rocev2PerPortSettings) setDefault() {
+	if obj.obj.EnableRxReordering == nil {
+		obj.SetEnableRxReordering(false)
+	}
 
 }

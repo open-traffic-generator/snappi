@@ -308,6 +308,18 @@ type Rocev2AckAndNak interface {
 	SetRetransmissionRetryCount(value uint32) Rocev2AckAndNak
 	// HasRetransmissionRetryCount checks if RetransmissionRetryCount has been set in Rocev2AckAndNak
 	HasRetransmissionRetryCount() bool
+	// RnrNakRetryCount returns uint32, set in Rocev2AckAndNak.
+	RnrNakRetryCount() uint32
+	// SetRnrNakRetryCount assigns uint32 provided by user to Rocev2AckAndNak
+	SetRnrNakRetryCount(value uint32) Rocev2AckAndNak
+	// HasRnrNakRetryCount checks if RnrNakRetryCount has been set in Rocev2AckAndNak
+	HasRnrNakRetryCount() bool
+	// AckRequestInterval returns uint32, set in Rocev2AckAndNak.
+	AckRequestInterval() uint32
+	// SetAckRequestInterval assigns uint32 provided by user to Rocev2AckAndNak
+	SetAckRequestInterval(value uint32) Rocev2AckAndNak
+	// HasAckRequestInterval checks if AckRequestInterval has been set in Rocev2AckAndNak
+	HasAckRequestInterval() bool
 	setNil()
 }
 
@@ -433,6 +445,50 @@ func (obj *rocev2AckAndNak) SetRetransmissionRetryCount(value uint32) Rocev2AckA
 	return obj
 }
 
+// Number of retransmission attempts triggered by a Receiver Not Ready (RNR) NAK.
+// RnrNakRetryCount returns a uint32
+func (obj *rocev2AckAndNak) RnrNakRetryCount() uint32 {
+
+	return *obj.obj.RnrNakRetryCount
+
+}
+
+// Number of retransmission attempts triggered by a Receiver Not Ready (RNR) NAK.
+// RnrNakRetryCount returns a uint32
+func (obj *rocev2AckAndNak) HasRnrNakRetryCount() bool {
+	return obj.obj.RnrNakRetryCount != nil
+}
+
+// Number of retransmission attempts triggered by a Receiver Not Ready (RNR) NAK.
+// SetRnrNakRetryCount sets the uint32 value in the Rocev2AckAndNak object
+func (obj *rocev2AckAndNak) SetRnrNakRetryCount(value uint32) Rocev2AckAndNak {
+
+	obj.obj.RnrNakRetryCount = &value
+	return obj
+}
+
+// Request an ACK after every N packets. 0 disables the periodic request.
+// AckRequestInterval returns a uint32
+func (obj *rocev2AckAndNak) AckRequestInterval() uint32 {
+
+	return *obj.obj.AckRequestInterval
+
+}
+
+// Request an ACK after every N packets. 0 disables the periodic request.
+// AckRequestInterval returns a uint32
+func (obj *rocev2AckAndNak) HasAckRequestInterval() bool {
+	return obj.obj.AckRequestInterval != nil
+}
+
+// Request an ACK after every N packets. 0 disables the periodic request.
+// SetAckRequestInterval sets the uint32 value in the Rocev2AckAndNak object
+func (obj *rocev2AckAndNak) SetAckRequestInterval(value uint32) Rocev2AckAndNak {
+
+	obj.obj.AckRequestInterval = &value
+	return obj
+}
+
 func (obj *rocev2AckAndNak) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -468,6 +524,26 @@ func (obj *rocev2AckAndNak) validateObj(vObj *validation, set_default bool) {
 
 	}
 
+	if obj.obj.RnrNakRetryCount != nil {
+
+		if *obj.obj.RnrNakRetryCount > 1021 {
+			vObj.validationErrors = append(
+				vObj.validationErrors,
+				fmt.Sprintf("0 <= Rocev2AckAndNak.RnrNakRetryCount <= 1021 but Got %d", *obj.obj.RnrNakRetryCount))
+		}
+
+	}
+
+	if obj.obj.AckRequestInterval != nil {
+
+		if *obj.obj.AckRequestInterval > 128 {
+			vObj.validationErrors = append(
+				vObj.validationErrors,
+				fmt.Sprintf("0 <= Rocev2AckAndNak.AckRequestInterval <= 128 but Got %d", *obj.obj.AckRequestInterval))
+		}
+
+	}
+
 }
 
 func (obj *rocev2AckAndNak) setDefault() {
@@ -479,6 +555,12 @@ func (obj *rocev2AckAndNak) setDefault() {
 	}
 	if obj.obj.RetransmissionRetryCount == nil {
 		obj.SetRetransmissionRetryCount(3)
+	}
+	if obj.obj.RnrNakRetryCount == nil {
+		obj.SetRnrNakRetryCount(0)
+	}
+	if obj.obj.AckRequestInterval == nil {
+		obj.SetAckRequestInterval(32)
 	}
 
 }

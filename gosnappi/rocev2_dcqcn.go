@@ -348,6 +348,12 @@ type Rocev2DCQCN interface {
 	SetHyperIncrementRate(value float32) Rocev2DCQCN
 	// HasHyperIncrementRate checks if HyperIncrementRate has been set in Rocev2DCQCN
 	HasHyperIncrementRate() bool
+	// RateDecrementCoefficient returns uint32, set in Rocev2DCQCN.
+	RateDecrementCoefficient() uint32
+	// SetRateDecrementCoefficient assigns uint32 provided by user to Rocev2DCQCN
+	SetRateDecrementCoefficient(value uint32) Rocev2DCQCN
+	// HasRateDecrementCoefficient checks if RateDecrementCoefficient has been set in Rocev2DCQCN
+	HasRateDecrementCoefficient() bool
 }
 
 // Enable DCQCN port settigns.
@@ -673,6 +679,28 @@ func (obj *rocev2DCQCN) SetHyperIncrementRate(value float32) Rocev2DCQCN {
 	return obj
 }
 
+// The coefficient between alpha and the rate reduction factor.
+// RateDecrementCoefficient returns a uint32
+func (obj *rocev2DCQCN) RateDecrementCoefficient() uint32 {
+
+	return *obj.obj.RateDecrementCoefficient
+
+}
+
+// The coefficient between alpha and the rate reduction factor.
+// RateDecrementCoefficient returns a uint32
+func (obj *rocev2DCQCN) HasRateDecrementCoefficient() bool {
+	return obj.obj.RateDecrementCoefficient != nil
+}
+
+// The coefficient between alpha and the rate reduction factor.
+// SetRateDecrementCoefficient sets the uint32 value in the Rocev2DCQCN object
+func (obj *rocev2DCQCN) SetRateDecrementCoefficient(value uint32) Rocev2DCQCN {
+
+	obj.obj.RateDecrementCoefficient = &value
+	return obj
+}
+
 func (obj *rocev2DCQCN) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -768,6 +796,16 @@ func (obj *rocev2DCQCN) validateObj(vObj *validation, set_default bool) {
 
 	}
 
+	if obj.obj.RateDecrementCoefficient != nil {
+
+		if *obj.obj.RateDecrementCoefficient < 10 || *obj.obj.RateDecrementCoefficient > 11 {
+			vObj.validationErrors = append(
+				vObj.validationErrors,
+				fmt.Sprintf("10 <= Rocev2DCQCN.RateDecrementCoefficient <= 11 but Got %d", *obj.obj.RateDecrementCoefficient))
+		}
+
+	}
+
 }
 
 func (obj *rocev2DCQCN) setDefault() {
@@ -812,6 +850,9 @@ func (obj *rocev2DCQCN) setDefault() {
 	}
 	if obj.obj.HyperIncrementRate == nil {
 		obj.SetHyperIncrementRate(0.001)
+	}
+	if obj.obj.RateDecrementCoefficient == nil {
+		obj.SetRateDecrementCoefficient(11)
 	}
 
 }

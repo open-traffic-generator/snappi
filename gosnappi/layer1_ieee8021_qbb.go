@@ -319,11 +319,15 @@ type Layer1Ieee8021Qbb interface {
 	SetPfcClass7(value uint32) Layer1Ieee8021Qbb
 	// HasPfcClass7 checks if PfcClass7 has been set in Layer1Ieee8021Qbb
 	HasPfcClass7() bool
+	// EnabledPfcPriorities returns []uint32, set in Layer1Ieee8021Qbb.
+	EnabledPfcPriorities() []uint32
+	// SetEnabledPfcPriorities assigns []uint32 provided by user to Layer1Ieee8021Qbb
+	SetEnabledPfcPriorities(value []uint32) Layer1Ieee8021Qbb
 }
 
 // The upper limit on the transmit time of a queue after receiving a
 // message to pause a specified priority.
-// A value of 0 or null indicates that pfc delay will not be enabled.
+// A value of 0 indicates that PFC delay will not be enabled.
 // PfcDelay returns a uint32
 func (obj *layer1Ieee8021Qbb) PfcDelay() uint32 {
 
@@ -333,7 +337,7 @@ func (obj *layer1Ieee8021Qbb) PfcDelay() uint32 {
 
 // The upper limit on the transmit time of a queue after receiving a
 // message to pause a specified priority.
-// A value of 0 or null indicates that pfc delay will not be enabled.
+// A value of 0 indicates that PFC delay will not be enabled.
 // PfcDelay returns a uint32
 func (obj *layer1Ieee8021Qbb) HasPfcDelay() bool {
 	return obj.obj.PfcDelay != nil
@@ -341,7 +345,7 @@ func (obj *layer1Ieee8021Qbb) HasPfcDelay() bool {
 
 // The upper limit on the transmit time of a queue after receiving a
 // message to pause a specified priority.
-// A value of 0 or null indicates that pfc delay will not be enabled.
+// A value of 0 indicates that PFC delay will not be enabled.
 // SetPfcDelay sets the uint32 value in the Layer1Ieee8021Qbb object
 func (obj *layer1Ieee8021Qbb) SetPfcDelay(value uint32) Layer1Ieee8021Qbb {
 
@@ -349,8 +353,13 @@ func (obj *layer1Ieee8021Qbb) SetPfcDelay(value uint32) Layer1Ieee8021Qbb {
 	return obj
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 0.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass0 returns a uint32
 func (obj *layer1Ieee8021Qbb) PfcClass0() uint32 {
 
@@ -358,15 +367,25 @@ func (obj *layer1Ieee8021Qbb) PfcClass0() uint32 {
 
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 0.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass0 returns a uint32
 func (obj *layer1Ieee8021Qbb) HasPfcClass0() bool {
 	return obj.obj.PfcClass_0 != nil
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 0.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // SetPfcClass0 sets the uint32 value in the Layer1Ieee8021Qbb object
 func (obj *layer1Ieee8021Qbb) SetPfcClass0(value uint32) Layer1Ieee8021Qbb {
 
@@ -374,8 +393,13 @@ func (obj *layer1Ieee8021Qbb) SetPfcClass0(value uint32) Layer1Ieee8021Qbb {
 	return obj
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 1.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass1 returns a uint32
 func (obj *layer1Ieee8021Qbb) PfcClass1() uint32 {
 
@@ -383,15 +407,25 @@ func (obj *layer1Ieee8021Qbb) PfcClass1() uint32 {
 
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 1.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass1 returns a uint32
 func (obj *layer1Ieee8021Qbb) HasPfcClass1() bool {
 	return obj.obj.PfcClass_1 != nil
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 1.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // SetPfcClass1 sets the uint32 value in the Layer1Ieee8021Qbb object
 func (obj *layer1Ieee8021Qbb) SetPfcClass1(value uint32) Layer1Ieee8021Qbb {
 
@@ -399,8 +433,13 @@ func (obj *layer1Ieee8021Qbb) SetPfcClass1(value uint32) Layer1Ieee8021Qbb {
 	return obj
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 2.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass2 returns a uint32
 func (obj *layer1Ieee8021Qbb) PfcClass2() uint32 {
 
@@ -408,15 +447,25 @@ func (obj *layer1Ieee8021Qbb) PfcClass2() uint32 {
 
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 2.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass2 returns a uint32
 func (obj *layer1Ieee8021Qbb) HasPfcClass2() bool {
 	return obj.obj.PfcClass_2 != nil
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 2.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // SetPfcClass2 sets the uint32 value in the Layer1Ieee8021Qbb object
 func (obj *layer1Ieee8021Qbb) SetPfcClass2(value uint32) Layer1Ieee8021Qbb {
 
@@ -424,8 +473,13 @@ func (obj *layer1Ieee8021Qbb) SetPfcClass2(value uint32) Layer1Ieee8021Qbb {
 	return obj
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 3.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass3 returns a uint32
 func (obj *layer1Ieee8021Qbb) PfcClass3() uint32 {
 
@@ -433,15 +487,25 @@ func (obj *layer1Ieee8021Qbb) PfcClass3() uint32 {
 
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 3.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass3 returns a uint32
 func (obj *layer1Ieee8021Qbb) HasPfcClass3() bool {
 	return obj.obj.PfcClass_3 != nil
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 3.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // SetPfcClass3 sets the uint32 value in the Layer1Ieee8021Qbb object
 func (obj *layer1Ieee8021Qbb) SetPfcClass3(value uint32) Layer1Ieee8021Qbb {
 
@@ -449,8 +513,13 @@ func (obj *layer1Ieee8021Qbb) SetPfcClass3(value uint32) Layer1Ieee8021Qbb {
 	return obj
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 4.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass4 returns a uint32
 func (obj *layer1Ieee8021Qbb) PfcClass4() uint32 {
 
@@ -458,15 +527,25 @@ func (obj *layer1Ieee8021Qbb) PfcClass4() uint32 {
 
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 4.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass4 returns a uint32
 func (obj *layer1Ieee8021Qbb) HasPfcClass4() bool {
 	return obj.obj.PfcClass_4 != nil
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 4.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // SetPfcClass4 sets the uint32 value in the Layer1Ieee8021Qbb object
 func (obj *layer1Ieee8021Qbb) SetPfcClass4(value uint32) Layer1Ieee8021Qbb {
 
@@ -474,8 +553,13 @@ func (obj *layer1Ieee8021Qbb) SetPfcClass4(value uint32) Layer1Ieee8021Qbb {
 	return obj
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 5.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass5 returns a uint32
 func (obj *layer1Ieee8021Qbb) PfcClass5() uint32 {
 
@@ -483,15 +567,25 @@ func (obj *layer1Ieee8021Qbb) PfcClass5() uint32 {
 
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 5.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass5 returns a uint32
 func (obj *layer1Ieee8021Qbb) HasPfcClass5() bool {
 	return obj.obj.PfcClass_5 != nil
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 5.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // SetPfcClass5 sets the uint32 value in the Layer1Ieee8021Qbb object
 func (obj *layer1Ieee8021Qbb) SetPfcClass5(value uint32) Layer1Ieee8021Qbb {
 
@@ -499,8 +593,13 @@ func (obj *layer1Ieee8021Qbb) SetPfcClass5(value uint32) Layer1Ieee8021Qbb {
 	return obj
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 6.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass6 returns a uint32
 func (obj *layer1Ieee8021Qbb) PfcClass6() uint32 {
 
@@ -508,15 +607,25 @@ func (obj *layer1Ieee8021Qbb) PfcClass6() uint32 {
 
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 6.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass6 returns a uint32
 func (obj *layer1Ieee8021Qbb) HasPfcClass6() bool {
 	return obj.obj.PfcClass_6 != nil
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 6.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // SetPfcClass6 sets the uint32 value in the Layer1Ieee8021Qbb object
 func (obj *layer1Ieee8021Qbb) SetPfcClass6(value uint32) Layer1Ieee8021Qbb {
 
@@ -524,8 +633,13 @@ func (obj *layer1Ieee8021Qbb) SetPfcClass6(value uint32) Layer1Ieee8021Qbb {
 	return obj
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 7.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass7 returns a uint32
 func (obj *layer1Ieee8021Qbb) PfcClass7() uint32 {
 
@@ -533,19 +647,60 @@ func (obj *layer1Ieee8021Qbb) PfcClass7() uint32 {
 
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 7.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // PfcClass7 returns a uint32
 func (obj *layer1Ieee8021Qbb) HasPfcClass7() bool {
 	return obj.obj.PfcClass_7 != nil
 }
 
-// The valid values are null, 0 - 7.
-// A null value indicates there is no setting for this pfc class.
+// The priority group assigned to priority 7.
+//
+// All priorities mapped to the same group will be treated as if they were one
+// priority, i.e. a pause/resume request received for any of the priorities in
+// the group will pause/resume traffic for all of the priorities in the group.
+//
+// Use enabled_pfc_priorities to enable/disable PFC altogether for select priorities.
 // SetPfcClass7 sets the uint32 value in the Layer1Ieee8021Qbb object
 func (obj *layer1Ieee8021Qbb) SetPfcClass7(value uint32) Layer1Ieee8021Qbb {
 
 	obj.obj.PfcClass_7 = &value
+	return obj
+}
+
+// The list of priorities for which PFC is enabled.
+//
+// By default PFC is enabled for all priorities.
+//
+// Disabled priorities will not be considered to be part of a priority group
+// regardless of their pfc_class_X setting.
+// EnabledPfcPriorities returns a []uint32
+func (obj *layer1Ieee8021Qbb) EnabledPfcPriorities() []uint32 {
+	if obj.obj.EnabledPfcPriorities == nil {
+		obj.obj.EnabledPfcPriorities = make([]uint32, 0)
+	}
+	return obj.obj.EnabledPfcPriorities
+}
+
+// The list of priorities for which PFC is enabled.
+//
+// By default PFC is enabled for all priorities.
+//
+// Disabled priorities will not be considered to be part of a priority group
+// regardless of their pfc_class_X setting.
+// SetEnabledPfcPriorities sets the []uint32 value in the Layer1Ieee8021Qbb object
+func (obj *layer1Ieee8021Qbb) SetEnabledPfcPriorities(value []uint32) Layer1Ieee8021Qbb {
+
+	if obj.obj.EnabledPfcPriorities == nil {
+		obj.obj.EnabledPfcPriorities = make([]uint32, 0)
+	}
+	obj.obj.EnabledPfcPriorities = value
+
 	return obj
 }
 
@@ -644,6 +799,19 @@ func (obj *layer1Ieee8021Qbb) validateObj(vObj *validation, set_default bool) {
 
 	}
 
+	if obj.obj.EnabledPfcPriorities != nil {
+
+		for _, item := range obj.obj.EnabledPfcPriorities {
+			if item > 7 {
+				vObj.validationErrors = append(
+					vObj.validationErrors,
+					fmt.Sprintf("0 <= Layer1Ieee8021Qbb.EnabledPfcPriorities <= 7 but Got %d", item))
+			}
+
+		}
+
+	}
+
 }
 
 func (obj *layer1Ieee8021Qbb) setDefault() {
@@ -673,6 +841,9 @@ func (obj *layer1Ieee8021Qbb) setDefault() {
 	}
 	if obj.obj.PfcClass_7 == nil {
 		obj.SetPfcClass7(7)
+	}
+	if obj.obj.EnabledPfcPriorities == nil {
+		obj.SetEnabledPfcPriorities([]uint32{0, 1, 2, 3, 4, 5, 6, 7})
 	}
 
 }

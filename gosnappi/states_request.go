@@ -13,24 +13,24 @@ import (
 // ***** StatesRequest *****
 type statesRequest struct {
 	validation
-	obj                    *otg.StatesRequest
-	marshaller             marshalStatesRequest
-	unMarshaller           unMarshalStatesRequest
-	ipv4NeighborsHolder    Neighborsv4StatesRequest
-	ipv6NeighborsHolder    Neighborsv6StatesRequest
-	bgpPrefixesHolder      BgpPrefixStateRequest
-	isisLspsHolder         IsisLspsStateRequest
-	lldpNeighborsHolder    LldpNeighborsStateRequest
-	rsvpLspsHolder         RsvpLspsStateRequest
-	dhcpv4InterfacesHolder Dhcpv4InterfaceStateRequest
-	dhcpv4LeasesHolder     Dhcpv4LeaseStateRequest
-	dhcpv6InterfacesHolder Dhcpv6InterfaceStateRequest
-	dhcpv6LeasesHolder     Dhcpv6LeaseStateRequest
-	ospfv2LsasHolder       Ospfv2LsasStateRequest
-	ospfv3LsasHolder       Ospfv3LsasStateRequest
-	isisAdjacenciesHolder  IsisIIHsStateRequest
-	bmpServersHolder       BmpServersStateRequest
-	ldpBindingsHolder      LdpBindingsStateRequest
+	obj                            *otg.StatesRequest
+	marshaller                     marshalStatesRequest
+	unMarshaller                   unMarshalStatesRequest
+	ipv4NeighborsHolder            Neighborsv4StatesRequest
+	ipv6NeighborsHolder            Neighborsv6StatesRequest
+	bgpPrefixesHolder              BgpPrefixStateRequest
+	isisLspsHolder                 IsisLspsStateRequest
+	lldpNeighborsHolder            LldpNeighborsStateRequest
+	rsvpLspsHolder                 RsvpLspsStateRequest
+	dhcpv4InterfacesHolder         Dhcpv4InterfaceStateRequest
+	dhcpv4LeasesHolder             Dhcpv4LeaseStateRequest
+	dhcpv6InterfacesHolder         Dhcpv6InterfaceStateRequest
+	dhcpv6LeasesHolder             Dhcpv6LeaseStateRequest
+	ospfv2LsasHolder               Ospfv2LsasStateRequest
+	ospfv3LsasHolder               Ospfv3LsasStateRequest
+	isisAdjacenciesHolder          IsisIIHsStateRequest
+	bmpServersHolder               BmpServersStateRequest
+	collectiveCommunicationsHolder CollectiveCommunicationsStateRequest
 }
 
 func NewStatesRequest() StatesRequest {
@@ -272,7 +272,7 @@ func (obj *statesRequest) setNil() {
 	obj.ospfv3LsasHolder = nil
 	obj.isisAdjacenciesHolder = nil
 	obj.bmpServersHolder = nil
-	obj.ldpBindingsHolder = nil
+	obj.collectiveCommunicationsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -418,14 +418,14 @@ type StatesRequest interface {
 	SetBmpServers(value BmpServersStateRequest) StatesRequest
 	// HasBmpServers checks if BmpServers has been set in StatesRequest
 	HasBmpServers() bool
-	// LdpBindings returns LdpBindingsStateRequest, set in StatesRequest.
-	// LdpBindingsStateRequest is the request to retrieve the FEC-label bindings received by LDP routers.
-	LdpBindings() LdpBindingsStateRequest
-	// SetLdpBindings assigns LdpBindingsStateRequest provided by user to StatesRequest.
-	// LdpBindingsStateRequest is the request to retrieve the FEC-label bindings received by LDP routers.
-	SetLdpBindings(value LdpBindingsStateRequest) StatesRequest
-	// HasLdpBindings checks if LdpBindings has been set in StatesRequest
-	HasLdpBindings() bool
+	// CollectiveCommunications returns CollectiveCommunicationsStateRequest, set in StatesRequest.
+	// CollectiveCommunicationsStateRequest is the request to retrieve execution/run states of the configured collective benchmark.
+	CollectiveCommunications() CollectiveCommunicationsStateRequest
+	// SetCollectiveCommunications assigns CollectiveCommunicationsStateRequest provided by user to StatesRequest.
+	// CollectiveCommunicationsStateRequest is the request to retrieve execution/run states of the configured collective benchmark.
+	SetCollectiveCommunications(value CollectiveCommunicationsStateRequest) StatesRequest
+	// HasCollectiveCommunications checks if CollectiveCommunications has been set in StatesRequest
+	HasCollectiveCommunications() bool
 	setNil()
 }
 
@@ -433,37 +433,37 @@ type StatesRequestChoiceEnum string
 
 // Enum of Choice on StatesRequest
 var StatesRequestChoice = struct {
-	IPV4_NEIGHBORS    StatesRequestChoiceEnum
-	IPV6_NEIGHBORS    StatesRequestChoiceEnum
-	BGP_PREFIXES      StatesRequestChoiceEnum
-	ISIS_LSPS         StatesRequestChoiceEnum
-	LLDP_NEIGHBORS    StatesRequestChoiceEnum
-	RSVP_LSPS         StatesRequestChoiceEnum
-	DHCPV4_INTERFACES StatesRequestChoiceEnum
-	DHCPV4_LEASES     StatesRequestChoiceEnum
-	DHCPV6_INTERFACES StatesRequestChoiceEnum
-	DHCPV6_LEASES     StatesRequestChoiceEnum
-	OSPFV2_LSAS       StatesRequestChoiceEnum
-	OSPFV3_LSAS       StatesRequestChoiceEnum
-	ISIS_ADJACENCIES  StatesRequestChoiceEnum
-	BMP_SERVERS       StatesRequestChoiceEnum
-	LDP_BINDINGS      StatesRequestChoiceEnum
+	IPV4_NEIGHBORS            StatesRequestChoiceEnum
+	IPV6_NEIGHBORS            StatesRequestChoiceEnum
+	BGP_PREFIXES              StatesRequestChoiceEnum
+	ISIS_LSPS                 StatesRequestChoiceEnum
+	LLDP_NEIGHBORS            StatesRequestChoiceEnum
+	RSVP_LSPS                 StatesRequestChoiceEnum
+	DHCPV4_INTERFACES         StatesRequestChoiceEnum
+	DHCPV4_LEASES             StatesRequestChoiceEnum
+	DHCPV6_INTERFACES         StatesRequestChoiceEnum
+	DHCPV6_LEASES             StatesRequestChoiceEnum
+	OSPFV2_LSAS               StatesRequestChoiceEnum
+	OSPFV3_LSAS               StatesRequestChoiceEnum
+	ISIS_ADJACENCIES          StatesRequestChoiceEnum
+	BMP_SERVERS               StatesRequestChoiceEnum
+	COLLECTIVE_COMMUNICATIONS StatesRequestChoiceEnum
 }{
-	IPV4_NEIGHBORS:    StatesRequestChoiceEnum("ipv4_neighbors"),
-	IPV6_NEIGHBORS:    StatesRequestChoiceEnum("ipv6_neighbors"),
-	BGP_PREFIXES:      StatesRequestChoiceEnum("bgp_prefixes"),
-	ISIS_LSPS:         StatesRequestChoiceEnum("isis_lsps"),
-	LLDP_NEIGHBORS:    StatesRequestChoiceEnum("lldp_neighbors"),
-	RSVP_LSPS:         StatesRequestChoiceEnum("rsvp_lsps"),
-	DHCPV4_INTERFACES: StatesRequestChoiceEnum("dhcpv4_interfaces"),
-	DHCPV4_LEASES:     StatesRequestChoiceEnum("dhcpv4_leases"),
-	DHCPV6_INTERFACES: StatesRequestChoiceEnum("dhcpv6_interfaces"),
-	DHCPV6_LEASES:     StatesRequestChoiceEnum("dhcpv6_leases"),
-	OSPFV2_LSAS:       StatesRequestChoiceEnum("ospfv2_lsas"),
-	OSPFV3_LSAS:       StatesRequestChoiceEnum("ospfv3_lsas"),
-	ISIS_ADJACENCIES:  StatesRequestChoiceEnum("isis_adjacencies"),
-	BMP_SERVERS:       StatesRequestChoiceEnum("bmp_servers"),
-	LDP_BINDINGS:      StatesRequestChoiceEnum("ldp_bindings"),
+	IPV4_NEIGHBORS:            StatesRequestChoiceEnum("ipv4_neighbors"),
+	IPV6_NEIGHBORS:            StatesRequestChoiceEnum("ipv6_neighbors"),
+	BGP_PREFIXES:              StatesRequestChoiceEnum("bgp_prefixes"),
+	ISIS_LSPS:                 StatesRequestChoiceEnum("isis_lsps"),
+	LLDP_NEIGHBORS:            StatesRequestChoiceEnum("lldp_neighbors"),
+	RSVP_LSPS:                 StatesRequestChoiceEnum("rsvp_lsps"),
+	DHCPV4_INTERFACES:         StatesRequestChoiceEnum("dhcpv4_interfaces"),
+	DHCPV4_LEASES:             StatesRequestChoiceEnum("dhcpv4_leases"),
+	DHCPV6_INTERFACES:         StatesRequestChoiceEnum("dhcpv6_interfaces"),
+	DHCPV6_LEASES:             StatesRequestChoiceEnum("dhcpv6_leases"),
+	OSPFV2_LSAS:               StatesRequestChoiceEnum("ospfv2_lsas"),
+	OSPFV3_LSAS:               StatesRequestChoiceEnum("ospfv3_lsas"),
+	ISIS_ADJACENCIES:          StatesRequestChoiceEnum("isis_adjacencies"),
+	BMP_SERVERS:               StatesRequestChoiceEnum("bmp_servers"),
+	COLLECTIVE_COMMUNICATIONS: StatesRequestChoiceEnum("collective_communications"),
 }
 
 func (obj *statesRequest) Choice() StatesRequestChoiceEnum {
@@ -485,8 +485,8 @@ func (obj *statesRequest) setChoice(value StatesRequestChoiceEnum) StatesRequest
 	}
 	enumValue := otg.StatesRequest_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
-	obj.obj.LdpBindings = nil
-	obj.ldpBindingsHolder = nil
+	obj.obj.CollectiveCommunications = nil
+	obj.collectiveCommunicationsHolder = nil
 	obj.obj.BmpServers = nil
 	obj.bmpServersHolder = nil
 	obj.obj.IsisAdjacencies = nil
@@ -572,8 +572,8 @@ func (obj *statesRequest) setChoice(value StatesRequestChoiceEnum) StatesRequest
 		obj.obj.BmpServers = NewBmpServersStateRequest().msg()
 	}
 
-	if value == StatesRequestChoice.LDP_BINDINGS {
-		obj.obj.LdpBindings = NewLdpBindingsStateRequest().msg()
+	if value == StatesRequestChoice.COLLECTIVE_COMMUNICATIONS {
+		obj.obj.CollectiveCommunications = NewCollectiveCommunicationsStateRequest().msg()
 	}
 
 	return obj
@@ -972,29 +972,29 @@ func (obj *statesRequest) SetBmpServers(value BmpServersStateRequest) StatesRequ
 }
 
 // description is TBD
-// LdpBindings returns a LdpBindingsStateRequest
-func (obj *statesRequest) LdpBindings() LdpBindingsStateRequest {
-	if obj.obj.LdpBindings == nil {
-		obj.setChoice(StatesRequestChoice.LDP_BINDINGS)
+// CollectiveCommunications returns a CollectiveCommunicationsStateRequest
+func (obj *statesRequest) CollectiveCommunications() CollectiveCommunicationsStateRequest {
+	if obj.obj.CollectiveCommunications == nil {
+		obj.setChoice(StatesRequestChoice.COLLECTIVE_COMMUNICATIONS)
 	}
-	if obj.ldpBindingsHolder == nil {
-		obj.ldpBindingsHolder = &ldpBindingsStateRequest{obj: obj.obj.LdpBindings}
+	if obj.collectiveCommunicationsHolder == nil {
+		obj.collectiveCommunicationsHolder = &collectiveCommunicationsStateRequest{obj: obj.obj.CollectiveCommunications}
 	}
-	return obj.ldpBindingsHolder
+	return obj.collectiveCommunicationsHolder
 }
 
 // description is TBD
-// LdpBindings returns a LdpBindingsStateRequest
-func (obj *statesRequest) HasLdpBindings() bool {
-	return obj.obj.LdpBindings != nil
+// CollectiveCommunications returns a CollectiveCommunicationsStateRequest
+func (obj *statesRequest) HasCollectiveCommunications() bool {
+	return obj.obj.CollectiveCommunications != nil
 }
 
 // description is TBD
-// SetLdpBindings sets the LdpBindingsStateRequest value in the StatesRequest object
-func (obj *statesRequest) SetLdpBindings(value LdpBindingsStateRequest) StatesRequest {
-	obj.setChoice(StatesRequestChoice.LDP_BINDINGS)
-	obj.ldpBindingsHolder = nil
-	obj.obj.LdpBindings = value.msg()
+// SetCollectiveCommunications sets the CollectiveCommunicationsStateRequest value in the StatesRequest object
+func (obj *statesRequest) SetCollectiveCommunications(value CollectiveCommunicationsStateRequest) StatesRequest {
+	obj.setChoice(StatesRequestChoice.COLLECTIVE_COMMUNICATIONS)
+	obj.collectiveCommunicationsHolder = nil
+	obj.obj.CollectiveCommunications = value.msg()
 
 	return obj
 }
@@ -1074,9 +1074,9 @@ func (obj *statesRequest) validateObj(vObj *validation, set_default bool) {
 		obj.BmpServers().validateObj(vObj, set_default)
 	}
 
-	if obj.obj.LdpBindings != nil {
+	if obj.obj.CollectiveCommunications != nil {
 
-		obj.LdpBindings().validateObj(vObj, set_default)
+		obj.CollectiveCommunications().validateObj(vObj, set_default)
 	}
 
 }
@@ -1155,9 +1155,9 @@ func (obj *statesRequest) setDefault() {
 		choice = StatesRequestChoice.BMP_SERVERS
 	}
 
-	if obj.obj.LdpBindings != nil {
+	if obj.obj.CollectiveCommunications != nil {
 		choices_set += 1
-		choice = StatesRequestChoice.LDP_BINDINGS
+		choice = StatesRequestChoice.COLLECTIVE_COMMUNICATIONS
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

@@ -306,6 +306,7 @@ var Rocev2FlowColumnNamesColumnNames = struct {
 	NAK_RX                    Rocev2FlowColumnNamesColumnNamesEnum
 	FIRST_TIMESTAMP           Rocev2FlowColumnNamesColumnNamesEnum
 	LAST_TIMESTAMP            Rocev2FlowColumnNamesColumnNamesEnum
+	REORDERED_RX              Rocev2FlowColumnNamesColumnNamesEnum
 }{
 	FLOW_NAME:                 Rocev2FlowColumnNamesColumnNamesEnum("flow_name"),
 	PORT_TX:                   Rocev2FlowColumnNamesColumnNamesEnum("port_tx"),
@@ -339,6 +340,7 @@ var Rocev2FlowColumnNamesColumnNames = struct {
 	NAK_RX:                    Rocev2FlowColumnNamesColumnNamesEnum("nak_rx"),
 	FIRST_TIMESTAMP:           Rocev2FlowColumnNamesColumnNamesEnum("first_timestamp"),
 	LAST_TIMESTAMP:            Rocev2FlowColumnNamesColumnNamesEnum("last_timestamp"),
+	REORDERED_RX:              Rocev2FlowColumnNamesColumnNamesEnum("reordered_rx"),
 }
 
 func (obj *rocev2FlowColumnNames) ColumnNames() []Rocev2FlowColumnNamesColumnNamesEnum {

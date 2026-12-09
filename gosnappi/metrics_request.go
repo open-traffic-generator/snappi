@@ -13,33 +13,34 @@ import (
 // ***** MetricsRequest *****
 type metricsRequest struct {
 	validation
-	obj                      *otg.MetricsRequest
-	marshaller               marshalMetricsRequest
-	unMarshaller             unMarshalMetricsRequest
-	portHolder               PortMetricsRequest
-	flowHolder               FlowMetricsRequest
-	bgpv4Holder              Bgpv4MetricsRequest
-	bgpv6Holder              Bgpv6MetricsRequest
-	isisHolder               IsisMetricsRequest
-	lagHolder                LagMetricsRequest
-	lacpHolder               LacpMetricsRequest
-	lldpHolder               LldpMetricsRequest
-	rsvpHolder               RsvpMetricsRequest
-	dhcpv4ClientHolder       Dhcpv4ClientMetricsRequest
-	dhcpv4ServerHolder       Dhcpv4ServerMetricsRequest
-	dhcpv6ClientHolder       Dhcpv6ClientMetricsRequest
-	dhcpv6ServerHolder       Dhcpv6ServerMetricsRequest
-	ospfv2Holder             Ospfv2MetricsRequest
-	convergenceHolder        ConvergenceRequest
-	macsecHolder             MacsecMetricsRequest
-	mkaHolder                MkaMetricsRequest
-	ospfv3Holder             Ospfv3MetricsRequest
-	rocev2Ipv4Holder         Rocev2IPv4MetricsRequest
-	rocev2Ipv6Holder         Rocev2IPv6MetricsRequest
-	rocev2FlowHolder         Rocev2FlowMetricsRequest
-	egressOnlyTrackingHolder EgressOnlyTrackingMetricsRequest
-	bmpServerHolder          BmpServerMetricsRequest
-	ldpHolder                LdpMetricsRequest
+	obj                            *otg.MetricsRequest
+	marshaller                     marshalMetricsRequest
+	unMarshaller                   unMarshalMetricsRequest
+	paginationHolder               MetricsPagination
+	portHolder                     PortMetricsRequest
+	flowHolder                     FlowMetricsRequest
+	bgpv4Holder                    Bgpv4MetricsRequest
+	bgpv6Holder                    Bgpv6MetricsRequest
+	isisHolder                     IsisMetricsRequest
+	lagHolder                      LagMetricsRequest
+	lacpHolder                     LacpMetricsRequest
+	lldpHolder                     LldpMetricsRequest
+	rsvpHolder                     RsvpMetricsRequest
+	dhcpv4ClientHolder             Dhcpv4ClientMetricsRequest
+	dhcpv4ServerHolder             Dhcpv4ServerMetricsRequest
+	dhcpv6ClientHolder             Dhcpv6ClientMetricsRequest
+	dhcpv6ServerHolder             Dhcpv6ServerMetricsRequest
+	ospfv2Holder                   Ospfv2MetricsRequest
+	convergenceHolder              ConvergenceRequest
+	macsecHolder                   MacsecMetricsRequest
+	mkaHolder                      MkaMetricsRequest
+	ospfv3Holder                   Ospfv3MetricsRequest
+	rocev2Ipv4Holder               Rocev2IPv4MetricsRequest
+	rocev2Ipv6Holder               Rocev2IPv6MetricsRequest
+	rocev2FlowHolder               Rocev2FlowMetricsRequest
+	egressOnlyTrackingHolder       EgressOnlyTrackingMetricsRequest
+	bmpServerHolder                BmpServerMetricsRequest
+	collectiveCommunicationsHolder CollectiveCommunicationsMetricsRequest
 }
 
 func NewMetricsRequest() MetricsRequest {
@@ -267,6 +268,7 @@ func (obj *metricsRequest) Clone() (MetricsRequest, error) {
 }
 
 func (obj *metricsRequest) setNil() {
+	obj.paginationHolder = nil
 	obj.portHolder = nil
 	obj.flowHolder = nil
 	obj.bgpv4Holder = nil
@@ -290,7 +292,7 @@ func (obj *metricsRequest) setNil() {
 	obj.rocev2FlowHolder = nil
 	obj.egressOnlyTrackingHolder = nil
 	obj.bmpServerHolder = nil
-	obj.ldpHolder = nil
+	obj.collectiveCommunicationsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -318,6 +320,14 @@ type MetricsRequest interface {
 	validateToAndFrom() error
 	validateObj(vObj *validation, set_default bool)
 	setDefault()
+	// Pagination returns MetricsPagination, set in MetricsRequest.
+	// MetricsPagination is controls which slice of result rows is returned for a metrics request. If omitted, all rows are returned. A row is one entry of the metrics  list selected by the request's choice. The order of rows is deterministic  by index. An implementation that does not support pagination returns an  error when this object is provided.
+	Pagination() MetricsPagination
+	// SetPagination assigns MetricsPagination provided by user to MetricsRequest.
+	// MetricsPagination is controls which slice of result rows is returned for a metrics request. If omitted, all rows are returned. A row is one entry of the metrics  list selected by the request's choice. The order of rows is deterministic  by index. An implementation that does not support pagination returns an  error when this object is provided.
+	SetPagination(value MetricsPagination) MetricsRequest
+	// HasPagination checks if Pagination has been set in MetricsRequest
+	HasPagination() bool
 	// Choice returns MetricsRequestChoiceEnum, set in MetricsRequest
 	Choice() MetricsRequestChoiceEnum
 	// setChoice assigns MetricsRequestChoiceEnum provided by user to MetricsRequest
@@ -510,70 +520,98 @@ type MetricsRequest interface {
 	SetBmpServer(value BmpServerMetricsRequest) MetricsRequest
 	// HasBmpServer checks if BmpServer has been set in MetricsRequest
 	HasBmpServer() bool
-	// Ldp returns LdpMetricsRequest, set in MetricsRequest.
-	// LdpMetricsRequest is the request to retrieve LDP per router metrics/statistics.
-	Ldp() LdpMetricsRequest
-	// SetLdp assigns LdpMetricsRequest provided by user to MetricsRequest.
-	// LdpMetricsRequest is the request to retrieve LDP per router metrics/statistics.
-	SetLdp(value LdpMetricsRequest) MetricsRequest
-	// HasLdp checks if Ldp has been set in MetricsRequest
-	HasLdp() bool
+	// CollectiveCommunications returns CollectiveCommunicationsMetricsRequest, set in MetricsRequest.
+	// CollectiveCommunicationsMetricsRequest is request to the traffic generator for Collective Communications metrics of a chosen type.
+	CollectiveCommunications() CollectiveCommunicationsMetricsRequest
+	// SetCollectiveCommunications assigns CollectiveCommunicationsMetricsRequest provided by user to MetricsRequest.
+	// CollectiveCommunicationsMetricsRequest is request to the traffic generator for Collective Communications metrics of a chosen type.
+	SetCollectiveCommunications(value CollectiveCommunicationsMetricsRequest) MetricsRequest
+	// HasCollectiveCommunications checks if CollectiveCommunications has been set in MetricsRequest
+	HasCollectiveCommunications() bool
 	setNil()
+}
+
+// description is TBD
+// Pagination returns a MetricsPagination
+func (obj *metricsRequest) Pagination() MetricsPagination {
+	if obj.obj.Pagination == nil {
+		obj.obj.Pagination = NewMetricsPagination().msg()
+	}
+	if obj.paginationHolder == nil {
+		obj.paginationHolder = &metricsPagination{obj: obj.obj.Pagination}
+	}
+	return obj.paginationHolder
+}
+
+// description is TBD
+// Pagination returns a MetricsPagination
+func (obj *metricsRequest) HasPagination() bool {
+	return obj.obj.Pagination != nil
+}
+
+// description is TBD
+// SetPagination sets the MetricsPagination value in the MetricsRequest object
+func (obj *metricsRequest) SetPagination(value MetricsPagination) MetricsRequest {
+
+	obj.paginationHolder = nil
+	obj.obj.Pagination = value.msg()
+
+	return obj
 }
 
 type MetricsRequestChoiceEnum string
 
 // Enum of Choice on MetricsRequest
 var MetricsRequestChoice = struct {
-	PORT                 MetricsRequestChoiceEnum
-	FLOW                 MetricsRequestChoiceEnum
-	BGPV4                MetricsRequestChoiceEnum
-	BGPV6                MetricsRequestChoiceEnum
-	ISIS                 MetricsRequestChoiceEnum
-	LAG                  MetricsRequestChoiceEnum
-	LACP                 MetricsRequestChoiceEnum
-	LLDP                 MetricsRequestChoiceEnum
-	RSVP                 MetricsRequestChoiceEnum
-	DHCPV4_CLIENT        MetricsRequestChoiceEnum
-	DHCPV4_SERVER        MetricsRequestChoiceEnum
-	DHCPV6_CLIENT        MetricsRequestChoiceEnum
-	DHCPV6_SERVER        MetricsRequestChoiceEnum
-	OSPFV2               MetricsRequestChoiceEnum
-	CONVERGENCE          MetricsRequestChoiceEnum
-	MACSEC               MetricsRequestChoiceEnum
-	MKA                  MetricsRequestChoiceEnum
-	OSPFV3               MetricsRequestChoiceEnum
-	ROCEV2_IPV4          MetricsRequestChoiceEnum
-	ROCEV2_IPV6          MetricsRequestChoiceEnum
-	ROCEV2_FLOW          MetricsRequestChoiceEnum
-	EGRESS_ONLY_TRACKING MetricsRequestChoiceEnum
-	BMP_SERVER           MetricsRequestChoiceEnum
-	LDP                  MetricsRequestChoiceEnum
+	PORT                      MetricsRequestChoiceEnum
+	FLOW                      MetricsRequestChoiceEnum
+	BGPV4                     MetricsRequestChoiceEnum
+	BGPV6                     MetricsRequestChoiceEnum
+	ISIS                      MetricsRequestChoiceEnum
+	LAG                       MetricsRequestChoiceEnum
+	LACP                      MetricsRequestChoiceEnum
+	LLDP                      MetricsRequestChoiceEnum
+	RSVP                      MetricsRequestChoiceEnum
+	DHCPV4_CLIENT             MetricsRequestChoiceEnum
+	DHCPV4_SERVER             MetricsRequestChoiceEnum
+	DHCPV6_CLIENT             MetricsRequestChoiceEnum
+	DHCPV6_SERVER             MetricsRequestChoiceEnum
+	OSPFV2                    MetricsRequestChoiceEnum
+	CONVERGENCE               MetricsRequestChoiceEnum
+	MACSEC                    MetricsRequestChoiceEnum
+	MKA                       MetricsRequestChoiceEnum
+	OSPFV3                    MetricsRequestChoiceEnum
+	ROCEV2_IPV4               MetricsRequestChoiceEnum
+	ROCEV2_IPV6               MetricsRequestChoiceEnum
+	ROCEV2_FLOW               MetricsRequestChoiceEnum
+	EGRESS_ONLY_TRACKING      MetricsRequestChoiceEnum
+	BMP_SERVER                MetricsRequestChoiceEnum
+	COLLECTIVE_COMMUNICATIONS MetricsRequestChoiceEnum
 }{
-	PORT:                 MetricsRequestChoiceEnum("port"),
-	FLOW:                 MetricsRequestChoiceEnum("flow"),
-	BGPV4:                MetricsRequestChoiceEnum("bgpv4"),
-	BGPV6:                MetricsRequestChoiceEnum("bgpv6"),
-	ISIS:                 MetricsRequestChoiceEnum("isis"),
-	LAG:                  MetricsRequestChoiceEnum("lag"),
-	LACP:                 MetricsRequestChoiceEnum("lacp"),
-	LLDP:                 MetricsRequestChoiceEnum("lldp"),
-	RSVP:                 MetricsRequestChoiceEnum("rsvp"),
-	DHCPV4_CLIENT:        MetricsRequestChoiceEnum("dhcpv4_client"),
-	DHCPV4_SERVER:        MetricsRequestChoiceEnum("dhcpv4_server"),
-	DHCPV6_CLIENT:        MetricsRequestChoiceEnum("dhcpv6_client"),
-	DHCPV6_SERVER:        MetricsRequestChoiceEnum("dhcpv6_server"),
-	OSPFV2:               MetricsRequestChoiceEnum("ospfv2"),
-	CONVERGENCE:          MetricsRequestChoiceEnum("convergence"),
-	MACSEC:               MetricsRequestChoiceEnum("macsec"),
-	MKA:                  MetricsRequestChoiceEnum("mka"),
-	OSPFV3:               MetricsRequestChoiceEnum("ospfv3"),
-	ROCEV2_IPV4:          MetricsRequestChoiceEnum("rocev2_ipv4"),
-	ROCEV2_IPV6:          MetricsRequestChoiceEnum("rocev2_ipv6"),
-	ROCEV2_FLOW:          MetricsRequestChoiceEnum("rocev2_flow"),
-	EGRESS_ONLY_TRACKING: MetricsRequestChoiceEnum("egress_only_tracking"),
-	BMP_SERVER:           MetricsRequestChoiceEnum("bmp_server"),
-	LDP:                  MetricsRequestChoiceEnum("ldp"),
+	PORT:                      MetricsRequestChoiceEnum("port"),
+	FLOW:                      MetricsRequestChoiceEnum("flow"),
+	BGPV4:                     MetricsRequestChoiceEnum("bgpv4"),
+	BGPV6:                     MetricsRequestChoiceEnum("bgpv6"),
+	ISIS:                      MetricsRequestChoiceEnum("isis"),
+	LAG:                       MetricsRequestChoiceEnum("lag"),
+	LACP:                      MetricsRequestChoiceEnum("lacp"),
+	LLDP:                      MetricsRequestChoiceEnum("lldp"),
+	RSVP:                      MetricsRequestChoiceEnum("rsvp"),
+	DHCPV4_CLIENT:             MetricsRequestChoiceEnum("dhcpv4_client"),
+	DHCPV4_SERVER:             MetricsRequestChoiceEnum("dhcpv4_server"),
+	DHCPV6_CLIENT:             MetricsRequestChoiceEnum("dhcpv6_client"),
+	DHCPV6_SERVER:             MetricsRequestChoiceEnum("dhcpv6_server"),
+	OSPFV2:                    MetricsRequestChoiceEnum("ospfv2"),
+	CONVERGENCE:               MetricsRequestChoiceEnum("convergence"),
+	MACSEC:                    MetricsRequestChoiceEnum("macsec"),
+	MKA:                       MetricsRequestChoiceEnum("mka"),
+	OSPFV3:                    MetricsRequestChoiceEnum("ospfv3"),
+	ROCEV2_IPV4:               MetricsRequestChoiceEnum("rocev2_ipv4"),
+	ROCEV2_IPV6:               MetricsRequestChoiceEnum("rocev2_ipv6"),
+	ROCEV2_FLOW:               MetricsRequestChoiceEnum("rocev2_flow"),
+	EGRESS_ONLY_TRACKING:      MetricsRequestChoiceEnum("egress_only_tracking"),
+	BMP_SERVER:                MetricsRequestChoiceEnum("bmp_server"),
+	COLLECTIVE_COMMUNICATIONS: MetricsRequestChoiceEnum("collective_communications"),
 }
 
 func (obj *metricsRequest) Choice() MetricsRequestChoiceEnum {
@@ -595,8 +633,8 @@ func (obj *metricsRequest) setChoice(value MetricsRequestChoiceEnum) MetricsRequ
 	}
 	enumValue := otg.MetricsRequest_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
-	obj.obj.Ldp = nil
-	obj.ldpHolder = nil
+	obj.obj.CollectiveCommunications = nil
+	obj.collectiveCommunicationsHolder = nil
 	obj.obj.BmpServer = nil
 	obj.bmpServerHolder = nil
 	obj.obj.EgressOnlyTracking = nil
@@ -736,8 +774,8 @@ func (obj *metricsRequest) setChoice(value MetricsRequestChoiceEnum) MetricsRequ
 		obj.obj.BmpServer = NewBmpServerMetricsRequest().msg()
 	}
 
-	if value == MetricsRequestChoice.LDP {
-		obj.obj.Ldp = NewLdpMetricsRequest().msg()
+	if value == MetricsRequestChoice.COLLECTIVE_COMMUNICATIONS {
+		obj.obj.CollectiveCommunications = NewCollectiveCommunicationsMetricsRequest().msg()
 	}
 
 	return obj
@@ -1388,29 +1426,29 @@ func (obj *metricsRequest) SetBmpServer(value BmpServerMetricsRequest) MetricsRe
 }
 
 // description is TBD
-// Ldp returns a LdpMetricsRequest
-func (obj *metricsRequest) Ldp() LdpMetricsRequest {
-	if obj.obj.Ldp == nil {
-		obj.setChoice(MetricsRequestChoice.LDP)
+// CollectiveCommunications returns a CollectiveCommunicationsMetricsRequest
+func (obj *metricsRequest) CollectiveCommunications() CollectiveCommunicationsMetricsRequest {
+	if obj.obj.CollectiveCommunications == nil {
+		obj.setChoice(MetricsRequestChoice.COLLECTIVE_COMMUNICATIONS)
 	}
-	if obj.ldpHolder == nil {
-		obj.ldpHolder = &ldpMetricsRequest{obj: obj.obj.Ldp}
+	if obj.collectiveCommunicationsHolder == nil {
+		obj.collectiveCommunicationsHolder = &collectiveCommunicationsMetricsRequest{obj: obj.obj.CollectiveCommunications}
 	}
-	return obj.ldpHolder
+	return obj.collectiveCommunicationsHolder
 }
 
 // description is TBD
-// Ldp returns a LdpMetricsRequest
-func (obj *metricsRequest) HasLdp() bool {
-	return obj.obj.Ldp != nil
+// CollectiveCommunications returns a CollectiveCommunicationsMetricsRequest
+func (obj *metricsRequest) HasCollectiveCommunications() bool {
+	return obj.obj.CollectiveCommunications != nil
 }
 
 // description is TBD
-// SetLdp sets the LdpMetricsRequest value in the MetricsRequest object
-func (obj *metricsRequest) SetLdp(value LdpMetricsRequest) MetricsRequest {
-	obj.setChoice(MetricsRequestChoice.LDP)
-	obj.ldpHolder = nil
-	obj.obj.Ldp = value.msg()
+// SetCollectiveCommunications sets the CollectiveCommunicationsMetricsRequest value in the MetricsRequest object
+func (obj *metricsRequest) SetCollectiveCommunications(value CollectiveCommunicationsMetricsRequest) MetricsRequest {
+	obj.setChoice(MetricsRequestChoice.COLLECTIVE_COMMUNICATIONS)
+	obj.collectiveCommunicationsHolder = nil
+	obj.obj.CollectiveCommunications = value.msg()
 
 	return obj
 }
@@ -1418,6 +1456,11 @@ func (obj *metricsRequest) SetLdp(value LdpMetricsRequest) MetricsRequest {
 func (obj *metricsRequest) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
+	}
+
+	if obj.obj.Pagination != nil {
+
+		obj.Pagination().validateObj(vObj, set_default)
 	}
 
 	if obj.obj.Port != nil {
@@ -1535,9 +1578,9 @@ func (obj *metricsRequest) validateObj(vObj *validation, set_default bool) {
 		obj.BmpServer().validateObj(vObj, set_default)
 	}
 
-	if obj.obj.Ldp != nil {
+	if obj.obj.CollectiveCommunications != nil {
 
-		obj.Ldp().validateObj(vObj, set_default)
+		obj.CollectiveCommunications().validateObj(vObj, set_default)
 	}
 
 }
@@ -1661,9 +1704,9 @@ func (obj *metricsRequest) setDefault() {
 		choice = MetricsRequestChoice.BMP_SERVER
 	}
 
-	if obj.obj.Ldp != nil {
+	if obj.obj.CollectiveCommunications != nil {
 		choices_set += 1
-		choice = MetricsRequestChoice.LDP
+		choice = MetricsRequestChoice.COLLECTIVE_COMMUNICATIONS
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {
