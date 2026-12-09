@@ -313,7 +313,6 @@ var LdpMetricsRequestColumnNames = struct {
 	SESSIONS_INITIALIZED          LdpMetricsRequestColumnNamesEnum
 	SESSIONS_OPEN_RECEIVED        LdpMetricsRequestColumnNamesEnum
 	SESSIONS_OPEN_SENT            LdpMetricsRequestColumnNamesEnum
-	SESSIONS_OPERATIONAL          LdpMetricsRequestColumnNamesEnum
 	NOTIFICATIONS_SENT            LdpMetricsRequestColumnNamesEnum
 	NOTIFICATIONS_RECEIVED        LdpMetricsRequestColumnNamesEnum
 	LABEL_MAPPINGS_SENT           LdpMetricsRequestColumnNamesEnum
@@ -328,6 +327,7 @@ var LdpMetricsRequestColumnNames = struct {
 	LABEL_ABORT_REQUESTS_RECEIVED LdpMetricsRequestColumnNamesEnum
 	INGRESS_LSPS_UP               LdpMetricsRequestColumnNamesEnum
 	EGRESS_LSPS_UP                LdpMetricsRequestColumnNamesEnum
+	IPV4_ADJACENCIES_UP           LdpMetricsRequestColumnNamesEnum
 }{
 	SESSIONS_UP:                   LdpMetricsRequestColumnNamesEnum("sessions_up"),
 	SESSIONS_FLAP:                 LdpMetricsRequestColumnNamesEnum("sessions_flap"),
@@ -335,7 +335,6 @@ var LdpMetricsRequestColumnNames = struct {
 	SESSIONS_INITIALIZED:          LdpMetricsRequestColumnNamesEnum("sessions_initialized"),
 	SESSIONS_OPEN_RECEIVED:        LdpMetricsRequestColumnNamesEnum("sessions_open_received"),
 	SESSIONS_OPEN_SENT:            LdpMetricsRequestColumnNamesEnum("sessions_open_sent"),
-	SESSIONS_OPERATIONAL:          LdpMetricsRequestColumnNamesEnum("sessions_operational"),
 	NOTIFICATIONS_SENT:            LdpMetricsRequestColumnNamesEnum("notifications_sent"),
 	NOTIFICATIONS_RECEIVED:        LdpMetricsRequestColumnNamesEnum("notifications_received"),
 	LABEL_MAPPINGS_SENT:           LdpMetricsRequestColumnNamesEnum("label_mappings_sent"),
@@ -350,6 +349,7 @@ var LdpMetricsRequestColumnNames = struct {
 	LABEL_ABORT_REQUESTS_RECEIVED: LdpMetricsRequestColumnNamesEnum("label_abort_requests_received"),
 	INGRESS_LSPS_UP:               LdpMetricsRequestColumnNamesEnum("ingress_lsps_up"),
 	EGRESS_LSPS_UP:                LdpMetricsRequestColumnNamesEnum("egress_lsps_up"),
+	IPV4_ADJACENCIES_UP:           LdpMetricsRequestColumnNamesEnum("ipv4_adjacencies_up"),
 }
 
 func (obj *ldpMetricsRequest) ColumnNames() []LdpMetricsRequestColumnNamesEnum {

@@ -359,10 +359,10 @@ type StateProtocol interface {
 	// HasRocev2 checks if Rocev2 has been set in StateProtocol
 	HasRocev2() bool
 	// Ldp returns StateProtocolLdp, set in StateProtocol.
-	// StateProtocolLdp is sets state of configured LDP routers.
+	// StateProtocolLdp is sets state of configured LDP routers, or of the discovery on their interfaces and towards their targeted peers.
 	Ldp() StateProtocolLdp
 	// SetLdp assigns StateProtocolLdp provided by user to StateProtocol.
-	// StateProtocolLdp is sets state of configured LDP routers.
+	// StateProtocolLdp is sets state of configured LDP routers, or of the discovery on their interfaces and towards their targeted peers.
 	SetLdp(value StateProtocolLdp) StateProtocol
 	// HasLdp checks if Ldp has been set in StateProtocol
 	HasLdp() bool

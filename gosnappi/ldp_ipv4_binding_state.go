@@ -340,7 +340,7 @@ func (obj *ldpIpv4BindingState) SetPrefixLength(value uint32) LdpIpv4BindingStat
 	return obj
 }
 
-// The label bound to the FEC by the peer. 3 is Implicit NULL and 0 is IPv4 Explicit NULL (RFC 3032 Section 2.1).
+// The label received for the FEC: 3 (Implicit NULL), 0 (IPv4 Explicit NULL) or a value from 16 to 1048575 (RFC 3032 Section 2.1).
 // Label returns a uint32
 func (obj *ldpIpv4BindingState) Label() uint32 {
 
@@ -348,13 +348,13 @@ func (obj *ldpIpv4BindingState) Label() uint32 {
 
 }
 
-// The label bound to the FEC by the peer. 3 is Implicit NULL and 0 is IPv4 Explicit NULL (RFC 3032 Section 2.1).
+// The label received for the FEC: 3 (Implicit NULL), 0 (IPv4 Explicit NULL) or a value from 16 to 1048575 (RFC 3032 Section 2.1).
 // Label returns a uint32
 func (obj *ldpIpv4BindingState) HasLabel() bool {
 	return obj.obj.Label != nil
 }
 
-// The label bound to the FEC by the peer. 3 is Implicit NULL and 0 is IPv4 Explicit NULL (RFC 3032 Section 2.1).
+// The label received for the FEC: 3 (Implicit NULL), 0 (IPv4 Explicit NULL) or a value from 16 to 1048575 (RFC 3032 Section 2.1).
 // SetLabel sets the uint32 value in the LdpIpv4BindingState object
 func (obj *ldpIpv4BindingState) SetLabel(value uint32) LdpIpv4BindingState {
 

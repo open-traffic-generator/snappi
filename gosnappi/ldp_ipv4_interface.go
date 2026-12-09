@@ -293,10 +293,10 @@ type LdpIpv4Interface interface {
 	// HasHelloHoldTime checks if HelloHoldTime has been set in LdpIpv4Interface
 	HasHelloHoldTime() bool
 	// Authentication returns LdpAuthentication, set in LdpIpv4Interface.
-	// LdpAuthentication is lDP session authentication. When this object is present, the TCP MD5 Signature Option (RFC 2385) is used on the LDP session TCP connection (RFC 5036 Section 2.9). Omit the object to disable authentication.
+	// LdpAuthentication is turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without a key is not valid.
 	Authentication() LdpAuthentication
 	// SetAuthentication assigns LdpAuthentication provided by user to LdpIpv4Interface.
-	// LdpAuthentication is lDP session authentication. When this object is present, the TCP MD5 Signature Option (RFC 2385) is used on the LDP session TCP connection (RFC 5036 Section 2.9). Omit the object to disable authentication.
+	// LdpAuthentication is turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without a key is not valid.
 	SetAuthentication(value LdpAuthentication) LdpIpv4Interface
 	// HasAuthentication checks if Authentication has been set in LdpIpv4Interface
 	HasAuthentication() bool
@@ -365,7 +365,7 @@ func (obj *ldpIpv4Interface) SetHelloInterval(value uint32) LdpIpv4Interface {
 	return obj
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // HelloHoldTime returns a uint32
 func (obj *ldpIpv4Interface) HelloHoldTime() uint32 {
 
@@ -373,13 +373,13 @@ func (obj *ldpIpv4Interface) HelloHoldTime() uint32 {
 
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // HelloHoldTime returns a uint32
 func (obj *ldpIpv4Interface) HasHelloHoldTime() bool {
 	return obj.obj.HelloHoldTime != nil
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // SetHelloHoldTime sets the uint32 value in the LdpIpv4Interface object
 func (obj *ldpIpv4Interface) SetHelloHoldTime(value uint32) LdpIpv4Interface {
 
@@ -387,7 +387,7 @@ func (obj *ldpIpv4Interface) SetHelloHoldTime(value uint32) LdpIpv4Interface {
 	return obj
 }
 
-// When present, the TCP MD5 Signature Option is used on the session TCP connection of every session discovered on this interface (RFC 5036 Section 2.9). Omit to disable authentication. A session is a single TCP connection, so all adjacencies that lead to the same peer LSR must use the same key.
+// When present, the TCP MD5 Signature Option is used on the session TCP connection of every session discovered on this interface (RFC 5036 Section 2.9). Omit to disable authentication. A session is a single TCP connection, so all adjacencies that lead to the same peer LSR should use the same key.
 // Authentication returns a LdpAuthentication
 func (obj *ldpIpv4Interface) Authentication() LdpAuthentication {
 	if obj.obj.Authentication == nil {
@@ -399,13 +399,13 @@ func (obj *ldpIpv4Interface) Authentication() LdpAuthentication {
 	return obj.authenticationHolder
 }
 
-// When present, the TCP MD5 Signature Option is used on the session TCP connection of every session discovered on this interface (RFC 5036 Section 2.9). Omit to disable authentication. A session is a single TCP connection, so all adjacencies that lead to the same peer LSR must use the same key.
+// When present, the TCP MD5 Signature Option is used on the session TCP connection of every session discovered on this interface (RFC 5036 Section 2.9). Omit to disable authentication. A session is a single TCP connection, so all adjacencies that lead to the same peer LSR should use the same key.
 // Authentication returns a LdpAuthentication
 func (obj *ldpIpv4Interface) HasAuthentication() bool {
 	return obj.obj.Authentication != nil
 }
 
-// When present, the TCP MD5 Signature Option is used on the session TCP connection of every session discovered on this interface (RFC 5036 Section 2.9). Omit to disable authentication. A session is a single TCP connection, so all adjacencies that lead to the same peer LSR must use the same key.
+// When present, the TCP MD5 Signature Option is used on the session TCP connection of every session discovered on this interface (RFC 5036 Section 2.9). Omit to disable authentication. A session is a single TCP connection, so all adjacencies that lead to the same peer LSR should use the same key.
 // SetAuthentication sets the LdpAuthentication value in the LdpIpv4Interface object
 func (obj *ldpIpv4Interface) SetAuthentication(value LdpAuthentication) LdpIpv4Interface {
 

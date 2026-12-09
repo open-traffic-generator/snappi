@@ -250,7 +250,7 @@ func (obj *ldpIpv4TargetedPeer) setNil() {
 	obj.constraints = make(map[string]map[string]Constraints)
 }
 
-// LdpIpv4TargetedPeer is lDP Extended Discovery to one IPv4 peer (RFC 5036 Section 2.4.2). The emulated LSR sends unicast Targeted Hellos (UDP port 646) from the address of ipv4_name to remote_address and forms a session with that LSR. remote_address must be reachable from the DUT, for example through an IGP or a static route.
+// LdpIpv4TargetedPeer is lDP Extended Discovery to one IPv4 peer (RFC 5036 Section 2.4.2). The router sends unicast Targeted Hellos (UDP port 646) from the address of ipv4_name to remote_address and forms a session with that peer. remote_address should be reachable from this device, and the address of ipv4_name from the peer, for example through an IGP or a static route. If the same peer is also found through an Ldp.Ipv4Interface, both adjacencies belong to one session (RFC 5036 Section 2.5.5). Targeted Hellos are normally sent from a loopback. If the router also has an Ldp.Ipv4Interface, ipv4_name should be an IPv4 loopback, not the IPv4 interface that runs Basic Discovery.
 type LdpIpv4TargetedPeer interface {
 	Validation
 	// msg marshals LdpIpv4TargetedPeer to protobuf object *otg.LdpIpv4TargetedPeer
@@ -297,10 +297,10 @@ type LdpIpv4TargetedPeer interface {
 	// HasHelloHoldTime checks if HelloHoldTime has been set in LdpIpv4TargetedPeer
 	HasHelloHoldTime() bool
 	// Authentication returns LdpAuthentication, set in LdpIpv4TargetedPeer.
-	// LdpAuthentication is lDP session authentication. When this object is present, the TCP MD5 Signature Option (RFC 2385) is used on the LDP session TCP connection (RFC 5036 Section 2.9). Omit the object to disable authentication.
+	// LdpAuthentication is turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without a key is not valid.
 	Authentication() LdpAuthentication
 	// SetAuthentication assigns LdpAuthentication provided by user to LdpIpv4TargetedPeer.
-	// LdpAuthentication is lDP session authentication. When this object is present, the TCP MD5 Signature Option (RFC 2385) is used on the LDP session TCP connection (RFC 5036 Section 2.9). Omit the object to disable authentication.
+	// LdpAuthentication is turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without a key is not valid.
 	SetAuthentication(value LdpAuthentication) LdpIpv4TargetedPeer
 	// HasAuthentication checks if Authentication has been set in LdpIpv4TargetedPeer
 	HasAuthentication() bool
@@ -387,7 +387,7 @@ func (obj *ldpIpv4TargetedPeer) SetHelloInterval(value uint32) LdpIpv4TargetedPe
 	return obj
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // HelloHoldTime returns a uint32
 func (obj *ldpIpv4TargetedPeer) HelloHoldTime() uint32 {
 
@@ -395,13 +395,13 @@ func (obj *ldpIpv4TargetedPeer) HelloHoldTime() uint32 {
 
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // HelloHoldTime returns a uint32
 func (obj *ldpIpv4TargetedPeer) HasHelloHoldTime() bool {
 	return obj.obj.HelloHoldTime != nil
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // SetHelloHoldTime sets the uint32 value in the LdpIpv4TargetedPeer object
 func (obj *ldpIpv4TargetedPeer) SetHelloHoldTime(value uint32) LdpIpv4TargetedPeer {
 
@@ -409,7 +409,7 @@ func (obj *ldpIpv4TargetedPeer) SetHelloHoldTime(value uint32) LdpIpv4TargetedPe
 	return obj
 }
 
-// When present, the TCP MD5 Signature Option is used on the session TCP connection to this peer (RFC 5036 Section 2.9). Omit to disable authentication. If the peer is also reached through an Ldp.Ipv4Interface, both must use the same key.
+// When present, the TCP MD5 Signature Option is used on the session TCP connection to this peer (RFC 5036 Section 2.9). Omit to disable authentication. If the peer is also reached through an Ldp.Ipv4Interface, both should use the same key.
 // Authentication returns a LdpAuthentication
 func (obj *ldpIpv4TargetedPeer) Authentication() LdpAuthentication {
 	if obj.obj.Authentication == nil {
@@ -421,13 +421,13 @@ func (obj *ldpIpv4TargetedPeer) Authentication() LdpAuthentication {
 	return obj.authenticationHolder
 }
 
-// When present, the TCP MD5 Signature Option is used on the session TCP connection to this peer (RFC 5036 Section 2.9). Omit to disable authentication. If the peer is also reached through an Ldp.Ipv4Interface, both must use the same key.
+// When present, the TCP MD5 Signature Option is used on the session TCP connection to this peer (RFC 5036 Section 2.9). Omit to disable authentication. If the peer is also reached through an Ldp.Ipv4Interface, both should use the same key.
 // Authentication returns a LdpAuthentication
 func (obj *ldpIpv4TargetedPeer) HasAuthentication() bool {
 	return obj.obj.Authentication != nil
 }
 
-// When present, the TCP MD5 Signature Option is used on the session TCP connection to this peer (RFC 5036 Section 2.9). Omit to disable authentication. If the peer is also reached through an Ldp.Ipv4Interface, both must use the same key.
+// When present, the TCP MD5 Signature Option is used on the session TCP connection to this peer (RFC 5036 Section 2.9). Omit to disable authentication. If the peer is also reached through an Ldp.Ipv4Interface, both should use the same key.
 // SetAuthentication sets the LdpAuthentication value in the LdpIpv4TargetedPeer object
 func (obj *ldpIpv4TargetedPeer) SetAuthentication(value LdpAuthentication) LdpIpv4TargetedPeer {
 

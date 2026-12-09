@@ -13,10 +13,12 @@ import (
 // ***** StateProtocolLdp *****
 type stateProtocolLdp struct {
 	validation
-	obj           *otg.StateProtocolLdp
-	marshaller    marshalStateProtocolLdp
-	unMarshaller  unMarshalStateProtocolLdp
-	routersHolder StateProtocolLdpRouters
+	obj                 *otg.StateProtocolLdp
+	marshaller          marshalStateProtocolLdp
+	unMarshaller        unMarshalStateProtocolLdp
+	routersHolder       StateProtocolLdpRouters
+	interfacesHolder    StateProtocolLdpInterfaces
+	targetedPeersHolder StateProtocolLdpTargetedPeers
 }
 
 func NewStateProtocolLdp() StateProtocolLdp {
@@ -245,12 +247,14 @@ func (obj *stateProtocolLdp) Clone() (StateProtocolLdp, error) {
 
 func (obj *stateProtocolLdp) setNil() {
 	obj.routersHolder = nil
+	obj.interfacesHolder = nil
+	obj.targetedPeersHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
 }
 
-// StateProtocolLdp is sets state of configured LDP routers.
+// StateProtocolLdp is sets state of configured LDP routers, or of the discovery on their interfaces and towards their targeted peers.
 type StateProtocolLdp interface {
 	Validation
 	// msg marshals StateProtocolLdp to protobuf object *otg.StateProtocolLdp
@@ -284,6 +288,22 @@ type StateProtocolLdp interface {
 	SetRouters(value StateProtocolLdpRouters) StateProtocolLdp
 	// HasRouters checks if Routers has been set in StateProtocolLdp
 	HasRouters() bool
+	// Interfaces returns StateProtocolLdpInterfaces, set in StateProtocolLdp.
+	// StateProtocolLdpInterfaces is sets the state of LDP Basic (link) discovery (RFC 5036 Section 2.4.1) on configured LDP interfaces. The state of the router and of its other interfaces and targeted peers is not changed.
+	Interfaces() StateProtocolLdpInterfaces
+	// SetInterfaces assigns StateProtocolLdpInterfaces provided by user to StateProtocolLdp.
+	// StateProtocolLdpInterfaces is sets the state of LDP Basic (link) discovery (RFC 5036 Section 2.4.1) on configured LDP interfaces. The state of the router and of its other interfaces and targeted peers is not changed.
+	SetInterfaces(value StateProtocolLdpInterfaces) StateProtocolLdp
+	// HasInterfaces checks if Interfaces has been set in StateProtocolLdp
+	HasInterfaces() bool
+	// TargetedPeers returns StateProtocolLdpTargetedPeers, set in StateProtocolLdp.
+	// StateProtocolLdpTargetedPeers is sets the state of LDP Extended (targeted) discovery (RFC 5036 Section 2.4.2) towards configured LDP targeted peers. The state of the router and of its other targeted peers and interfaces is not changed. An implementation that can set this state only for all targeted peers of a router together may reject a request that names only some of them.
+	TargetedPeers() StateProtocolLdpTargetedPeers
+	// SetTargetedPeers assigns StateProtocolLdpTargetedPeers provided by user to StateProtocolLdp.
+	// StateProtocolLdpTargetedPeers is sets the state of LDP Extended (targeted) discovery (RFC 5036 Section 2.4.2) towards configured LDP targeted peers. The state of the router and of its other targeted peers and interfaces is not changed. An implementation that can set this state only for all targeted peers of a router together may reject a request that names only some of them.
+	SetTargetedPeers(value StateProtocolLdpTargetedPeers) StateProtocolLdp
+	// HasTargetedPeers checks if TargetedPeers has been set in StateProtocolLdp
+	HasTargetedPeers() bool
 	setNil()
 }
 
@@ -291,9 +311,13 @@ type StateProtocolLdpChoiceEnum string
 
 // Enum of Choice on StateProtocolLdp
 var StateProtocolLdpChoice = struct {
-	ROUTERS StateProtocolLdpChoiceEnum
+	ROUTERS        StateProtocolLdpChoiceEnum
+	INTERFACES     StateProtocolLdpChoiceEnum
+	TARGETED_PEERS StateProtocolLdpChoiceEnum
 }{
-	ROUTERS: StateProtocolLdpChoiceEnum("routers"),
+	ROUTERS:        StateProtocolLdpChoiceEnum("routers"),
+	INTERFACES:     StateProtocolLdpChoiceEnum("interfaces"),
+	TARGETED_PEERS: StateProtocolLdpChoiceEnum("targeted_peers"),
 }
 
 func (obj *stateProtocolLdp) Choice() StateProtocolLdpChoiceEnum {
@@ -309,11 +333,23 @@ func (obj *stateProtocolLdp) setChoice(value StateProtocolLdpChoiceEnum) StatePr
 	}
 	enumValue := otg.StateProtocolLdp_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.TargetedPeers = nil
+	obj.targetedPeersHolder = nil
+	obj.obj.Interfaces = nil
+	obj.interfacesHolder = nil
 	obj.obj.Routers = nil
 	obj.routersHolder = nil
 
 	if value == StateProtocolLdpChoice.ROUTERS {
 		obj.obj.Routers = NewStateProtocolLdpRouters().msg()
+	}
+
+	if value == StateProtocolLdpChoice.INTERFACES {
+		obj.obj.Interfaces = NewStateProtocolLdpInterfaces().msg()
+	}
+
+	if value == StateProtocolLdpChoice.TARGETED_PEERS {
+		obj.obj.TargetedPeers = NewStateProtocolLdpTargetedPeers().msg()
 	}
 
 	return obj
@@ -347,6 +383,62 @@ func (obj *stateProtocolLdp) SetRouters(value StateProtocolLdpRouters) StateProt
 	return obj
 }
 
+// Sets the state of Basic (link) discovery on LDP interfaces.
+// Interfaces returns a StateProtocolLdpInterfaces
+func (obj *stateProtocolLdp) Interfaces() StateProtocolLdpInterfaces {
+	if obj.obj.Interfaces == nil {
+		obj.setChoice(StateProtocolLdpChoice.INTERFACES)
+	}
+	if obj.interfacesHolder == nil {
+		obj.interfacesHolder = &stateProtocolLdpInterfaces{obj: obj.obj.Interfaces}
+	}
+	return obj.interfacesHolder
+}
+
+// Sets the state of Basic (link) discovery on LDP interfaces.
+// Interfaces returns a StateProtocolLdpInterfaces
+func (obj *stateProtocolLdp) HasInterfaces() bool {
+	return obj.obj.Interfaces != nil
+}
+
+// Sets the state of Basic (link) discovery on LDP interfaces.
+// SetInterfaces sets the StateProtocolLdpInterfaces value in the StateProtocolLdp object
+func (obj *stateProtocolLdp) SetInterfaces(value StateProtocolLdpInterfaces) StateProtocolLdp {
+	obj.setChoice(StateProtocolLdpChoice.INTERFACES)
+	obj.interfacesHolder = nil
+	obj.obj.Interfaces = value.msg()
+
+	return obj
+}
+
+// Sets the state of Extended (targeted) discovery towards LDP targeted peers.
+// TargetedPeers returns a StateProtocolLdpTargetedPeers
+func (obj *stateProtocolLdp) TargetedPeers() StateProtocolLdpTargetedPeers {
+	if obj.obj.TargetedPeers == nil {
+		obj.setChoice(StateProtocolLdpChoice.TARGETED_PEERS)
+	}
+	if obj.targetedPeersHolder == nil {
+		obj.targetedPeersHolder = &stateProtocolLdpTargetedPeers{obj: obj.obj.TargetedPeers}
+	}
+	return obj.targetedPeersHolder
+}
+
+// Sets the state of Extended (targeted) discovery towards LDP targeted peers.
+// TargetedPeers returns a StateProtocolLdpTargetedPeers
+func (obj *stateProtocolLdp) HasTargetedPeers() bool {
+	return obj.obj.TargetedPeers != nil
+}
+
+// Sets the state of Extended (targeted) discovery towards LDP targeted peers.
+// SetTargetedPeers sets the StateProtocolLdpTargetedPeers value in the StateProtocolLdp object
+func (obj *stateProtocolLdp) SetTargetedPeers(value StateProtocolLdpTargetedPeers) StateProtocolLdp {
+	obj.setChoice(StateProtocolLdpChoice.TARGETED_PEERS)
+	obj.targetedPeersHolder = nil
+	obj.obj.TargetedPeers = value.msg()
+
+	return obj
+}
+
 func (obj *stateProtocolLdp) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -362,6 +454,16 @@ func (obj *stateProtocolLdp) validateObj(vObj *validation, set_default bool) {
 		obj.Routers().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.Interfaces != nil {
+
+		obj.Interfaces().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.TargetedPeers != nil {
+
+		obj.TargetedPeers().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *stateProtocolLdp) setDefault() {
@@ -371,6 +473,16 @@ func (obj *stateProtocolLdp) setDefault() {
 	if obj.obj.Routers != nil {
 		choices_set += 1
 		choice = StateProtocolLdpChoice.ROUTERS
+	}
+
+	if obj.obj.Interfaces != nil {
+		choices_set += 1
+		choice = StateProtocolLdpChoice.INTERFACES
+	}
+
+	if obj.obj.TargetedPeers != nil {
+		choices_set += 1
+		choice = StateProtocolLdpChoice.TARGETED_PEERS
 	}
 	if choices_set == 1 && choice != "" {
 		if obj.obj.Choice != nil {

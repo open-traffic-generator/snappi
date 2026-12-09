@@ -242,7 +242,7 @@ func (obj *actionProtocolLdpInitiateGracefulRestart) Clone() (ActionProtocolLdpI
 	return newObj, nil
 }
 
-// ActionProtocolLdpInitiateGracefulRestart is initiates an LDP graceful restart (RFC 3478) on the selected LDP routers. Each selected router closes its LDP sessions without withdrawing its labels, and re-establishes them after restart_delay seconds. The Initialization messages sent after the restart carry the FT Session TLV with the configured reconnect_time and recovery_time (RFC 3478 Section 2). A selected router must have graceful_restart configured; otherwise the implementation returns an error. If no name is specified, all configured LDP routers are restarted.
+// ActionProtocolLdpInitiateGracefulRestart is initiates an LDP graceful restart (RFC 3478) on the selected LDP routers. Each selected router closes its LDP sessions without withdrawing its labels, and re-establishes them after restart_delay seconds. The Initialization messages sent after the restart carry the FT Session TLV with the configured reconnect_time and recovery_time (RFC 3478 Section 2). A selected router must have graceful_restart configured; otherwise the implementation returns an error. If no name is specified, all configured LDP routers are restarted. A router with reconnect_time 0 does not keep its forwarding state across the restart (RFC 3478 Section 2), so its restart is not graceful from the peer's view.
 type ActionProtocolLdpInitiateGracefulRestart interface {
 	Validation
 	// msg marshals ActionProtocolLdpInitiateGracefulRestart to protobuf object *otg.ActionProtocolLdpInitiateGracefulRestart
@@ -305,7 +305,7 @@ func (obj *actionProtocolLdpInitiateGracefulRestart) SetRouterNames(value []stri
 	return obj
 }
 
-// The time in seconds after which the selected LDP routers re-establish their sessions.
+// The time in seconds after which the selected routers re-establish their sessions. It should be shorter than the reconnect_time of each selected router. A peer that supports graceful restart keeps the labels it learned from this router only for that time, and deletes them if the session is not back by then (RFC 3478 Section 3.3).
 // RestartDelay returns a uint32
 func (obj *actionProtocolLdpInitiateGracefulRestart) RestartDelay() uint32 {
 
@@ -313,13 +313,13 @@ func (obj *actionProtocolLdpInitiateGracefulRestart) RestartDelay() uint32 {
 
 }
 
-// The time in seconds after which the selected LDP routers re-establish their sessions.
+// The time in seconds after which the selected routers re-establish their sessions. It should be shorter than the reconnect_time of each selected router. A peer that supports graceful restart keeps the labels it learned from this router only for that time, and deletes them if the session is not back by then (RFC 3478 Section 3.3).
 // RestartDelay returns a uint32
 func (obj *actionProtocolLdpInitiateGracefulRestart) HasRestartDelay() bool {
 	return obj.obj.RestartDelay != nil
 }
 
-// The time in seconds after which the selected LDP routers re-establish their sessions.
+// The time in seconds after which the selected routers re-establish their sessions. It should be shorter than the reconnect_time of each selected router. A peer that supports graceful restart keeps the labels it learned from this router only for that time, and deletes them if the session is not back by then (RFC 3478 Section 3.3).
 // SetRestartDelay sets the uint32 value in the ActionProtocolLdpInitiateGracefulRestart object
 func (obj *actionProtocolLdpInitiateGracefulRestart) SetRestartDelay(value uint32) ActionProtocolLdpInitiateGracefulRestart {
 

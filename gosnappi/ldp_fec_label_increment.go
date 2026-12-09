@@ -272,7 +272,7 @@ type LdpFecLabelIncrement interface {
 	HasStart() bool
 }
 
-// The label bound to the first prefix of the range. Labels 0 to 15 are reserved (RFC 3032 Section 2.1). start plus the number of prefixes in the range minus 1 must not exceed 1048575; the implementation rejects a configuration that does.
+// The label of the first prefix of the range. Labels 0 to 15 are reserved (RFC 3032 Section 2.1). start plus the number of prefixes minus 1 should not exceed 1048575; an implementation rejects a configuration that does.
 // Start returns a uint32
 func (obj *ldpFecLabelIncrement) Start() uint32 {
 
@@ -280,13 +280,13 @@ func (obj *ldpFecLabelIncrement) Start() uint32 {
 
 }
 
-// The label bound to the first prefix of the range. Labels 0 to 15 are reserved (RFC 3032 Section 2.1). start plus the number of prefixes in the range minus 1 must not exceed 1048575; the implementation rejects a configuration that does.
+// The label of the first prefix of the range. Labels 0 to 15 are reserved (RFC 3032 Section 2.1). start plus the number of prefixes minus 1 should not exceed 1048575; an implementation rejects a configuration that does.
 // Start returns a uint32
 func (obj *ldpFecLabelIncrement) HasStart() bool {
 	return obj.obj.Start != nil
 }
 
-// The label bound to the first prefix of the range. Labels 0 to 15 are reserved (RFC 3032 Section 2.1). start plus the number of prefixes in the range minus 1 must not exceed 1048575; the implementation rejects a configuration that does.
+// The label of the first prefix of the range. Labels 0 to 15 are reserved (RFC 3032 Section 2.1). start plus the number of prefixes minus 1 should not exceed 1048575; an implementation rejects a configuration that does.
 // SetStart sets the uint32 value in the LdpFecLabelIncrement object
 func (obj *ldpFecLabelIncrement) SetStart(value uint32) LdpFecLabelIncrement {
 

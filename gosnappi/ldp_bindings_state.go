@@ -305,7 +305,7 @@ func (obj *ldpBindingsState) SetLdpRouterName(value string) LdpBindingsState {
 	return obj
 }
 
-// The IPv4 Prefix FEC-label bindings received in Label Mapping messages (RFC 5036 Section 3.5.7).
+// The IPv4 prefix label bindings received by this router. There is one entry per prefix, prefix_length, peer_lsr_id and peer_label_space_id. A peer found through both link and targeted discovery is one session and gives one entry per FEC.
 // Ipv4Bindings returns a []LdpIpv4BindingState
 func (obj *ldpBindingsState) Ipv4Bindings() LdpBindingsStateLdpIpv4BindingStateIter {
 	if len(obj.obj.Ipv4Bindings) == 0 {

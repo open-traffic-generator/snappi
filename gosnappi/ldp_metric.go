@@ -306,12 +306,6 @@ type LdpMetric interface {
 	SetSessionsOpenSent(value uint64) LdpMetric
 	// HasSessionsOpenSent checks if SessionsOpenSent has been set in LdpMetric
 	HasSessionsOpenSent() bool
-	// SessionsOperational returns uint64, set in LdpMetric.
-	SessionsOperational() uint64
-	// SetSessionsOperational assigns uint64 provided by user to LdpMetric
-	SetSessionsOperational(value uint64) LdpMetric
-	// HasSessionsOperational checks if SessionsOperational has been set in LdpMetric
-	HasSessionsOperational() bool
 	// NotificationsSent returns uint64, set in LdpMetric.
 	NotificationsSent() uint64
 	// SetNotificationsSent assigns uint64 provided by user to LdpMetric
@@ -396,6 +390,12 @@ type LdpMetric interface {
 	SetEgressLspsUp(value uint64) LdpMetric
 	// HasEgressLspsUp checks if EgressLspsUp has been set in LdpMetric
 	HasEgressLspsUp() bool
+	// Ipv4AdjacenciesUp returns uint64, set in LdpMetric.
+	Ipv4AdjacenciesUp() uint64
+	// SetIpv4AdjacenciesUp assigns uint64 provided by user to LdpMetric
+	SetIpv4AdjacenciesUp(value uint64) LdpMetric
+	// HasIpv4AdjacenciesUp checks if Ipv4AdjacenciesUp has been set in LdpMetric
+	HasIpv4AdjacenciesUp() bool
 }
 
 // The name of a configured LDP router.
@@ -420,7 +420,7 @@ func (obj *ldpMetric) SetName(value string) LdpMetric {
 	return obj
 }
 
-// The number of LDP sessions of this router that are up, that is in the OPERATIONAL state (RFC 5036 Section 2.5.4). Sessions formed through Basic (link) discovery (RFC 5036 Section 2.4.1) and through Extended (targeted) discovery (RFC 5036 Section 2.4.2) are both counted.
+// The number of LDP sessions of this router in the OPERATIONAL state (RFC 5036 Section 2.5.4), counted once per session. There is one session per peer LDP Identifier: link and targeted adjacencies to the same peer, and adjacencies over several links to the same peer, belong to one session (RFC 5036 Section 2.5.5). An implementation that forms one session per transport address counts each of them.
 // SessionsUp returns a uint64
 func (obj *ldpMetric) SessionsUp() uint64 {
 
@@ -428,13 +428,13 @@ func (obj *ldpMetric) SessionsUp() uint64 {
 
 }
 
-// The number of LDP sessions of this router that are up, that is in the OPERATIONAL state (RFC 5036 Section 2.5.4). Sessions formed through Basic (link) discovery (RFC 5036 Section 2.4.1) and through Extended (targeted) discovery (RFC 5036 Section 2.4.2) are both counted.
+// The number of LDP sessions of this router in the OPERATIONAL state (RFC 5036 Section 2.5.4), counted once per session. There is one session per peer LDP Identifier: link and targeted adjacencies to the same peer, and adjacencies over several links to the same peer, belong to one session (RFC 5036 Section 2.5.5). An implementation that forms one session per transport address counts each of them.
 // SessionsUp returns a uint64
 func (obj *ldpMetric) HasSessionsUp() bool {
 	return obj.obj.SessionsUp != nil
 }
 
-// The number of LDP sessions of this router that are up, that is in the OPERATIONAL state (RFC 5036 Section 2.5.4). Sessions formed through Basic (link) discovery (RFC 5036 Section 2.4.1) and through Extended (targeted) discovery (RFC 5036 Section 2.4.2) are both counted.
+// The number of LDP sessions of this router in the OPERATIONAL state (RFC 5036 Section 2.5.4), counted once per session. There is one session per peer LDP Identifier: link and targeted adjacencies to the same peer, and adjacencies over several links to the same peer, belong to one session (RFC 5036 Section 2.5.5). An implementation that forms one session per transport address counts each of them.
 // SetSessionsUp sets the uint64 value in the LdpMetric object
 func (obj *ldpMetric) SetSessionsUp(value uint64) LdpMetric {
 
@@ -549,28 +549,6 @@ func (obj *ldpMetric) HasSessionsOpenSent() bool {
 func (obj *ldpMetric) SetSessionsOpenSent(value uint64) LdpMetric {
 
 	obj.obj.SessionsOpenSent = &value
-	return obj
-}
-
-// The number of LDP sessions of this router currently in the OPERATIONAL state of the session initialization state machine (RFC 5036 Section 2.5.4).
-// SessionsOperational returns a uint64
-func (obj *ldpMetric) SessionsOperational() uint64 {
-
-	return *obj.obj.SessionsOperational
-
-}
-
-// The number of LDP sessions of this router currently in the OPERATIONAL state of the session initialization state machine (RFC 5036 Section 2.5.4).
-// SessionsOperational returns a uint64
-func (obj *ldpMetric) HasSessionsOperational() bool {
-	return obj.obj.SessionsOperational != nil
-}
-
-// The number of LDP sessions of this router currently in the OPERATIONAL state of the session initialization state machine (RFC 5036 Section 2.5.4).
-// SetSessionsOperational sets the uint64 value in the LdpMetric object
-func (obj *ldpMetric) SetSessionsOperational(value uint64) LdpMetric {
-
-	obj.obj.SessionsOperational = &value
 	return obj
 }
 
@@ -838,7 +816,7 @@ func (obj *ldpMetric) SetLabelAbortRequestsReceived(value uint64) LdpMetric {
 	return obj
 }
 
-// The number of IPv4 Prefix FECs for which this LSR has received a label from a peer, that is LSPs for which this LSR is the ingress.
+// The number of IPv4 prefix label bindings this router has received, counted once per session. A binding is counted even if the peer is not the next hop for the prefix and the label is not used (RFC 5036 Section 2.7).
 // IngressLspsUp returns a uint64
 func (obj *ldpMetric) IngressLspsUp() uint64 {
 
@@ -846,13 +824,13 @@ func (obj *ldpMetric) IngressLspsUp() uint64 {
 
 }
 
-// The number of IPv4 Prefix FECs for which this LSR has received a label from a peer, that is LSPs for which this LSR is the ingress.
+// The number of IPv4 prefix label bindings this router has received, counted once per session. A binding is counted even if the peer is not the next hop for the prefix and the label is not used (RFC 5036 Section 2.7).
 // IngressLspsUp returns a uint64
 func (obj *ldpMetric) HasIngressLspsUp() bool {
 	return obj.obj.IngressLspsUp != nil
 }
 
-// The number of IPv4 Prefix FECs for which this LSR has received a label from a peer, that is LSPs for which this LSR is the ingress.
+// The number of IPv4 prefix label bindings this router has received, counted once per session. A binding is counted even if the peer is not the next hop for the prefix and the label is not used (RFC 5036 Section 2.7).
 // SetIngressLspsUp sets the uint64 value in the LdpMetric object
 func (obj *ldpMetric) SetIngressLspsUp(value uint64) LdpMetric {
 
@@ -860,7 +838,7 @@ func (obj *ldpMetric) SetIngressLspsUp(value uint64) LdpMetric {
 	return obj
 }
 
-// The number of IPv4 Prefix FECs advertised by this LSR for which a session to a peer is OPERATIONAL, that is LSPs for which this LSR is the egress.
+// The number of IPv4 prefix label bindings this router has advertised on sessions in the OPERATIONAL state, counted once per session. A FEC advertised to two peers counts twice.
 // EgressLspsUp returns a uint64
 func (obj *ldpMetric) EgressLspsUp() uint64 {
 
@@ -868,17 +846,39 @@ func (obj *ldpMetric) EgressLspsUp() uint64 {
 
 }
 
-// The number of IPv4 Prefix FECs advertised by this LSR for which a session to a peer is OPERATIONAL, that is LSPs for which this LSR is the egress.
+// The number of IPv4 prefix label bindings this router has advertised on sessions in the OPERATIONAL state, counted once per session. A FEC advertised to two peers counts twice.
 // EgressLspsUp returns a uint64
 func (obj *ldpMetric) HasEgressLspsUp() bool {
 	return obj.obj.EgressLspsUp != nil
 }
 
-// The number of IPv4 Prefix FECs advertised by this LSR for which a session to a peer is OPERATIONAL, that is LSPs for which this LSR is the egress.
+// The number of IPv4 prefix label bindings this router has advertised on sessions in the OPERATIONAL state, counted once per session. A FEC advertised to two peers counts twice.
 // SetEgressLspsUp sets the uint64 value in the LdpMetric object
 func (obj *ldpMetric) SetEgressLspsUp(value uint64) LdpMetric {
 
 	obj.obj.EgressLspsUp = &value
+	return obj
+}
+
+// The number of IPv4 Hello adjacencies of this router that are up, link (RFC 5036 Section 2.4.1) and targeted (RFC 5036 Section 2.4.2). An adjacency can be up while its session is not, for example when the MD5 keys differ or the peer cannot reach the transport address.
+// Ipv4AdjacenciesUp returns a uint64
+func (obj *ldpMetric) Ipv4AdjacenciesUp() uint64 {
+
+	return *obj.obj.Ipv4AdjacenciesUp
+
+}
+
+// The number of IPv4 Hello adjacencies of this router that are up, link (RFC 5036 Section 2.4.1) and targeted (RFC 5036 Section 2.4.2). An adjacency can be up while its session is not, for example when the MD5 keys differ or the peer cannot reach the transport address.
+// Ipv4AdjacenciesUp returns a uint64
+func (obj *ldpMetric) HasIpv4AdjacenciesUp() bool {
+	return obj.obj.Ipv4AdjacenciesUp != nil
+}
+
+// The number of IPv4 Hello adjacencies of this router that are up, link (RFC 5036 Section 2.4.1) and targeted (RFC 5036 Section 2.4.2). An adjacency can be up while its session is not, for example when the MD5 keys differ or the peer cannot reach the transport address.
+// SetIpv4AdjacenciesUp sets the uint64 value in the LdpMetric object
+func (obj *ldpMetric) SetIpv4AdjacenciesUp(value uint64) LdpMetric {
+
+	obj.obj.Ipv4AdjacenciesUp = &value
 	return obj
 }
 

@@ -256,7 +256,7 @@ func (obj *deviceLdpRouter) setNil() {
 	obj.constraints = make(map[string]map[string]Constraints)
 }
 
-// DeviceLdpRouter is configuration for an emulated LDP Label Switching Router (LSR) as per RFC 5036. In this model, LDP over IPv4 is supported, with Basic (link) discovery on IPv4 interfaces (RFC 5036 Section 2.4.1) and Extended (targeted) discovery to configured peers (RFC 5036 Section 2.4.2). The LDP Identifier carried in every LDP PDU is lsr_id:label_space_id (RFC 5036 Section 2.2.2). At least one entry in ipv4_interfaces or ipv4_targeted_peers is needed to form an LDP session. All sessions of this router use the session parameters configured here (label space, label advertisement mode, keepalive and graceful restart).
+// DeviceLdpRouter is configuration for an emulated LDP Label Switching Router (LSR) as per RFC 5036. In this model, LDP over IPv4 is supported, with Basic (link) discovery on IPv4 interfaces (RFC 5036 Section 2.4.1) and Extended (targeted) discovery to configured peers (RFC 5036 Section 2.4.2). The LDP Identifier carried in every LDP PDU is lsr_id:label_space_id (RFC 5036 Section 2.2.2). At least one entry in ipv4_interfaces or ipv4_targeted_peers is needed to form an LDP session. All sessions of this router use the session parameters configured here (label space, label advertisement mode, keepalive and graceful restart). The router advertises the IPv4 addresses of the interfaces it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that a peer can tell when this router is the next hop for a FEC. RFC 5036 Section 2.5.2 asks that all Hellos of one label space carry the same transport address, so that link and targeted adjacencies to one peer lead to one session (RFC 5036 Section 2.5.5). The transport address is not configured; which address of the device is used is implementation-specific. The targeted peers of a router should all use the same ipv4_name. A peer should be able to reach the transport address of this router; if it cannot, the adjacency comes up and the session does not.
 type DeviceLdpRouter interface {
 	Validation
 	// msg marshals DeviceLdpRouter to protobuf object *otg.DeviceLdpRouter
@@ -311,10 +311,10 @@ type DeviceLdpRouter interface {
 	// HasKeepaliveInterval checks if KeepaliveInterval has been set in DeviceLdpRouter
 	HasKeepaliveInterval() bool
 	// GracefulRestart returns LdpGracefulRestart, set in DeviceLdpRouter.
-	// LdpGracefulRestart is lDP graceful restart parameters (RFC 3478). When this object is present, the emulated LSR includes the Fault Tolerant (FT) Session TLV (type 0x0503) with the L flag set in its Initialization message (RFC 3478 Section 2). Both timers are configured in seconds; they are carried in milliseconds on the wire, and the implementation converts them.
+	// LdpGracefulRestart is lDP graceful restart (RFC 3478). When present, the router sends the Fault Tolerant Session TLV with the L flag set in its Initialization message (RFC 3478 Section 2). Both timers are in seconds in this model and in milliseconds on the wire. The maximum of 3600 seconds is a limit of this model, not of the RFC.
 	GracefulRestart() LdpGracefulRestart
 	// SetGracefulRestart assigns LdpGracefulRestart provided by user to DeviceLdpRouter.
-	// LdpGracefulRestart is lDP graceful restart parameters (RFC 3478). When this object is present, the emulated LSR includes the Fault Tolerant (FT) Session TLV (type 0x0503) with the L flag set in its Initialization message (RFC 3478 Section 2). Both timers are configured in seconds; they are carried in milliseconds on the wire, and the implementation converts them.
+	// LdpGracefulRestart is lDP graceful restart (RFC 3478). When present, the router sends the Fault Tolerant Session TLV with the L flag set in its Initialization message (RFC 3478 Section 2). Both timers are in seconds in this model and in milliseconds on the wire. The maximum of 3600 seconds is a limit of this model, not of the RFC.
 	SetGracefulRestart(value LdpGracefulRestart) DeviceLdpRouter
 	// HasGracefulRestart checks if GracefulRestart has been set in DeviceLdpRouter
 	HasGracefulRestart() bool
@@ -343,7 +343,7 @@ func (obj *deviceLdpRouter) SetName(value string) DeviceLdpRouter {
 	return obj
 }
 
-// The 4-octet LSR ID, the first part of the 6-octet LDP Identifier (RFC 5036 Section 2.2.2). It must be globally unique in the network and is normally the address of an IPv4 loopback of this device. An implementation that uses one router ID per emulated device requires lsr_id to be equal to any other router ID configured on the same device, such as Device.BgpRouter.router_id or a custom OSPFv2 / OSPFv3 router ID, and rejects a mismatch.
+// The 4-octet LSR ID, the first part of the LDP Identifier (RFC 5036 Section 2.2.2). It should be unique in the network and is normally the address of an IPv4 loopback of this device. It may differ from other router IDs of the device, such as Device.BgpRouter.router_id; an implementation that supports only one router ID per device may reject a mismatch.
 // LsrId returns a string
 func (obj *deviceLdpRouter) LsrId() string {
 
@@ -351,7 +351,7 @@ func (obj *deviceLdpRouter) LsrId() string {
 
 }
 
-// The 4-octet LSR ID, the first part of the 6-octet LDP Identifier (RFC 5036 Section 2.2.2). It must be globally unique in the network and is normally the address of an IPv4 loopback of this device. An implementation that uses one router ID per emulated device requires lsr_id to be equal to any other router ID configured on the same device, such as Device.BgpRouter.router_id or a custom OSPFv2 / OSPFv3 router ID, and rejects a mismatch.
+// The 4-octet LSR ID, the first part of the LDP Identifier (RFC 5036 Section 2.2.2). It should be unique in the network and is normally the address of an IPv4 loopback of this device. It may differ from other router IDs of the device, such as Device.BgpRouter.router_id; an implementation that supports only one router ID per device may reject a mismatch.
 // SetLsrId sets the string value in the DeviceLdpRouter object
 func (obj *deviceLdpRouter) SetLsrId(value string) DeviceLdpRouter {
 
@@ -396,7 +396,7 @@ func (obj *deviceLdpRouter) LabelAdvertisementMode() DeviceLdpRouterLabelAdverti
 	return DeviceLdpRouterLabelAdvertisementModeEnum(obj.obj.LabelAdvertisementMode.Enum().String())
 }
 
-// The label advertisement discipline proposed by this LSR in the A bit of the Common Session Parameters TLV of the Initialization message (RFC 5036 Sections 2.6.3 and 3.5.3). It applies to every session of this router. downstream_unsolicited - labels for the FECs in ipv4_fec_ranges are advertised to every peer without a request (A bit = 0). downstream_on_demand - a label for a FEC is advertised to a peer only after that peer sends a Label Request for it (A bit = 1).
+// The label advertisement discipline proposed by this LSR in the A bit of the Common Session Parameters TLV of the Initialization message (RFC 5036 Sections 2.6.3 and 3.5.3). It applies to every session of this router. downstream_unsolicited - labels for the FECs in ipv4_fec_ranges are advertised to every peer without a request (A bit = 0). downstream_on_demand - a label for a FEC is advertised to a peer only after that peer sends a Label Request for it (A bit = 1). This is a proposal. If the two routers on an Ethernet link propose different modes, downstream unsolicited is used, or the router that cannot accept it rejects the session (RFC 5036 Section 3.5.3). Whether this router itself sends Label Requests, and for which FECs, is implementation-specific.
 // LabelAdvertisementMode returns a string
 func (obj *deviceLdpRouter) HasLabelAdvertisementMode() bool {
 	return obj.obj.LabelAdvertisementMode != nil
@@ -459,7 +459,7 @@ func (obj *deviceLdpRouter) SetKeepaliveInterval(value uint32) DeviceLdpRouter {
 	return obj
 }
 
-// When present, LDP graceful restart (RFC 3478) is enabled and the Fault Tolerant Session TLV is included in the Initialization message. Omit to disable graceful restart.
+// When present, LDP graceful restart (RFC 3478) is enabled and the Fault Tolerant Session TLV is included in the Initialization message. Omit to disable graceful restart. RFC 3478 specifies graceful restart for downstream unsolicited label distribution only (RFC 3478 Section 1).
 // GracefulRestart returns a LdpGracefulRestart
 func (obj *deviceLdpRouter) GracefulRestart() LdpGracefulRestart {
 	if obj.obj.GracefulRestart == nil {
@@ -471,13 +471,13 @@ func (obj *deviceLdpRouter) GracefulRestart() LdpGracefulRestart {
 	return obj.gracefulRestartHolder
 }
 
-// When present, LDP graceful restart (RFC 3478) is enabled and the Fault Tolerant Session TLV is included in the Initialization message. Omit to disable graceful restart.
+// When present, LDP graceful restart (RFC 3478) is enabled and the Fault Tolerant Session TLV is included in the Initialization message. Omit to disable graceful restart. RFC 3478 specifies graceful restart for downstream unsolicited label distribution only (RFC 3478 Section 1).
 // GracefulRestart returns a LdpGracefulRestart
 func (obj *deviceLdpRouter) HasGracefulRestart() bool {
 	return obj.obj.GracefulRestart != nil
 }
 
-// When present, LDP graceful restart (RFC 3478) is enabled and the Fault Tolerant Session TLV is included in the Initialization message. Omit to disable graceful restart.
+// When present, LDP graceful restart (RFC 3478) is enabled and the Fault Tolerant Session TLV is included in the Initialization message. Omit to disable graceful restart. RFC 3478 specifies graceful restart for downstream unsolicited label distribution only (RFC 3478 Section 1).
 // SetGracefulRestart sets the LdpGracefulRestart value in the DeviceLdpRouter object
 func (obj *deviceLdpRouter) SetGracefulRestart(value LdpGracefulRestart) DeviceLdpRouter {
 

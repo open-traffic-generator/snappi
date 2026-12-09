@@ -13,9 +13,10 @@ import (
 // ***** LdpBindingsStateRequest *****
 type ldpBindingsStateRequest struct {
 	validation
-	obj          *otg.LdpBindingsStateRequest
-	marshaller   marshalLdpBindingsStateRequest
-	unMarshaller unMarshalLdpBindingsStateRequest
+	obj               *otg.LdpBindingsStateRequest
+	marshaller        marshalLdpBindingsStateRequest
+	unMarshaller      unMarshalLdpBindingsStateRequest
+	ipv4FiltersHolder LdpBindingsStateRequestLdpBindingsIpv4FilterIter
 }
 
 func NewLdpBindingsStateRequest() LdpBindingsStateRequest {
@@ -29,7 +30,7 @@ func (obj *ldpBindingsStateRequest) msg() *otg.LdpBindingsStateRequest {
 }
 
 func (obj *ldpBindingsStateRequest) setMsg(msg *otg.LdpBindingsStateRequest) LdpBindingsStateRequest {
-
+	obj.setNil()
 	proto.Merge(obj.obj, msg)
 	return obj
 }
@@ -112,7 +113,7 @@ func (m *unMarshalldpBindingsStateRequest) FromPbText(value string) error {
 	if retObj != nil {
 		return retObj
 	}
-
+	m.obj.setNil()
 	vErr := m.obj.validateToAndFrom()
 	if vErr != nil {
 		return vErr
@@ -158,7 +159,7 @@ func (m *unMarshalldpBindingsStateRequest) FromYaml(value string) error {
 		return fmt.Errorf("unmarshal error %s", strings.Replace(
 			uError.Error(), "\u00a0", " ", -1)[7:])
 	}
-
+	m.obj.setNil()
 	vErr := m.obj.validateToAndFrom()
 	if vErr != nil {
 		return vErr
@@ -197,7 +198,7 @@ func (m *unMarshalldpBindingsStateRequest) FromJson(value string) error {
 		return fmt.Errorf("unmarshal error %s", strings.Replace(
 			uError.Error(), "\u00a0", " ", -1)[7:])
 	}
-
+	m.obj.setNil()
 	err := m.obj.validateToAndFrom()
 	if err != nil {
 		return err
@@ -242,6 +243,13 @@ func (obj *ldpBindingsStateRequest) Clone() (LdpBindingsStateRequest, error) {
 	return newObj, nil
 }
 
+func (obj *ldpBindingsStateRequest) setNil() {
+	obj.ipv4FiltersHolder = nil
+	obj.validationErrors = nil
+	obj.warnings = nil
+	obj.constraints = make(map[string]map[string]Constraints)
+}
+
 // LdpBindingsStateRequest is the request to retrieve the FEC-label bindings received by LDP routers.
 type LdpBindingsStateRequest interface {
 	Validation
@@ -268,6 +276,9 @@ type LdpBindingsStateRequest interface {
 	LdpRouterNames() []string
 	// SetLdpRouterNames assigns []string provided by user to LdpBindingsStateRequest
 	SetLdpRouterNames(value []string) LdpBindingsStateRequest
+	// Ipv4Filters returns LdpBindingsStateRequestLdpBindingsIpv4FilterIterIter, set in LdpBindingsStateRequest
+	Ipv4Filters() LdpBindingsStateRequestLdpBindingsIpv4FilterIter
+	setNil()
 }
 
 // The names of LDP routers for which received label bindings are requested. An empty list will return results for all LDP routers.
@@ -299,9 +310,110 @@ func (obj *ldpBindingsStateRequest) SetLdpRouterNames(value []string) LdpBinding
 	return obj
 }
 
+// Only bindings whose FEC matches one of these entries are returned. If ipv4_filters is missing or empty, all bindings are returned.
+// Ipv4Filters returns a []LdpBindingsIpv4Filter
+func (obj *ldpBindingsStateRequest) Ipv4Filters() LdpBindingsStateRequestLdpBindingsIpv4FilterIter {
+	if len(obj.obj.Ipv4Filters) == 0 {
+		obj.obj.Ipv4Filters = []*otg.LdpBindingsIpv4Filter{}
+	}
+	if obj.ipv4FiltersHolder == nil {
+		obj.ipv4FiltersHolder = newLdpBindingsStateRequestLdpBindingsIpv4FilterIter(&obj.obj.Ipv4Filters).setMsg(obj)
+	}
+	return obj.ipv4FiltersHolder
+}
+
+type ldpBindingsStateRequestLdpBindingsIpv4FilterIter struct {
+	obj                        *ldpBindingsStateRequest
+	ldpBindingsIpv4FilterSlice []LdpBindingsIpv4Filter
+	fieldPtr                   *[]*otg.LdpBindingsIpv4Filter
+}
+
+func newLdpBindingsStateRequestLdpBindingsIpv4FilterIter(ptr *[]*otg.LdpBindingsIpv4Filter) LdpBindingsStateRequestLdpBindingsIpv4FilterIter {
+	return &ldpBindingsStateRequestLdpBindingsIpv4FilterIter{fieldPtr: ptr}
+}
+
+type LdpBindingsStateRequestLdpBindingsIpv4FilterIter interface {
+	setMsg(*ldpBindingsStateRequest) LdpBindingsStateRequestLdpBindingsIpv4FilterIter
+	Items() []LdpBindingsIpv4Filter
+	Add() LdpBindingsIpv4Filter
+	Append(items ...LdpBindingsIpv4Filter) LdpBindingsStateRequestLdpBindingsIpv4FilterIter
+	Set(index int, newObj LdpBindingsIpv4Filter) LdpBindingsStateRequestLdpBindingsIpv4FilterIter
+	Clear() LdpBindingsStateRequestLdpBindingsIpv4FilterIter
+	clearHolderSlice() LdpBindingsStateRequestLdpBindingsIpv4FilterIter
+	appendHolderSlice(item LdpBindingsIpv4Filter) LdpBindingsStateRequestLdpBindingsIpv4FilterIter
+}
+
+func (obj *ldpBindingsStateRequestLdpBindingsIpv4FilterIter) setMsg(msg *ldpBindingsStateRequest) LdpBindingsStateRequestLdpBindingsIpv4FilterIter {
+	obj.clearHolderSlice()
+	for _, val := range *obj.fieldPtr {
+		obj.appendHolderSlice(&ldpBindingsIpv4Filter{obj: val})
+	}
+	obj.obj = msg
+	return obj
+}
+
+func (obj *ldpBindingsStateRequestLdpBindingsIpv4FilterIter) Items() []LdpBindingsIpv4Filter {
+	return obj.ldpBindingsIpv4FilterSlice
+}
+
+func (obj *ldpBindingsStateRequestLdpBindingsIpv4FilterIter) Add() LdpBindingsIpv4Filter {
+	newObj := &otg.LdpBindingsIpv4Filter{}
+	*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+	newLibObj := &ldpBindingsIpv4Filter{obj: newObj}
+	newLibObj.setDefault()
+	obj.ldpBindingsIpv4FilterSlice = append(obj.ldpBindingsIpv4FilterSlice, newLibObj)
+	return newLibObj
+}
+
+func (obj *ldpBindingsStateRequestLdpBindingsIpv4FilterIter) Append(items ...LdpBindingsIpv4Filter) LdpBindingsStateRequestLdpBindingsIpv4FilterIter {
+	for _, item := range items {
+		newObj := item.msg()
+		*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+		obj.ldpBindingsIpv4FilterSlice = append(obj.ldpBindingsIpv4FilterSlice, item)
+	}
+	return obj
+}
+
+func (obj *ldpBindingsStateRequestLdpBindingsIpv4FilterIter) Set(index int, newObj LdpBindingsIpv4Filter) LdpBindingsStateRequestLdpBindingsIpv4FilterIter {
+	(*obj.fieldPtr)[index] = newObj.msg()
+	obj.ldpBindingsIpv4FilterSlice[index] = newObj
+	return obj
+}
+func (obj *ldpBindingsStateRequestLdpBindingsIpv4FilterIter) Clear() LdpBindingsStateRequestLdpBindingsIpv4FilterIter {
+	if len(*obj.fieldPtr) > 0 {
+		*obj.fieldPtr = []*otg.LdpBindingsIpv4Filter{}
+		obj.ldpBindingsIpv4FilterSlice = []LdpBindingsIpv4Filter{}
+	}
+	return obj
+}
+func (obj *ldpBindingsStateRequestLdpBindingsIpv4FilterIter) clearHolderSlice() LdpBindingsStateRequestLdpBindingsIpv4FilterIter {
+	if len(obj.ldpBindingsIpv4FilterSlice) > 0 {
+		obj.ldpBindingsIpv4FilterSlice = []LdpBindingsIpv4Filter{}
+	}
+	return obj
+}
+func (obj *ldpBindingsStateRequestLdpBindingsIpv4FilterIter) appendHolderSlice(item LdpBindingsIpv4Filter) LdpBindingsStateRequestLdpBindingsIpv4FilterIter {
+	obj.ldpBindingsIpv4FilterSlice = append(obj.ldpBindingsIpv4FilterSlice, item)
+	return obj
+}
+
 func (obj *ldpBindingsStateRequest) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
+	}
+
+	if len(obj.obj.Ipv4Filters) != 0 {
+
+		if set_default {
+			obj.Ipv4Filters().clearHolderSlice()
+			for _, item := range obj.obj.Ipv4Filters {
+				obj.Ipv4Filters().appendHolderSlice(&ldpBindingsIpv4Filter{obj: item})
+			}
+		}
+		for _, item := range obj.Ipv4Filters().Items() {
+			item.validateObj(vObj, set_default)
+		}
+
 	}
 
 }

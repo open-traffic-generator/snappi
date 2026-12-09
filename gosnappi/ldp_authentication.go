@@ -242,7 +242,7 @@ func (obj *ldpAuthentication) Clone() (LdpAuthentication, error) {
 	return newObj, nil
 }
 
-// LdpAuthentication is lDP session authentication. When this object is present, the TCP MD5 Signature Option (RFC 2385) is used on the LDP session TCP connection (RFC 5036 Section 2.9). Omit the object to disable authentication.
+// LdpAuthentication is turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without a key is not valid.
 type LdpAuthentication interface {
 	Validation
 	// msg marshals LdpAuthentication to protobuf object *otg.LdpAuthentication
@@ -268,8 +268,6 @@ type LdpAuthentication interface {
 	Choice() LdpAuthenticationChoiceEnum
 	// setChoice assigns LdpAuthenticationChoiceEnum provided by user to LdpAuthentication
 	setChoice(value LdpAuthenticationChoiceEnum) LdpAuthentication
-	// HasChoice checks if Choice has been set in LdpAuthentication
-	HasChoice() bool
 	// Md5 returns string, set in LdpAuthentication.
 	Md5() string
 	// SetMd5 assigns string provided by user to LdpAuthentication
@@ -291,12 +289,6 @@ func (obj *ldpAuthentication) Choice() LdpAuthenticationChoiceEnum {
 	return LdpAuthenticationChoiceEnum(obj.obj.Choice.Enum().String())
 }
 
-// The authentication mechanism.
-// Choice returns a string
-func (obj *ldpAuthentication) HasChoice() bool {
-	return obj.obj.Choice != nil
-}
-
 func (obj *ldpAuthentication) setChoice(value LdpAuthenticationChoiceEnum) LdpAuthentication {
 	intValue, ok := otg.LdpAuthentication_Choice_Enum_value[string(value)]
 	if !ok {
@@ -310,7 +302,7 @@ func (obj *ldpAuthentication) setChoice(value LdpAuthenticationChoiceEnum) LdpAu
 	return obj
 }
 
-// The shared key used to compute the TCP MD5 signature (RFC 2385). A key must be set when choice is md5.
+// The shared key for the TCP MD5 signature. The peer should use the same key. RFC 2385 sets no length limit; the maximum of 80 characters is a limit of this model, and a DUT may accept a shorter key.
 // Md5 returns a string
 func (obj *ldpAuthentication) Md5() string {
 
@@ -322,13 +314,13 @@ func (obj *ldpAuthentication) Md5() string {
 
 }
 
-// The shared key used to compute the TCP MD5 signature (RFC 2385). A key must be set when choice is md5.
+// The shared key for the TCP MD5 signature. The peer should use the same key. RFC 2385 sets no length limit; the maximum of 80 characters is a limit of this model, and a DUT may accept a shorter key.
 // Md5 returns a string
 func (obj *ldpAuthentication) HasMd5() bool {
 	return obj.obj.Md5 != nil
 }
 
-// The shared key used to compute the TCP MD5 signature (RFC 2385). A key must be set when choice is md5.
+// The shared key for the TCP MD5 signature. The peer should use the same key. RFC 2385 sets no length limit; the maximum of 80 characters is a limit of this model, and a DUT may accept a shorter key.
 // SetMd5 sets the string value in the LdpAuthentication object
 func (obj *ldpAuthentication) SetMd5(value string) LdpAuthentication {
 	obj.setChoice(LdpAuthenticationChoice.MD5)
@@ -339,6 +331,11 @@ func (obj *ldpAuthentication) SetMd5(value string) LdpAuthentication {
 func (obj *ldpAuthentication) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
+	}
+
+	// Choice is required
+	if obj.obj.Choice == nil {
+		vObj.validationErrors = append(vObj.validationErrors, "Choice is required field on interface LdpAuthentication")
 	}
 
 	if obj.obj.Md5 != nil {
@@ -363,13 +360,7 @@ func (obj *ldpAuthentication) setDefault() {
 		choices_set += 1
 		choice = LdpAuthenticationChoice.MD5
 	}
-	if choices_set == 0 {
-		if obj.obj.Choice == nil {
-			obj.setChoice(LdpAuthenticationChoice.MD5)
-
-		}
-
-	} else if choices_set == 1 && choice != "" {
+	if choices_set == 1 && choice != "" {
 		if obj.obj.Choice != nil {
 			if obj.Choice() != choice {
 				obj.validationErrors = append(obj.validationErrors, "choice not matching with property in LdpAuthentication")

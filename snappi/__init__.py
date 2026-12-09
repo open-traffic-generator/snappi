@@ -1783,6 +1783,8 @@ from .snappi import StateProtocolRocev2
 from .snappi import StateProtocolRocev2Peers
 from .snappi import StateProtocolLdp
 from .snappi import StateProtocolLdpRouters
+from .snappi import StateProtocolLdpInterfaces
+from .snappi import StateProtocolLdpTargetedPeers
 from .snappi import StateTraffic
 from .snappi import StateTrafficFlowTransmit
 from .snappi import StateCollectiveCommunications
@@ -2003,6 +2005,8 @@ from .snappi import IsisIIHsStateRequest
 from .snappi import BmpServersStateRequest
 from .snappi import CollectiveCommunicationsStateRequest
 from .snappi import LdpBindingsStateRequest
+from .snappi import LdpBindingsIpv4Filter
+from .snappi import LdpBindingsIpv4FilterIter
 from .snappi import StatesResponse
 from .snappi import Neighborsv4State
 from .snappi import Neighborsv4StateIter
