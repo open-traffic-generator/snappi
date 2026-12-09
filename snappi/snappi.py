@@ -1,4 +1,4 @@
-# Open Traffic Generator API 1.71.0
+# Open Traffic Generator API 1.72.0
 # License: MIT
 
 import importlib
@@ -198979,6 +198979,7 @@ class PortMetricsRequest(OpenApiObject):
                 "last_change",
                 "link",
                 "location",
+                "pfc",
                 "speed",
                 "transmit",
             ],
@@ -199002,6 +199003,7 @@ class PortMetricsRequest(OpenApiObject):
     LAST_CHANGE = "last_change"  # type: str
     LINK = "link"  # type: str
     LOCATION = "location"  # type: str
+    PFC = "pfc"  # type: str
     SPEED = "speed"  # type: str
     TRANSMIT = "transmit"  # type: str
 
@@ -199041,12 +199043,12 @@ class PortMetricsRequest(OpenApiObject):
 
     @property
     def column_names(self):
-        # type: () -> List[Union[Literal["bytes_rx"], Literal["bytes_rx_rate"], Literal["bytes_tx"], Literal["bytes_tx_rate"], Literal["capture"], Literal["frames_rx"], Literal["frames_rx_rate"], Literal["frames_tx"], Literal["frames_tx_rate"], Literal["last_change"], Literal["link"], Literal["location"], Literal["speed"], Literal["transmit"]]]
+        # type: () -> List[Union[Literal["bytes_rx"], Literal["bytes_rx_rate"], Literal["bytes_tx"], Literal["bytes_tx_rate"], Literal["capture"], Literal["frames_rx"], Literal["frames_rx_rate"], Literal["frames_tx"], Literal["frames_tx_rate"], Literal["last_change"], Literal["link"], Literal["location"], Literal["pfc"], Literal["speed"], Literal["transmit"]]]
         """column_names getter
 
         The list of column names that the returned result set will contain. If the list is empty then all columns will be returned. The name of the port cannot be excluded.
 
-        Returns: List[Union[Literal["bytes_rx"], Literal["bytes_rx_rate"], Literal["bytes_tx"], Literal["bytes_tx_rate"], Literal["capture"], Literal["frames_rx"], Literal["frames_rx_rate"], Literal["frames_tx"], Literal["frames_tx_rate"], Literal["last_change"], Literal["link"], Literal["location"], Literal["speed"], Literal["transmit"]]]
+        Returns: List[Union[Literal["bytes_rx"], Literal["bytes_rx_rate"], Literal["bytes_tx"], Literal["bytes_tx_rate"], Literal["capture"], Literal["frames_rx"], Literal["frames_rx_rate"], Literal["frames_tx"], Literal["frames_tx_rate"], Literal["last_change"], Literal["link"], Literal["location"], Literal["pfc"], Literal["speed"], Literal["transmit"]]]
         """
         return self._get_property("column_names")
 
@@ -199056,7 +199058,7 @@ class PortMetricsRequest(OpenApiObject):
 
         The list of column names that the returned result set will contain. If the list is empty then all columns will be returned. The name of the port cannot be excluded.
 
-        value: List[Union[Literal["bytes_rx"], Literal["bytes_rx_rate"], Literal["bytes_tx"], Literal["bytes_tx_rate"], Literal["capture"], Literal["frames_rx"], Literal["frames_rx_rate"], Literal["frames_tx"], Literal["frames_tx_rate"], Literal["last_change"], Literal["link"], Literal["location"], Literal["speed"], Literal["transmit"]]]
+        value: List[Union[Literal["bytes_rx"], Literal["bytes_rx_rate"], Literal["bytes_tx"], Literal["bytes_tx_rate"], Literal["capture"], Literal["frames_rx"], Literal["frames_rx_rate"], Literal["frames_tx"], Literal["frames_tx_rate"], Literal["last_change"], Literal["link"], Literal["location"], Literal["pfc"], Literal["speed"], Literal["transmit"]]]
         """
         self._set_property("column_names", value)
 
@@ -204604,6 +204606,7 @@ class PortMetric(OpenApiObject):
             "type": int,
             "format": "uint64",
         },
+        "pfc": {"type": "MetricPfc"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -205006,6 +205009,17 @@ class PortMetric(OpenApiObject):
         """
         self._set_property("speed", value)
 
+    @property
+    def pfc(self):
+        # type: () -> MetricPfc
+        """pfc getter
+
+        Priority-based Flow Control (PFC, IEEE 802.1Q clause 36; PFC frame format IEEE 802.3 Annex 31D) receive counters of the port, one entry per priority group in effect on the port. The priority groups are those configured by pfc_class_0 to pfc_class_7 and enabled_pfc_priorities in layer1[].flow_control.ieee_802_1qbb. When the port is not configured for PFC, priority_groups is empty. Counters are per physical port; LAG metrics carry no PFC counters. Collective communications results carry separate per-run aggregate (pause_frames_rx).Priority-based Flow Control (PFC, IEEE 802.1Q clause 36; PFC frame format IEEE 802.3 Annex 31D) receive counters of the port, one entry per priority group in effect on the port. The priority groups are those configured by pfc_class_0 to pfc_class_7 and enabled_pfc_priorities in layer1[].flow_control.ieee_802_1qbb. When the port is not configured for PFC, priority_groups is empty. Counters are per physical port; LAG metrics carry no PFC counters. Collective communications results carry separate per-run aggregate (pause_frames_rx).Priority-based Flow Control (PFC, IEEE 802.1Q clause 36; PFC frame format IEEE 802.3 Annex 31D) receive counters of the port, one entry per priority group in effect on the port. The priority groups are those configured by pfc_class_0 to pfc_class_7 and enabled_pfc_priorities in layer1[].flow_control.ieee_802_1qbb. When the port is not configured for PFC, priority_groups is empty. Counters are per physical port; LAG metrics carry no PFC counters. Collective communications results carry separate per-run aggregate (pause_frames_rx).Priority-based Flow Control (PFC) receive counters of the port, per priority group. Selected by the column name pfc.
+
+        Returns: MetricPfc
+        """
+        return self._get_property("pfc", MetricPfc)
+
 
 class MetricDataIntegrity(OpenApiObject):
     __slots__ = "_parent"
@@ -205081,6 +205095,171 @@ class MetricDataIntegrity(OpenApiObject):
         self._set_property("error_frames_rx", value)
 
 
+class MetricPfc(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "priority_groups": {"type": "MetricPfcPriorityGroupIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None):
+        super(MetricPfc, self).__init__()
+        self._parent = parent
+
+    @property
+    def priority_groups(self):
+        # type: () -> MetricPfcPriorityGroupIter
+        """priority_groups getter
+
+        PFC counters per priority group, one entry per group in effect on the port, identified by priority_group.
+
+        Returns: MetricPfcPriorityGroupIter
+        """
+        return self._get_property(
+            "priority_groups", MetricPfcPriorityGroupIter, self._parent, self._choice
+        )
+
+
+class MetricPfcPriorityGroup(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "priority_group": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 7,
+        },
+        "frames_rx": {
+            "type": int,
+            "format": "uint64",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, priority_group=None, frames_rx=None):
+        super(MetricPfcPriorityGroup, self).__init__()
+        self._parent = parent
+        self._set_property("priority_group", priority_group)
+        self._set_property("frames_rx", frames_rx)
+
+    def set(self, priority_group=None, frames_rx=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def priority_group(self):
+        # type: () -> int
+        """priority_group getter
+
+        The priority group (0-7) that these counters apply to, as assigned by layer1[].flow_control.ieee_802_1qbb.pfc_class_N. With the default mapping, group is priority N, which requests the peer to pause priority traffic. Priority corresponds to PCP N, whose default traffic type in IEEE 802.1Q Annex is: Best Effort, Background, Excellent Effort, Critical Applications, Video, Voice, Internetwork Control, Network Control.
+
+        Returns: int
+        """
+        return self._get_property("priority_group")
+
+    @priority_group.setter
+    def priority_group(self, value):
+        """priority_group setter
+
+        The priority group (0-7) that these counters apply to, as assigned by layer1[].flow_control.ieee_802_1qbb.pfc_class_N. With the default mapping, group is priority N, which requests the peer to pause priority traffic. Priority corresponds to PCP N, whose default traffic type in IEEE 802.1Q Annex is: Best Effort, Background, Excellent Effort, Critical Applications, Video, Voice, Internetwork Control, Network Control.
+
+        value: int
+        """
+        self._set_property("priority_group", value)
+
+    @property
+    def frames_rx(self):
+        # type: () -> int
+        """frames_rx getter
+
+        The number of IEEE 802.1Qbb PFC pause frames received on this port whose priority-enable vector has the bit set for at least one priority of this group, requesting the peer to pause the traffic of the priorities in this group. frame that enables priorities in several groups is counted in each of those groups, and once per group even if it enables several priorities of the same group. PFC frames are counted whatever their pause time value; frame with time of (which ends pause) is counted like any other.
+
+        Returns: int
+        """
+        return self._get_property("frames_rx")
+
+    @frames_rx.setter
+    def frames_rx(self, value):
+        """frames_rx setter
+
+        The number of IEEE 802.1Qbb PFC pause frames received on this port whose priority-enable vector has the bit set for at least one priority of this group, requesting the peer to pause the traffic of the priorities in this group. frame that enables priorities in several groups is counted in each of those groups, and once per group even if it enables several priorities of the same group. PFC frames are counted whatever their pause time value; frame with time of (which ends pause) is counted like any other.
+
+        value: int
+        """
+        self._set_property("frames_rx", value)
+
+
+class MetricPfcPriorityGroupIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(MetricPfcPriorityGroupIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[MetricPfcPriorityGroup]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> MetricPfcPriorityGroupIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> MetricPfcPriorityGroup
+        return self._next()
+
+    def next(self):
+        # type: () -> MetricPfcPriorityGroup
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, MetricPfcPriorityGroup):
+            raise Exception("Item is not an instance of MetricPfcPriorityGroup")
+
+    def prioritygroup(self, priority_group=None, frames_rx=None):
+        # type: (int,int) -> MetricPfcPriorityGroupIter
+        """Factory method that creates an instance of the MetricPfcPriorityGroup class
+
+        PFC receive counters of one priority group.
+
+        Returns: MetricPfcPriorityGroupIter
+        """
+        item = MetricPfcPriorityGroup(
+            parent=self._parent, priority_group=priority_group, frames_rx=frames_rx
+        )
+        self._add(item)
+        return self
+
+    def add(self, priority_group=None, frames_rx=None):
+        # type: (int,int) -> MetricPfcPriorityGroup
+        """Add method that creates and returns an instance of the MetricPfcPriorityGroup class
+
+        PFC receive counters of one priority group.
+
+        Returns: MetricPfcPriorityGroup
+        """
+        item = MetricPfcPriorityGroup(
+            parent=self._parent, priority_group=priority_group, frames_rx=frames_rx
+        )
+        self._add(item)
+        return item
+
+
 class PortMetricIter(OpenApiIter):
     __slots__ = ("_parent", "_choice")
 
@@ -205132,7 +205311,7 @@ class PortMetricIter(OpenApiIter):
         # type: (str,str,Union[Literal["down"], Literal["up"]],Union[Literal["started"], Literal["stopped"]],int,int,int,int,float,float,float,float,Union[Literal["started"], Literal["stopped"]],int,int) -> PortMetricIter
         """Factory method that creates an instance of the PortMetric class
 
-        TBD
+        The per-port result metrics.
 
         Returns: PortMetricIter
         """
@@ -205178,7 +205357,7 @@ class PortMetricIter(OpenApiIter):
         # type: (str,str,Union[Literal["down"], Literal["up"]],Union[Literal["started"], Literal["stopped"]],int,int,int,int,float,float,float,float,Union[Literal["started"], Literal["stopped"]],int,int) -> PortMetric
         """Add method that creates and returns an instance of the PortMetric class
 
-        TBD
+        The per-port result metrics.
 
         Returns: PortMetric
         """
@@ -258060,8 +258239,8 @@ class Api(object):
 
     def __init__(self, **kwargs):
         self._version_meta = self.version()
-        self._version_meta.api_spec_version = "1.71.0"
-        self._version_meta.sdk_version = "1.71.0"
+        self._version_meta.api_spec_version = "1.72.0"
+        self._version_meta.sdk_version = "1.72.0"
         self._version_check = kwargs.get("version_check")
         if self._version_check is None:
             self._version_check = False
