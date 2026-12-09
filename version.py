@@ -2,8 +2,8 @@
 
 
 class Version:
-    models_version = "1.71.0"
-    version = "1.71.0"
+    models_version = "1.72.0"
+    version = "1.72.0"
     package_name = "snappi"
     protobuf_name = "otg"
     go_package_name = "gosnappi"
