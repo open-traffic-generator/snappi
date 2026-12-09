@@ -31,6 +31,7 @@ type statesRequest struct {
 	isisAdjacenciesHolder          IsisIIHsStateRequest
 	bmpServersHolder               BmpServersStateRequest
 	collectiveCommunicationsHolder CollectiveCommunicationsStateRequest
+	ldpBindingsHolder              LdpBindingsStateRequest
 }
 
 func NewStatesRequest() StatesRequest {
@@ -273,6 +274,7 @@ func (obj *statesRequest) setNil() {
 	obj.isisAdjacenciesHolder = nil
 	obj.bmpServersHolder = nil
 	obj.collectiveCommunicationsHolder = nil
+	obj.ldpBindingsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -426,6 +428,14 @@ type StatesRequest interface {
 	SetCollectiveCommunications(value CollectiveCommunicationsStateRequest) StatesRequest
 	// HasCollectiveCommunications checks if CollectiveCommunications has been set in StatesRequest
 	HasCollectiveCommunications() bool
+	// LdpBindings returns LdpBindingsStateRequest, set in StatesRequest.
+	// LdpBindingsStateRequest is the request to retrieve the FEC-label bindings received by LDP routers.
+	LdpBindings() LdpBindingsStateRequest
+	// SetLdpBindings assigns LdpBindingsStateRequest provided by user to StatesRequest.
+	// LdpBindingsStateRequest is the request to retrieve the FEC-label bindings received by LDP routers.
+	SetLdpBindings(value LdpBindingsStateRequest) StatesRequest
+	// HasLdpBindings checks if LdpBindings has been set in StatesRequest
+	HasLdpBindings() bool
 	setNil()
 }
 
@@ -448,6 +458,7 @@ var StatesRequestChoice = struct {
 	ISIS_ADJACENCIES          StatesRequestChoiceEnum
 	BMP_SERVERS               StatesRequestChoiceEnum
 	COLLECTIVE_COMMUNICATIONS StatesRequestChoiceEnum
+	LDP_BINDINGS              StatesRequestChoiceEnum
 }{
 	IPV4_NEIGHBORS:            StatesRequestChoiceEnum("ipv4_neighbors"),
 	IPV6_NEIGHBORS:            StatesRequestChoiceEnum("ipv6_neighbors"),
@@ -464,6 +475,7 @@ var StatesRequestChoice = struct {
 	ISIS_ADJACENCIES:          StatesRequestChoiceEnum("isis_adjacencies"),
 	BMP_SERVERS:               StatesRequestChoiceEnum("bmp_servers"),
 	COLLECTIVE_COMMUNICATIONS: StatesRequestChoiceEnum("collective_communications"),
+	LDP_BINDINGS:              StatesRequestChoiceEnum("ldp_bindings"),
 }
 
 func (obj *statesRequest) Choice() StatesRequestChoiceEnum {
@@ -485,6 +497,8 @@ func (obj *statesRequest) setChoice(value StatesRequestChoiceEnum) StatesRequest
 	}
 	enumValue := otg.StatesRequest_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.LdpBindings = nil
+	obj.ldpBindingsHolder = nil
 	obj.obj.CollectiveCommunications = nil
 	obj.collectiveCommunicationsHolder = nil
 	obj.obj.BmpServers = nil
@@ -574,6 +588,10 @@ func (obj *statesRequest) setChoice(value StatesRequestChoiceEnum) StatesRequest
 
 	if value == StatesRequestChoice.COLLECTIVE_COMMUNICATIONS {
 		obj.obj.CollectiveCommunications = NewCollectiveCommunicationsStateRequest().msg()
+	}
+
+	if value == StatesRequestChoice.LDP_BINDINGS {
+		obj.obj.LdpBindings = NewLdpBindingsStateRequest().msg()
 	}
 
 	return obj
@@ -999,6 +1017,34 @@ func (obj *statesRequest) SetCollectiveCommunications(value CollectiveCommunicat
 	return obj
 }
 
+// description is TBD
+// LdpBindings returns a LdpBindingsStateRequest
+func (obj *statesRequest) LdpBindings() LdpBindingsStateRequest {
+	if obj.obj.LdpBindings == nil {
+		obj.setChoice(StatesRequestChoice.LDP_BINDINGS)
+	}
+	if obj.ldpBindingsHolder == nil {
+		obj.ldpBindingsHolder = &ldpBindingsStateRequest{obj: obj.obj.LdpBindings}
+	}
+	return obj.ldpBindingsHolder
+}
+
+// description is TBD
+// LdpBindings returns a LdpBindingsStateRequest
+func (obj *statesRequest) HasLdpBindings() bool {
+	return obj.obj.LdpBindings != nil
+}
+
+// description is TBD
+// SetLdpBindings sets the LdpBindingsStateRequest value in the StatesRequest object
+func (obj *statesRequest) SetLdpBindings(value LdpBindingsStateRequest) StatesRequest {
+	obj.setChoice(StatesRequestChoice.LDP_BINDINGS)
+	obj.ldpBindingsHolder = nil
+	obj.obj.LdpBindings = value.msg()
+
+	return obj
+}
+
 func (obj *statesRequest) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -1077,6 +1123,11 @@ func (obj *statesRequest) validateObj(vObj *validation, set_default bool) {
 	if obj.obj.CollectiveCommunications != nil {
 
 		obj.CollectiveCommunications().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.LdpBindings != nil {
+
+		obj.LdpBindings().validateObj(vObj, set_default)
 	}
 
 }
@@ -1158,6 +1209,11 @@ func (obj *statesRequest) setDefault() {
 	if obj.obj.CollectiveCommunications != nil {
 		choices_set += 1
 		choice = StatesRequestChoice.COLLECTIVE_COMMUNICATIONS
+	}
+
+	if obj.obj.LdpBindings != nil {
+		choices_set += 1
+		choice = StatesRequestChoice.LDP_BINDINGS
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

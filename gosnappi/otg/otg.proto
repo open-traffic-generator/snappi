@@ -18823,6 +18823,50 @@ message StateProtocolIsisSimLinks {
   optional State.Enum state = 2;
 }
 
+// Sets state of configured LDP routers.
+message StateProtocolLdp {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      routers = 1;
+    }
+  }
+  // The LDP objects whose state is set.
+  // required = true
+  optional Choice.Enum choice = 1;
+
+  // Sets the state of LDP routers.
+  StateProtocolLdpRouters routers = 2;
+}
+
+// Sets state of configured LDP routers.
+message StateProtocolLdpRouters {
+
+  // The names of LDP routers for which the state has to be applied. An empty or null
+  // list will control all LDP routers.
+  // 
+  // x-constraint:
+  // - /components/schemas/Device.LdpRouter/properties/name
+  // 
+  repeated string router_names = 1;
+
+  message State {
+    enum Enum {
+      unspecified = 0;
+      up = 1;
+      down = 2;
+    }
+  }
+  // The desired state of the LDP router. If the desired state is 'up', the router starts
+  // Hello discovery on its interfaces and towards its targeted peers, attempts to bring
+  // up its LDP session(s) and advertises its FEC range(s), if configured. If the desired
+  // state is 'down', the router stops sending Hellos and closes its LDP session(s) (RFC
+  // 5036 Section 2.5.6).
+  // required = true
+  optional State.Enum state = 2;
+}
+
 // Provides state control of AI Workload executions. AI workloads typically run through
 // a number of states until they reach a terminal state, but can end prematurely if
 // an error is encountered, or if the user requests a stop.
@@ -19547,6 +19591,7 @@ message MetricsRequest {
       egress_only_tracking = 22;
       bmp_server = 23;
       collective_communications = 24;
+      ldp = 26;
     }
   }
   // Description missing in models
@@ -19624,6 +19669,9 @@ message MetricsRequest {
 
   // Description missing in models
   CollectiveCommunicationsMetricsRequest collective_communications = 26;
+
+  // Description missing in models
+  LdpMetricsRequest ldp = 27;
 }
 
 // Response containing chosen traffic generator metrics.
@@ -19659,6 +19707,7 @@ message MetricsResponse {
       egress_only_tracking_metrics = 22;
       bmp_server_metrics = 23;
       collective_communications_metrics = 24;
+      ldp_metrics = 26;
     }
   }
   // Description missing in models
@@ -19736,6 +19785,9 @@ message MetricsResponse {
 
   // Description missing in models
   CollectiveCommunicationsMetricsResponse collective_communications_metrics = 26;
+
+  // Description missing in models
+  repeated LdpMetric ldp_metrics = 27;
 }
 
 // Controls which slice of result rows is returned for a metrics request. If omitted,
@@ -24499,6 +24551,132 @@ message CollectiveCommunicationsMixOfCollectivesDataChunkMetric {
   optional uint32 workload_iteration = 22;
 }
 
+// The request to retrieve LDP per router metrics/statistics.
+message LdpMetricsRequest {
+
+  // The names of LDP routers to return results for. An empty list will return results
+  // for all LDP routers.
+  // 
+  // x-constraint:
+  // - /components/schemas/Device.LdpRouter/properties/name
+  // 
+  repeated string router_names = 1;
+
+  message ColumnNames {
+    enum Enum {
+      unspecified = 0;
+      sessions_up = 1;
+      sessions_flap = 2;
+      sessions_non_existent = 3;
+      sessions_initialized = 4;
+      sessions_open_received = 5;
+      sessions_open_sent = 6;
+      sessions_operational = 7;
+      notifications_sent = 8;
+      notifications_received = 9;
+      label_mappings_sent = 10;
+      label_mappings_received = 11;
+      label_requests_sent = 12;
+      label_requests_received = 13;
+      label_withdraws_sent = 14;
+      label_withdraws_received = 15;
+      label_releases_sent = 16;
+      label_releases_received = 17;
+      label_abort_requests_sent = 18;
+      label_abort_requests_received = 19;
+      ingress_lsps_up = 20;
+      egress_lsps_up = 21;
+    }
+  }
+  // The list of column names that the returned result set will contain. If the list is
+  // empty then all columns will be returned. The name of the LDP router cannot be excluded.
+  repeated ColumnNames.Enum column_names = 2;
+}
+
+// LDP per router statistics information. A counter that is not reported by the implementation
+// is absent.
+message LdpMetric {
+
+  // The name of a configured LDP router.
+  optional string name = 1;
+
+  // The number of LDP sessions of this router that are up, that is in the OPERATIONAL
+  // state (RFC 5036 Section 2.5.4). Sessions formed through Basic (link) discovery (RFC
+  // 5036 Section 2.4.1) and through Extended (targeted) discovery (RFC 5036 Section 2.4.2)
+  // are both counted.
+  optional uint64 sessions_up = 2;
+
+  // The number of times an LDP session of this router left the OPERATIONAL state (RFC
+  // 5036 Section 2.5.4).
+  optional uint64 sessions_flap = 3;
+
+  // The number of LDP sessions of this router currently in the NON EXISTENT state of
+  // the session initialization state machine (RFC 5036 Section 2.5.4).
+  optional uint64 sessions_non_existent = 4;
+
+  // The number of LDP sessions of this router currently in the INITIALIZED state of the
+  // session initialization state machine (RFC 5036 Section 2.5.4).
+  optional uint64 sessions_initialized = 5;
+
+  // The number of LDP sessions of this router currently in the OPENREC state of the session
+  // initialization state machine (RFC 5036 Section 2.5.4).
+  optional uint64 sessions_open_received = 6;
+
+  // The number of LDP sessions of this router currently in the OPENSENT state of the
+  // session initialization state machine (RFC 5036 Section 2.5.4).
+  optional uint64 sessions_open_sent = 7;
+
+  // The number of LDP sessions of this router currently in the OPERATIONAL state of the
+  // session initialization state machine (RFC 5036 Section 2.5.4).
+  optional uint64 sessions_operational = 8;
+
+  // The number of Notification messages (type 0x0001, RFC 5036 Section 3.5.1) sent.
+  optional uint64 notifications_sent = 9;
+
+  // The number of Notification messages (type 0x0001, RFC 5036 Section 3.5.1) received.
+  optional uint64 notifications_received = 10;
+
+  // The number of Label Mapping messages (type 0x0400, RFC 5036 Section 3.5.7) sent.
+  optional uint64 label_mappings_sent = 11;
+
+  // The number of Label Mapping messages (type 0x0400, RFC 5036 Section 3.5.7) received.
+  optional uint64 label_mappings_received = 12;
+
+  // The number of Label Request messages (type 0x0401, RFC 5036 Section 3.5.8) sent.
+  optional uint64 label_requests_sent = 13;
+
+  // The number of Label Request messages (type 0x0401, RFC 5036 Section 3.5.8) received.
+  optional uint64 label_requests_received = 14;
+
+  // The number of Label Withdraw messages (type 0x0402, RFC 5036 Section 3.5.10) sent.
+  optional uint64 label_withdraws_sent = 15;
+
+  // The number of Label Withdraw messages (type 0x0402, RFC 5036 Section 3.5.10) received.
+  optional uint64 label_withdraws_received = 16;
+
+  // The number of Label Release messages (type 0x0403, RFC 5036 Section 3.5.11) sent.
+  optional uint64 label_releases_sent = 17;
+
+  // The number of Label Release messages (type 0x0403, RFC 5036 Section 3.5.11) received.
+  optional uint64 label_releases_received = 18;
+
+  // The number of Label Abort Request messages (type 0x0404, RFC 5036 Section 3.5.9)
+  // sent.
+  optional uint64 label_abort_requests_sent = 19;
+
+  // The number of Label Abort Request messages (type 0x0404, RFC 5036 Section 3.5.9)
+  // received.
+  optional uint64 label_abort_requests_received = 20;
+
+  // The number of IPv4 Prefix FECs for which this LSR has received a label from a peer,
+  // that is LSPs for which this LSR is the ingress.
+  optional uint64 ingress_lsps_up = 21;
+
+  // The number of IPv4 Prefix FECs advertised by this LSR for which a session to a peer
+  // is OPERATIONAL, that is LSPs for which this LSR is the egress.
+  optional uint64 egress_lsps_up = 22;
+}
+
 // Request to traffic generator for states of choice
 message StatesRequest {
 
@@ -24520,6 +24698,7 @@ message StatesRequest {
       isis_adjacencies = 13;
       bmp_servers = 14;
       collective_communications = 15;
+      ldp_bindings = 16;
     }
   }
   // Description missing in models
@@ -24570,6 +24749,9 @@ message StatesRequest {
 
   // Description missing in models
   CollectiveCommunicationsStateRequest collective_communications = 16;
+
+  // Description missing in models
+  LdpBindingsStateRequest ldp_bindings = 17;
 }
 
 // Response containing chosen traffic generator states
@@ -24593,6 +24775,7 @@ message StatesResponse {
       isis_adjacencies = 13;
       bmp_servers = 14;
       collective_communications = 15;
+      ldp_bindings = 16;
     }
   }
   // Description missing in models
@@ -24643,6 +24826,9 @@ message StatesResponse {
 
   // Description missing in models
   CollectiveCommunicationsState collective_communications = 16;
+
+  // Description missing in models
+  repeated LdpBindingsState ldp_bindings = 17;
 }
 
 // The request to retrieve IPv4 Neighbor state (ARP cache entries) of a network interface(s).
@@ -28425,6 +28611,51 @@ message CollectiveCommunicationsStateStoppedFailure {
 
   // List of error messages generated while executing the request.
   repeated string errors = 3;
+}
+
+// The request to retrieve the FEC-label bindings received by LDP routers.
+message LdpBindingsStateRequest {
+
+  // The names of LDP routers for which received label bindings are requested. An empty
+  // list will return results for all LDP routers.
+  // 
+  // x-constraint:
+  // - /components/schemas/Device.LdpRouter/properties/name
+  // 
+  repeated string ldp_router_names = 1;
+}
+
+// The FEC-label bindings received by one LDP router from its peers.
+message LdpBindingsState {
+
+  // The name of the LDP router.
+  optional string ldp_router_name = 1;
+
+  // The IPv4 Prefix FEC-label bindings received in Label Mapping messages (RFC 5036 Section
+  // 3.5.7).
+  repeated LdpIpv4BindingState ipv4_bindings = 2;
+}
+
+// One IPv4 Prefix FEC element (RFC 5036 Section 3.4.1) and the label bound to it by
+// a peer (RFC 5036 Section 3.4.2.1).
+message LdpIpv4BindingState {
+
+  // The IPv4 prefix of the FEC element.
+  optional string prefix = 1;
+
+  // The prefix length of the FEC element.
+  optional uint32 prefix_length = 2;
+
+  // The label bound to the FEC by the peer. 3 is Implicit NULL and 0 is IPv4 Explicit
+  // NULL (RFC 3032 Section 2.1).
+  optional uint32 label = 3;
+
+  // The LSR ID of the peer that advertised the binding (RFC 5036 Section 2.2.2).
+  optional string peer_lsr_id = 4;
+
+  // The label space identifier of the peer that advertised the binding (RFC 5036 Section
+  // 2.2.2).
+  optional uint32 peer_label_space_id = 5;
 }
 
 // The capture result request to the traffic generator.

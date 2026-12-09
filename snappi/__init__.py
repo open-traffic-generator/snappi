@@ -1878,6 +1878,7 @@ from .snappi import CollectiveCommunicationsMixOfCollectivesOperationIterationMe
 from .snappi import CollectiveCommunicationsMixOfCollectivesPortsMetricsRequest
 from .snappi import CollectiveCommunicationsMixOfCollectivesFlowMetricsRequest
 from .snappi import CollectiveCommunicationsMixOfCollectivesDataChunkMetricsRequest
+from .snappi import LdpMetricsRequest
 from .snappi import MetricsResponse
 from .snappi import MetricsPaginationResponse
 from .snappi import PortMetric
@@ -1979,6 +1980,8 @@ from .snappi import CollectiveCommunicationsMixOfCollectivesFlowMetric
 from .snappi import CollectiveCommunicationsMixOfCollectivesFlowMetricIter
 from .snappi import CollectiveCommunicationsMixOfCollectivesDataChunkMetric
 from .snappi import CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter
+from .snappi import LdpMetric
+from .snappi import LdpMetricIter
 from .snappi import StatesRequest
 from .snappi import Neighborsv4StatesRequest
 from .snappi import Neighborsv6StatesRequest
@@ -1999,6 +2002,7 @@ from .snappi import Ospfv3LsasStateRequest
 from .snappi import IsisIIHsStateRequest
 from .snappi import BmpServersStateRequest
 from .snappi import CollectiveCommunicationsStateRequest
+from .snappi import LdpBindingsStateRequest
 from .snappi import StatesResponse
 from .snappi import Neighborsv4State
 from .snappi import Neighborsv4StateIter
@@ -2228,6 +2232,10 @@ from .snappi import CollectiveCommunicationsStateExecution
 from .snappi import CollectiveCommunicationsStateStopped
 from .snappi import CollectiveCommunicationsStateStoppedSuccess
 from .snappi import CollectiveCommunicationsStateStoppedFailure
+from .snappi import LdpBindingsState
+from .snappi import LdpIpv4BindingState
+from .snappi import LdpIpv4BindingStateIter
+from .snappi import LdpBindingsStateIter
 from .snappi import CaptureRequest
 from .snappi import CaptureRequestPackets
 from .snappi import CaptureRequestCaptureSlice

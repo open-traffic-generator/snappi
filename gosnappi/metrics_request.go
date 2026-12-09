@@ -41,6 +41,7 @@ type metricsRequest struct {
 	egressOnlyTrackingHolder       EgressOnlyTrackingMetricsRequest
 	bmpServerHolder                BmpServerMetricsRequest
 	collectiveCommunicationsHolder CollectiveCommunicationsMetricsRequest
+	ldpHolder                      LdpMetricsRequest
 }
 
 func NewMetricsRequest() MetricsRequest {
@@ -293,6 +294,7 @@ func (obj *metricsRequest) setNil() {
 	obj.egressOnlyTrackingHolder = nil
 	obj.bmpServerHolder = nil
 	obj.collectiveCommunicationsHolder = nil
+	obj.ldpHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -528,6 +530,14 @@ type MetricsRequest interface {
 	SetCollectiveCommunications(value CollectiveCommunicationsMetricsRequest) MetricsRequest
 	// HasCollectiveCommunications checks if CollectiveCommunications has been set in MetricsRequest
 	HasCollectiveCommunications() bool
+	// Ldp returns LdpMetricsRequest, set in MetricsRequest.
+	// LdpMetricsRequest is the request to retrieve LDP per router metrics/statistics.
+	Ldp() LdpMetricsRequest
+	// SetLdp assigns LdpMetricsRequest provided by user to MetricsRequest.
+	// LdpMetricsRequest is the request to retrieve LDP per router metrics/statistics.
+	SetLdp(value LdpMetricsRequest) MetricsRequest
+	// HasLdp checks if Ldp has been set in MetricsRequest
+	HasLdp() bool
 	setNil()
 }
 
@@ -587,6 +597,7 @@ var MetricsRequestChoice = struct {
 	EGRESS_ONLY_TRACKING      MetricsRequestChoiceEnum
 	BMP_SERVER                MetricsRequestChoiceEnum
 	COLLECTIVE_COMMUNICATIONS MetricsRequestChoiceEnum
+	LDP                       MetricsRequestChoiceEnum
 }{
 	PORT:                      MetricsRequestChoiceEnum("port"),
 	FLOW:                      MetricsRequestChoiceEnum("flow"),
@@ -612,6 +623,7 @@ var MetricsRequestChoice = struct {
 	EGRESS_ONLY_TRACKING:      MetricsRequestChoiceEnum("egress_only_tracking"),
 	BMP_SERVER:                MetricsRequestChoiceEnum("bmp_server"),
 	COLLECTIVE_COMMUNICATIONS: MetricsRequestChoiceEnum("collective_communications"),
+	LDP:                       MetricsRequestChoiceEnum("ldp"),
 }
 
 func (obj *metricsRequest) Choice() MetricsRequestChoiceEnum {
@@ -633,6 +645,8 @@ func (obj *metricsRequest) setChoice(value MetricsRequestChoiceEnum) MetricsRequ
 	}
 	enumValue := otg.MetricsRequest_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.Ldp = nil
+	obj.ldpHolder = nil
 	obj.obj.CollectiveCommunications = nil
 	obj.collectiveCommunicationsHolder = nil
 	obj.obj.BmpServer = nil
@@ -776,6 +790,10 @@ func (obj *metricsRequest) setChoice(value MetricsRequestChoiceEnum) MetricsRequ
 
 	if value == MetricsRequestChoice.COLLECTIVE_COMMUNICATIONS {
 		obj.obj.CollectiveCommunications = NewCollectiveCommunicationsMetricsRequest().msg()
+	}
+
+	if value == MetricsRequestChoice.LDP {
+		obj.obj.Ldp = NewLdpMetricsRequest().msg()
 	}
 
 	return obj
@@ -1453,6 +1471,34 @@ func (obj *metricsRequest) SetCollectiveCommunications(value CollectiveCommunica
 	return obj
 }
 
+// description is TBD
+// Ldp returns a LdpMetricsRequest
+func (obj *metricsRequest) Ldp() LdpMetricsRequest {
+	if obj.obj.Ldp == nil {
+		obj.setChoice(MetricsRequestChoice.LDP)
+	}
+	if obj.ldpHolder == nil {
+		obj.ldpHolder = &ldpMetricsRequest{obj: obj.obj.Ldp}
+	}
+	return obj.ldpHolder
+}
+
+// description is TBD
+// Ldp returns a LdpMetricsRequest
+func (obj *metricsRequest) HasLdp() bool {
+	return obj.obj.Ldp != nil
+}
+
+// description is TBD
+// SetLdp sets the LdpMetricsRequest value in the MetricsRequest object
+func (obj *metricsRequest) SetLdp(value LdpMetricsRequest) MetricsRequest {
+	obj.setChoice(MetricsRequestChoice.LDP)
+	obj.ldpHolder = nil
+	obj.obj.Ldp = value.msg()
+
+	return obj
+}
+
 func (obj *metricsRequest) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -1583,6 +1629,11 @@ func (obj *metricsRequest) validateObj(vObj *validation, set_default bool) {
 		obj.CollectiveCommunications().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.Ldp != nil {
+
+		obj.Ldp().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *metricsRequest) setDefault() {
@@ -1707,6 +1758,11 @@ func (obj *metricsRequest) setDefault() {
 	if obj.obj.CollectiveCommunications != nil {
 		choices_set += 1
 		choice = MetricsRequestChoice.COLLECTIVE_COMMUNICATIONS
+	}
+
+	if obj.obj.Ldp != nil {
+		choices_set += 1
+		choice = MetricsRequestChoice.LDP
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {
