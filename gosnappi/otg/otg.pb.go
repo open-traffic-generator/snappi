@@ -79329,6 +79329,7 @@ type LdpAuthentication struct {
 	// The shared key for the TCP MD5 signature. The peer should use the same key. RFC 2385
 	// sets no length limit; the maximum of 80 characters is a limit of this model, and
 	// a DUT may accept a shorter key.
+	// required = true
 	Md5 *string `protobuf:"bytes,2,opt,name=md5,proto3,oneof" json:"md5,omitempty"`
 }
 
@@ -79508,7 +79509,12 @@ func (x *LdpIpv4TargetedPeer) GetAuthentication() *LdpAuthentication {
 // route is a valid negative test. For a loopback FEC set the prefix length to 32 in
 // addresses; the default is 24. As a flow rx endpoint, traffic is sent to the prefixes
 // of the range and the DUT is expected to push the label this router advertised for
-// each prefix (no label for Implicit NULL, label 0 for Explicit NULL).
+// each prefix (no label for Implicit NULL, label 0 for Explicit NULL). As a flow tx
+// endpoint, the source addresses are taken from the prefixes of the range. The range
+// has no label of its own: the packets carry a label only if the flow has an MPLS header.
+// With the MPLS label auto, each packet carries the label received from the peer for
+// its destination, if there is one. Whether a flow with no such label for any destination
+// leaves the MPLS header out or uses the default label is implementation-specific.
 type LdpIpv4FecRange struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache

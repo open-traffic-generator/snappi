@@ -55959,7 +55959,7 @@ class LdpAuthentication(OpenApiObject):
         },
     }  # type: Dict[str, str]
 
-    _REQUIRED = ("choice",)  # type: tuple(str)
+    _REQUIRED = ("choice", "md5")  # type: tuple(str)
 
     _DEFAULTS = {}  # type: Dict[str, Union(type)]
 
@@ -56027,6 +56027,8 @@ class LdpAuthentication(OpenApiObject):
 
         value: str
         """
+        if value is None:
+            raise TypeError("Cannot set required property md5 as None")
         self._set_property("md5", value, "md5")
 
 
@@ -56630,7 +56632,7 @@ class LdpIpv4FecRangeIter(OpenApiIter):
         # type: (str) -> LdpIpv4FecRangeIter
         """Factory method that creates an instance of the LdpIpv4FecRange class
 
-        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to all its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with label (Generic Label, RFC 5036 Section 3.4.2.1). peer uses label it receives for prefix only if this router is its next hop for that prefix (RFC 5036 Section 2.7), so the same prefixes are usually also advertised in an IGP, for example with an Isis.V4RouteRange on the same device. range without matching route is valid negative test. For loopback FEC set the prefix length to 32 in addresses; the default is 24. As flow rx endpoint, traffic is sent to the prefixes of the range and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label for Explicit NULL).
+        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to all its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with label (Generic Label, RFC 5036 Section 3.4.2.1). peer uses label it receives for prefix only if this router is its next hop for that prefix (RFC 5036 Section 2.7), so the same prefixes are usually also advertised in an IGP, for example with an Isis.V4RouteRange on the same device. range without matching route is valid negative test. For loopback FEC set the prefix length to 32 in addresses; the default is 24. As flow rx endpoint, traffic is sent to the prefixes of the range and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label for Explicit NULL). As flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry label only if the flow has an MPLS header. With the MPLS label auto, each packet carries the label received from the peer for its destination, if there is one. Whether flow with no such label for any destination leaves the MPLS header out or uses the default label is implementation-specific.
 
         Returns: LdpIpv4FecRangeIter
         """
@@ -56642,7 +56644,7 @@ class LdpIpv4FecRangeIter(OpenApiIter):
         # type: (str) -> LdpIpv4FecRange
         """Add method that creates and returns an instance of the LdpIpv4FecRange class
 
-        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to all its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with label (Generic Label, RFC 5036 Section 3.4.2.1). peer uses label it receives for prefix only if this router is its next hop for that prefix (RFC 5036 Section 2.7), so the same prefixes are usually also advertised in an IGP, for example with an Isis.V4RouteRange on the same device. range without matching route is valid negative test. For loopback FEC set the prefix length to 32 in addresses; the default is 24. As flow rx endpoint, traffic is sent to the prefixes of the range and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label for Explicit NULL).
+        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to all its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with label (Generic Label, RFC 5036 Section 3.4.2.1). peer uses label it receives for prefix only if this router is its next hop for that prefix (RFC 5036 Section 2.7), so the same prefixes are usually also advertised in an IGP, for example with an Isis.V4RouteRange on the same device. range without matching route is valid negative test. For loopback FEC set the prefix length to 32 in addresses; the default is 24. As flow rx endpoint, traffic is sent to the prefixes of the range and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label for Explicit NULL). As flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry label only if the flow has an MPLS header. With the MPLS label auto, each packet carries the label received from the peer for its destination, if there is one. Whether flow with no such label for any destination leaves the MPLS header out or uses the default label is implementation-specific.
 
         Returns: LdpIpv4FecRange
         """

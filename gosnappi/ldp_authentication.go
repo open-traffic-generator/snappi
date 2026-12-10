@@ -272,8 +272,6 @@ type LdpAuthentication interface {
 	Md5() string
 	// SetMd5 assigns string provided by user to LdpAuthentication
 	SetMd5(value string) LdpAuthentication
-	// HasMd5 checks if Md5 has been set in LdpAuthentication
-	HasMd5() bool
 }
 
 type LdpAuthenticationChoiceEnum string
@@ -315,12 +313,6 @@ func (obj *ldpAuthentication) Md5() string {
 }
 
 // The shared key for the TCP MD5 signature. The peer should use the same key. RFC 2385 sets no length limit; the maximum of 80 characters is a limit of this model, and a DUT may accept a shorter key.
-// Md5 returns a string
-func (obj *ldpAuthentication) HasMd5() bool {
-	return obj.obj.Md5 != nil
-}
-
-// The shared key for the TCP MD5 signature. The peer should use the same key. RFC 2385 sets no length limit; the maximum of 80 characters is a limit of this model, and a DUT may accept a shorter key.
 // SetMd5 sets the string value in the LdpAuthentication object
 func (obj *ldpAuthentication) SetMd5(value string) LdpAuthentication {
 	obj.setChoice(LdpAuthenticationChoice.MD5)
@@ -338,6 +330,10 @@ func (obj *ldpAuthentication) validateObj(vObj *validation, set_default bool) {
 		vObj.validationErrors = append(vObj.validationErrors, "Choice is required field on interface LdpAuthentication")
 	}
 
+	// Md5 is required
+	if obj.obj.Md5 == nil {
+		vObj.validationErrors = append(vObj.validationErrors, "Md5 is required field on interface LdpAuthentication")
+	}
 	if obj.obj.Md5 != nil {
 
 		if len(*obj.obj.Md5) < 1 || len(*obj.obj.Md5) > 80 {
