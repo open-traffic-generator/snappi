@@ -9070,7 +9070,7 @@ class Device(OpenApiObject):
         # type: () -> DeviceLdpRouter
         """ldp getter
 
-        Configuration for an emulated LDP Label Switching Router (LSR) as per RFC 5036. In this model, LDP over IPv4 is supported, with Basic (link) discovery on IPv4 interfaces (RFC 5036 Section 2.4.1) and Extended (targeted) discovery to configured peers (RFC 5036 Section 2.4.2). The LDP Identifier carried in every LDP PDU is lsr_id:label_space_id (RFC 5036 Section 2.2.2). At least one entry in ipv4_interfaces or ipv4_targeted_peers is needed to form an LDP session. All sessions of this router use the session parameters configured here (label space, label advertisement mode, keepalive and graceful restart). The router advertises the IPv4 addresses of the interfaces it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that peer can tell when this router is the next hop for FEC. RFC 5036 Section 2.5.2 asks that all Hellos of one label space carry the same transport address, so that link and targeted adjacencies to one peer lead to one session (RFC 5036 Section 2.5.5). The transport address is not configured; which address of the device is used is implementation-specific. The targeted peers of router should all use the same ipv4_name. peer should be able to reach the transport address of this router; if it cannot, the adjacency comes up and the session does not.Configuration for an emulated LDP Label Switching Router (LSR) as per RFC 5036. In this model, LDP over IPv4 is supported, with Basic (link) discovery on IPv4 interfaces (RFC 5036 Section 2.4.1) and Extended (targeted) discovery to configured peers (RFC 5036 Section 2.4.2). The LDP Identifier carried in every LDP PDU is lsr_id:label_space_id (RFC 5036 Section 2.2.2). At least one entry in ipv4_interfaces or ipv4_targeted_peers is needed to form an LDP session. All sessions of this router use the session parameters configured here (label space, label advertisement mode, keepalive and graceful restart). The router advertises the IPv4 addresses of the interfaces it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that peer can tell when this router is the next hop for FEC. RFC 5036 Section 2.5.2 asks that all Hellos of one label space carry the same transport address, so that link and targeted adjacencies to one peer lead to one session (RFC 5036 Section 2.5.5). The transport address is not configured; which address of the device is used is implementation-specific. The targeted peers of router should all use the same ipv4_name. peer should be able to reach the transport address of this router; if it cannot, the adjacency comes up and the session does not.Configuration for an emulated LDP Label Switching Router (LSR) as per RFC 5036. In this model, LDP over IPv4 is supported, with Basic (link) discovery on IPv4 interfaces (RFC 5036 Section 2.4.1) and Extended (targeted) discovery to configured peers (RFC 5036 Section 2.4.2). The LDP Identifier carried in every LDP PDU is lsr_id:label_space_id (RFC 5036 Section 2.2.2). At least one entry in ipv4_interfaces or ipv4_targeted_peers is needed to form an LDP session. All sessions of this router use the session parameters configured here (label space, label advertisement mode, keepalive and graceful restart). The router advertises the IPv4 addresses of the interfaces it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that peer can tell when this router is the next hop for FEC. RFC 5036 Section 2.5.2 asks that all Hellos of one label space carry the same transport address, so that link and targeted adjacencies to one peer lead to one session (RFC 5036 Section 2.5.5). The transport address is not configured; which address of the device is used is implementation-specific. The targeted peers of router should all use the same ipv4_name. peer should be able to reach the transport address of this router; if it cannot, the adjacency comes up and the session does not.The properties of an LDP router and its children, such as LDP interfaces, targeted peers and FEC ranges. In this model, LDP over IPv4 is supported as per RFC 5036.
+        An emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of session uses an address of this device that the implementation picks; it is not configured. The peer needs route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that peer can tell when this router is its next hop for FEC.An emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of session uses an address of this device that the implementation picks; it is not configured. The peer needs route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that peer can tell when this router is its next hop for FEC.An emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of session uses an address of this device that the implementation picks; it is not configured. The peer needs route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that peer can tell when this router is its next hop for FEC.The properties of an LDP router and its children, such as LDP interfaces, targeted peers and FEC ranges. In this model, LDP over IPv4 is supported as per RFC 5036.
 
         Returns: DeviceLdpRouter
         """
@@ -55625,7 +55625,7 @@ class DeviceLdpRouter(OpenApiObject):
         # type: () -> int
         """keepalive_hold_time getter
 
-        The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values. The value must be non-zero.
+        The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values.
 
         Returns: int
         """
@@ -55635,7 +55635,7 @@ class DeviceLdpRouter(OpenApiObject):
     def keepalive_hold_time(self, value):
         """keepalive_hold_time setter
 
-        The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values. The value must be non-zero.
+        The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values.
 
         value: int
         """
@@ -55704,7 +55704,7 @@ class DeviceLdpRouter(OpenApiObject):
         # type: () -> LdpIpv4FecRangeIter
         """ipv4_fec_ranges getter
 
-        IPv4 Prefix FECs (RFC 5036 Section 3.4.1) that this LSR advertises to all its peers in Label Mapping messages.
+        IPv4 Prefix FECs (RFC 5036 Section 3.4.1) that this LSR advertises to all its peers in Label Mapping messages. With downstream_on_demand, label is advertised only to peer that requests it.
 
         Returns: LdpIpv4FecRangeIter
         """
@@ -55775,7 +55775,7 @@ class LdpGracefulRestart(OpenApiObject):
         # type: () -> int
         """recovery_time getter
 
-        The time in seconds this router keeps the MPLS forwarding state it preserved across restart (the MPLS Forwarding State Holding timer, RFC 3478 Section 3.1). The Recovery Time advertised in the Initialization message after restart is the remaining time of this timer (RFC 3478 Section 3.1). RFC 3478 defines the Recovery Time only for restarting router (RFC 3478 Section 2), so the value advertised before any restart is implementation-specific. means the forwarding state was not preserved, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
+        The MPLS Forwarding State Holding time in seconds (RFC 3478 Section 3.1): how long this router keeps the forwarding state it preserved across restart. After restart, the Recovery Time sent to the peer is what is left of this time. RFC 3478 Section defines the value only after restart, so the value sent before any restart is implementation-specific. With 0, the router tells the peer that it kept no forwarding state, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
 
         Returns: int
         """
@@ -55785,7 +55785,7 @@ class LdpGracefulRestart(OpenApiObject):
     def recovery_time(self, value):
         """recovery_time setter
 
-        The time in seconds this router keeps the MPLS forwarding state it preserved across restart (the MPLS Forwarding State Holding timer, RFC 3478 Section 3.1). The Recovery Time advertised in the Initialization message after restart is the remaining time of this timer (RFC 3478 Section 3.1). RFC 3478 defines the Recovery Time only for restarting router (RFC 3478 Section 2), so the value advertised before any restart is implementation-specific. means the forwarding state was not preserved, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
+        The MPLS Forwarding State Holding time in seconds (RFC 3478 Section 3.1): how long this router keeps the forwarding state it preserved across restart. After restart, the Recovery Time sent to the peer is what is left of this time. RFC 3478 Section defines the value only after restart, so the value sent before any restart is implementation-specific. With 0, the router tells the peer that it kept no forwarding state, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
 
         value: int
         """
@@ -55914,7 +55914,7 @@ class LdpIpv4Interface(OpenApiObject):
         # type: () -> int
         """hello_hold_time getter
 
-        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire means "use the default" (15 link, 45 targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
+        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire means "use the default" (15 for Link Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
 
         Returns: int
         """
@@ -55924,7 +55924,7 @@ class LdpIpv4Interface(OpenApiObject):
     def hello_hold_time(self, value):
         """hello_hold_time setter
 
-        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire means "use the default" (15 link, 45 targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
+        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire means "use the default" (15 for Link Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
 
         value: int
         """
@@ -56192,7 +56192,7 @@ class LdpIpv4TargetedPeer(OpenApiObject):
         # type: () -> str
         """ipv4_name getter
 
-        The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks".. x-constraint:. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv4Loopback/properties/name.
+        The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks". All targeted peers of router should use the same ipv4_name, so that the router has one transport address (RFC 5036 Section 2.5.2). An implementation may reject peers of one router with different values.. x-constraint:. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv4Loopback/properties/name.
 
         Returns: str
         """
@@ -56202,7 +56202,7 @@ class LdpIpv4TargetedPeer(OpenApiObject):
     def ipv4_name(self, value):
         """ipv4_name setter
 
-        The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks".. x-constraint:. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv4Loopback/properties/name.
+        The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks". All targeted peers of router should use the same ipv4_name, so that the router has one transport address (RFC 5036 Section 2.5.2). An implementation may reject peers of one router with different values.. x-constraint:. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv4Loopback/properties/name.
 
         value: str
         """
@@ -56259,7 +56259,7 @@ class LdpIpv4TargetedPeer(OpenApiObject):
         # type: () -> int
         """hello_hold_time getter
 
-        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire means "use the default" (15 link, 45 targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
+        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire means "use the default" (45 for Targeted Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
 
         Returns: int
         """
@@ -56269,7 +56269,7 @@ class LdpIpv4TargetedPeer(OpenApiObject):
     def hello_hold_time(self, value):
         """hello_hold_time setter
 
-        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire means "use the default" (15 link, 45 targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
+        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire means "use the default" (45 for Targeted Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
 
         value: int
         """
@@ -56436,7 +56436,7 @@ class LdpIpv4FecRange(OpenApiObject):
         # type: () -> LdpFecLabel
         """label getter
 
-        The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. fixed every prefix of the range gets the same label. Use (Implicit NULL) or (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. fixed every prefix of the range gets the same label. Use (Implicit NULL) or (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. fixed every prefix of the range gets the same label. Use (Implicit NULL) or (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).The labels bound to the prefixes of this range.
+        The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. Each range counts from its own start, so two ranges of one router with the same start bind the same labels to different prefixes. That is valid, but received traffic then cannot be matched to one prefix by its label; give the ranges of router separate label blocks. fixed every prefix of the range gets the same label. Use (Implicit NULL) or (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. Each range counts from its own start, so two ranges of one router with the same start bind the same labels to different prefixes. That is valid, but received traffic then cannot be matched to one prefix by its label; give the ranges of router separate label blocks. fixed every prefix of the range gets the same label. Use (Implicit NULL) or (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. Each range counts from its own start, so two ranges of one router with the same start bind the same labels to different prefixes. That is valid, but received traffic then cannot be matched to one prefix by its label; give the ranges of router separate label blocks. fixed every prefix of the range gets the same label. Use (Implicit NULL) or (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).The labels bound to the prefixes of this range.
 
         Returns: LdpFecLabel
         """
@@ -56632,7 +56632,7 @@ class LdpIpv4FecRangeIter(OpenApiIter):
         # type: (str) -> LdpIpv4FecRangeIter
         """Factory method that creates an instance of the LdpIpv4FecRange class
 
-        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to all its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with label (Generic Label, RFC 5036 Section 3.4.2.1). peer uses label it receives for prefix only if this router is its next hop for that prefix (RFC 5036 Section 2.7), so the same prefixes are usually also advertised in an IGP, for example with an Isis.V4RouteRange on the same device. range without matching route is valid negative test. For loopback FEC set the prefix length to 32 in addresses; the default is 24. As flow rx endpoint, traffic is sent to the prefixes of the range and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label for Explicit NULL). As flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry label only if the flow has an MPLS header. With the MPLS label auto, each packet carries the label received from the peer for its destination, if there is one. Whether flow with no such label for any destination leaves the MPLS header out or uses the default label is implementation-specific.
+        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with label (Generic Label, RFC 5036 Section 3.4.2.1). peer uses label only if this router is its next hop for the prefix (RFC 5036 Section 2.7), so also advertise the prefixes in an IGP, for example with an Isis.V4RouteRange on the same device. range without matching route is valid negative test. For loopback FEC set the prefix length to 32 in addresses; the default is 24. As flow rx endpoint, traffic is sent to the prefixes of the range, and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label for Explicit NULL). As flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry label only if the flow has an MPLS header.
 
         Returns: LdpIpv4FecRangeIter
         """
@@ -56644,7 +56644,7 @@ class LdpIpv4FecRangeIter(OpenApiIter):
         # type: (str) -> LdpIpv4FecRange
         """Add method that creates and returns an instance of the LdpIpv4FecRange class
 
-        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to all its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with label (Generic Label, RFC 5036 Section 3.4.2.1). peer uses label it receives for prefix only if this router is its next hop for that prefix (RFC 5036 Section 2.7), so the same prefixes are usually also advertised in an IGP, for example with an Isis.V4RouteRange on the same device. range without matching route is valid negative test. For loopback FEC set the prefix length to 32 in addresses; the default is 24. As flow rx endpoint, traffic is sent to the prefixes of the range and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label for Explicit NULL). As flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry label only if the flow has an MPLS header. With the MPLS label auto, each packet carries the label received from the peer for its destination, if there is one. Whether flow with no such label for any destination leaves the MPLS header out or uses the default label is implementation-specific.
+        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with label (Generic Label, RFC 5036 Section 3.4.2.1). peer uses label only if this router is its next hop for the prefix (RFC 5036 Section 2.7), so also advertise the prefixes in an IGP, for example with an Isis.V4RouteRange on the same device. range without matching route is valid negative test. For loopback FEC set the prefix length to 32 in addresses; the default is 24. As flow rx endpoint, traffic is sent to the prefixes of the range, and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label for Explicit NULL). As flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry label only if the flow has an MPLS header.
 
         Returns: LdpIpv4FecRange
         """
@@ -195049,7 +195049,7 @@ class StateProtocol(OpenApiObject):
         # type: () -> StateProtocolLdp
         """Factory property that returns an instance of the StateProtocolLdp class
 
-        Sets state of configured LDP routers, or of the discovery on their interfaces and towards their targeted peers.
+        Sets state of configured LDP routers.
 
         Returns: StateProtocolLdp
         """
@@ -196430,13 +196430,9 @@ class StateProtocolLdp(OpenApiObject):
             "type": str,
             "enum": [
                 "routers",
-                "interfaces",
-                "targeted_peers",
             ],
         },
         "routers": {"type": "StateProtocolLdpRouters"},
-        "interfaces": {"type": "StateProtocolLdpInterfaces"},
-        "targeted_peers": {"type": "StateProtocolLdpTargetedPeers"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ("choice",)  # type: tuple(str)
@@ -196444,8 +196440,6 @@ class StateProtocolLdp(OpenApiObject):
     _DEFAULTS = {}  # type: Dict[str, Union(type)]
 
     ROUTERS = "routers"  # type: str
-    INTERFACES = "interfaces"  # type: str
-    TARGETED_PEERS = "targeted_peers"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -196473,39 +196467,13 @@ class StateProtocolLdp(OpenApiObject):
         return self._get_property("routers", StateProtocolLdpRouters, self, "routers")
 
     @property
-    def interfaces(self):
-        # type: () -> StateProtocolLdpInterfaces
-        """Factory property that returns an instance of the StateProtocolLdpInterfaces class
-
-        Sets the state of LDP Basic (link) discovery (RFC 5036 Section 2.4.1) on configured LDP interfaces. The state of the router and of its other interfaces and targeted peers is not changed.
-
-        Returns: StateProtocolLdpInterfaces
-        """
-        return self._get_property(
-            "interfaces", StateProtocolLdpInterfaces, self, "interfaces"
-        )
-
-    @property
-    def targeted_peers(self):
-        # type: () -> StateProtocolLdpTargetedPeers
-        """Factory property that returns an instance of the StateProtocolLdpTargetedPeers class
-
-        Sets the state of LDP Extended (targeted) discovery (RFC 5036 Section 2.4.2) towards configured LDP targeted peers. The state of the router and of its other targeted peers and interfaces is not changed. An implementation that can set this state only for all targeted peers of router together may reject request that names only some of them.
-
-        Returns: StateProtocolLdpTargetedPeers
-        """
-        return self._get_property(
-            "targeted_peers", StateProtocolLdpTargetedPeers, self, "targeted_peers"
-        )
-
-    @property
     def choice(self):
-        # type: () -> Union[Literal["interfaces"], Literal["routers"], Literal["targeted_peers"]]
+        # type: () -> Union[Literal["routers"]]
         """choice getter
 
         The LDP objects whose state is set.
 
-        Returns: Union[Literal["interfaces"], Literal["routers"], Literal["targeted_peers"]]
+        Returns: Union[Literal["routers"]]
         """
         return self._get_property("choice")
 
@@ -196515,7 +196483,7 @@ class StateProtocolLdp(OpenApiObject):
 
         The LDP objects whose state is set.
 
-        value: Union[Literal["interfaces"], Literal["routers"], Literal["targeted_peers"]]
+        value: Union[Literal["routers"]]
         """
         if value is None:
             raise TypeError("Cannot set required property choice as None")
@@ -196585,7 +196553,7 @@ class StateProtocolLdpRouters(OpenApiObject):
         # type: () -> Union[Literal["down"], Literal["up"]]
         """state getter
 
-        The desired state of the LDP router. If the desired state is 'up', the router starts Hello discovery on its interfaces and towards its targeted peers, attempts to bring up its LDP session(s) and advertises its FEC range(s), if configured. If the desired state is 'down', the router stops sending Hellos and closes its LDP session(s) (RFC 5036 Section 2.5.6). The router closes its sessions with Notification (RFC 5036 Section 3.5.1.2.4).
+        The desired state of the LDP router. If the desired state is 'up', the router starts Hello discovery on its interfaces and towards its targeted peers, attempts to bring up its LDP session(s) and advertises its FEC range(s), if configured. If the desired state is 'down', the router stops sending Hellos and closes its LDP sessions with Shutdown Notification (RFC 5036 Sections 2.5.6 and 3.5.1.2.4).
 
         Returns: Union[Literal["down"], Literal["up"]]
         """
@@ -196595,171 +196563,7 @@ class StateProtocolLdpRouters(OpenApiObject):
     def state(self, value):
         """state setter
 
-        The desired state of the LDP router. If the desired state is 'up', the router starts Hello discovery on its interfaces and towards its targeted peers, attempts to bring up its LDP session(s) and advertises its FEC range(s), if configured. If the desired state is 'down', the router stops sending Hellos and closes its LDP session(s) (RFC 5036 Section 2.5.6). The router closes its sessions with Notification (RFC 5036 Section 3.5.1.2.4).
-
-        value: Union[Literal["down"], Literal["up"]]
-        """
-        if value is None:
-            raise TypeError("Cannot set required property state as None")
-        self._set_property("state", value)
-
-
-class StateProtocolLdpInterfaces(OpenApiObject):
-    __slots__ = "_parent"
-
-    _TYPES = {
-        "interface_names": {
-            "type": list,
-            "itemtype": str,
-        },
-        "state": {
-            "type": str,
-            "enum": [
-                "down",
-                "up",
-            ],
-        },
-    }  # type: Dict[str, str]
-
-    _REQUIRED = ("state",)  # type: tuple(str)
-
-    _DEFAULTS = {}  # type: Dict[str, Union(type)]
-
-    DOWN = "down"  # type: str
-    UP = "up"  # type: str
-
-    _STATUS = {}  # type: Dict[str, Union(type)]
-
-    def __init__(self, parent=None, interface_names=None, state=None):
-        super(StateProtocolLdpInterfaces, self).__init__()
-        self._parent = parent
-        self._set_property("interface_names", interface_names)
-        self._set_property("state", state)
-
-    def set(self, interface_names=None, state=None):
-        for property_name, property_value in locals().items():
-            if property_name != "self" and property_value is not None:
-                self._set_property(property_name, property_value)
-
-    @property
-    def interface_names(self):
-        # type: () -> List[str]
-        """interface_names getter
-
-        The names of LDP interfaces for which the state has to be applied. An empty or null list will control all LDP interfaces.. x-constraint:. /components/schemas/Ldp.Ipv4Interface/properties/name.
-
-        Returns: List[str]
-        """
-        return self._get_property("interface_names")
-
-    @interface_names.setter
-    def interface_names(self, value):
-        """interface_names setter
-
-        The names of LDP interfaces for which the state has to be applied. An empty or null list will control all LDP interfaces.. x-constraint:. /components/schemas/Ldp.Ipv4Interface/properties/name.
-
-        value: List[str]
-        """
-        self._set_property("interface_names", value)
-
-    @property
-    def state(self):
-        # type: () -> Union[Literal["down"], Literal["up"]]
-        """state getter
-
-        The desired state of Basic discovery on the interface. If the desired state is 'down', the router stops sending Link Hellos on the interface, so the Hello adjacencies of the interface expire after their hold time. When the last Hello adjacency of session is deleted, the session is terminated (RFC 5036 Section 2.5.5); session that still has another adjacency to the same peer stays up. If the desired state is 'up', the router sends Link Hellos on the interface again.
-
-        Returns: Union[Literal["down"], Literal["up"]]
-        """
-        return self._get_property("state")
-
-    @state.setter
-    def state(self, value):
-        """state setter
-
-        The desired state of Basic discovery on the interface. If the desired state is 'down', the router stops sending Link Hellos on the interface, so the Hello adjacencies of the interface expire after their hold time. When the last Hello adjacency of session is deleted, the session is terminated (RFC 5036 Section 2.5.5); session that still has another adjacency to the same peer stays up. If the desired state is 'up', the router sends Link Hellos on the interface again.
-
-        value: Union[Literal["down"], Literal["up"]]
-        """
-        if value is None:
-            raise TypeError("Cannot set required property state as None")
-        self._set_property("state", value)
-
-
-class StateProtocolLdpTargetedPeers(OpenApiObject):
-    __slots__ = "_parent"
-
-    _TYPES = {
-        "targeted_peer_names": {
-            "type": list,
-            "itemtype": str,
-        },
-        "state": {
-            "type": str,
-            "enum": [
-                "down",
-                "up",
-            ],
-        },
-    }  # type: Dict[str, str]
-
-    _REQUIRED = ("state",)  # type: tuple(str)
-
-    _DEFAULTS = {}  # type: Dict[str, Union(type)]
-
-    DOWN = "down"  # type: str
-    UP = "up"  # type: str
-
-    _STATUS = {}  # type: Dict[str, Union(type)]
-
-    def __init__(self, parent=None, targeted_peer_names=None, state=None):
-        super(StateProtocolLdpTargetedPeers, self).__init__()
-        self._parent = parent
-        self._set_property("targeted_peer_names", targeted_peer_names)
-        self._set_property("state", state)
-
-    def set(self, targeted_peer_names=None, state=None):
-        for property_name, property_value in locals().items():
-            if property_name != "self" and property_value is not None:
-                self._set_property(property_name, property_value)
-
-    @property
-    def targeted_peer_names(self):
-        # type: () -> List[str]
-        """targeted_peer_names getter
-
-        The names of LDP targeted peers for which the state has to be applied. An empty or null list will control all LDP targeted peers.. x-constraint:. /components/schemas/Ldp.Ipv4TargetedPeer/properties/name.
-
-        Returns: List[str]
-        """
-        return self._get_property("targeted_peer_names")
-
-    @targeted_peer_names.setter
-    def targeted_peer_names(self, value):
-        """targeted_peer_names setter
-
-        The names of LDP targeted peers for which the state has to be applied. An empty or null list will control all LDP targeted peers.. x-constraint:. /components/schemas/Ldp.Ipv4TargetedPeer/properties/name.
-
-        value: List[str]
-        """
-        self._set_property("targeted_peer_names", value)
-
-    @property
-    def state(self):
-        # type: () -> Union[Literal["down"], Literal["up"]]
-        """state getter
-
-        The desired state of Extended discovery towards the peer. If the desired state is 'down', the router stops sending Targeted Hellos to the peer, so the targeted Hello adjacency expires after its hold time. When the last Hello adjacency of session is deleted, the session is terminated (RFC 5036 Section 2.5.5); session that still has another adjacency to the same peer stays up. If the desired state is 'up', the router sends Targeted Hellos to the peer again.
-
-        Returns: Union[Literal["down"], Literal["up"]]
-        """
-        return self._get_property("state")
-
-    @state.setter
-    def state(self, value):
-        """state setter
-
-        The desired state of Extended discovery towards the peer. If the desired state is 'down', the router stops sending Targeted Hellos to the peer, so the targeted Hello adjacency expires after its hold time. When the last Hello adjacency of session is deleted, the session is terminated (RFC 5036 Section 2.5.5); session that still has another adjacency to the same peer stays up. If the desired state is 'up', the router sends Targeted Hellos to the peer again.
+        The desired state of the LDP router. If the desired state is 'up', the router starts Hello discovery on its interfaces and towards its targeted peers, attempts to bring up its LDP session(s) and advertises its FEC range(s), if configured. If the desired state is 'down', the router stops sending Hellos and closes its LDP sessions with Shutdown Notification (RFC 5036 Sections 2.5.6 and 3.5.1.2.4).
 
         value: Union[Literal["down"], Literal["up"]]
         """
@@ -199209,7 +199013,7 @@ class ActionProtocolLdp(OpenApiObject):
         # type: () -> ActionProtocolLdpInitiateGracefulRestart
         """Factory property that returns an instance of the ActionProtocolLdpInitiateGracefulRestart class
 
-        Initiates an LDP graceful restart (RFC 3478) on the selected LDP routers. Each selected router closes its LDP sessions without withdrawing its labels, and re-establishes them after restart_delay seconds. The Initialization messages sent after the restart carry the FT Session TLV with the configured reconnect_time and recovery_time (RFC 3478 Section 2). selected router must have graceful_restart configured; otherwise the implementation returns an error. If no name is specified, all configured LDP routers are restarted. router with reconnect_time does not keep its forwarding state across the restart (RFC 3478 Section 2), so its restart is not graceful from the peer's view.
+        Initiates an LDP graceful restart (RFC 3478) on the selected LDP routers. Each selected router closes its LDP sessions without withdrawing its labels, and re-establishes them after restart_delay seconds. The Initialization messages sent after the restart carry the FT Session TLV with the configured reconnect_time and recovery_time (RFC 3478 Section 2). router named in router_names must have graceful_restart configured; otherwise the implementation returns an error. If no name is specified, every LDP router that has graceful_restart is restarted, and the other routers are not changed. router with reconnect_time does not keep its forwarding state across the restart (RFC 3478 Section 2), so its restart is not graceful from the peer's view.
 
         Returns: ActionProtocolLdpInitiateGracefulRestart
         """
@@ -237532,7 +237336,6 @@ class LdpBindingsStateRequest(OpenApiObject):
             "type": list,
             "itemtype": str,
         },
-        "ipv4_filters": {"type": "LdpBindingsIpv4FilterIter"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -237571,154 +237374,6 @@ class LdpBindingsStateRequest(OpenApiObject):
         value: List[str]
         """
         self._set_property("ldp_router_names", value)
-
-    @property
-    def ipv4_filters(self):
-        # type: () -> LdpBindingsIpv4FilterIter
-        """ipv4_filters getter
-
-        Only bindings whose FEC matches one of these entries are returned. If ipv4_filters is missing or empty, all bindings are returned.
-
-        Returns: LdpBindingsIpv4FilterIter
-        """
-        return self._get_property(
-            "ipv4_filters", LdpBindingsIpv4FilterIter, self._parent, self._choice
-        )
-
-
-class LdpBindingsIpv4Filter(OpenApiObject):
-    __slots__ = "_parent"
-
-    _TYPES = {
-        "addresses": {
-            "type": list,
-            "itemtype": str,
-            "itemformat": "ipv4",
-        },
-        "prefix_length": {
-            "type": int,
-            "format": "uint32",
-            "maximum": 32,
-        },
-    }  # type: Dict[str, str]
-
-    _REQUIRED = ()  # type: tuple(str)
-
-    _DEFAULTS = {}  # type: Dict[str, Union(type)]
-
-    _STATUS = {}  # type: Dict[str, Union(type)]
-
-    def __init__(self, parent=None, addresses=None, prefix_length=None):
-        super(LdpBindingsIpv4Filter, self).__init__()
-        self._parent = parent
-        self._set_property("addresses", addresses)
-        self._set_property("prefix_length", prefix_length)
-
-    def set(self, addresses=None, prefix_length=None):
-        for property_name, property_value in locals().items():
-            if property_name != "self" and property_value is not None:
-                self._set_property(property_name, property_value)
-
-    @property
-    def addresses(self):
-        # type: () -> List[str]
-        """addresses getter
-
-        The FEC prefixes to match. If empty, every prefix matches.
-
-        Returns: List[str]
-        """
-        return self._get_property("addresses")
-
-    @addresses.setter
-    def addresses(self, value):
-        """addresses setter
-
-        The FEC prefixes to match. If empty, every prefix matches.
-
-        value: List[str]
-        """
-        self._set_property("addresses", value)
-
-    @property
-    def prefix_length(self):
-        # type: () -> int
-        """prefix_length getter
-
-        The prefix length to match. If absent, every length matches.
-
-        Returns: int
-        """
-        return self._get_property("prefix_length")
-
-    @prefix_length.setter
-    def prefix_length(self, value):
-        """prefix_length setter
-
-        The prefix length to match. If absent, every length matches.
-
-        value: int
-        """
-        self._set_property("prefix_length", value)
-
-
-class LdpBindingsIpv4FilterIter(OpenApiIter):
-    __slots__ = ("_parent", "_choice")
-
-    _GETITEM_RETURNS_CHOICE_OBJECT = False
-
-    def __init__(self, parent=None, choice=None):
-        super(LdpBindingsIpv4FilterIter, self).__init__()
-        self._parent = parent
-        self._choice = choice
-
-    def __getitem__(self, key):
-        # type: (str) -> Union[LdpBindingsIpv4Filter]
-        return self._getitem(key)
-
-    def __iter__(self):
-        # type: () -> LdpBindingsIpv4FilterIter
-        return self._iter()
-
-    def __next__(self):
-        # type: () -> LdpBindingsIpv4Filter
-        return self._next()
-
-    def next(self):
-        # type: () -> LdpBindingsIpv4Filter
-        return self._next()
-
-    def _instanceOf(self, item):
-        if not isinstance(item, LdpBindingsIpv4Filter):
-            raise Exception("Item is not an instance of LdpBindingsIpv4Filter")
-
-    def ipv4filter(self, addresses=None, prefix_length=None):
-        # type: (List[str],int) -> LdpBindingsIpv4FilterIter
-        """Factory method that creates an instance of the LdpBindingsIpv4Filter class
-
-        A FEC prefix filter, in the same shape as BgpPrefix.Ipv4Unicast.Filter.
-
-        Returns: LdpBindingsIpv4FilterIter
-        """
-        item = LdpBindingsIpv4Filter(
-            parent=self._parent, addresses=addresses, prefix_length=prefix_length
-        )
-        self._add(item)
-        return self
-
-    def add(self, addresses=None, prefix_length=None):
-        # type: (List[str],int) -> LdpBindingsIpv4Filter
-        """Add method that creates and returns an instance of the LdpBindingsIpv4Filter class
-
-        A FEC prefix filter, in the same shape as BgpPrefix.Ipv4Unicast.Filter.
-
-        Returns: LdpBindingsIpv4Filter
-        """
-        item = LdpBindingsIpv4Filter(
-            parent=self._parent, addresses=addresses, prefix_length=prefix_length
-        )
-        self._add(item)
-        return item
 
 
 class StatesResponse(OpenApiObject):

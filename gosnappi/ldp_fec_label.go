@@ -250,7 +250,7 @@ func (obj *ldpFecLabel) setNil() {
 	obj.constraints = make(map[string]map[string]Constraints)
 }
 
-// LdpFecLabel is the label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment - the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start + n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. fixed - every prefix of the range gets the same label. Use 3 (Implicit NULL) or 0 (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).
+// LdpFecLabel is the label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment - the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start + n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. Each range counts from its own start, so two ranges of one router with the same start bind the same labels to different prefixes. That is valid, but received traffic then cannot be matched to one prefix by its label; give the ranges of a router separate label blocks. fixed - every prefix of the range gets the same label. Use 3 (Implicit NULL) or 0 (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).
 type LdpFecLabel interface {
 	Validation
 	// msg marshals LdpFecLabel to protobuf object *otg.LdpFecLabel

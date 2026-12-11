@@ -256,7 +256,7 @@ func (obj *deviceLdpRouter) setNil() {
 	obj.constraints = make(map[string]map[string]Constraints)
 }
 
-// DeviceLdpRouter is configuration for an emulated LDP Label Switching Router (LSR) as per RFC 5036. In this model, LDP over IPv4 is supported, with Basic (link) discovery on IPv4 interfaces (RFC 5036 Section 2.4.1) and Extended (targeted) discovery to configured peers (RFC 5036 Section 2.4.2). The LDP Identifier carried in every LDP PDU is lsr_id:label_space_id (RFC 5036 Section 2.2.2). At least one entry in ipv4_interfaces or ipv4_targeted_peers is needed to form an LDP session. All sessions of this router use the session parameters configured here (label space, label advertisement mode, keepalive and graceful restart). The router advertises the IPv4 addresses of the interfaces it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that a peer can tell when this router is the next hop for a FEC. RFC 5036 Section 2.5.2 asks that all Hellos of one label space carry the same transport address, so that link and targeted adjacencies to one peer lead to one session (RFC 5036 Section 2.5.5). The transport address is not configured; which address of the device is used is implementation-specific. The targeted peers of a router should all use the same ipv4_name. A peer should be able to reach the transport address of this router; if it cannot, the adjacency comes up and the session does not.
+// DeviceLdpRouter is an emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of a session uses an address of this device that the implementation picks; it is not configured. The peer needs a route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of a router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that a peer can tell when this router is its next hop for a FEC.
 type DeviceLdpRouter interface {
 	Validation
 	// msg marshals DeviceLdpRouter to protobuf object *otg.DeviceLdpRouter
@@ -415,7 +415,7 @@ func (obj *deviceLdpRouter) SetLabelAdvertisementMode(value DeviceLdpRouterLabel
 	return obj
 }
 
-// The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). A session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values. The value must be non-zero.
+// The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). A session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values.
 // KeepaliveHoldTime returns a uint32
 func (obj *deviceLdpRouter) KeepaliveHoldTime() uint32 {
 
@@ -423,13 +423,13 @@ func (obj *deviceLdpRouter) KeepaliveHoldTime() uint32 {
 
 }
 
-// The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). A session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values. The value must be non-zero.
+// The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). A session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values.
 // KeepaliveHoldTime returns a uint32
 func (obj *deviceLdpRouter) HasKeepaliveHoldTime() bool {
 	return obj.obj.KeepaliveHoldTime != nil
 }
 
-// The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). A session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values. The value must be non-zero.
+// The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). A session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values.
 // SetKeepaliveHoldTime sets the uint32 value in the DeviceLdpRouter object
 func (obj *deviceLdpRouter) SetKeepaliveHoldTime(value uint32) DeviceLdpRouter {
 
@@ -661,7 +661,7 @@ func (obj *deviceLdpRouterLdpIpv4TargetedPeerIter) appendHolderSlice(item LdpIpv
 	return obj
 }
 
-// IPv4 Prefix FECs (RFC 5036 Section 3.4.1) that this LSR advertises to all its peers in Label Mapping messages.
+// IPv4 Prefix FECs (RFC 5036 Section 3.4.1) that this LSR advertises to all its peers in Label Mapping messages. With downstream_on_demand, a label is advertised only to a peer that requests it.
 // Ipv4FecRanges returns a []LdpIpv4FecRange
 func (obj *deviceLdpRouter) Ipv4FecRanges() DeviceLdpRouterLdpIpv4FecRangeIter {
 	if len(obj.obj.Ipv4FecRanges) == 0 {

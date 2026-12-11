@@ -15000,7 +15000,7 @@ components:
           x-field-uid: 2
     Device.LdpRouter:
       description: |-
-        Configuration for an emulated LDP Label Switching Router (LSR) as per RFC 5036. In this model, LDP over IPv4 is supported, with Basic (link) discovery on IPv4 interfaces (RFC 5036 Section 2.4.1) and Extended (targeted) discovery to configured peers (RFC 5036 Section 2.4.2). The LDP Identifier carried in every LDP PDU is lsr_id:label_space_id (RFC 5036 Section 2.2.2). At least one entry in ipv4_interfaces or ipv4_targeted_peers is needed to form an LDP session. All sessions of this router use the session parameters configured here (label space, label advertisement mode, keepalive and graceful restart). The router advertises the IPv4 addresses of the interfaces it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that a peer can tell when this router is the next hop for a FEC. RFC 5036 Section 2.5.2 asks that all Hellos of one label space carry the same transport address, so that link and targeted adjacencies to one peer lead to one session (RFC 5036 Section 2.5.5). The transport address is not configured; which address of the device is used is implementation-specific. The targeted peers of a router should all use the same ipv4_name. A peer should be able to reach the transport address of this router; if it cannot, the adjacency comes up and the session does not.
+        An emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of a session uses an address of this device that the implementation picks; it is not configured. The peer needs a route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of a router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that a peer can tell when this router is its next hop for a FEC.
       type: object
       required:
       - name
@@ -15042,7 +15042,7 @@ components:
           - downstream_on_demand
         keepalive_hold_time:
           description: |-
-            The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). A session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values. The value must be non-zero.
+            The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). A session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values.
           type: integer
           format: uint32
           minimum: 1
@@ -15079,7 +15079,7 @@ components:
           x-field-uid: 9
         ipv4_fec_ranges:
           description: |-
-            IPv4 Prefix FECs (RFC 5036 Section 3.4.1) that this LSR advertises to all its peers in Label Mapping messages.
+            IPv4 Prefix FECs (RFC 5036 Section 3.4.1) that this LSR advertises to all its peers in Label Mapping messages. With downstream_on_demand, a label is advertised only to a peer that requests it.
           type: array
           items:
             $ref: '#/components/schemas/Ldp.Ipv4FecRange'
@@ -15099,7 +15099,7 @@ components:
           x-field-uid: 1
         recovery_time:
           description: |-
-            The time in seconds this router keeps the MPLS forwarding state it preserved across a restart (the MPLS Forwarding State Holding timer, RFC 3478 Section 3.1). The Recovery Time advertised in the Initialization message after a restart is the remaining time of this timer (RFC 3478 Section 3.1). RFC 3478 defines the Recovery Time only for a restarting router (RFC 3478 Section 2), so the value advertised before any restart is implementation-specific. 0 means the forwarding state was not preserved, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
+            The MPLS Forwarding State Holding time in seconds (RFC 3478 Section 3.1): how long this router keeps the forwarding state it preserved across a restart. After a restart, the Recovery Time sent to the peer is what is left of this time. RFC 3478 Section 2 defines the value only after a restart, so the value sent before any restart is implementation-specific. With 0, the router tells the peer that it kept no forwarding state, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
           type: integer
           format: uint32
           maximum: 3600
@@ -15137,7 +15137,7 @@ components:
           x-field-uid: 3
         hello_hold_time:
           description: |-
-            The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
+            The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s for Link Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
           type: integer
           format: uint32
           minimum: 1
@@ -15191,7 +15191,7 @@ components:
           x-unique: global
         ipv4_name:
           description: |-
-            The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks".
+            The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks". All targeted peers of a router should use the same ipv4_name, so that the router has one transport address (RFC 5036 Section 2.5.2). An implementation may reject peers of one router with different values.
           type: string
           x-constraint:
           - /components/schemas/Device.Ipv4/properties/name
@@ -15214,7 +15214,7 @@ components:
           x-field-uid: 4
         hello_hold_time:
           description: |-
-            The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
+            The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (45 s for Targeted Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
           type: integer
           format: uint32
           minimum: 1
@@ -15228,7 +15228,7 @@ components:
           x-field-uid: 6
     Ldp.Ipv4FecRange:
       description: |-
-        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to all its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with a label (Generic Label, RFC 5036 Section 3.4.2.1). A peer uses a label it receives for a prefix only if this router is its next hop for that prefix (RFC 5036 Section 2.7), so the same prefixes are usually also advertised in an IGP, for example with an Isis.V4RouteRange on the same device. A range without a matching route is a valid negative test. For a loopback FEC set the prefix length to 32 in addresses; the default is 24. As a flow rx endpoint, traffic is sent to the prefixes of the range and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label 0 for Explicit NULL). As a flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry a label only if the flow has an MPLS header. With the MPLS label auto, each packet carries the label received from the peer for its destination, if there is one. Whether a flow with no such label for any destination leaves the MPLS header out or uses the default label is implementation-specific.
+        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with a label (Generic Label, RFC 5036 Section 3.4.2.1). A peer uses a label only if this router is its next hop for the prefix (RFC 5036 Section 2.7), so also advertise the prefixes in an IGP, for example with an Isis.V4RouteRange on the same device. A range without a matching route is a valid negative test. For a loopback FEC set the prefix length to 32 in addresses; the default is 24. As a flow rx endpoint, traffic is sent to the prefixes of the range, and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label 0 for Explicit NULL). As a flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry a label only if the flow has an MPLS header.
       type: object
       required:
       - name
@@ -15253,7 +15253,7 @@ components:
           x-field-uid: 3
     Ldp.FecLabel:
       description: |-
-        The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment - the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start + n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. fixed - every prefix of the range gets the same label. Use 3 (Implicit NULL) or 0 (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).
+        The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment - the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start + n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. Each range counts from its own start, so two ranges of one router with the same start bind the same labels to different prefixes. That is valid, but received traffic then cannot be matched to one prefix by its label; give the ranges of a router separate label blocks. fixed - every prefix of the range gets the same label. Use 3 (Implicit NULL) or 0 (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).
       type: object
       properties:
         choice:
@@ -23981,7 +23981,7 @@ components:
           - down
     State.Protocol.Ldp:
       description: |-
-        Sets state of configured LDP routers, or of the discovery on their interfaces and towards their targeted peers.
+        Sets state of configured LDP routers.
       type: object
       required:
       - choice
@@ -23993,30 +23993,14 @@ components:
           x-enum:
             routers:
               x-field-uid: 1
-            interfaces:
-              x-field-uid: 2
-            targeted_peers:
-              x-field-uid: 3
           x-field-uid: 1
           enum:
           - routers
-          - interfaces
-          - targeted_peers
         routers:
           description: |-
             Sets the state of LDP routers.
           $ref: '#/components/schemas/State.Protocol.Ldp.Routers'
           x-field-uid: 2
-        interfaces:
-          description: |-
-            Sets the state of Basic (link) discovery on LDP interfaces.
-          $ref: '#/components/schemas/State.Protocol.Ldp.Interfaces'
-          x-field-uid: 3
-        targeted_peers:
-          description: |-
-            Sets the state of Extended (targeted) discovery towards LDP targeted peers.
-          $ref: '#/components/schemas/State.Protocol.Ldp.TargetedPeers'
-          x-field-uid: 4
     State.Protocol.Ldp.Routers:
       description: |-
         Sets state of configured LDP routers.
@@ -24035,65 +24019,7 @@ components:
           x-field-uid: 1
         state:
           description: |-
-            The desired state of the LDP router. If the desired state is 'up', the router starts Hello discovery on its interfaces and towards its targeted peers, attempts to bring up its LDP session(s) and advertises its FEC range(s), if configured. If the desired state is 'down', the router stops sending Hellos and closes its LDP session(s) (RFC 5036 Section 2.5.6). The router closes its sessions with a Notification (RFC 5036 Section 3.5.1.2.4).
-          type: string
-          x-field-uid: 2
-          x-enum:
-            up:
-              x-field-uid: 1
-            down:
-              x-field-uid: 2
-          enum:
-          - up
-          - down
-    State.Protocol.Ldp.Interfaces:
-      description: |-
-        Sets the state of LDP Basic (link) discovery (RFC 5036 Section 2.4.1) on configured LDP interfaces. The state of the router and of its other interfaces and targeted peers is not changed.
-      type: object
-      required:
-      - state
-      properties:
-        interface_names:
-          description: |-
-            The names of LDP interfaces for which the state has to be applied. An empty or null list will control all LDP interfaces.
-          type: array
-          items:
-            type: string
-          x-constraint:
-          - /components/schemas/Ldp.Ipv4Interface/properties/name
-          x-field-uid: 1
-        state:
-          description: |-
-            The desired state of Basic discovery on the interface. If the desired state is 'down', the router stops sending Link Hellos on the interface, so the Hello adjacencies of the interface expire after their hold time. When the last Hello adjacency of a session is deleted, the session is terminated (RFC 5036 Section 2.5.5); a session that still has another adjacency to the same peer stays up. If the desired state is 'up', the router sends Link Hellos on the interface again.
-          type: string
-          x-field-uid: 2
-          x-enum:
-            up:
-              x-field-uid: 1
-            down:
-              x-field-uid: 2
-          enum:
-          - up
-          - down
-    State.Protocol.Ldp.TargetedPeers:
-      description: |-
-        Sets the state of LDP Extended (targeted) discovery (RFC 5036 Section 2.4.2) towards configured LDP targeted peers. The state of the router and of its other targeted peers and interfaces is not changed. An implementation that can set this state only for all targeted peers of a router together may reject a request that names only some of them.
-      type: object
-      required:
-      - state
-      properties:
-        targeted_peer_names:
-          description: |-
-            The names of LDP targeted peers for which the state has to be applied. An empty or null list will control all LDP targeted peers.
-          type: array
-          items:
-            type: string
-          x-constraint:
-          - /components/schemas/Ldp.Ipv4TargetedPeer/properties/name
-          x-field-uid: 1
-        state:
-          description: |-
-            The desired state of Extended discovery towards the peer. If the desired state is 'down', the router stops sending Targeted Hellos to the peer, so the targeted Hello adjacency expires after its hold time. When the last Hello adjacency of a session is deleted, the session is terminated (RFC 5036 Section 2.5.5); a session that still has another adjacency to the same peer stays up. If the desired state is 'up', the router sends Targeted Hellos to the peer again.
+            The desired state of the LDP router. If the desired state is 'up', the router starts Hello discovery on its interfaces and towards its targeted peers, attempts to bring up its LDP session(s) and advertises its FEC range(s), if configured. If the desired state is 'down', the router stops sending Hellos and closes its LDP sessions with a Shutdown Notification (RFC 5036 Sections 2.5.6 and 3.5.1.2.4).
           type: string
           x-field-uid: 2
           x-enum:
@@ -24877,7 +24803,7 @@ components:
           x-field-uid: 2
     Action.Protocol.Ldp.InitiateGracefulRestart:
       description: |-
-        Initiates an LDP graceful restart (RFC 3478) on the selected LDP routers. Each selected router closes its LDP sessions without withdrawing its labels, and re-establishes them after restart_delay seconds. The Initialization messages sent after the restart carry the FT Session TLV with the configured reconnect_time and recovery_time (RFC 3478 Section 2). A selected router must have graceful_restart configured; otherwise the implementation returns an error. If no name is specified, all configured LDP routers are restarted. A router with reconnect_time 0 does not keep its forwarding state across the restart (RFC 3478 Section 2), so its restart is not graceful from the peer's view.
+        Initiates an LDP graceful restart (RFC 3478) on the selected LDP routers. Each selected router closes its LDP sessions without withdrawing its labels, and re-establishes them after restart_delay seconds. The Initialization messages sent after the restart carry the FT Session TLV with the configured reconnect_time and recovery_time (RFC 3478 Section 2). A router named in router_names must have graceful_restart configured; otherwise the implementation returns an error. If no name is specified, every LDP router that has graceful_restart is restarted, and the other routers are not changed. A router with reconnect_time 0 does not keep its forwarding state across the restart (RFC 3478 Section 2), so its restart is not graceful from the peer's view.
       type: object
       properties:
         router_names:
@@ -39533,33 +39459,6 @@ components:
           x-constraint:
           - /components/schemas/Device.LdpRouter/properties/name
           x-field-uid: 1
-        ipv4_filters:
-          description: |-
-            Only bindings whose FEC matches one of these entries are returned. If ipv4_filters is missing or empty, all bindings are returned.
-          type: array
-          items:
-            $ref: '#/components/schemas/LdpBindings.Ipv4Filter'
-          x-field-uid: 2
-    LdpBindings.Ipv4Filter:
-      description: |-
-        A FEC prefix filter, in the same shape as BgpPrefix.Ipv4Unicast.Filter.
-      type: object
-      properties:
-        addresses:
-          description: |-
-            The FEC prefixes to match. If empty, every prefix matches.
-          type: array
-          items:
-            type: string
-            format: ipv4
-          x-field-uid: 1
-        prefix_length:
-          description: |-
-            The prefix length to match. If absent, every length matches.
-          type: integer
-          format: uint32
-          maximum: 32
-          x-field-uid: 2
     LdpBindings.State:
       description: |-
         The FEC-label bindings received by one LDP router from its peers.

@@ -365,7 +365,7 @@ func (obj *ldpIpv4Interface) SetHelloInterval(value uint32) LdpIpv4Interface {
 	return obj
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s for Link Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // HelloHoldTime returns a uint32
 func (obj *ldpIpv4Interface) HelloHoldTime() uint32 {
 
@@ -373,13 +373,13 @@ func (obj *ldpIpv4Interface) HelloHoldTime() uint32 {
 
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s for Link Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // HelloHoldTime returns a uint32
 func (obj *ldpIpv4Interface) HasHelloHoldTime() bool {
 	return obj.obj.HelloHoldTime != nil
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s for Link Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // SetHelloHoldTime sets the uint32 value in the LdpIpv4Interface object
 func (obj *ldpIpv4Interface) SetHelloHoldTime(value uint32) LdpIpv4Interface {
 

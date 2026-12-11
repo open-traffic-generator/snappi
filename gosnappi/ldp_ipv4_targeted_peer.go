@@ -323,7 +323,7 @@ func (obj *ldpIpv4TargetedPeer) SetName(value string) LdpIpv4TargetedPeer {
 	return obj
 }
 
-// The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks".
+// The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks". All targeted peers of a router should use the same ipv4_name, so that the router has one transport address (RFC 5036 Section 2.5.2). An implementation may reject peers of one router with different values.
 //
 // x-constraint:
 // - /components/schemas/Device.Ipv4/properties/name
@@ -336,7 +336,7 @@ func (obj *ldpIpv4TargetedPeer) Ipv4Name() string {
 
 }
 
-// The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks".
+// The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks". All targeted peers of a router should use the same ipv4_name, so that the router has one transport address (RFC 5036 Section 2.5.2). An implementation may reject peers of one router with different values.
 //
 // x-constraint:
 // - /components/schemas/Device.Ipv4/properties/name
@@ -387,7 +387,7 @@ func (obj *ldpIpv4TargetedPeer) SetHelloInterval(value uint32) LdpIpv4TargetedPe
 	return obj
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (45 s for Targeted Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // HelloHoldTime returns a uint32
 func (obj *ldpIpv4TargetedPeer) HelloHoldTime() uint32 {
 
@@ -395,13 +395,13 @@ func (obj *ldpIpv4TargetedPeer) HelloHoldTime() uint32 {
 
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (45 s for Targeted Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // HelloHoldTime returns a uint32
 func (obj *ldpIpv4TargetedPeer) HasHelloHoldTime() bool {
 	return obj.obj.HelloHoldTime != nil
 }
 
-// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (15 s link, 45 s targeted, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
+// The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (45 s for Targeted Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
 // SetHelloHoldTime sets the uint32 value in the LdpIpv4TargetedPeer object
 func (obj *ldpIpv4TargetedPeer) SetHelloHoldTime(value uint32) LdpIpv4TargetedPeer {
 

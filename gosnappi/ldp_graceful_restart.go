@@ -300,7 +300,7 @@ func (obj *ldpGracefulRestart) SetReconnectTime(value uint32) LdpGracefulRestart
 	return obj
 }
 
-// The time in seconds this router keeps the MPLS forwarding state it preserved across a restart (the MPLS Forwarding State Holding timer, RFC 3478 Section 3.1). The Recovery Time advertised in the Initialization message after a restart is the remaining time of this timer (RFC 3478 Section 3.1). RFC 3478 defines the Recovery Time only for a restarting router (RFC 3478 Section 2), so the value advertised before any restart is implementation-specific. 0 means the forwarding state was not preserved, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
+// The MPLS Forwarding State Holding time in seconds (RFC 3478 Section 3.1): how long this router keeps the forwarding state it preserved across a restart. After a restart, the Recovery Time sent to the peer is what is left of this time. RFC 3478 Section 2 defines the value only after a restart, so the value sent before any restart is implementation-specific. With 0, the router tells the peer that it kept no forwarding state, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
 // RecoveryTime returns a uint32
 func (obj *ldpGracefulRestart) RecoveryTime() uint32 {
 
@@ -308,13 +308,13 @@ func (obj *ldpGracefulRestart) RecoveryTime() uint32 {
 
 }
 
-// The time in seconds this router keeps the MPLS forwarding state it preserved across a restart (the MPLS Forwarding State Holding timer, RFC 3478 Section 3.1). The Recovery Time advertised in the Initialization message after a restart is the remaining time of this timer (RFC 3478 Section 3.1). RFC 3478 defines the Recovery Time only for a restarting router (RFC 3478 Section 2), so the value advertised before any restart is implementation-specific. 0 means the forwarding state was not preserved, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
+// The MPLS Forwarding State Holding time in seconds (RFC 3478 Section 3.1): how long this router keeps the forwarding state it preserved across a restart. After a restart, the Recovery Time sent to the peer is what is left of this time. RFC 3478 Section 2 defines the value only after a restart, so the value sent before any restart is implementation-specific. With 0, the router tells the peer that it kept no forwarding state, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
 // RecoveryTime returns a uint32
 func (obj *ldpGracefulRestart) HasRecoveryTime() bool {
 	return obj.obj.RecoveryTime != nil
 }
 
-// The time in seconds this router keeps the MPLS forwarding state it preserved across a restart (the MPLS Forwarding State Holding timer, RFC 3478 Section 3.1). The Recovery Time advertised in the Initialization message after a restart is the remaining time of this timer (RFC 3478 Section 3.1). RFC 3478 defines the Recovery Time only for a restarting router (RFC 3478 Section 2), so the value advertised before any restart is implementation-specific. 0 means the forwarding state was not preserved, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
+// The MPLS Forwarding State Holding time in seconds (RFC 3478 Section 3.1): how long this router keeps the forwarding state it preserved across a restart. After a restart, the Recovery Time sent to the peer is what is left of this time. RFC 3478 Section 2 defines the value only after a restart, so the value sent before any restart is implementation-specific. With 0, the router tells the peer that it kept no forwarding state, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
 // SetRecoveryTime sets the uint32 value in the LdpGracefulRestart object
 func (obj *ldpGracefulRestart) SetRecoveryTime(value uint32) LdpGracefulRestart {
 
