@@ -1,4 +1,4 @@
-# Open Traffic Generator API 1.72.0
+# Open Traffic Generator API 1.73.0
 # License: MIT
 
 import importlib
@@ -8874,6 +8874,7 @@ class Device(OpenApiObject):
         "ospfv3": {"type": "DeviceOspfv3Router"},
         "rocev2": {"type": "DeviceRocev2Peer"},
         "bmp": {"type": "DeviceBmp"},
+        "ldp": {"type": "DeviceLdpRouter"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ("name",)  # type: tuple(str)
@@ -9063,6 +9064,17 @@ class Device(OpenApiObject):
         Returns: DeviceBmp
         """
         return self._get_property("bmp", DeviceBmp)
+
+    @property
+    def ldp(self):
+        # type: () -> DeviceLdpRouter
+        """ldp getter
+
+        An emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of session uses an address of this device that the implementation picks; it is not configured. The peer needs route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that peer can tell when this router is its next hop for FEC.An emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of session uses an address of this device that the implementation picks; it is not configured. The peer needs route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that peer can tell when this router is its next hop for FEC.An emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of session uses an address of this device that the implementation picks; it is not configured. The peer needs route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that peer can tell when this router is its next hop for FEC.The properties of an LDP router and its children, such as LDP interfaces, targeted peers and FEC ranges. In this model, LDP over IPv4 is supported as per RFC 5036.
+
+        Returns: DeviceLdpRouter
+        """
+        return self._get_property("ldp", DeviceLdpRouter)
 
 
 class DeviceEthernet(OpenApiObject):
@@ -55435,6 +55447,1212 @@ class DeviceBmpV6InterfaceIter(OpenApiIter):
         return item
 
 
+class DeviceLdpRouter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "lsr_id": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "label_space_id": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "label_advertisement_mode": {
+            "type": str,
+            "enum": [
+                "downstream_unsolicited",
+                "downstream_on_demand",
+            ],
+        },
+        "keepalive_hold_time": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "keepalive_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "graceful_restart": {"type": "LdpGracefulRestart"},
+        "ipv4_interfaces": {"type": "LdpIpv4InterfaceIter"},
+        "ipv4_targeted_peers": {"type": "LdpIpv4TargetedPeerIter"},
+        "ipv4_fec_ranges": {"type": "LdpIpv4FecRangeIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "lsr_id")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "label_space_id": 0,
+        "label_advertisement_mode": "downstream_unsolicited",
+        "keepalive_hold_time": 180,
+        "keepalive_interval": 60,
+    }  # type: Dict[str, Union(type)]
+
+    DOWNSTREAM_UNSOLICITED = "downstream_unsolicited"  # type: str
+    DOWNSTREAM_ON_DEMAND = "downstream_on_demand"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        lsr_id=None,
+        label_space_id=0,
+        label_advertisement_mode="downstream_unsolicited",
+        keepalive_hold_time=180,
+        keepalive_interval=60,
+    ):
+        super(DeviceLdpRouter, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("lsr_id", lsr_id)
+        self._set_property("label_space_id", label_space_id)
+        self._set_property("label_advertisement_mode", label_advertisement_mode)
+        self._set_property("keepalive_hold_time", keepalive_hold_time)
+        self._set_property("keepalive_interval", keepalive_interval)
+
+    def set(
+        self,
+        name=None,
+        lsr_id=None,
+        label_space_id=None,
+        label_advertisement_mode=None,
+        keepalive_hold_time=None,
+        keepalive_interval=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def lsr_id(self):
+        # type: () -> str
+        """lsr_id getter
+
+        The 4-octet LSR ID, the first part of the LDP Identifier (RFC 5036 Section 2.2.2). It should be unique in the network and is normally the address of an IPv4 loopback of this device. It may differ from other router IDs of the device, such as Device.BgpRouter.router_id; an implementation that supports only one router ID per device may reject mismatch.
+
+        Returns: str
+        """
+        return self._get_property("lsr_id")
+
+    @lsr_id.setter
+    def lsr_id(self, value):
+        """lsr_id setter
+
+        The 4-octet LSR ID, the first part of the LDP Identifier (RFC 5036 Section 2.2.2). It should be unique in the network and is normally the address of an IPv4 loopback of this device. It may differ from other router IDs of the device, such as Device.BgpRouter.router_id; an implementation that supports only one router ID per device may reject mismatch.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property lsr_id as None")
+        self._set_property("lsr_id", value)
+
+    @property
+    def label_space_id(self):
+        # type: () -> int
+        """label_space_id getter
+
+        The 2-octet label space identifier, the second part of the LDP Identifier (RFC 5036 Section 2.2.2). The value identifies the platform-wide label space (RFC 5036 Section 2.2.1), which is the normal value for IPv4 LDP over Ethernet.
+
+        Returns: int
+        """
+        return self._get_property("label_space_id")
+
+    @label_space_id.setter
+    def label_space_id(self, value):
+        """label_space_id setter
+
+        The 2-octet label space identifier, the second part of the LDP Identifier (RFC 5036 Section 2.2.2). The value identifies the platform-wide label space (RFC 5036 Section 2.2.1), which is the normal value for IPv4 LDP over Ethernet.
+
+        value: int
+        """
+        self._set_property("label_space_id", value)
+
+    @property
+    def label_advertisement_mode(self):
+        # type: () -> Union[Literal["downstream_on_demand"], Literal["downstream_unsolicited"]]
+        """label_advertisement_mode getter
+
+        The label advertisement discipline proposed by this LSR in the bit of the Common Session Parameters TLV of the Initialization message (RFC 5036 Sections 2.6.3 and 3.5.3). It applies to every session of this router. downstream_unsolicited labels for the FECs in ipv4_fec_ranges are advertised to every peer without request (A bit 0). downstream_on_demand a label for FEC is advertised to peer only after that peer sends Label Request for it (A bit 1). This is proposal. If the two routers on an Ethernet link propose different modes, downstream unsolicited is used, or the router that cannot accept it rejects the session (RFC 5036 Section 3.5.3). Whether this router itself sends Label Requests, and for which FECs, is implementation-specific.
+
+        Returns: Union[Literal["downstream_on_demand"], Literal["downstream_unsolicited"]]
+        """
+        return self._get_property("label_advertisement_mode")
+
+    @label_advertisement_mode.setter
+    def label_advertisement_mode(self, value):
+        """label_advertisement_mode setter
+
+        The label advertisement discipline proposed by this LSR in the bit of the Common Session Parameters TLV of the Initialization message (RFC 5036 Sections 2.6.3 and 3.5.3). It applies to every session of this router. downstream_unsolicited labels for the FECs in ipv4_fec_ranges are advertised to every peer without request (A bit 0). downstream_on_demand a label for FEC is advertised to peer only after that peer sends Label Request for it (A bit 1). This is proposal. If the two routers on an Ethernet link propose different modes, downstream unsolicited is used, or the router that cannot accept it rejects the session (RFC 5036 Section 3.5.3). Whether this router itself sends Label Requests, and for which FECs, is implementation-specific.
+
+        value: Union[Literal["downstream_on_demand"], Literal["downstream_unsolicited"]]
+        """
+        self._set_property("label_advertisement_mode", value)
+
+    @property
+    def keepalive_hold_time(self):
+        # type: () -> int
+        """keepalive_hold_time getter
+
+        The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values.
+
+        Returns: int
+        """
+        return self._get_property("keepalive_hold_time")
+
+    @keepalive_hold_time.setter
+    def keepalive_hold_time(self, value):
+        """keepalive_hold_time setter
+
+        The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values.
+
+        value: int
+        """
+        self._set_property("keepalive_hold_time", value)
+
+    @property
+    def keepalive_interval(self):
+        # type: () -> int
+        """keepalive_interval getter
+
+        The interval in seconds at which KeepAlive messages are sent when no other LDP PDU has been sent (RFC 5036 Sections 2.5.6 and 3.5.4). It should be smaller than keepalive_hold_time. One third of keepalive_hold_time is common.
+
+        Returns: int
+        """
+        return self._get_property("keepalive_interval")
+
+    @keepalive_interval.setter
+    def keepalive_interval(self, value):
+        """keepalive_interval setter
+
+        The interval in seconds at which KeepAlive messages are sent when no other LDP PDU has been sent (RFC 5036 Sections 2.5.6 and 3.5.4). It should be smaller than keepalive_hold_time. One third of keepalive_hold_time is common.
+
+        value: int
+        """
+        self._set_property("keepalive_interval", value)
+
+    @property
+    def graceful_restart(self):
+        # type: () -> LdpGracefulRestart
+        """graceful_restart getter
+
+        LDP graceful restart (RFC 3478). When present, the router sends the Fault Tolerant Session TLV with the flag set in its Initialization message (RFC 3478 Section 2). Both timers are in seconds in this model and in milliseconds on the wire. The maximum of 3600 seconds is limit of this model, not of the RFC.LDP graceful restart (RFC 3478). When present, the router sends the Fault Tolerant Session TLV with the flag set in its Initialization message (RFC 3478 Section 2). Both timers are in seconds in this model and in milliseconds on the wire. The maximum of 3600 seconds is limit of this model, not of the RFC.LDP graceful restart (RFC 3478). When present, the router sends the Fault Tolerant Session TLV with the flag set in its Initialization message (RFC 3478 Section 2). Both timers are in seconds in this model and in milliseconds on the wire. The maximum of 3600 seconds is limit of this model, not of the RFC.When present, LDP graceful restart (RFC 3478) is enabled and the Fault Tolerant Session TLV is included in the Initialization message. Omit to disable graceful restart. RFC 3478 specifies graceful restart for downstream unsolicited label distribution only (RFC 3478 Section 1).
+
+        Returns: LdpGracefulRestart
+        """
+        return self._get_property("graceful_restart", LdpGracefulRestart)
+
+    @property
+    def ipv4_interfaces(self):
+        # type: () -> LdpIpv4InterfaceIter
+        """ipv4_interfaces getter
+
+        IPv4 interfaces on which LDP Basic Discovery runs (RFC 5036 Section 2.4.1). session is formed with each LSR discovered on the link.
+
+        Returns: LdpIpv4InterfaceIter
+        """
+        return self._get_property(
+            "ipv4_interfaces", LdpIpv4InterfaceIter, self._parent, self._choice
+        )
+
+    @property
+    def ipv4_targeted_peers(self):
+        # type: () -> LdpIpv4TargetedPeerIter
+        """ipv4_targeted_peers getter
+
+        IPv4 peers to which LDP Extended Discovery runs (RFC 5036 Section 2.4.2). session is formed with each configured peer.
+
+        Returns: LdpIpv4TargetedPeerIter
+        """
+        return self._get_property(
+            "ipv4_targeted_peers", LdpIpv4TargetedPeerIter, self._parent, self._choice
+        )
+
+    @property
+    def ipv4_fec_ranges(self):
+        # type: () -> LdpIpv4FecRangeIter
+        """ipv4_fec_ranges getter
+
+        IPv4 Prefix FECs (RFC 5036 Section 3.4.1) that this LSR advertises to all its peers in Label Mapping messages. With downstream_on_demand, label is advertised only to peer that requests it.
+
+        Returns: LdpIpv4FecRangeIter
+        """
+        return self._get_property(
+            "ipv4_fec_ranges", LdpIpv4FecRangeIter, self._parent, self._choice
+        )
+
+
+class LdpGracefulRestart(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "reconnect_time": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 3600,
+        },
+        "recovery_time": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 3600,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "reconnect_time": 120,
+        "recovery_time": 120,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, reconnect_time=120, recovery_time=120):
+        super(LdpGracefulRestart, self).__init__()
+        self._parent = parent
+        self._set_property("reconnect_time", reconnect_time)
+        self._set_property("recovery_time", recovery_time)
+
+    def set(self, reconnect_time=None, recovery_time=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def reconnect_time(self):
+        # type: () -> int
+        """reconnect_time getter
+
+        The time in seconds the peer should wait for this router to re-establish the session after restart (RFC 3478 Section 2). means this router does not keep its forwarding state across restart, so the peer does not keep its labels and the restart is not graceful.
+
+        Returns: int
+        """
+        return self._get_property("reconnect_time")
+
+    @reconnect_time.setter
+    def reconnect_time(self, value):
+        """reconnect_time setter
+
+        The time in seconds the peer should wait for this router to re-establish the session after restart (RFC 3478 Section 2). means this router does not keep its forwarding state across restart, so the peer does not keep its labels and the restart is not graceful.
+
+        value: int
+        """
+        self._set_property("reconnect_time", value)
+
+    @property
+    def recovery_time(self):
+        # type: () -> int
+        """recovery_time getter
+
+        The MPLS Forwarding State Holding time in seconds (RFC 3478 Section 3.1): how long this router keeps the forwarding state it preserved across restart. After restart, the Recovery Time sent to the peer is what is left of this time. RFC 3478 Section defines the value only after restart, so the value sent before any restart is implementation-specific. With 0, the router tells the peer that it kept no forwarding state, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
+
+        Returns: int
+        """
+        return self._get_property("recovery_time")
+
+    @recovery_time.setter
+    def recovery_time(self, value):
+        """recovery_time setter
+
+        The MPLS Forwarding State Holding time in seconds (RFC 3478 Section 3.1): how long this router keeps the forwarding state it preserved across restart. After restart, the Recovery Time sent to the peer is what is left of this time. RFC 3478 Section defines the value only after restart, so the value sent before any restart is implementation-specific. With 0, the router tells the peer that it kept no forwarding state, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
+
+        value: int
+        """
+        self._set_property("recovery_time", value)
+
+
+class LdpIpv4Interface(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "ipv4_name": {"type": str},
+        "hello_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "hello_hold_time": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "authentication": {"type": "LdpAuthentication"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "ipv4_name")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "hello_interval": 5,
+        "hello_hold_time": 15,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        ipv4_name=None,
+        hello_interval=5,
+        hello_hold_time=15,
+    ):
+        super(LdpIpv4Interface, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("ipv4_name", ipv4_name)
+        self._set_property("hello_interval", hello_interval)
+        self._set_property("hello_hold_time", hello_hold_time)
+
+    def set(self, name=None, ipv4_name=None, hello_interval=None, hello_hold_time=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def ipv4_name(self):
+        # type: () -> str
+        """ipv4_name getter
+
+        The globally unique name of the IPv4 interface on which Link Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses". loopback cannot be used, because Link Hellos are sent on link.. x-constraint:. /components/schemas/Device.Ipv4/properties/name.
+
+        Returns: str
+        """
+        return self._get_property("ipv4_name")
+
+    @ipv4_name.setter
+    def ipv4_name(self, value):
+        """ipv4_name setter
+
+        The globally unique name of the IPv4 interface on which Link Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses". loopback cannot be used, because Link Hellos are sent on link.. x-constraint:. /components/schemas/Device.Ipv4/properties/name.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property ipv4_name as None")
+        self._set_property("ipv4_name", value)
+
+    @property
+    def hello_interval(self):
+        # type: () -> int
+        """hello_interval getter
+
+        The interval in seconds between Link Hello messages. RFC 5036 Section 3.5.2.1 asks that Hellos are sent well within the hold time; hello_interval should be at most one third of hello_hold_time.
+
+        Returns: int
+        """
+        return self._get_property("hello_interval")
+
+    @hello_interval.setter
+    def hello_interval(self, value):
+        """hello_interval setter
+
+        The interval in seconds between Link Hello messages. RFC 5036 Section 3.5.2.1 asks that Hellos are sent well within the hold time; hello_interval should be at most one third of hello_hold_time.
+
+        value: int
+        """
+        self._set_property("hello_interval", value)
+
+    @property
+    def hello_hold_time(self):
+        # type: () -> int
+        """hello_hold_time getter
+
+        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire means "use the default" (15 for Link Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
+
+        Returns: int
+        """
+        return self._get_property("hello_hold_time")
+
+    @hello_hold_time.setter
+    def hello_hold_time(self, value):
+        """hello_hold_time setter
+
+        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire means "use the default" (15 for Link Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
+
+        value: int
+        """
+        self._set_property("hello_hold_time", value)
+
+    @property
+    def authentication(self):
+        # type: () -> LdpAuthentication
+        """authentication getter
+
+        Turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without key is not valid.Turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without key is not valid.Turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without key is not valid.When present, the TCP MD5 Signature Option is used on the session TCP connection of every session discovered on this interface (RFC 5036 Section 2.9). Omit to disable authentication. session is single TCP connection, so all adjacencies that lead to the same peer LSR should use the same key.
+
+        Returns: LdpAuthentication
+        """
+        return self._get_property("authentication", LdpAuthentication)
+
+
+class LdpAuthentication(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "md5",
+            ],
+        },
+        "md5": {
+            "type": str,
+            "minLength": 1,
+            "maxLength": 80,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice", "md5")  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    MD5 = "md5"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, md5=None):
+        super(LdpAuthentication, self).__init__()
+        self._parent = parent
+        self._set_property("md5", md5)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, md5=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["md5"]]
+        """choice getter
+
+        The authentication method. Only md5 is available.
+
+        Returns: Union[Literal["md5"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The authentication method. Only md5 is available.
+
+        value: Union[Literal["md5"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+    @property
+    def md5(self):
+        # type: () -> str
+        """md5 getter
+
+        The shared key for the TCP MD5 signature. The peer should use the same key. RFC 2385 sets no length limit; the maximum of 80 characters is limit of this model, and DUT may accept shorter key.
+
+        Returns: str
+        """
+        return self._get_property("md5")
+
+    @md5.setter
+    def md5(self, value):
+        """md5 setter
+
+        The shared key for the TCP MD5 signature. The peer should use the same key. RFC 2385 sets no length limit; the maximum of 80 characters is limit of this model, and DUT may accept shorter key.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property md5 as None")
+        self._set_property("md5", value, "md5")
+
+
+class LdpIpv4InterfaceIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(LdpIpv4InterfaceIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[LdpIpv4Interface]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> LdpIpv4InterfaceIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> LdpIpv4Interface
+        return self._next()
+
+    def next(self):
+        # type: () -> LdpIpv4Interface
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, LdpIpv4Interface):
+            raise Exception("Item is not an instance of LdpIpv4Interface")
+
+    def ipv4interface(
+        self, name=None, ipv4_name=None, hello_interval=5, hello_hold_time=15
+    ):
+        # type: (str,str,int,int) -> LdpIpv4InterfaceIter
+        """Factory method that creates an instance of the LdpIpv4Interface class
+
+        LDP Basic Discovery on an IPv4 interface (RFC 5036 Section 2.4.1). The emulated LSR sends LDP Link Hellos (UDP port 646, destination 224.0.0.2) on the referenced IPv4 interface and forms session with each LSR discovered on the link.
+
+        Returns: LdpIpv4InterfaceIter
+        """
+        item = LdpIpv4Interface(
+            parent=self._parent,
+            name=name,
+            ipv4_name=ipv4_name,
+            hello_interval=hello_interval,
+            hello_hold_time=hello_hold_time,
+        )
+        self._add(item)
+        return self
+
+    def add(self, name=None, ipv4_name=None, hello_interval=5, hello_hold_time=15):
+        # type: (str,str,int,int) -> LdpIpv4Interface
+        """Add method that creates and returns an instance of the LdpIpv4Interface class
+
+        LDP Basic Discovery on an IPv4 interface (RFC 5036 Section 2.4.1). The emulated LSR sends LDP Link Hellos (UDP port 646, destination 224.0.0.2) on the referenced IPv4 interface and forms session with each LSR discovered on the link.
+
+        Returns: LdpIpv4Interface
+        """
+        item = LdpIpv4Interface(
+            parent=self._parent,
+            name=name,
+            ipv4_name=ipv4_name,
+            hello_interval=hello_interval,
+            hello_hold_time=hello_hold_time,
+        )
+        self._add(item)
+        return item
+
+
+class LdpIpv4TargetedPeer(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "ipv4_name": {"type": str},
+        "remote_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "hello_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "hello_hold_time": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "authentication": {"type": "LdpAuthentication"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "ipv4_name", "remote_address")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "hello_interval": 15,
+        "hello_hold_time": 45,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        ipv4_name=None,
+        remote_address=None,
+        hello_interval=15,
+        hello_hold_time=45,
+    ):
+        super(LdpIpv4TargetedPeer, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("ipv4_name", ipv4_name)
+        self._set_property("remote_address", remote_address)
+        self._set_property("hello_interval", hello_interval)
+        self._set_property("hello_hold_time", hello_hold_time)
+
+    def set(
+        self,
+        name=None,
+        ipv4_name=None,
+        remote_address=None,
+        hello_interval=None,
+        hello_hold_time=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def ipv4_name(self):
+        # type: () -> str
+        """ipv4_name getter
+
+        The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks". All targeted peers of router should use the same ipv4_name, so that the router has one transport address (RFC 5036 Section 2.5.2). An implementation may reject peers of one router with different values.. x-constraint:. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv4Loopback/properties/name.
+
+        Returns: str
+        """
+        return self._get_property("ipv4_name")
+
+    @ipv4_name.setter
+    def ipv4_name(self, value):
+        """ipv4_name setter
+
+        The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks". All targeted peers of router should use the same ipv4_name, so that the router has one transport address (RFC 5036 Section 2.5.2). An implementation may reject peers of one router with different values.. x-constraint:. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv4Loopback/properties/name.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property ipv4_name as None")
+        self._set_property("ipv4_name", value)
+
+    @property
+    def remote_address(self):
+        # type: () -> str
+        """remote_address getter
+
+        The IPv4 address of the targeted peer, to which Targeted Hellos are sent (RFC 5036 Section 2.4.2).
+
+        Returns: str
+        """
+        return self._get_property("remote_address")
+
+    @remote_address.setter
+    def remote_address(self, value):
+        """remote_address setter
+
+        The IPv4 address of the targeted peer, to which Targeted Hellos are sent (RFC 5036 Section 2.4.2).
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property remote_address as None")
+        self._set_property("remote_address", value)
+
+    @property
+    def hello_interval(self):
+        # type: () -> int
+        """hello_interval getter
+
+        The interval in seconds between Targeted Hello messages. It should be at most one third of hello_hold_time (RFC 5036 Section 3.5.2.1).
+
+        Returns: int
+        """
+        return self._get_property("hello_interval")
+
+    @hello_interval.setter
+    def hello_interval(self, value):
+        """hello_interval setter
+
+        The interval in seconds between Targeted Hello messages. It should be at most one third of hello_hold_time (RFC 5036 Section 3.5.2.1).
+
+        value: int
+        """
+        self._set_property("hello_interval", value)
+
+    @property
+    def hello_hold_time(self):
+        # type: () -> int
+        """hello_hold_time getter
+
+        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire means "use the default" (45 for Targeted Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
+
+        Returns: int
+        """
+        return self._get_property("hello_hold_time")
+
+    @hello_hold_time.setter
+    def hello_hold_time(self, value):
+        """hello_hold_time setter
+
+        The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire means "use the default" (45 for Targeted Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so is not accepted.
+
+        value: int
+        """
+        self._set_property("hello_hold_time", value)
+
+    @property
+    def authentication(self):
+        # type: () -> LdpAuthentication
+        """authentication getter
+
+        Turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without key is not valid.Turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without key is not valid.Turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without key is not valid.When present, the TCP MD5 Signature Option is used on the session TCP connection to this peer (RFC 5036 Section 2.9). Omit to disable authentication. If the peer is also reached through an Ldp.Ipv4Interface, both should use the same key.
+
+        Returns: LdpAuthentication
+        """
+        return self._get_property("authentication", LdpAuthentication)
+
+
+class LdpIpv4TargetedPeerIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(LdpIpv4TargetedPeerIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[LdpIpv4TargetedPeer]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> LdpIpv4TargetedPeerIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> LdpIpv4TargetedPeer
+        return self._next()
+
+    def next(self):
+        # type: () -> LdpIpv4TargetedPeer
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, LdpIpv4TargetedPeer):
+            raise Exception("Item is not an instance of LdpIpv4TargetedPeer")
+
+    def ipv4targetedpeer(
+        self,
+        name=None,
+        ipv4_name=None,
+        remote_address=None,
+        hello_interval=15,
+        hello_hold_time=45,
+    ):
+        # type: (str,str,str,int,int) -> LdpIpv4TargetedPeerIter
+        """Factory method that creates an instance of the LdpIpv4TargetedPeer class
+
+        LDP Extended Discovery to one IPv4 peer (RFC 5036 Section 2.4.2). The router sends unicast Targeted Hellos (UDP port 646) from the address of ipv4_name to remote_address and forms session with that peer. remote_address should be reachable from this device, and the address of ipv4_name from the peer, for example through an IGP or static route. If the same peer is also found through an Ldp.Ipv4Interface, both adjacencies belong to one session (RFC 5036 Section 2.5.5). Targeted Hellos are normally sent from loopback. If the router also has an Ldp.Ipv4Interface, ipv4_name should be an IPv4 loopback, not the IPv4 interface that runs Basic Discovery.
+
+        Returns: LdpIpv4TargetedPeerIter
+        """
+        item = LdpIpv4TargetedPeer(
+            parent=self._parent,
+            name=name,
+            ipv4_name=ipv4_name,
+            remote_address=remote_address,
+            hello_interval=hello_interval,
+            hello_hold_time=hello_hold_time,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        ipv4_name=None,
+        remote_address=None,
+        hello_interval=15,
+        hello_hold_time=45,
+    ):
+        # type: (str,str,str,int,int) -> LdpIpv4TargetedPeer
+        """Add method that creates and returns an instance of the LdpIpv4TargetedPeer class
+
+        LDP Extended Discovery to one IPv4 peer (RFC 5036 Section 2.4.2). The router sends unicast Targeted Hellos (UDP port 646) from the address of ipv4_name to remote_address and forms session with that peer. remote_address should be reachable from this device, and the address of ipv4_name from the peer, for example through an IGP or static route. If the same peer is also found through an Ldp.Ipv4Interface, both adjacencies belong to one session (RFC 5036 Section 2.5.5). Targeted Hellos are normally sent from loopback. If the router also has an Ldp.Ipv4Interface, ipv4_name should be an IPv4 loopback, not the IPv4 interface that runs Basic Discovery.
+
+        Returns: LdpIpv4TargetedPeer
+        """
+        item = LdpIpv4TargetedPeer(
+            parent=self._parent,
+            name=name,
+            ipv4_name=ipv4_name,
+            remote_address=remote_address,
+            hello_interval=hello_interval,
+            hello_hold_time=hello_hold_time,
+        )
+        self._add(item)
+        return item
+
+
+class LdpIpv4FecRange(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "addresses": {"type": "V4RouteAddressIter"},
+        "label": {"type": "LdpFecLabel"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, name=None):
+        super(LdpIpv4FecRange, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+
+    def set(self, name=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def addresses(self):
+        # type: () -> V4RouteAddressIter
+        """addresses getter
+
+        A list of groups of IPv4 prefixes. Each generated prefix is one Prefix FEC element.
+
+        Returns: V4RouteAddressIter
+        """
+        return self._get_property(
+            "addresses", V4RouteAddressIter, self._parent, self._choice
+        )
+
+    @property
+    def label(self):
+        # type: () -> LdpFecLabel
+        """label getter
+
+        The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. Each range counts from its own start, so two ranges of one router with the same start bind the same labels to different prefixes. That is valid, but received traffic then cannot be matched to one prefix by its label; give the ranges of router separate label blocks. fixed every prefix of the range gets the same label. Use (Implicit NULL) or (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. Each range counts from its own start, so two ranges of one router with the same start bind the same labels to different prefixes. That is valid, but received traffic then cannot be matched to one prefix by its label; give the ranges of router separate label blocks. fixed every prefix of the range gets the same label. Use (Implicit NULL) or (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. Each range counts from its own start, so two ranges of one router with the same start bind the same labels to different prefixes. That is valid, but received traffic then cannot be matched to one prefix by its label; give the ranges of router separate label blocks. fixed every prefix of the range gets the same label. Use (Implicit NULL) or (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).The labels bound to the prefixes of this range.
+
+        Returns: LdpFecLabel
+        """
+        return self._get_property("label", LdpFecLabel)
+
+
+class LdpFecLabel(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "increment",
+                "fixed",
+            ],
+        },
+        "increment": {"type": "LdpFecLabelIncrement"},
+        "fixed": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 1048575,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "choice": "increment",
+        "fixed": 3,
+    }  # type: Dict[str, Union(type)]
+
+    INCREMENT = "increment"  # type: str
+    FIXED = "fixed"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, fixed=3):
+        super(LdpFecLabel, self).__init__()
+        self._parent = parent
+        self._set_property("fixed", fixed)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, fixed=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def increment(self):
+        # type: () -> LdpFecLabelIncrement
+        """Factory property that returns an instance of the LdpFecLabelIncrement class
+
+        Labels that increase by from one prefix to the next.
+
+        Returns: LdpFecLabelIncrement
+        """
+        return self._get_property("increment", LdpFecLabelIncrement, self, "increment")
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["fixed"], Literal["increment"]]
+        """choice getter
+
+        How labels are assigned to the prefixes of the range.
+
+        Returns: Union[Literal["fixed"], Literal["increment"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        How labels are assigned to the prefixes of the range.
+
+        value: Union[Literal["fixed"], Literal["increment"]]
+        """
+        self._set_property("choice", value)
+
+    @property
+    def fixed(self):
+        # type: () -> int
+        """fixed getter
+
+        The label bound to every prefix of the range. Meaningful values are (Implicit NULL), (IPv4 Explicit NULL) and 16 to 1048575. Values 1, and to 15 are reserved (RFC 3032 Section 2.1).
+
+        Returns: int
+        """
+        return self._get_property("fixed")
+
+    @fixed.setter
+    def fixed(self, value):
+        """fixed setter
+
+        The label bound to every prefix of the range. Meaningful values are (Implicit NULL), (IPv4 Explicit NULL) and 16 to 1048575. Values 1, and to 15 are reserved (RFC 3032 Section 2.1).
+
+        value: int
+        """
+        self._set_property("fixed", value, "fixed")
+
+
+class LdpFecLabelIncrement(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "start": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 16,
+            "maximum": 1048575,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "start": 16,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, start=16):
+        super(LdpFecLabelIncrement, self).__init__()
+        self._parent = parent
+        self._set_property("start", start)
+
+    def set(self, start=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def start(self):
+        # type: () -> int
+        """start getter
+
+        The label of the first prefix of the range. Labels to 15 are reserved (RFC 3032 Section 2.1). start plus the number of prefixes minus should not exceed 1048575; an implementation rejects configuration that does.
+
+        Returns: int
+        """
+        return self._get_property("start")
+
+    @start.setter
+    def start(self, value):
+        """start setter
+
+        The label of the first prefix of the range. Labels to 15 are reserved (RFC 3032 Section 2.1). start plus the number of prefixes minus should not exceed 1048575; an implementation rejects configuration that does.
+
+        value: int
+        """
+        self._set_property("start", value)
+
+
+class LdpIpv4FecRangeIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(LdpIpv4FecRangeIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[LdpIpv4FecRange]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> LdpIpv4FecRangeIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> LdpIpv4FecRange
+        return self._next()
+
+    def next(self):
+        # type: () -> LdpIpv4FecRange
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, LdpIpv4FecRange):
+            raise Exception("Item is not an instance of LdpIpv4FecRange")
+
+    def ipv4fecrange(self, name=None):
+        # type: (str) -> LdpIpv4FecRangeIter
+        """Factory method that creates an instance of the LdpIpv4FecRange class
+
+        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with label (Generic Label, RFC 5036 Section 3.4.2.1). peer uses label only if this router is its next hop for the prefix (RFC 5036 Section 2.7), so also advertise the prefixes in an IGP, for example with an Isis.V4RouteRange on the same device. range without matching route is valid negative test. For loopback FEC set the prefix length to 32 in addresses; the default is 24. As flow rx endpoint, traffic is sent to the prefixes of the range, and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label for Explicit NULL). As flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry label only if the flow has an MPLS header.
+
+        Returns: LdpIpv4FecRangeIter
+        """
+        item = LdpIpv4FecRange(parent=self._parent, name=name)
+        self._add(item)
+        return self
+
+    def add(self, name=None):
+        # type: (str) -> LdpIpv4FecRange
+        """Add method that creates and returns an instance of the LdpIpv4FecRange class
+
+        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with label (Generic Label, RFC 5036 Section 3.4.2.1). peer uses label only if this router is its next hop for the prefix (RFC 5036 Section 2.7), so also advertise the prefixes in an IGP, for example with an Isis.V4RouteRange on the same device. range without matching route is valid negative test. For loopback FEC set the prefix length to 32 in addresses; the default is 24. As flow rx endpoint, traffic is sent to the prefixes of the range, and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label for Explicit NULL). As flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry label only if the flow has an MPLS header.
+
+        Returns: LdpIpv4FecRange
+        """
+        item = LdpIpv4FecRange(parent=self._parent, name=name)
+        self._add(item)
+        return item
+
+
 class DeviceIter(OpenApiIter):
     __slots__ = ("_parent", "_choice")
 
@@ -55897,7 +57115,7 @@ class FlowRouter(OpenApiObject):
         # type: () -> List[str]
         """tx_names getter
 
-        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PIngressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
+        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PIngressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
 
         Returns: List[str]
         """
@@ -55907,7 +57125,7 @@ class FlowRouter(OpenApiObject):
     def tx_names(self, value):
         """tx_names setter
 
-        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PIngressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
+        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PIngressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
 
         value: List[str]
         """
@@ -55920,7 +57138,7 @@ class FlowRouter(OpenApiObject):
         # type: () -> List[str]
         """rx_names getter
 
-        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PEgressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
+        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PEgressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
 
         Returns: List[str]
         """
@@ -55930,7 +57148,7 @@ class FlowRouter(OpenApiObject):
     def rx_names(self, value):
         """rx_names setter
 
-        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PEgressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
+        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PEgressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
 
         value: List[str]
         """
@@ -193708,6 +194926,7 @@ class StateProtocol(OpenApiObject):
                 "isis",
                 "ospfv2",
                 "ospfv3",
+                "ldp",
             ],
         },
         "all": {"type": "StateProtocolAll"},
@@ -193718,6 +194937,7 @@ class StateProtocol(OpenApiObject):
         "ospfv2": {"type": "StateProtocolOspfv2"},
         "ospfv3": {"type": "StateProtocolOspfv3"},
         "rocev2": {"type": "StateProtocolRocev2"},
+        "ldp": {"type": "StateProtocolLdp"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ("choice",)  # type: tuple(str)
@@ -193731,6 +194951,7 @@ class StateProtocol(OpenApiObject):
     ISIS = "isis"  # type: str
     OSPFV2 = "ospfv2"  # type: str
     OSPFV3 = "ospfv3"  # type: str
+    LDP = "ldp"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -193824,13 +195045,24 @@ class StateProtocol(OpenApiObject):
         return self._get_property("ospfv3", StateProtocolOspfv3, self, "ospfv3")
 
     @property
+    def ldp(self):
+        # type: () -> StateProtocolLdp
+        """Factory property that returns an instance of the StateProtocolLdp class
+
+        Sets state of configured LDP routers.
+
+        Returns: StateProtocolLdp
+        """
+        return self._get_property("ldp", StateProtocolLdp, self, "ldp")
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ospfv2"], Literal["ospfv3"], Literal["route"]]
+        # type: () -> Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ldp"], Literal["ospfv2"], Literal["ospfv3"], Literal["route"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ospfv2"], Literal["ospfv3"], Literal["route"]]
+        Returns: Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ldp"], Literal["ospfv2"], Literal["ospfv3"], Literal["route"]]
         """
         return self._get_property("choice")
 
@@ -193840,7 +195072,7 @@ class StateProtocol(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ospfv2"], Literal["ospfv3"], Literal["route"]]
+        value: Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ldp"], Literal["ospfv2"], Literal["ospfv3"], Literal["route"]]
         """
         if value is None:
             raise TypeError("Cannot set required property choice as None")
@@ -193956,7 +195188,7 @@ class StateProtocolRoute(OpenApiObject):
         # type: () -> List[str]
         """names getter
 
-        The names of device route objects to control. If no names are specified then all route objects that match the x-constraint will be affected.. x-constraint:. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Bgp.L3vpn.V4RouteRange/properties/name. /components/schemas/Bgp.L3vpn.V6RouteRange/properties/name.
+        The names of device route objects to control. If no names are specified then all route objects that match the x-constraint will be affected.. x-constraint:. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Bgp.L3vpn.V4RouteRange/properties/name. /components/schemas/Bgp.L3vpn.V6RouteRange/properties/name.
 
         Returns: List[str]
         """
@@ -193966,7 +195198,7 @@ class StateProtocolRoute(OpenApiObject):
     def names(self, value):
         """names setter
 
-        The names of device route objects to control. If no names are specified then all route objects that match the x-constraint will be affected.. x-constraint:. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Bgp.L3vpn.V4RouteRange/properties/name. /components/schemas/Bgp.L3vpn.V6RouteRange/properties/name.
+        The names of device route objects to control. If no names are specified then all route objects that match the x-constraint will be affected.. x-constraint:. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Bgp.L3vpn.V4RouteRange/properties/name. /components/schemas/Bgp.L3vpn.V6RouteRange/properties/name.
 
         value: List[str]
         """
@@ -195190,6 +196422,156 @@ class StateProtocolRocev2Peers(OpenApiObject):
         self._set_property("state", value)
 
 
+class StateProtocolLdp(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "routers",
+            ],
+        },
+        "routers": {"type": "StateProtocolLdpRouters"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    ROUTERS = "routers"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(StateProtocolLdp, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def routers(self):
+        # type: () -> StateProtocolLdpRouters
+        """Factory property that returns an instance of the StateProtocolLdpRouters class
+
+        Sets state of configured LDP routers.
+
+        Returns: StateProtocolLdpRouters
+        """
+        return self._get_property("routers", StateProtocolLdpRouters, self, "routers")
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["routers"]]
+        """choice getter
+
+        The LDP objects whose state is set.
+
+        Returns: Union[Literal["routers"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The LDP objects whose state is set.
+
+        value: Union[Literal["routers"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class StateProtocolLdpRouters(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "router_names": {
+            "type": list,
+            "itemtype": str,
+        },
+        "state": {
+            "type": str,
+            "enum": [
+                "down",
+                "up",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("state",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    DOWN = "down"  # type: str
+    UP = "up"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, router_names=None, state=None):
+        super(StateProtocolLdpRouters, self).__init__()
+        self._parent = parent
+        self._set_property("router_names", router_names)
+        self._set_property("state", state)
+
+    def set(self, router_names=None, state=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def router_names(self):
+        # type: () -> List[str]
+        """router_names getter
+
+        The names of LDP routers for which the state has to be applied. An empty or null list will control all LDP routers.. x-constraint:. /components/schemas/Device.LdpRouter/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("router_names")
+
+    @router_names.setter
+    def router_names(self, value):
+        """router_names setter
+
+        The names of LDP routers for which the state has to be applied. An empty or null list will control all LDP routers.. x-constraint:. /components/schemas/Device.LdpRouter/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("router_names", value)
+
+    @property
+    def state(self):
+        # type: () -> Union[Literal["down"], Literal["up"]]
+        """state getter
+
+        The desired state of the LDP router. If the desired state is 'up', the router starts Hello discovery on its interfaces and towards its targeted peers, attempts to bring up its LDP session(s) and advertises its FEC range(s), if configured. If the desired state is 'down', the router stops sending Hellos and closes its LDP sessions with Shutdown Notification (RFC 5036 Sections 2.5.6 and 3.5.1.2.4).
+
+        Returns: Union[Literal["down"], Literal["up"]]
+        """
+        return self._get_property("state")
+
+    @state.setter
+    def state(self, value):
+        """state setter
+
+        The desired state of the LDP router. If the desired state is 'up', the router starts Hello discovery on its interfaces and towards its targeted peers, attempts to bring up its LDP session(s) and advertises its FEC range(s), if configured. If the desired state is 'down', the router stops sending Hellos and closes its LDP sessions with Shutdown Notification (RFC 5036 Sections 2.5.6 and 3.5.1.2.4).
+
+        value: Union[Literal["down"], Literal["up"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property state as None")
+        self._set_property("state", value)
+
+
 class StateTraffic(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -195565,12 +196947,14 @@ class ActionProtocol(OpenApiObject):
                 "ipv6",
                 "bgp",
                 "isis",
+                "ldp",
             ],
         },
         "ipv4": {"type": "ActionProtocolIpv4"},
         "ipv6": {"type": "ActionProtocolIpv6"},
         "bgp": {"type": "ActionProtocolBgp"},
         "isis": {"type": "ActionProtocolIsis"},
+        "ldp": {"type": "ActionProtocolLdp"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ("choice",)  # type: tuple(str)
@@ -195581,6 +196965,7 @@ class ActionProtocol(OpenApiObject):
     IPV6 = "ipv6"  # type: str
     BGP = "bgp"  # type: str
     ISIS = "isis"  # type: str
+    LDP = "ldp"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -195641,13 +197026,24 @@ class ActionProtocol(OpenApiObject):
         return self._get_property("isis", ActionProtocolIsis, self, "isis")
 
     @property
+    def ldp(self):
+        # type: () -> ActionProtocolLdp
+        """Factory property that returns an instance of the ActionProtocolLdp class
+
+        Actions associated with LDP on configured resources.
+
+        Returns: ActionProtocolLdp
+        """
+        return self._get_property("ldp", ActionProtocolLdp, self, "ldp")
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"]]
+        # type: () -> Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"], Literal["ldp"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"]]
+        Returns: Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"], Literal["ldp"]]
         """
         return self._get_property("choice")
 
@@ -195657,7 +197053,7 @@ class ActionProtocol(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"]]
+        value: Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"], Literal["ldp"]]
         """
         if value is None:
             raise TypeError("Cannot set required property choice as None")
@@ -197577,6 +198973,158 @@ class ActionProtocolIsisOverloadBit(OpenApiObject):
         self._set_property("choice", value)
 
 
+class ActionProtocolLdp(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "initiate_graceful_restart",
+            ],
+        },
+        "initiate_graceful_restart": {
+            "type": "ActionProtocolLdpInitiateGracefulRestart"
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    INITIATE_GRACEFUL_RESTART = "initiate_graceful_restart"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(ActionProtocolLdp, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def initiate_graceful_restart(self):
+        # type: () -> ActionProtocolLdpInitiateGracefulRestart
+        """Factory property that returns an instance of the ActionProtocolLdpInitiateGracefulRestart class
+
+        Initiates an LDP graceful restart (RFC 3478) on the selected LDP routers. Each selected router closes its LDP sessions without withdrawing its labels, and re-establishes them after restart_delay seconds. The Initialization messages sent after the restart carry the FT Session TLV with the configured reconnect_time and recovery_time (RFC 3478 Section 2). router named in router_names must have graceful_restart configured; otherwise the implementation returns an error. If no name is specified, every LDP router that has graceful_restart is restarted, and the other routers are not changed. router with reconnect_time does not keep its forwarding state across the restart (RFC 3478 Section 2), so its restart is not graceful from the peer's view.
+
+        Returns: ActionProtocolLdpInitiateGracefulRestart
+        """
+        return self._get_property(
+            "initiate_graceful_restart",
+            ActionProtocolLdpInitiateGracefulRestart,
+            self,
+            "initiate_graceful_restart",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["initiate_graceful_restart"]]
+        """choice getter
+
+        The LDP action to perform.
+
+        Returns: Union[Literal["initiate_graceful_restart"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The LDP action to perform.
+
+        value: Union[Literal["initiate_graceful_restart"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class ActionProtocolLdpInitiateGracefulRestart(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "router_names": {
+            "type": list,
+            "itemtype": str,
+        },
+        "restart_delay": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 3600,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "restart_delay": 30,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, router_names=None, restart_delay=30):
+        super(ActionProtocolLdpInitiateGracefulRestart, self).__init__()
+        self._parent = parent
+        self._set_property("router_names", router_names)
+        self._set_property("restart_delay", restart_delay)
+
+    def set(self, router_names=None, restart_delay=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def router_names(self):
+        # type: () -> List[str]
+        """router_names getter
+
+        The names of LDP routers to restart.. x-constraint:. /components/schemas/Device.LdpRouter/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("router_names")
+
+    @router_names.setter
+    def router_names(self, value):
+        """router_names setter
+
+        The names of LDP routers to restart.. x-constraint:. /components/schemas/Device.LdpRouter/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("router_names", value)
+
+    @property
+    def restart_delay(self):
+        # type: () -> int
+        """restart_delay getter
+
+        The time in seconds after which the selected routers re-establish their sessions. It should be shorter than the reconnect_time of each selected router. peer that supports graceful restart keeps the labels it learned from this router only for that time, and deletes them if the session is not back by then (RFC 3478 Section 3.3).
+
+        Returns: int
+        """
+        return self._get_property("restart_delay")
+
+    @restart_delay.setter
+    def restart_delay(self, value):
+        """restart_delay setter
+
+        The time in seconds after which the selected routers re-establish their sessions. It should be shorter than the reconnect_time of each selected router. peer that supports graceful restart keeps the labels it learned from this router only for that time, and deletes them if the session is not back by then (RFC 3478 Section 3.3).
+
+        value: int
+        """
+        self._set_property("restart_delay", value)
+
+
 class ActionPort(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -198479,6 +200027,7 @@ class MetricsRequest(OpenApiObject):
                 "egress_only_tracking",
                 "bmp_server",
                 "collective_communications",
+                "ldp",
             ],
         },
         "port": {"type": "PortMetricsRequest"},
@@ -198505,6 +200054,7 @@ class MetricsRequest(OpenApiObject):
         "egress_only_tracking": {"type": "EgressOnlyTrackingMetricsRequest"},
         "bmp_server": {"type": "BmpServerMetricsRequest"},
         "collective_communications": {"type": "CollectiveCommunicationsMetricsRequest"},
+        "ldp": {"type": "LdpMetricsRequest"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -198537,6 +200087,7 @@ class MetricsRequest(OpenApiObject):
     EGRESS_ONLY_TRACKING = "egress_only_tracking"  # type: str
     BMP_SERVER = "bmp_server"  # type: str
     COLLECTIVE_COMMUNICATIONS = "collective_communications"  # type: str
+    LDP = "ldp"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -198845,6 +200396,17 @@ class MetricsRequest(OpenApiObject):
         )
 
     @property
+    def ldp(self):
+        # type: () -> LdpMetricsRequest
+        """Factory property that returns an instance of the LdpMetricsRequest class
+
+        The request to retrieve LDP per router metrics/statistics.
+
+        Returns: LdpMetricsRequest
+        """
+        return self._get_property("ldp", LdpMetricsRequest, self, "ldp")
+
+    @property
     def pagination(self):
         # type: () -> MetricsPagination
         """pagination getter
@@ -198857,12 +200419,12 @@ class MetricsRequest(OpenApiObject):
 
     @property
     def choice(self):
-        # type: () -> Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
+        # type: () -> Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["ldp"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
+        Returns: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["ldp"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
         """
         return self._get_property("choice")
 
@@ -198872,7 +200434,7 @@ class MetricsRequest(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
+        value: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["ldp"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
         """
         self._set_property("choice", value)
 
@@ -203965,6 +205527,125 @@ class CollectiveCommunicationsMixOfCollectivesDataChunkMetricsRequest(OpenApiObj
         self._set_property("column_names", value)
 
 
+class LdpMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "router_names": {
+            "type": list,
+            "itemtype": str,
+        },
+        "column_names": {
+            "type": list,
+            "enum": [
+                "egress_lsps_up",
+                "ingress_lsps_up",
+                "ipv4_adjacencies_up",
+                "label_abort_requests_received",
+                "label_abort_requests_sent",
+                "label_mappings_received",
+                "label_mappings_sent",
+                "label_releases_received",
+                "label_releases_sent",
+                "label_requests_received",
+                "label_requests_sent",
+                "label_withdraws_received",
+                "label_withdraws_sent",
+                "notifications_received",
+                "notifications_sent",
+                "sessions_flap",
+                "sessions_initialized",
+                "sessions_non_existent",
+                "sessions_open_received",
+                "sessions_open_sent",
+                "sessions_up",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    EGRESS_LSPS_UP = "egress_lsps_up"  # type: str
+    INGRESS_LSPS_UP = "ingress_lsps_up"  # type: str
+    IPV4_ADJACENCIES_UP = "ipv4_adjacencies_up"  # type: str
+    LABEL_ABORT_REQUESTS_RECEIVED = "label_abort_requests_received"  # type: str
+    LABEL_ABORT_REQUESTS_SENT = "label_abort_requests_sent"  # type: str
+    LABEL_MAPPINGS_RECEIVED = "label_mappings_received"  # type: str
+    LABEL_MAPPINGS_SENT = "label_mappings_sent"  # type: str
+    LABEL_RELEASES_RECEIVED = "label_releases_received"  # type: str
+    LABEL_RELEASES_SENT = "label_releases_sent"  # type: str
+    LABEL_REQUESTS_RECEIVED = "label_requests_received"  # type: str
+    LABEL_REQUESTS_SENT = "label_requests_sent"  # type: str
+    LABEL_WITHDRAWS_RECEIVED = "label_withdraws_received"  # type: str
+    LABEL_WITHDRAWS_SENT = "label_withdraws_sent"  # type: str
+    NOTIFICATIONS_RECEIVED = "notifications_received"  # type: str
+    NOTIFICATIONS_SENT = "notifications_sent"  # type: str
+    SESSIONS_FLAP = "sessions_flap"  # type: str
+    SESSIONS_INITIALIZED = "sessions_initialized"  # type: str
+    SESSIONS_NON_EXISTENT = "sessions_non_existent"  # type: str
+    SESSIONS_OPEN_RECEIVED = "sessions_open_received"  # type: str
+    SESSIONS_OPEN_SENT = "sessions_open_sent"  # type: str
+    SESSIONS_UP = "sessions_up"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, router_names=None, column_names=None):
+        super(LdpMetricsRequest, self).__init__()
+        self._parent = parent
+        self._set_property("router_names", router_names)
+        self._set_property("column_names", column_names)
+
+    def set(self, router_names=None, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def router_names(self):
+        # type: () -> List[str]
+        """router_names getter
+
+        The names of LDP routers to return results for. An empty list will return results for all LDP routers.. x-constraint:. /components/schemas/Device.LdpRouter/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("router_names")
+
+    @router_names.setter
+    def router_names(self, value):
+        """router_names setter
+
+        The names of LDP routers to return results for. An empty list will return results for all LDP routers.. x-constraint:. /components/schemas/Device.LdpRouter/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("router_names", value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["egress_lsps_up"], Literal["ingress_lsps_up"], Literal["ipv4_adjacencies_up"], Literal["label_abort_requests_received"], Literal["label_abort_requests_sent"], Literal["label_mappings_received"], Literal["label_mappings_sent"], Literal["label_releases_received"], Literal["label_releases_sent"], Literal["label_requests_received"], Literal["label_requests_sent"], Literal["label_withdraws_received"], Literal["label_withdraws_sent"], Literal["notifications_received"], Literal["notifications_sent"], Literal["sessions_flap"], Literal["sessions_initialized"], Literal["sessions_non_existent"], Literal["sessions_open_received"], Literal["sessions_open_sent"], Literal["sessions_up"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned. The name of the LDP router cannot be excluded.
+
+        Returns: List[Union[Literal["egress_lsps_up"], Literal["ingress_lsps_up"], Literal["ipv4_adjacencies_up"], Literal["label_abort_requests_received"], Literal["label_abort_requests_sent"], Literal["label_mappings_received"], Literal["label_mappings_sent"], Literal["label_releases_received"], Literal["label_releases_sent"], Literal["label_requests_received"], Literal["label_requests_sent"], Literal["label_withdraws_received"], Literal["label_withdraws_sent"], Literal["notifications_received"], Literal["notifications_sent"], Literal["sessions_flap"], Literal["sessions_initialized"], Literal["sessions_non_existent"], Literal["sessions_open_received"], Literal["sessions_open_sent"], Literal["sessions_up"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned. The name of the LDP router cannot be excluded.
+
+        value: List[Union[Literal["egress_lsps_up"], Literal["ingress_lsps_up"], Literal["ipv4_adjacencies_up"], Literal["label_abort_requests_received"], Literal["label_abort_requests_sent"], Literal["label_mappings_received"], Literal["label_mappings_sent"], Literal["label_releases_received"], Literal["label_releases_sent"], Literal["label_requests_received"], Literal["label_requests_sent"], Literal["label_withdraws_received"], Literal["label_withdraws_sent"], Literal["notifications_received"], Literal["notifications_sent"], Literal["sessions_flap"], Literal["sessions_initialized"], Literal["sessions_non_existent"], Literal["sessions_open_received"], Literal["sessions_open_sent"], Literal["sessions_up"]]]
+        """
+        self._set_property("column_names", value)
+
+
 class MetricsResponse(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -203997,6 +205678,7 @@ class MetricsResponse(OpenApiObject):
                 "egress_only_tracking_metrics",
                 "bmp_server_metrics",
                 "collective_communications_metrics",
+                "ldp_metrics",
             ],
         },
         "port_metrics": {"type": "PortMetricIter"},
@@ -204025,6 +205707,7 @@ class MetricsResponse(OpenApiObject):
         "collective_communications_metrics": {
             "type": "CollectiveCommunicationsMetricsResponse"
         },
+        "ldp_metrics": {"type": "LdpMetricIter"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -204057,6 +205740,7 @@ class MetricsResponse(OpenApiObject):
     EGRESS_ONLY_TRACKING_METRICS = "egress_only_tracking_metrics"  # type: str
     BMP_SERVER_METRICS = "bmp_server_metrics"  # type: str
     COLLECTIVE_COMMUNICATIONS_METRICS = "collective_communications_metrics"  # type: str
+    LDP_METRICS = "ldp_metrics"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -204101,12 +205785,12 @@ class MetricsResponse(OpenApiObject):
 
     @property
     def choice(self):
-        # type: () -> Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
+        # type: () -> Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["ldp_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
+        Returns: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["ldp_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
         """
         return self._get_property("choice")
 
@@ -204116,7 +205800,7 @@ class MetricsResponse(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
+        value: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["ldp_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
         """
         self._set_property("choice", value)
 
@@ -204429,6 +206113,19 @@ class MetricsResponse(OpenApiObject):
         """
         return self._get_property(
             "bmp_server_metrics", BmpServerMetricIter, self._parent, self._choice
+        )
+
+    @property
+    def ldp_metrics(self):
+        # type: () -> LdpMetricIter
+        """ldp_metrics getter
+
+        TBD
+
+        Returns: LdpMetricIter
+        """
+        return self._get_property(
+            "ldp_metrics", LdpMetricIter, self._parent, self._choice
         )
 
 
@@ -233290,6 +234987,799 @@ class CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter(OpenApiIter):
         return item
 
 
+class LdpMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "sessions_up": {
+            "type": int,
+            "format": "uint64",
+        },
+        "sessions_flap": {
+            "type": int,
+            "format": "uint64",
+        },
+        "sessions_non_existent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "sessions_initialized": {
+            "type": int,
+            "format": "uint64",
+        },
+        "sessions_open_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "sessions_open_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "notifications_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "notifications_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "label_mappings_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "label_mappings_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "label_requests_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "label_requests_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "label_withdraws_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "label_withdraws_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "label_releases_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "label_releases_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "label_abort_requests_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "label_abort_requests_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ingress_lsps_up": {
+            "type": int,
+            "format": "uint64",
+        },
+        "egress_lsps_up": {
+            "type": int,
+            "format": "uint64",
+        },
+        "ipv4_adjacencies_up": {
+            "type": int,
+            "format": "uint64",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        sessions_up=None,
+        sessions_flap=None,
+        sessions_non_existent=None,
+        sessions_initialized=None,
+        sessions_open_received=None,
+        sessions_open_sent=None,
+        notifications_sent=None,
+        notifications_received=None,
+        label_mappings_sent=None,
+        label_mappings_received=None,
+        label_requests_sent=None,
+        label_requests_received=None,
+        label_withdraws_sent=None,
+        label_withdraws_received=None,
+        label_releases_sent=None,
+        label_releases_received=None,
+        label_abort_requests_sent=None,
+        label_abort_requests_received=None,
+        ingress_lsps_up=None,
+        egress_lsps_up=None,
+        ipv4_adjacencies_up=None,
+    ):
+        super(LdpMetric, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("sessions_up", sessions_up)
+        self._set_property("sessions_flap", sessions_flap)
+        self._set_property("sessions_non_existent", sessions_non_existent)
+        self._set_property("sessions_initialized", sessions_initialized)
+        self._set_property("sessions_open_received", sessions_open_received)
+        self._set_property("sessions_open_sent", sessions_open_sent)
+        self._set_property("notifications_sent", notifications_sent)
+        self._set_property("notifications_received", notifications_received)
+        self._set_property("label_mappings_sent", label_mappings_sent)
+        self._set_property("label_mappings_received", label_mappings_received)
+        self._set_property("label_requests_sent", label_requests_sent)
+        self._set_property("label_requests_received", label_requests_received)
+        self._set_property("label_withdraws_sent", label_withdraws_sent)
+        self._set_property("label_withdraws_received", label_withdraws_received)
+        self._set_property("label_releases_sent", label_releases_sent)
+        self._set_property("label_releases_received", label_releases_received)
+        self._set_property("label_abort_requests_sent", label_abort_requests_sent)
+        self._set_property(
+            "label_abort_requests_received", label_abort_requests_received
+        )
+        self._set_property("ingress_lsps_up", ingress_lsps_up)
+        self._set_property("egress_lsps_up", egress_lsps_up)
+        self._set_property("ipv4_adjacencies_up", ipv4_adjacencies_up)
+
+    def set(
+        self,
+        name=None,
+        sessions_up=None,
+        sessions_flap=None,
+        sessions_non_existent=None,
+        sessions_initialized=None,
+        sessions_open_received=None,
+        sessions_open_sent=None,
+        notifications_sent=None,
+        notifications_received=None,
+        label_mappings_sent=None,
+        label_mappings_received=None,
+        label_requests_sent=None,
+        label_requests_received=None,
+        label_withdraws_sent=None,
+        label_withdraws_received=None,
+        label_releases_sent=None,
+        label_releases_received=None,
+        label_abort_requests_sent=None,
+        label_abort_requests_received=None,
+        ingress_lsps_up=None,
+        egress_lsps_up=None,
+        ipv4_adjacencies_up=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        The name of configured LDP router.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        The name of configured LDP router.
+
+        value: str
+        """
+        self._set_property("name", value)
+
+    @property
+    def sessions_up(self):
+        # type: () -> int
+        """sessions_up getter
+
+        The number of LDP sessions of this router in the OPERATIONAL state (RFC 5036 Section 2.5.4), counted once per session. There is one session per peer LDP Identifier: link and targeted adjacencies to the same peer, and adjacencies over several links to the same peer, belong to one session (RFC 5036 Section 2.5.5). An implementation that forms one session per transport address counts each of them.
+
+        Returns: int
+        """
+        return self._get_property("sessions_up")
+
+    @sessions_up.setter
+    def sessions_up(self, value):
+        """sessions_up setter
+
+        The number of LDP sessions of this router in the OPERATIONAL state (RFC 5036 Section 2.5.4), counted once per session. There is one session per peer LDP Identifier: link and targeted adjacencies to the same peer, and adjacencies over several links to the same peer, belong to one session (RFC 5036 Section 2.5.5). An implementation that forms one session per transport address counts each of them.
+
+        value: int
+        """
+        self._set_property("sessions_up", value)
+
+    @property
+    def sessions_flap(self):
+        # type: () -> int
+        """sessions_flap getter
+
+        The number of times an LDP session of this router left the OPERATIONAL state (RFC 5036 Section 2.5.4).
+
+        Returns: int
+        """
+        return self._get_property("sessions_flap")
+
+    @sessions_flap.setter
+    def sessions_flap(self, value):
+        """sessions_flap setter
+
+        The number of times an LDP session of this router left the OPERATIONAL state (RFC 5036 Section 2.5.4).
+
+        value: int
+        """
+        self._set_property("sessions_flap", value)
+
+    @property
+    def sessions_non_existent(self):
+        # type: () -> int
+        """sessions_non_existent getter
+
+        The number of LDP sessions of this router currently in the NON EXISTENT state of the session initialization state machine (RFC 5036 Section 2.5.4).
+
+        Returns: int
+        """
+        return self._get_property("sessions_non_existent")
+
+    @sessions_non_existent.setter
+    def sessions_non_existent(self, value):
+        """sessions_non_existent setter
+
+        The number of LDP sessions of this router currently in the NON EXISTENT state of the session initialization state machine (RFC 5036 Section 2.5.4).
+
+        value: int
+        """
+        self._set_property("sessions_non_existent", value)
+
+    @property
+    def sessions_initialized(self):
+        # type: () -> int
+        """sessions_initialized getter
+
+        The number of LDP sessions of this router currently in the INITIALIZED state of the session initialization state machine (RFC 5036 Section 2.5.4).
+
+        Returns: int
+        """
+        return self._get_property("sessions_initialized")
+
+    @sessions_initialized.setter
+    def sessions_initialized(self, value):
+        """sessions_initialized setter
+
+        The number of LDP sessions of this router currently in the INITIALIZED state of the session initialization state machine (RFC 5036 Section 2.5.4).
+
+        value: int
+        """
+        self._set_property("sessions_initialized", value)
+
+    @property
+    def sessions_open_received(self):
+        # type: () -> int
+        """sessions_open_received getter
+
+        The number of LDP sessions of this router currently in the OPENREC state of the session initialization state machine (RFC 5036 Section 2.5.4).
+
+        Returns: int
+        """
+        return self._get_property("sessions_open_received")
+
+    @sessions_open_received.setter
+    def sessions_open_received(self, value):
+        """sessions_open_received setter
+
+        The number of LDP sessions of this router currently in the OPENREC state of the session initialization state machine (RFC 5036 Section 2.5.4).
+
+        value: int
+        """
+        self._set_property("sessions_open_received", value)
+
+    @property
+    def sessions_open_sent(self):
+        # type: () -> int
+        """sessions_open_sent getter
+
+        The number of LDP sessions of this router currently in the OPENSENT state of the session initialization state machine (RFC 5036 Section 2.5.4).
+
+        Returns: int
+        """
+        return self._get_property("sessions_open_sent")
+
+    @sessions_open_sent.setter
+    def sessions_open_sent(self, value):
+        """sessions_open_sent setter
+
+        The number of LDP sessions of this router currently in the OPENSENT state of the session initialization state machine (RFC 5036 Section 2.5.4).
+
+        value: int
+        """
+        self._set_property("sessions_open_sent", value)
+
+    @property
+    def notifications_sent(self):
+        # type: () -> int
+        """notifications_sent getter
+
+        The number of Notification messages (type 0x0001, RFC 5036 Section 3.5.1) sent.
+
+        Returns: int
+        """
+        return self._get_property("notifications_sent")
+
+    @notifications_sent.setter
+    def notifications_sent(self, value):
+        """notifications_sent setter
+
+        The number of Notification messages (type 0x0001, RFC 5036 Section 3.5.1) sent.
+
+        value: int
+        """
+        self._set_property("notifications_sent", value)
+
+    @property
+    def notifications_received(self):
+        # type: () -> int
+        """notifications_received getter
+
+        The number of Notification messages (type 0x0001, RFC 5036 Section 3.5.1) received.
+
+        Returns: int
+        """
+        return self._get_property("notifications_received")
+
+    @notifications_received.setter
+    def notifications_received(self, value):
+        """notifications_received setter
+
+        The number of Notification messages (type 0x0001, RFC 5036 Section 3.5.1) received.
+
+        value: int
+        """
+        self._set_property("notifications_received", value)
+
+    @property
+    def label_mappings_sent(self):
+        # type: () -> int
+        """label_mappings_sent getter
+
+        The number of Label Mapping messages (type 0x0400, RFC 5036 Section 3.5.7) sent.
+
+        Returns: int
+        """
+        return self._get_property("label_mappings_sent")
+
+    @label_mappings_sent.setter
+    def label_mappings_sent(self, value):
+        """label_mappings_sent setter
+
+        The number of Label Mapping messages (type 0x0400, RFC 5036 Section 3.5.7) sent.
+
+        value: int
+        """
+        self._set_property("label_mappings_sent", value)
+
+    @property
+    def label_mappings_received(self):
+        # type: () -> int
+        """label_mappings_received getter
+
+        The number of Label Mapping messages (type 0x0400, RFC 5036 Section 3.5.7) received.
+
+        Returns: int
+        """
+        return self._get_property("label_mappings_received")
+
+    @label_mappings_received.setter
+    def label_mappings_received(self, value):
+        """label_mappings_received setter
+
+        The number of Label Mapping messages (type 0x0400, RFC 5036 Section 3.5.7) received.
+
+        value: int
+        """
+        self._set_property("label_mappings_received", value)
+
+    @property
+    def label_requests_sent(self):
+        # type: () -> int
+        """label_requests_sent getter
+
+        The number of Label Request messages (type 0x0401, RFC 5036 Section 3.5.8) sent.
+
+        Returns: int
+        """
+        return self._get_property("label_requests_sent")
+
+    @label_requests_sent.setter
+    def label_requests_sent(self, value):
+        """label_requests_sent setter
+
+        The number of Label Request messages (type 0x0401, RFC 5036 Section 3.5.8) sent.
+
+        value: int
+        """
+        self._set_property("label_requests_sent", value)
+
+    @property
+    def label_requests_received(self):
+        # type: () -> int
+        """label_requests_received getter
+
+        The number of Label Request messages (type 0x0401, RFC 5036 Section 3.5.8) received.
+
+        Returns: int
+        """
+        return self._get_property("label_requests_received")
+
+    @label_requests_received.setter
+    def label_requests_received(self, value):
+        """label_requests_received setter
+
+        The number of Label Request messages (type 0x0401, RFC 5036 Section 3.5.8) received.
+
+        value: int
+        """
+        self._set_property("label_requests_received", value)
+
+    @property
+    def label_withdraws_sent(self):
+        # type: () -> int
+        """label_withdraws_sent getter
+
+        The number of Label Withdraw messages (type 0x0402, RFC 5036 Section 3.5.10) sent.
+
+        Returns: int
+        """
+        return self._get_property("label_withdraws_sent")
+
+    @label_withdraws_sent.setter
+    def label_withdraws_sent(self, value):
+        """label_withdraws_sent setter
+
+        The number of Label Withdraw messages (type 0x0402, RFC 5036 Section 3.5.10) sent.
+
+        value: int
+        """
+        self._set_property("label_withdraws_sent", value)
+
+    @property
+    def label_withdraws_received(self):
+        # type: () -> int
+        """label_withdraws_received getter
+
+        The number of Label Withdraw messages (type 0x0402, RFC 5036 Section 3.5.10) received.
+
+        Returns: int
+        """
+        return self._get_property("label_withdraws_received")
+
+    @label_withdraws_received.setter
+    def label_withdraws_received(self, value):
+        """label_withdraws_received setter
+
+        The number of Label Withdraw messages (type 0x0402, RFC 5036 Section 3.5.10) received.
+
+        value: int
+        """
+        self._set_property("label_withdraws_received", value)
+
+    @property
+    def label_releases_sent(self):
+        # type: () -> int
+        """label_releases_sent getter
+
+        The number of Label Release messages (type 0x0403, RFC 5036 Section 3.5.11) sent.
+
+        Returns: int
+        """
+        return self._get_property("label_releases_sent")
+
+    @label_releases_sent.setter
+    def label_releases_sent(self, value):
+        """label_releases_sent setter
+
+        The number of Label Release messages (type 0x0403, RFC 5036 Section 3.5.11) sent.
+
+        value: int
+        """
+        self._set_property("label_releases_sent", value)
+
+    @property
+    def label_releases_received(self):
+        # type: () -> int
+        """label_releases_received getter
+
+        The number of Label Release messages (type 0x0403, RFC 5036 Section 3.5.11) received.
+
+        Returns: int
+        """
+        return self._get_property("label_releases_received")
+
+    @label_releases_received.setter
+    def label_releases_received(self, value):
+        """label_releases_received setter
+
+        The number of Label Release messages (type 0x0403, RFC 5036 Section 3.5.11) received.
+
+        value: int
+        """
+        self._set_property("label_releases_received", value)
+
+    @property
+    def label_abort_requests_sent(self):
+        # type: () -> int
+        """label_abort_requests_sent getter
+
+        The number of Label Abort Request messages (type 0x0404, RFC 5036 Section 3.5.9) sent.
+
+        Returns: int
+        """
+        return self._get_property("label_abort_requests_sent")
+
+    @label_abort_requests_sent.setter
+    def label_abort_requests_sent(self, value):
+        """label_abort_requests_sent setter
+
+        The number of Label Abort Request messages (type 0x0404, RFC 5036 Section 3.5.9) sent.
+
+        value: int
+        """
+        self._set_property("label_abort_requests_sent", value)
+
+    @property
+    def label_abort_requests_received(self):
+        # type: () -> int
+        """label_abort_requests_received getter
+
+        The number of Label Abort Request messages (type 0x0404, RFC 5036 Section 3.5.9) received.
+
+        Returns: int
+        """
+        return self._get_property("label_abort_requests_received")
+
+    @label_abort_requests_received.setter
+    def label_abort_requests_received(self, value):
+        """label_abort_requests_received setter
+
+        The number of Label Abort Request messages (type 0x0404, RFC 5036 Section 3.5.9) received.
+
+        value: int
+        """
+        self._set_property("label_abort_requests_received", value)
+
+    @property
+    def ingress_lsps_up(self):
+        # type: () -> int
+        """ingress_lsps_up getter
+
+        The number of IPv4 prefix label bindings this router has received, counted once per session. binding is counted even if the peer is not the next hop for the prefix and the label is not used (RFC 5036 Section 2.7).
+
+        Returns: int
+        """
+        return self._get_property("ingress_lsps_up")
+
+    @ingress_lsps_up.setter
+    def ingress_lsps_up(self, value):
+        """ingress_lsps_up setter
+
+        The number of IPv4 prefix label bindings this router has received, counted once per session. binding is counted even if the peer is not the next hop for the prefix and the label is not used (RFC 5036 Section 2.7).
+
+        value: int
+        """
+        self._set_property("ingress_lsps_up", value)
+
+    @property
+    def egress_lsps_up(self):
+        # type: () -> int
+        """egress_lsps_up getter
+
+        The number of IPv4 prefix label bindings this router has advertised on sessions in the OPERATIONAL state, counted once per session. FEC advertised to two peers counts twice.
+
+        Returns: int
+        """
+        return self._get_property("egress_lsps_up")
+
+    @egress_lsps_up.setter
+    def egress_lsps_up(self, value):
+        """egress_lsps_up setter
+
+        The number of IPv4 prefix label bindings this router has advertised on sessions in the OPERATIONAL state, counted once per session. FEC advertised to two peers counts twice.
+
+        value: int
+        """
+        self._set_property("egress_lsps_up", value)
+
+    @property
+    def ipv4_adjacencies_up(self):
+        # type: () -> int
+        """ipv4_adjacencies_up getter
+
+        The number of IPv4 Hello adjacencies of this router that are up, link (RFC 5036 Section 2.4.1) and targeted (RFC 5036 Section 2.4.2). An adjacency can be up while its session is not, for example when the MD5 keys differ or the peer cannot reach the transport address.
+
+        Returns: int
+        """
+        return self._get_property("ipv4_adjacencies_up")
+
+    @ipv4_adjacencies_up.setter
+    def ipv4_adjacencies_up(self, value):
+        """ipv4_adjacencies_up setter
+
+        The number of IPv4 Hello adjacencies of this router that are up, link (RFC 5036 Section 2.4.1) and targeted (RFC 5036 Section 2.4.2). An adjacency can be up while its session is not, for example when the MD5 keys differ or the peer cannot reach the transport address.
+
+        value: int
+        """
+        self._set_property("ipv4_adjacencies_up", value)
+
+
+class LdpMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(LdpMetricIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[LdpMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> LdpMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> LdpMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> LdpMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, LdpMetric):
+            raise Exception("Item is not an instance of LdpMetric")
+
+    def metric(
+        self,
+        name=None,
+        sessions_up=None,
+        sessions_flap=None,
+        sessions_non_existent=None,
+        sessions_initialized=None,
+        sessions_open_received=None,
+        sessions_open_sent=None,
+        notifications_sent=None,
+        notifications_received=None,
+        label_mappings_sent=None,
+        label_mappings_received=None,
+        label_requests_sent=None,
+        label_requests_received=None,
+        label_withdraws_sent=None,
+        label_withdraws_received=None,
+        label_releases_sent=None,
+        label_releases_received=None,
+        label_abort_requests_sent=None,
+        label_abort_requests_received=None,
+        ingress_lsps_up=None,
+        egress_lsps_up=None,
+        ipv4_adjacencies_up=None,
+    ):
+        # type: (str,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> LdpMetricIter
+        """Factory method that creates an instance of the LdpMetric class
+
+        LDP per router statistics information. counter that is not reported by the implementation is absent.
+
+        Returns: LdpMetricIter
+        """
+        item = LdpMetric(
+            parent=self._parent,
+            name=name,
+            sessions_up=sessions_up,
+            sessions_flap=sessions_flap,
+            sessions_non_existent=sessions_non_existent,
+            sessions_initialized=sessions_initialized,
+            sessions_open_received=sessions_open_received,
+            sessions_open_sent=sessions_open_sent,
+            notifications_sent=notifications_sent,
+            notifications_received=notifications_received,
+            label_mappings_sent=label_mappings_sent,
+            label_mappings_received=label_mappings_received,
+            label_requests_sent=label_requests_sent,
+            label_requests_received=label_requests_received,
+            label_withdraws_sent=label_withdraws_sent,
+            label_withdraws_received=label_withdraws_received,
+            label_releases_sent=label_releases_sent,
+            label_releases_received=label_releases_received,
+            label_abort_requests_sent=label_abort_requests_sent,
+            label_abort_requests_received=label_abort_requests_received,
+            ingress_lsps_up=ingress_lsps_up,
+            egress_lsps_up=egress_lsps_up,
+            ipv4_adjacencies_up=ipv4_adjacencies_up,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        sessions_up=None,
+        sessions_flap=None,
+        sessions_non_existent=None,
+        sessions_initialized=None,
+        sessions_open_received=None,
+        sessions_open_sent=None,
+        notifications_sent=None,
+        notifications_received=None,
+        label_mappings_sent=None,
+        label_mappings_received=None,
+        label_requests_sent=None,
+        label_requests_received=None,
+        label_withdraws_sent=None,
+        label_withdraws_received=None,
+        label_releases_sent=None,
+        label_releases_received=None,
+        label_abort_requests_sent=None,
+        label_abort_requests_received=None,
+        ingress_lsps_up=None,
+        egress_lsps_up=None,
+        ipv4_adjacencies_up=None,
+    ):
+        # type: (str,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> LdpMetric
+        """Add method that creates and returns an instance of the LdpMetric class
+
+        LDP per router statistics information. counter that is not reported by the implementation is absent.
+
+        Returns: LdpMetric
+        """
+        item = LdpMetric(
+            parent=self._parent,
+            name=name,
+            sessions_up=sessions_up,
+            sessions_flap=sessions_flap,
+            sessions_non_existent=sessions_non_existent,
+            sessions_initialized=sessions_initialized,
+            sessions_open_received=sessions_open_received,
+            sessions_open_sent=sessions_open_sent,
+            notifications_sent=notifications_sent,
+            notifications_received=notifications_received,
+            label_mappings_sent=label_mappings_sent,
+            label_mappings_received=label_mappings_received,
+            label_requests_sent=label_requests_sent,
+            label_requests_received=label_requests_received,
+            label_withdraws_sent=label_withdraws_sent,
+            label_withdraws_received=label_withdraws_received,
+            label_releases_sent=label_releases_sent,
+            label_releases_received=label_releases_received,
+            label_abort_requests_sent=label_abort_requests_sent,
+            label_abort_requests_received=label_abort_requests_received,
+            ingress_lsps_up=ingress_lsps_up,
+            egress_lsps_up=egress_lsps_up,
+            ipv4_adjacencies_up=ipv4_adjacencies_up,
+        )
+        self._add(item)
+        return item
+
+
 class StatesRequest(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -233312,6 +235802,7 @@ class StatesRequest(OpenApiObject):
                 "isis_adjacencies",
                 "bmp_servers",
                 "collective_communications",
+                "ldp_bindings",
             ],
         },
         "ipv4_neighbors": {"type": "Neighborsv4StatesRequest"},
@@ -233329,6 +235820,7 @@ class StatesRequest(OpenApiObject):
         "isis_adjacencies": {"type": "IsisIIHsStateRequest"},
         "bmp_servers": {"type": "BmpServersStateRequest"},
         "collective_communications": {"type": "CollectiveCommunicationsStateRequest"},
+        "ldp_bindings": {"type": "LdpBindingsStateRequest"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -233352,6 +235844,7 @@ class StatesRequest(OpenApiObject):
     ISIS_ADJACENCIES = "isis_adjacencies"  # type: str
     BMP_SERVERS = "bmp_servers"  # type: str
     COLLECTIVE_COMMUNICATIONS = "collective_communications"  # type: str
+    LDP_BINDINGS = "ldp_bindings"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -233562,13 +236055,26 @@ class StatesRequest(OpenApiObject):
         )
 
     @property
+    def ldp_bindings(self):
+        # type: () -> LdpBindingsStateRequest
+        """Factory property that returns an instance of the LdpBindingsStateRequest class
+
+        The request to retrieve the FEC-label bindings received by LDP routers.
+
+        Returns: LdpBindingsStateRequest
+        """
+        return self._get_property(
+            "ldp_bindings", LdpBindingsStateRequest, self, "ldp_bindings"
+        )
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """
         return self._get_property("choice")
 
@@ -233578,7 +236084,7 @@ class StatesRequest(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """
         self._set_property("choice", value)
 
@@ -234822,6 +237328,54 @@ class CollectiveCommunicationsStateRequest(OpenApiObject):
         self._set_property("choice", value)
 
 
+class LdpBindingsStateRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "ldp_router_names": {
+            "type": list,
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, ldp_router_names=None):
+        super(LdpBindingsStateRequest, self).__init__()
+        self._parent = parent
+        self._set_property("ldp_router_names", ldp_router_names)
+
+    def set(self, ldp_router_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def ldp_router_names(self):
+        # type: () -> List[str]
+        """ldp_router_names getter
+
+        The names of LDP routers for which received label bindings are requested. An empty list will return results for all LDP routers.. x-constraint:. /components/schemas/Device.LdpRouter/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("ldp_router_names")
+
+    @ldp_router_names.setter
+    def ldp_router_names(self, value):
+        """ldp_router_names setter
+
+        The names of LDP routers for which received label bindings are requested. An empty list will return results for all LDP routers.. x-constraint:. /components/schemas/Device.LdpRouter/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("ldp_router_names", value)
+
+
 class StatesResponse(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -234844,6 +237398,7 @@ class StatesResponse(OpenApiObject):
                 "isis_adjacencies",
                 "bmp_servers",
                 "collective_communications",
+                "ldp_bindings",
             ],
         },
         "ipv4_neighbors": {"type": "Neighborsv4StateIter"},
@@ -234861,6 +237416,7 @@ class StatesResponse(OpenApiObject):
         "isis_adjacencies": {"type": "IsisIIHsStateIter"},
         "bmp_servers": {"type": "BmpServerStateIter"},
         "collective_communications": {"type": "CollectiveCommunicationsState"},
+        "ldp_bindings": {"type": "LdpBindingsStateIter"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -234884,6 +237440,7 @@ class StatesResponse(OpenApiObject):
     ISIS_ADJACENCIES = "isis_adjacencies"  # type: str
     BMP_SERVERS = "bmp_servers"  # type: str
     COLLECTIVE_COMMUNICATIONS = "collective_communications"  # type: str
+    LDP_BINDINGS = "ldp_bindings"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -234917,12 +237474,12 @@ class StatesResponse(OpenApiObject):
 
     @property
     def choice(self):
-        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """
         return self._get_property("choice")
 
@@ -234932,7 +237489,7 @@ class StatesResponse(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
         """
         self._set_property("choice", value)
 
@@ -235116,6 +237673,19 @@ class StatesResponse(OpenApiObject):
         """
         return self._get_property(
             "bmp_servers", BmpServerStateIter, self._parent, self._choice
+        )
+
+    @property
+    def ldp_bindings(self):
+        # type: () -> LdpBindingsStateIter
+        """ldp_bindings getter
+
+        TBD
+
+        Returns: LdpBindingsStateIter
+        """
+        return self._get_property(
+            "ldp_bindings", LdpBindingsStateIter, self._parent, self._choice
         )
 
 
@@ -257857,6 +260427,373 @@ class CollectiveCommunicationsStateStoppedFailure(OpenApiObject):
         self._set_property("errors", value)
 
 
+class LdpBindingsState(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "ldp_router_name": {"type": str},
+        "ipv4_bindings": {"type": "LdpIpv4BindingStateIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, ldp_router_name=None):
+        super(LdpBindingsState, self).__init__()
+        self._parent = parent
+        self._set_property("ldp_router_name", ldp_router_name)
+
+    def set(self, ldp_router_name=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def ldp_router_name(self):
+        # type: () -> str
+        """ldp_router_name getter
+
+        The name of the LDP router.
+
+        Returns: str
+        """
+        return self._get_property("ldp_router_name")
+
+    @ldp_router_name.setter
+    def ldp_router_name(self, value):
+        """ldp_router_name setter
+
+        The name of the LDP router.
+
+        value: str
+        """
+        self._set_property("ldp_router_name", value)
+
+    @property
+    def ipv4_bindings(self):
+        # type: () -> LdpIpv4BindingStateIter
+        """ipv4_bindings getter
+
+        The IPv4 prefix label bindings received by this router. There is one entry per prefix, prefix_length, peer_lsr_id and peer_label_space_id. peer found through both link and targeted discovery is one session and gives one entry per FEC.
+
+        Returns: LdpIpv4BindingStateIter
+        """
+        return self._get_property(
+            "ipv4_bindings", LdpIpv4BindingStateIter, self._parent, self._choice
+        )
+
+
+class LdpIpv4BindingState(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "prefix": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "prefix_length": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 32,
+        },
+        "label": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 1048575,
+        },
+        "peer_lsr_id": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "peer_label_space_id": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        prefix=None,
+        prefix_length=None,
+        label=None,
+        peer_lsr_id=None,
+        peer_label_space_id=None,
+    ):
+        super(LdpIpv4BindingState, self).__init__()
+        self._parent = parent
+        self._set_property("prefix", prefix)
+        self._set_property("prefix_length", prefix_length)
+        self._set_property("label", label)
+        self._set_property("peer_lsr_id", peer_lsr_id)
+        self._set_property("peer_label_space_id", peer_label_space_id)
+
+    def set(
+        self,
+        prefix=None,
+        prefix_length=None,
+        label=None,
+        peer_lsr_id=None,
+        peer_label_space_id=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def prefix(self):
+        # type: () -> str
+        """prefix getter
+
+        The IPv4 prefix of the FEC element.
+
+        Returns: str
+        """
+        return self._get_property("prefix")
+
+    @prefix.setter
+    def prefix(self, value):
+        """prefix setter
+
+        The IPv4 prefix of the FEC element.
+
+        value: str
+        """
+        self._set_property("prefix", value)
+
+    @property
+    def prefix_length(self):
+        # type: () -> int
+        """prefix_length getter
+
+        The prefix length of the FEC element.
+
+        Returns: int
+        """
+        return self._get_property("prefix_length")
+
+    @prefix_length.setter
+    def prefix_length(self, value):
+        """prefix_length setter
+
+        The prefix length of the FEC element.
+
+        value: int
+        """
+        self._set_property("prefix_length", value)
+
+    @property
+    def label(self):
+        # type: () -> int
+        """label getter
+
+        The label received for the FEC: (Implicit NULL), (IPv4 Explicit NULL) or value from 16 to 1048575 (RFC 3032 Section 2.1).
+
+        Returns: int
+        """
+        return self._get_property("label")
+
+    @label.setter
+    def label(self, value):
+        """label setter
+
+        The label received for the FEC: (Implicit NULL), (IPv4 Explicit NULL) or value from 16 to 1048575 (RFC 3032 Section 2.1).
+
+        value: int
+        """
+        self._set_property("label", value)
+
+    @property
+    def peer_lsr_id(self):
+        # type: () -> str
+        """peer_lsr_id getter
+
+        The LSR ID of the peer that advertised the binding (RFC 5036 Section 2.2.2).
+
+        Returns: str
+        """
+        return self._get_property("peer_lsr_id")
+
+    @peer_lsr_id.setter
+    def peer_lsr_id(self, value):
+        """peer_lsr_id setter
+
+        The LSR ID of the peer that advertised the binding (RFC 5036 Section 2.2.2).
+
+        value: str
+        """
+        self._set_property("peer_lsr_id", value)
+
+    @property
+    def peer_label_space_id(self):
+        # type: () -> int
+        """peer_label_space_id getter
+
+        The label space identifier of the peer that advertised the binding (RFC 5036 Section 2.2.2).
+
+        Returns: int
+        """
+        return self._get_property("peer_label_space_id")
+
+    @peer_label_space_id.setter
+    def peer_label_space_id(self, value):
+        """peer_label_space_id setter
+
+        The label space identifier of the peer that advertised the binding (RFC 5036 Section 2.2.2).
+
+        value: int
+        """
+        self._set_property("peer_label_space_id", value)
+
+
+class LdpIpv4BindingStateIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(LdpIpv4BindingStateIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[LdpIpv4BindingState]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> LdpIpv4BindingStateIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> LdpIpv4BindingState
+        return self._next()
+
+    def next(self):
+        # type: () -> LdpIpv4BindingState
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, LdpIpv4BindingState):
+            raise Exception("Item is not an instance of LdpIpv4BindingState")
+
+    def state(
+        self,
+        prefix=None,
+        prefix_length=None,
+        label=None,
+        peer_lsr_id=None,
+        peer_label_space_id=None,
+    ):
+        # type: (str,int,int,str,int) -> LdpIpv4BindingStateIter
+        """Factory method that creates an instance of the LdpIpv4BindingState class
+
+        One IPv4 Prefix FEC element (RFC 5036 Section 3.4.1) and the label bound to it by peer (RFC 5036 Section 3.4.2.1).
+
+        Returns: LdpIpv4BindingStateIter
+        """
+        item = LdpIpv4BindingState(
+            parent=self._parent,
+            prefix=prefix,
+            prefix_length=prefix_length,
+            label=label,
+            peer_lsr_id=peer_lsr_id,
+            peer_label_space_id=peer_label_space_id,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        prefix=None,
+        prefix_length=None,
+        label=None,
+        peer_lsr_id=None,
+        peer_label_space_id=None,
+    ):
+        # type: (str,int,int,str,int) -> LdpIpv4BindingState
+        """Add method that creates and returns an instance of the LdpIpv4BindingState class
+
+        One IPv4 Prefix FEC element (RFC 5036 Section 3.4.1) and the label bound to it by peer (RFC 5036 Section 3.4.2.1).
+
+        Returns: LdpIpv4BindingState
+        """
+        item = LdpIpv4BindingState(
+            parent=self._parent,
+            prefix=prefix,
+            prefix_length=prefix_length,
+            label=label,
+            peer_lsr_id=peer_lsr_id,
+            peer_label_space_id=peer_label_space_id,
+        )
+        self._add(item)
+        return item
+
+
+class LdpBindingsStateIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(LdpBindingsStateIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[LdpBindingsState]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> LdpBindingsStateIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> LdpBindingsState
+        return self._next()
+
+    def next(self):
+        # type: () -> LdpBindingsState
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, LdpBindingsState):
+            raise Exception("Item is not an instance of LdpBindingsState")
+
+    def state(self, ldp_router_name=None):
+        # type: (str) -> LdpBindingsStateIter
+        """Factory method that creates an instance of the LdpBindingsState class
+
+        The FEC-label bindings received by one LDP router from its peers.
+
+        Returns: LdpBindingsStateIter
+        """
+        item = LdpBindingsState(parent=self._parent, ldp_router_name=ldp_router_name)
+        self._add(item)
+        return self
+
+    def add(self, ldp_router_name=None):
+        # type: (str) -> LdpBindingsState
+        """Add method that creates and returns an instance of the LdpBindingsState class
+
+        The FEC-label bindings received by one LDP router from its peers.
+
+        Returns: LdpBindingsState
+        """
+        item = LdpBindingsState(parent=self._parent, ldp_router_name=ldp_router_name)
+        self._add(item)
+        return item
+
+
 class CaptureRequest(OpenApiObject):
     __slots__ = "_parent"
 
@@ -258239,8 +261176,8 @@ class Api(object):
 
     def __init__(self, **kwargs):
         self._version_meta = self.version()
-        self._version_meta.api_spec_version = "1.72.0"
-        self._version_meta.sdk_version = "1.72.0"
+        self._version_meta.api_spec_version = "1.73.0"
+        self._version_meta.sdk_version = "1.73.0"
         self._version_check = kwargs.get("version_check")
         if self._version_check is None:
             self._version_check = False

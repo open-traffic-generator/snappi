@@ -41,6 +41,7 @@ type metricsResponse struct {
 	egressOnlyTrackingMetricsHolder       MetricsResponseEgressOnlyTrackingMetricIter
 	bmpServerMetricsHolder                MetricsResponseBmpServerMetricIter
 	collectiveCommunicationsMetricsHolder CollectiveCommunicationsMetricsResponse
+	ldpMetricsHolder                      MetricsResponseLdpMetricIter
 }
 
 func NewMetricsResponse() MetricsResponse {
@@ -293,6 +294,7 @@ func (obj *metricsResponse) setNil() {
 	obj.egressOnlyTrackingMetricsHolder = nil
 	obj.bmpServerMetricsHolder = nil
 	obj.collectiveCommunicationsMetricsHolder = nil
+	obj.ldpMetricsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -396,6 +398,8 @@ type MetricsResponse interface {
 	SetCollectiveCommunicationsMetrics(value CollectiveCommunicationsMetricsResponse) MetricsResponse
 	// HasCollectiveCommunicationsMetrics checks if CollectiveCommunicationsMetrics has been set in MetricsResponse
 	HasCollectiveCommunicationsMetrics() bool
+	// LdpMetrics returns MetricsResponseLdpMetricIterIter, set in MetricsResponse
+	LdpMetrics() MetricsResponseLdpMetricIter
 	setNil()
 }
 
@@ -455,6 +459,7 @@ var MetricsResponseChoice = struct {
 	EGRESS_ONLY_TRACKING_METRICS      MetricsResponseChoiceEnum
 	BMP_SERVER_METRICS                MetricsResponseChoiceEnum
 	COLLECTIVE_COMMUNICATIONS_METRICS MetricsResponseChoiceEnum
+	LDP_METRICS                       MetricsResponseChoiceEnum
 }{
 	FLOW_METRICS:                      MetricsResponseChoiceEnum("flow_metrics"),
 	PORT_METRICS:                      MetricsResponseChoiceEnum("port_metrics"),
@@ -480,6 +485,7 @@ var MetricsResponseChoice = struct {
 	EGRESS_ONLY_TRACKING_METRICS:      MetricsResponseChoiceEnum("egress_only_tracking_metrics"),
 	BMP_SERVER_METRICS:                MetricsResponseChoiceEnum("bmp_server_metrics"),
 	COLLECTIVE_COMMUNICATIONS_METRICS: MetricsResponseChoiceEnum("collective_communications_metrics"),
+	LDP_METRICS:                       MetricsResponseChoiceEnum("ldp_metrics"),
 }
 
 func (obj *metricsResponse) Choice() MetricsResponseChoiceEnum {
@@ -521,6 +527,8 @@ func (obj *metricsResponse) setChoice(value MetricsResponseChoiceEnum) MetricsRe
 	}
 	enumValue := otg.MetricsResponse_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.LdpMetrics = nil
+	obj.ldpMetricsHolder = nil
 	obj.obj.CollectiveCommunicationsMetrics = nil
 	obj.collectiveCommunicationsMetricsHolder = nil
 	obj.obj.BmpServerMetrics = nil
@@ -640,6 +648,10 @@ func (obj *metricsResponse) setChoice(value MetricsResponseChoiceEnum) MetricsRe
 
 	if value == MetricsResponseChoice.COLLECTIVE_COMMUNICATIONS_METRICS {
 		obj.obj.CollectiveCommunicationsMetrics = NewCollectiveCommunicationsMetricsResponse().msg()
+	}
+
+	if value == MetricsResponseChoice.LDP_METRICS {
+		obj.obj.LdpMetrics = []*otg.LdpMetric{}
 	}
 
 	return obj
@@ -2674,6 +2686,93 @@ func (obj *metricsResponse) SetCollectiveCommunicationsMetrics(value CollectiveC
 	return obj
 }
 
+// description is TBD
+// LdpMetrics returns a []LdpMetric
+func (obj *metricsResponse) LdpMetrics() MetricsResponseLdpMetricIter {
+	if len(obj.obj.LdpMetrics) == 0 {
+		obj.setChoice(MetricsResponseChoice.LDP_METRICS)
+	}
+	if obj.ldpMetricsHolder == nil {
+		obj.ldpMetricsHolder = newMetricsResponseLdpMetricIter(&obj.obj.LdpMetrics).setMsg(obj)
+	}
+	return obj.ldpMetricsHolder
+}
+
+type metricsResponseLdpMetricIter struct {
+	obj            *metricsResponse
+	ldpMetricSlice []LdpMetric
+	fieldPtr       *[]*otg.LdpMetric
+}
+
+func newMetricsResponseLdpMetricIter(ptr *[]*otg.LdpMetric) MetricsResponseLdpMetricIter {
+	return &metricsResponseLdpMetricIter{fieldPtr: ptr}
+}
+
+type MetricsResponseLdpMetricIter interface {
+	setMsg(*metricsResponse) MetricsResponseLdpMetricIter
+	Items() []LdpMetric
+	Add() LdpMetric
+	Append(items ...LdpMetric) MetricsResponseLdpMetricIter
+	Set(index int, newObj LdpMetric) MetricsResponseLdpMetricIter
+	Clear() MetricsResponseLdpMetricIter
+	clearHolderSlice() MetricsResponseLdpMetricIter
+	appendHolderSlice(item LdpMetric) MetricsResponseLdpMetricIter
+}
+
+func (obj *metricsResponseLdpMetricIter) setMsg(msg *metricsResponse) MetricsResponseLdpMetricIter {
+	obj.clearHolderSlice()
+	for _, val := range *obj.fieldPtr {
+		obj.appendHolderSlice(&ldpMetric{obj: val})
+	}
+	obj.obj = msg
+	return obj
+}
+
+func (obj *metricsResponseLdpMetricIter) Items() []LdpMetric {
+	return obj.ldpMetricSlice
+}
+
+func (obj *metricsResponseLdpMetricIter) Add() LdpMetric {
+	newObj := &otg.LdpMetric{}
+	*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+	newLibObj := &ldpMetric{obj: newObj}
+	newLibObj.setDefault()
+	obj.ldpMetricSlice = append(obj.ldpMetricSlice, newLibObj)
+	return newLibObj
+}
+
+func (obj *metricsResponseLdpMetricIter) Append(items ...LdpMetric) MetricsResponseLdpMetricIter {
+	for _, item := range items {
+		newObj := item.msg()
+		*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+		obj.ldpMetricSlice = append(obj.ldpMetricSlice, item)
+	}
+	return obj
+}
+
+func (obj *metricsResponseLdpMetricIter) Set(index int, newObj LdpMetric) MetricsResponseLdpMetricIter {
+	(*obj.fieldPtr)[index] = newObj.msg()
+	obj.ldpMetricSlice[index] = newObj
+	return obj
+}
+func (obj *metricsResponseLdpMetricIter) Clear() MetricsResponseLdpMetricIter {
+	if len(*obj.fieldPtr) > 0 {
+		*obj.fieldPtr = []*otg.LdpMetric{}
+		obj.ldpMetricSlice = []LdpMetric{}
+	}
+	return obj
+}
+func (obj *metricsResponseLdpMetricIter) clearHolderSlice() MetricsResponseLdpMetricIter {
+	if len(obj.ldpMetricSlice) > 0 {
+		obj.ldpMetricSlice = []LdpMetric{}
+	}
+	return obj
+}
+func (obj *metricsResponseLdpMetricIter) appendHolderSlice(item LdpMetric) MetricsResponseLdpMetricIter {
+	obj.ldpMetricSlice = append(obj.ldpMetricSlice, item)
+	return obj
+}
+
 func (obj *metricsResponse) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -3011,6 +3110,20 @@ func (obj *metricsResponse) validateObj(vObj *validation, set_default bool) {
 		obj.CollectiveCommunicationsMetrics().validateObj(vObj, set_default)
 	}
 
+	if len(obj.obj.LdpMetrics) != 0 {
+
+		if set_default {
+			obj.LdpMetrics().clearHolderSlice()
+			for _, item := range obj.obj.LdpMetrics {
+				obj.LdpMetrics().appendHolderSlice(&ldpMetric{obj: item})
+			}
+		}
+		for _, item := range obj.LdpMetrics().Items() {
+			item.validateObj(vObj, set_default)
+		}
+
+	}
+
 }
 
 func (obj *metricsResponse) setDefault() {
@@ -3115,6 +3228,11 @@ func (obj *metricsResponse) setDefault() {
 	if obj.obj.CollectiveCommunicationsMetrics != nil {
 		choices_set += 1
 		choice = MetricsResponseChoice.COLLECTIVE_COMMUNICATIONS_METRICS
+	}
+
+	if len(obj.obj.LdpMetrics) > 0 {
+		choices_set += 1
+		choice = MetricsResponseChoice.LDP_METRICS
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

@@ -7,7 +7,7 @@ info:
     \ issue](https://github.com/open-traffic-generator/models/issues) in the models\
     \ repository\n- [fork the models repository](https://github.com/open-traffic-generator/models)\
     \ and submit a PR"
-  version: 1.72.0
+  version: 1.73.0
   contact:
     url: https://github.com/open-traffic-generator/models
   license:
@@ -4170,6 +4170,11 @@ components:
             Configuration for BMP.
           $ref: '#/components/schemas/Device.Bmp'
           x-field-uid: 14
+        ldp:
+          description: |-
+            The properties of an LDP router and its children, such as LDP interfaces, targeted peers and FEC ranges. In this model, LDP over IPv4 is supported as per RFC 5036.
+          $ref: '#/components/schemas/Device.LdpRouter'
+          x-field-uid: 15
       required:
       - name
     Protocol.Options:
@@ -14993,6 +14998,305 @@ components:
           default: 48
           maximum: 128
           x-field-uid: 2
+    Device.LdpRouter:
+      description: |-
+        An emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of a session uses an address of this device that the implementation picks; it is not configured. The peer needs a route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of a router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that a peer can tell when this router is its next hop for a FEC.
+      type: object
+      required:
+      - name
+      - lsr_id
+      properties:
+        name:
+          x-field-uid: 1
+          description: |-
+            Globally unique name of an object. It also serves as the primary key for arrays of objects.
+          type: string
+          x-unique: global
+        lsr_id:
+          description: |-
+            The 4-octet LSR ID, the first part of the LDP Identifier (RFC 5036 Section 2.2.2). It should be unique in the network and is normally the address of an IPv4 loopback of this device. It may differ from other router IDs of the device, such as Device.BgpRouter.router_id; an implementation that supports only one router ID per device may reject a mismatch.
+          type: string
+          format: ipv4
+          x-field-uid: 2
+        label_space_id:
+          description: |-
+            The 2-octet label space identifier, the second part of the LDP Identifier (RFC 5036 Section 2.2.2). The value 0 identifies the platform-wide label space (RFC 5036 Section 2.2.1), which is the normal value for IPv4 LDP over Ethernet.
+          type: integer
+          format: uint32
+          maximum: 65535
+          default: 0
+          x-field-uid: 3
+        label_advertisement_mode:
+          description: |-
+            The label advertisement discipline proposed by this LSR in the A bit of the Common Session Parameters TLV of the Initialization message (RFC 5036 Sections 2.6.3 and 3.5.3). It applies to every session of this router. downstream_unsolicited - labels for the FECs in ipv4_fec_ranges are advertised to every peer without a request (A bit = 0). downstream_on_demand - a label for a FEC is advertised to a peer only after that peer sends a Label Request for it (A bit = 1). This is a proposal. If the two routers on an Ethernet link propose different modes, downstream unsolicited is used, or the router that cannot accept it rejects the session (RFC 5036 Section 3.5.3). Whether this router itself sends Label Requests, and for which FECs, is implementation-specific.
+          type: string
+          default: downstream_unsolicited
+          x-enum:
+            downstream_unsolicited:
+              x-field-uid: 1
+            downstream_on_demand:
+              x-field-uid: 2
+          x-field-uid: 4
+          enum:
+          - downstream_unsolicited
+          - downstream_on_demand
+        keepalive_hold_time:
+          description: |-
+            The KeepAlive Time in seconds advertised in the Common Session Parameters TLV of the Initialization message (RFC 5036 Section 3.5.3). A session is closed when no LDP PDU is received from the peer within the negotiated KeepAlive Time, which is the smaller of the two advertised values.
+          type: integer
+          format: uint32
+          minimum: 1
+          maximum: 65535
+          default: 180
+          x-field-uid: 5
+        keepalive_interval:
+          description: |-
+            The interval in seconds at which KeepAlive messages are sent when no other LDP PDU has been sent (RFC 5036 Sections 2.5.6 and 3.5.4). It should be smaller than keepalive_hold_time. One third of keepalive_hold_time is common.
+          type: integer
+          format: uint32
+          minimum: 1
+          maximum: 65535
+          default: 60
+          x-field-uid: 6
+        graceful_restart:
+          description: |-
+            When present, LDP graceful restart (RFC 3478) is enabled and the Fault Tolerant Session TLV is included in the Initialization message. Omit to disable graceful restart. RFC 3478 specifies graceful restart for downstream unsolicited label distribution only (RFC 3478 Section 1).
+          $ref: '#/components/schemas/Ldp.GracefulRestart'
+          x-field-uid: 7
+        ipv4_interfaces:
+          description: |-
+            IPv4 interfaces on which LDP Basic Discovery runs (RFC 5036 Section 2.4.1). A session is formed with each LSR discovered on the link.
+          type: array
+          items:
+            $ref: '#/components/schemas/Ldp.Ipv4Interface'
+          x-field-uid: 8
+        ipv4_targeted_peers:
+          description: |-
+            IPv4 peers to which LDP Extended Discovery runs (RFC 5036 Section 2.4.2). A session is formed with each configured peer.
+          type: array
+          items:
+            $ref: '#/components/schemas/Ldp.Ipv4TargetedPeer'
+          x-field-uid: 9
+        ipv4_fec_ranges:
+          description: |-
+            IPv4 Prefix FECs (RFC 5036 Section 3.4.1) that this LSR advertises to all its peers in Label Mapping messages. With downstream_on_demand, a label is advertised only to a peer that requests it.
+          type: array
+          items:
+            $ref: '#/components/schemas/Ldp.Ipv4FecRange'
+          x-field-uid: 10
+    Ldp.GracefulRestart:
+      description: |-
+        LDP graceful restart (RFC 3478). When present, the router sends the Fault Tolerant Session TLV with the L flag set in its Initialization message (RFC 3478 Section 2). Both timers are in seconds in this model and in milliseconds on the wire. The maximum of 3600 seconds is a limit of this model, not of the RFC.
+      type: object
+      properties:
+        reconnect_time:
+          description: |-
+            The time in seconds the peer should wait for this router to re-establish the session after a restart (RFC 3478 Section 2). 0 means this router does not keep its forwarding state across a restart, so the peer does not keep its labels and the restart is not graceful.
+          type: integer
+          format: uint32
+          maximum: 3600
+          default: 120
+          x-field-uid: 1
+        recovery_time:
+          description: |-
+            The MPLS Forwarding State Holding time in seconds (RFC 3478 Section 3.1): how long this router keeps the forwarding state it preserved across a restart. After a restart, the Recovery Time sent to the peer is what is left of this time. RFC 3478 Section 2 defines the value only after a restart, so the value sent before any restart is implementation-specific. With 0, the router tells the peer that it kept no forwarding state, and the peer deletes the labels it kept for this router as soon as the session is back (RFC 3478 Section 3.3).
+          type: integer
+          format: uint32
+          maximum: 3600
+          default: 120
+          x-field-uid: 2
+    Ldp.Ipv4Interface:
+      description: |-
+        LDP Basic Discovery on an IPv4 interface (RFC 5036 Section 2.4.1). The emulated LSR sends LDP Link Hellos (UDP port 646, destination 224.0.0.2) on the referenced IPv4 interface and forms a session with each LSR discovered on the link.
+      type: object
+      required:
+      - name
+      - ipv4_name
+      properties:
+        name:
+          x-field-uid: 1
+          description: |-
+            Globally unique name of an object. It also serves as the primary key for arrays of objects.
+          type: string
+          x-unique: global
+        ipv4_name:
+          description: |-
+            The globally unique name of the IPv4 interface on which Link Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses". A loopback cannot be used, because Link Hellos are sent on a link.
+          type: string
+          x-constraint:
+          - /components/schemas/Device.Ipv4/properties/name
+          x-field-uid: 2
+        hello_interval:
+          description: |-
+            The interval in seconds between Link Hello messages. RFC 5036 Section 3.5.2.1 asks that Hellos are sent well within the hold time; hello_interval should be at most one third of hello_hold_time.
+          type: integer
+          format: uint32
+          minimum: 1
+          maximum: 65535
+          default: 5
+          x-field-uid: 3
+        hello_hold_time:
+          description: |-
+            The Hold Time in seconds advertised in the Common Hello Parameters TLV of Link Hellos (RFC 5036 Section 3.5.2). The hello adjacency is removed when no Hello is received within the negotiated hold time, which is the smaller of the two advertised values. The value 65535 means infinite. On the wire 0 means "use the default" (15 s for Link Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
+          type: integer
+          format: uint32
+          minimum: 1
+          maximum: 65535
+          default: 15
+          x-field-uid: 4
+        authentication:
+          description: |-
+            When present, the TCP MD5 Signature Option is used on the session TCP connection of every session discovered on this interface (RFC 5036 Section 2.9). Omit to disable authentication. A session is a single TCP connection, so all adjacencies that lead to the same peer LSR should use the same key.
+          $ref: '#/components/schemas/Ldp.Authentication'
+          x-field-uid: 5
+    Ldp.Authentication:
+      description: |-
+        Turns on TCP MD5 authentication (RFC 2385) for the TCP connection of the LDP session (RFC 5036 Section 2.9). Omit this object to turn authentication off. An object without a key is not valid.
+      type: object
+      required:
+      - choice
+      - md5
+      properties:
+        choice:
+          description: |-
+            The authentication method. Only md5 is available.
+          type: string
+          x-enum:
+            md5:
+              x-field-uid: 1
+          x-field-uid: 1
+          enum:
+          - md5
+        md5:
+          description: |-
+            The shared key for the TCP MD5 signature. The peer should use the same key. RFC 2385 sets no length limit; the maximum of 80 characters is a limit of this model, and a DUT may accept a shorter key.
+          type: string
+          minLength: 1
+          maxLength: 80
+          x-field-uid: 2
+    Ldp.Ipv4TargetedPeer:
+      description: |-
+        LDP Extended Discovery to one IPv4 peer (RFC 5036 Section 2.4.2). The router sends unicast Targeted Hellos (UDP port 646) from the address of ipv4_name to remote_address and forms a session with that peer. remote_address should be reachable from this device, and the address of ipv4_name from the peer, for example through an IGP or a static route. If the same peer is also found through an Ldp.Ipv4Interface, both adjacencies belong to one session (RFC 5036 Section 2.5.5). Targeted Hellos are normally sent from a loopback. If the router also has an Ldp.Ipv4Interface, ipv4_name should be an IPv4 loopback, not the IPv4 interface that runs Basic Discovery.
+      type: object
+      required:
+      - name
+      - ipv4_name
+      - remote_address
+      properties:
+        name:
+          x-field-uid: 1
+          description: |-
+            Globally unique name of an object. It also serves as the primary key for arrays of objects.
+          type: string
+          x-unique: global
+        ipv4_name:
+          description: |-
+            The globally unique name of the local IPv4 interface or IPv4 loopback from which Targeted Hellos are sent. It must match the "name" field of an entry in "ipv4_addresses" or "ipv4_loopbacks". All targeted peers of a router should use the same ipv4_name, so that the router has one transport address (RFC 5036 Section 2.5.2). An implementation may reject peers of one router with different values.
+          type: string
+          x-constraint:
+          - /components/schemas/Device.Ipv4/properties/name
+          - /components/schemas/Device.Ipv4Loopback/properties/name
+          x-field-uid: 2
+        remote_address:
+          description: |-
+            The IPv4 address of the targeted peer, to which Targeted Hellos are sent (RFC 5036 Section 2.4.2).
+          type: string
+          format: ipv4
+          x-field-uid: 3
+        hello_interval:
+          description: |-
+            The interval in seconds between Targeted Hello messages. It should be at most one third of hello_hold_time (RFC 5036 Section 3.5.2.1).
+          type: integer
+          format: uint32
+          minimum: 1
+          maximum: 65535
+          default: 15
+          x-field-uid: 4
+        hello_hold_time:
+          description: |-
+            The Hold Time in seconds advertised in the Common Hello Parameters TLV of Targeted Hellos (RFC 5036 Section 3.5.2). The value 65535 means infinite. On the wire 0 means "use the default" (45 s for Targeted Hellos, RFC 5036 Section 3.5.2); this model always sends an explicit value, so 0 is not accepted.
+          type: integer
+          format: uint32
+          minimum: 1
+          maximum: 65535
+          default: 45
+          x-field-uid: 5
+        authentication:
+          description: |-
+            When present, the TCP MD5 Signature Option is used on the session TCP connection to this peer (RFC 5036 Section 2.9). Omit to disable authentication. If the peer is also reached through an Ldp.Ipv4Interface, both should use the same key.
+          $ref: '#/components/schemas/Ldp.Authentication'
+          x-field-uid: 6
+    Ldp.Ipv4FecRange:
+      description: |-
+        A range of IPv4 prefixes (FEC element type 0x02, RFC 5036 Section 3.4.1) that this router advertises to its peers in Label Mapping messages (RFC 5036 Section 3.5.7), each with a label (Generic Label, RFC 5036 Section 3.4.2.1). A peer uses a label only if this router is its next hop for the prefix (RFC 5036 Section 2.7), so also advertise the prefixes in an IGP, for example with an Isis.V4RouteRange on the same device. A range without a matching route is a valid negative test. For a loopback FEC set the prefix length to 32 in addresses; the default is 24. As a flow rx endpoint, traffic is sent to the prefixes of the range, and the DUT is expected to push the label this router advertised for each prefix (no label for Implicit NULL, label 0 for Explicit NULL). As a flow tx endpoint, the source addresses are taken from the prefixes of the range. The range has no label of its own: the packets carry a label only if the flow has an MPLS header.
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          x-field-uid: 1
+          description: |-
+            Globally unique name of an object. It also serves as the primary key for arrays of objects.
+          type: string
+          x-unique: global
+        addresses:
+          description: |-
+            A list of groups of IPv4 prefixes. Each generated prefix is one Prefix FEC element.
+          type: array
+          items:
+            $ref: '#/components/schemas/V4RouteAddress'
+          x-field-uid: 2
+        label:
+          description: |-
+            The labels bound to the prefixes of this range.
+          $ref: '#/components/schemas/Ldp.FecLabel'
+          x-field-uid: 3
+    Ldp.FecLabel:
+      description: |-
+        The label bound to each prefix of an Ldp.Ipv4FecRange (Generic Label, RFC 5036 Section 3.4.2.1). The default is increment, starting at 16. increment - the n-th prefix of the range (counting across all addresses entries, in order, from 0) gets the label start + n. For example, two addresses entries of 10 prefixes each with start 1000 get labels 1000 to 1019. Each range counts from its own start, so two ranges of one router with the same start bind the same labels to different prefixes. That is valid, but received traffic then cannot be matched to one prefix by its label; give the ranges of a router separate label blocks. fixed - every prefix of the range gets the same label. Use 3 (Implicit NULL) or 0 (IPv4 Explicit NULL) to emulate an egress router (RFC 3032 Section 2.1).
+      type: object
+      properties:
+        choice:
+          description: |-
+            How labels are assigned to the prefixes of the range.
+          type: string
+          default: increment
+          x-enum:
+            increment:
+              x-field-uid: 1
+            fixed:
+              x-field-uid: 2
+          x-field-uid: 1
+          enum:
+          - increment
+          - fixed
+        increment:
+          description: |-
+            Labels that increase by 1 from one prefix to the next.
+          $ref: '#/components/schemas/Ldp.FecLabel.Increment'
+          x-field-uid: 2
+        fixed:
+          description: |-
+            The label bound to every prefix of the range. Meaningful values are 3 (Implicit NULL), 0 (IPv4 Explicit NULL) and 16 to 1048575. Values 1, 2 and 4 to 15 are reserved (RFC 3032 Section 2.1).
+          type: integer
+          format: uint32
+          maximum: 1048575
+          default: 3
+          x-field-uid: 3
+    Ldp.FecLabel.Increment:
+      description: |-
+        Labels that increase by 1 from one prefix to the next.
+      type: object
+      properties:
+        start:
+          description: |-
+            The label of the first prefix of the range. Labels 0 to 15 are reserved (RFC 3032 Section 2.1). start plus the number of prefixes minus 1 should not exceed 1048575; an implementation rejects a configuration that does.
+          type: integer
+          format: uint32
+          minimum: 16
+          maximum: 1048575
+          default: 16
+          x-field-uid: 1
     Flow:
       description: |-
         A high level data plane traffic flow.
@@ -15213,6 +15517,7 @@ components:
           - /components/schemas/Isis.V6RouteRange/properties/name
           - /components/schemas/Ospfv2.V4RouteRange/properties/name
           - /components/schemas/Ospfv3.V6RouteRange/properties/name
+          - /components/schemas/Ldp.Ipv4FecRange/properties/name
           - /components/schemas/Device.Dhcpv4client/properties/name
           - /components/schemas/Device.Dhcpv6client/properties/name
           example:
@@ -15243,6 +15548,7 @@ components:
           - /components/schemas/Device.Dhcpv4client/properties/name
           - /components/schemas/Ospfv2.V4RouteRange/properties/name
           - /components/schemas/Ospfv3.V6RouteRange/properties/name
+          - /components/schemas/Ldp.Ipv4FecRange/properties/name
           - /components/schemas/Device.Dhcpv6client/properties/name
           example:
           - Eth 1
@@ -23003,6 +23309,8 @@ components:
               x-field-uid: 6
             ospfv3:
               x-field-uid: 7
+            ldp:
+              x-field-uid: 8
           x-field-uid: 1
           enum:
           - all
@@ -23012,6 +23320,7 @@ components:
           - isis
           - ospfv2
           - ospfv3
+          - ldp
         all:
           $ref: '#/components/schemas/State.Protocol.All'
           x-field-uid: 2
@@ -23036,6 +23345,9 @@ components:
         rocev2:
           $ref: '#/components/schemas/State.Protocol.Rocev2'
           x-field-uid: 9
+        ldp:
+          $ref: '#/components/schemas/State.Protocol.Ldp'
+          x-field-uid: 10
     State.CollectiveCommunications:
       description: "Execution/runtime control for the AI workload. Set the desired\
         \ state to request a transition; the runtime engine automatically transitions\
@@ -23215,6 +23527,7 @@ components:
           - /components/schemas/Isis.V6RouteRange/properties/name
           - /components/schemas/Ospfv2.V4RouteRange/properties/name
           - /components/schemas/Ospfv3.V6RouteRange/properties/name
+          - /components/schemas/Ldp.Ipv4FecRange/properties/name
           - /components/schemas/Bgp.L3vpn.V4RouteRange/properties/name
           - /components/schemas/Bgp.L3vpn.V6RouteRange/properties/name
           x-field-uid: 1
@@ -23666,6 +23979,57 @@ components:
           enum:
           - up
           - down
+    State.Protocol.Ldp:
+      description: |-
+        Sets state of configured LDP routers.
+      type: object
+      required:
+      - choice
+      properties:
+        choice:
+          description: |-
+            The LDP objects whose state is set.
+          type: string
+          x-enum:
+            routers:
+              x-field-uid: 1
+          x-field-uid: 1
+          enum:
+          - routers
+        routers:
+          description: |-
+            Sets the state of LDP routers.
+          $ref: '#/components/schemas/State.Protocol.Ldp.Routers'
+          x-field-uid: 2
+    State.Protocol.Ldp.Routers:
+      description: |-
+        Sets state of configured LDP routers.
+      type: object
+      required:
+      - state
+      properties:
+        router_names:
+          description: |-
+            The names of LDP routers for which the state has to be applied. An empty or null list will control all LDP routers.
+          type: array
+          items:
+            type: string
+          x-constraint:
+          - /components/schemas/Device.LdpRouter/properties/name
+          x-field-uid: 1
+        state:
+          description: |-
+            The desired state of the LDP router. If the desired state is 'up', the router starts Hello discovery on its interfaces and towards its targeted peers, attempts to bring up its LDP session(s) and advertises its FEC range(s), if configured. If the desired state is 'down', the router stops sending Hellos and closes its LDP sessions with a Shutdown Notification (RFC 5036 Sections 2.5.6 and 3.5.1.2.4).
+          type: string
+          x-field-uid: 2
+          x-enum:
+            up:
+              x-field-uid: 1
+            down:
+              x-field-uid: 2
+          enum:
+          - up
+          - down
     State.CollectiveCommunications.Execution:
       description: |-
         Provides state control of AI Workload executions. AI workloads typically run through a number of states until they reach a terminal state, but can end prematurely if an error is encountered, or if the user requests a stop.
@@ -23767,12 +24131,15 @@ components:
               x-field-uid: 3
             isis:
               x-field-uid: 4
+            ldp:
+              x-field-uid: 5
           x-field-uid: 1
           enum:
           - ipv4
           - ipv6
           - bgp
           - isis
+          - ldp
         ipv4:
           $ref: '#/components/schemas/Action.Protocol.Ipv4'
           x-field-uid: 2
@@ -23785,6 +24152,9 @@ components:
         isis:
           $ref: '#/components/schemas/Action.Protocol.Isis'
           x-field-uid: 5
+        ldp:
+          $ref: '#/components/schemas/Action.Protocol.Ldp'
+          x-field-uid: 6
     Action.Response.Protocol:
       description: |-
         Response for actions associated with protocols on configured resources.
@@ -24409,6 +24779,50 @@ components:
           enum:
           - set
           - unset
+    Action.Protocol.Ldp:
+      description: |-
+        Actions associated with LDP on configured resources.
+      type: object
+      required:
+      - choice
+      properties:
+        choice:
+          description: |-
+            The LDP action to perform.
+          type: string
+          x-enum:
+            initiate_graceful_restart:
+              x-field-uid: 1
+          x-field-uid: 1
+          enum:
+          - initiate_graceful_restart
+        initiate_graceful_restart:
+          description: |-
+            Configuration for the initiation of an LDP graceful restart.
+          $ref: '#/components/schemas/Action.Protocol.Ldp.InitiateGracefulRestart'
+          x-field-uid: 2
+    Action.Protocol.Ldp.InitiateGracefulRestart:
+      description: |-
+        Initiates an LDP graceful restart (RFC 3478) on the selected LDP routers. Each selected router closes its LDP sessions without withdrawing its labels, and re-establishes them after restart_delay seconds. The Initialization messages sent after the restart carry the FT Session TLV with the configured reconnect_time and recovery_time (RFC 3478 Section 2). A router named in router_names must have graceful_restart configured; otherwise the implementation returns an error. If no name is specified, every LDP router that has graceful_restart is restarted, and the other routers are not changed. A router with reconnect_time 0 does not keep its forwarding state across the restart (RFC 3478 Section 2), so its restart is not graceful from the peer's view.
+      type: object
+      properties:
+        router_names:
+          description: |-
+            The names of LDP routers to restart.
+          type: array
+          items:
+            type: string
+          x-constraint:
+          - /components/schemas/Device.LdpRouter/properties/name
+          x-field-uid: 1
+        restart_delay:
+          description: |-
+            The time in seconds after which the selected routers re-establish their sessions. It should be shorter than the reconnect_time of each selected router. A peer that supports graceful restart keeps the labels it learned from this router only for that time, and deletes them if the session is not back by then (RFC 3478 Section 3.3).
+          type: integer
+          format: uint32
+          maximum: 3600
+          default: 30
+          x-field-uid: 2
     Metrics.Request:
       description: |-
         Request to traffic generator for metrics of choice.
@@ -24470,6 +24884,8 @@ components:
               x-field-uid: 23
             collective_communications:
               x-field-uid: 24
+            ldp:
+              x-field-uid: 25
           enum:
           - port
           - flow
@@ -24495,6 +24911,7 @@ components:
           - egress_only_tracking
           - bmp_server
           - collective_communications
+          - ldp
         port:
           $ref: '#/components/schemas/Port.Metrics.Request'
           x-field-uid: 2
@@ -24567,6 +24984,9 @@ components:
         collective_communications:
           $ref: '#/components/schemas/CollectiveCommunications.Metrics.Request'
           x-field-uid: 26
+        ldp:
+          $ref: '#/components/schemas/Ldp.Metrics.Request'
+          x-field-uid: 27
     Metrics.Response:
       description: |-
         Response containing chosen traffic generator metrics.
@@ -24628,6 +25048,8 @@ components:
               x-field-uid: 23
             collective_communications_metrics:
               x-field-uid: 24
+            ldp_metrics:
+              x-field-uid: 25
           enum:
           - flow_metrics
           - port_metrics
@@ -24653,6 +25075,7 @@ components:
           - egress_only_tracking_metrics
           - bmp_server_metrics
           - collective_communications_metrics
+          - ldp_metrics
         port_metrics:
           type: array
           items:
@@ -24771,6 +25194,11 @@ components:
         collective_communications_metrics:
           $ref: '#/components/schemas/CollectiveCommunications.Metrics.Response'
           x-field-uid: 26
+        ldp_metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ldp.Metric'
+          x-field-uid: 27
     Metrics.Pagination:
       description: |-
         Controls which slice of result rows is returned for a metrics request. If omitted, all rows are returned. A row is one entry of the metrics  list selected by the request's choice. The order of rows is deterministic  by index. An implementation that does not support pagination returns an  error when this object is provided.
@@ -33076,6 +33504,228 @@ components:
           type: integer
           format: uint32
           x-field-uid: 22
+    Ldp.Metrics.Request:
+      description: |-
+        The request to retrieve LDP per router metrics/statistics.
+      type: object
+      properties:
+        router_names:
+          description: |-
+            The names of LDP routers to return results for. An empty list will return results for all LDP routers.
+          type: array
+          items:
+            type: string
+          x-constraint:
+          - /components/schemas/Device.LdpRouter/properties/name
+          x-field-uid: 1
+        column_names:
+          description: |-
+            The list of column names that the returned result set will contain. If the list is empty then all columns will be returned. The name of the LDP router cannot be excluded.
+          type: array
+          items:
+            type: string
+            x-enum:
+              sessions_up:
+                x-field-uid: 1
+              sessions_flap:
+                x-field-uid: 2
+              sessions_non_existent:
+                x-field-uid: 3
+              sessions_initialized:
+                x-field-uid: 4
+              sessions_open_received:
+                x-field-uid: 5
+              sessions_open_sent:
+                x-field-uid: 6
+              notifications_sent:
+                x-field-uid: 7
+              notifications_received:
+                x-field-uid: 8
+              label_mappings_sent:
+                x-field-uid: 9
+              label_mappings_received:
+                x-field-uid: 10
+              label_requests_sent:
+                x-field-uid: 11
+              label_requests_received:
+                x-field-uid: 12
+              label_withdraws_sent:
+                x-field-uid: 13
+              label_withdraws_received:
+                x-field-uid: 14
+              label_releases_sent:
+                x-field-uid: 15
+              label_releases_received:
+                x-field-uid: 16
+              label_abort_requests_sent:
+                x-field-uid: 17
+              label_abort_requests_received:
+                x-field-uid: 18
+              ingress_lsps_up:
+                x-field-uid: 19
+              egress_lsps_up:
+                x-field-uid: 20
+              ipv4_adjacencies_up:
+                x-field-uid: 21
+            enum:
+            - sessions_up
+            - sessions_flap
+            - sessions_non_existent
+            - sessions_initialized
+            - sessions_open_received
+            - sessions_open_sent
+            - notifications_sent
+            - notifications_received
+            - label_mappings_sent
+            - label_mappings_received
+            - label_requests_sent
+            - label_requests_received
+            - label_withdraws_sent
+            - label_withdraws_received
+            - label_releases_sent
+            - label_releases_received
+            - label_abort_requests_sent
+            - label_abort_requests_received
+            - ingress_lsps_up
+            - egress_lsps_up
+            - ipv4_adjacencies_up
+          x-field-uid: 2
+    Ldp.Metric:
+      description: |-
+        LDP per router statistics information. A counter that is not reported by the implementation is absent.
+      type: object
+      properties:
+        name:
+          description: |-
+            The name of a configured LDP router.
+          type: string
+          x-field-uid: 1
+        sessions_up:
+          description: |-
+            The number of LDP sessions of this router in the OPERATIONAL state (RFC 5036 Section 2.5.4), counted once per session. There is one session per peer LDP Identifier: link and targeted adjacencies to the same peer, and adjacencies over several links to the same peer, belong to one session (RFC 5036 Section 2.5.5). An implementation that forms one session per transport address counts each of them.
+          type: integer
+          format: uint64
+          x-field-uid: 2
+        sessions_flap:
+          description: |-
+            The number of times an LDP session of this router left the OPERATIONAL state (RFC 5036 Section 2.5.4).
+          type: integer
+          format: uint64
+          x-field-uid: 3
+        sessions_non_existent:
+          description: |-
+            The number of LDP sessions of this router currently in the NON EXISTENT state of the session initialization state machine (RFC 5036 Section 2.5.4).
+          type: integer
+          format: uint64
+          x-field-uid: 4
+        sessions_initialized:
+          description: |-
+            The number of LDP sessions of this router currently in the INITIALIZED state of the session initialization state machine (RFC 5036 Section 2.5.4).
+          type: integer
+          format: uint64
+          x-field-uid: 5
+        sessions_open_received:
+          description: |-
+            The number of LDP sessions of this router currently in the OPENREC state of the session initialization state machine (RFC 5036 Section 2.5.4).
+          type: integer
+          format: uint64
+          x-field-uid: 6
+        sessions_open_sent:
+          description: |-
+            The number of LDP sessions of this router currently in the OPENSENT state of the session initialization state machine (RFC 5036 Section 2.5.4).
+          type: integer
+          format: uint64
+          x-field-uid: 7
+        notifications_sent:
+          description: |-
+            The number of Notification messages (type 0x0001, RFC 5036 Section 3.5.1) sent.
+          type: integer
+          format: uint64
+          x-field-uid: 8
+        notifications_received:
+          description: |-
+            The number of Notification messages (type 0x0001, RFC 5036 Section 3.5.1) received.
+          type: integer
+          format: uint64
+          x-field-uid: 9
+        label_mappings_sent:
+          description: |-
+            The number of Label Mapping messages (type 0x0400, RFC 5036 Section 3.5.7) sent.
+          type: integer
+          format: uint64
+          x-field-uid: 10
+        label_mappings_received:
+          description: |-
+            The number of Label Mapping messages (type 0x0400, RFC 5036 Section 3.5.7) received.
+          type: integer
+          format: uint64
+          x-field-uid: 11
+        label_requests_sent:
+          description: |-
+            The number of Label Request messages (type 0x0401, RFC 5036 Section 3.5.8) sent.
+          type: integer
+          format: uint64
+          x-field-uid: 12
+        label_requests_received:
+          description: |-
+            The number of Label Request messages (type 0x0401, RFC 5036 Section 3.5.8) received.
+          type: integer
+          format: uint64
+          x-field-uid: 13
+        label_withdraws_sent:
+          description: |-
+            The number of Label Withdraw messages (type 0x0402, RFC 5036 Section 3.5.10) sent.
+          type: integer
+          format: uint64
+          x-field-uid: 14
+        label_withdraws_received:
+          description: |-
+            The number of Label Withdraw messages (type 0x0402, RFC 5036 Section 3.5.10) received.
+          type: integer
+          format: uint64
+          x-field-uid: 15
+        label_releases_sent:
+          description: |-
+            The number of Label Release messages (type 0x0403, RFC 5036 Section 3.5.11) sent.
+          type: integer
+          format: uint64
+          x-field-uid: 16
+        label_releases_received:
+          description: |-
+            The number of Label Release messages (type 0x0403, RFC 5036 Section 3.5.11) received.
+          type: integer
+          format: uint64
+          x-field-uid: 17
+        label_abort_requests_sent:
+          description: |-
+            The number of Label Abort Request messages (type 0x0404, RFC 5036 Section 3.5.9) sent.
+          type: integer
+          format: uint64
+          x-field-uid: 18
+        label_abort_requests_received:
+          description: |-
+            The number of Label Abort Request messages (type 0x0404, RFC 5036 Section 3.5.9) received.
+          type: integer
+          format: uint64
+          x-field-uid: 19
+        ingress_lsps_up:
+          description: |-
+            The number of IPv4 prefix label bindings this router has received, counted once per session. A binding is counted even if the peer is not the next hop for the prefix and the label is not used (RFC 5036 Section 2.7).
+          type: integer
+          format: uint64
+          x-field-uid: 20
+        egress_lsps_up:
+          description: |-
+            The number of IPv4 prefix label bindings this router has advertised on sessions in the OPERATIONAL state, counted once per session. A FEC advertised to two peers counts twice.
+          type: integer
+          format: uint64
+          x-field-uid: 21
+        ipv4_adjacencies_up:
+          description: |-
+            The number of IPv4 Hello adjacencies of this router that are up, link (RFC 5036 Section 2.4.1) and targeted (RFC 5036 Section 2.4.2). An adjacency can be up while its session is not, for example when the MD5 keys differ or the peer cannot reach the transport address.
+          type: integer
+          format: uint64
+          x-field-uid: 22
     States.Request:
       description: |-
         Request to traffic generator for states of choice
@@ -33116,6 +33766,8 @@ components:
               x-field-uid: 14
             collective_communications:
               x-field-uid: 15
+            ldp_bindings:
+              x-field-uid: 16
           enum:
           - ipv4_neighbors
           - ipv6_neighbors
@@ -33132,6 +33784,7 @@ components:
           - isis_adjacencies
           - bmp_servers
           - collective_communications
+          - ldp_bindings
         ipv4_neighbors:
           $ref: '#/components/schemas/Neighborsv4.States.Request'
           x-field-uid: 2
@@ -33177,6 +33830,9 @@ components:
         collective_communications:
           $ref: '#/components/schemas/CollectiveCommunications.State.Request'
           x-field-uid: 16
+        ldp_bindings:
+          $ref: '#/components/schemas/LdpBindings.State.Request'
+          x-field-uid: 17
     States.Response:
       description: |-
         Response containing chosen traffic generator states
@@ -33217,6 +33873,8 @@ components:
               x-field-uid: 14
             collective_communications:
               x-field-uid: 15
+            ldp_bindings:
+              x-field-uid: 16
           enum:
           - ipv4_neighbors
           - ipv6_neighbors
@@ -33233,6 +33891,7 @@ components:
           - isis_adjacencies
           - bmp_servers
           - collective_communications
+          - ldp_bindings
         ipv4_neighbors:
           type: array
           items:
@@ -33306,6 +33965,11 @@ components:
         collective_communications:
           $ref: '#/components/schemas/CollectiveCommunications.State'
           x-field-uid: 16
+        ldp_bindings:
+          type: array
+          items:
+            $ref: '#/components/schemas/LdpBindings.State'
+          x-field-uid: 17
     Neighborsv4.States.Request:
       description: |-
         The request to retrieve IPv4 Neighbor state (ARP cache entries) of a network interface(s).
@@ -38781,6 +39445,75 @@ components:
           type: array
           items:
             type: string
+    LdpBindings.State.Request:
+      description: |-
+        The request to retrieve the FEC-label bindings received by LDP routers.
+      type: object
+      properties:
+        ldp_router_names:
+          description: |-
+            The names of LDP routers for which received label bindings are requested. An empty list will return results for all LDP routers.
+          type: array
+          items:
+            type: string
+          x-constraint:
+          - /components/schemas/Device.LdpRouter/properties/name
+          x-field-uid: 1
+    LdpBindings.State:
+      description: |-
+        The FEC-label bindings received by one LDP router from its peers.
+      type: object
+      properties:
+        ldp_router_name:
+          description: |-
+            The name of the LDP router.
+          type: string
+          x-field-uid: 1
+        ipv4_bindings:
+          description: |-
+            The IPv4 prefix label bindings received by this router. There is one entry per prefix, prefix_length, peer_lsr_id and peer_label_space_id. A peer found through both link and targeted discovery is one session and gives one entry per FEC.
+          type: array
+          items:
+            $ref: '#/components/schemas/LdpIpv4Binding.State'
+          x-field-uid: 2
+    LdpIpv4Binding.State:
+      description: |-
+        One IPv4 Prefix FEC element (RFC 5036 Section 3.4.1) and the label bound to it by a peer (RFC 5036 Section 3.4.2.1).
+      type: object
+      properties:
+        prefix:
+          description: |-
+            The IPv4 prefix of the FEC element.
+          type: string
+          format: ipv4
+          x-field-uid: 1
+        prefix_length:
+          description: |-
+            The prefix length of the FEC element.
+          type: integer
+          format: uint32
+          maximum: 32
+          x-field-uid: 2
+        label:
+          description: |-
+            The label received for the FEC: 3 (Implicit NULL), 0 (IPv4 Explicit NULL) or a value from 16 to 1048575 (RFC 3032 Section 2.1).
+          type: integer
+          format: uint32
+          maximum: 1048575
+          x-field-uid: 3
+        peer_lsr_id:
+          description: |-
+            The LSR ID of the peer that advertised the binding (RFC 5036 Section 2.2.2).
+          type: string
+          format: ipv4
+          x-field-uid: 4
+        peer_label_space_id:
+          description: |-
+            The label space identifier of the peer that advertised the binding (RFC 5036 Section 2.2.2).
+          type: integer
+          format: uint32
+          maximum: 65535
+          x-field-uid: 5
     Capture.Request:
       description: |-
         The capture result request to the traffic generator.

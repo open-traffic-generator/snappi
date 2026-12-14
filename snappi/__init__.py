@@ -514,6 +514,17 @@ from .snappi import DeviceBmpV6Interface
 from .snappi import DeviceBmpServerV6
 from .snappi import DeviceBmpServerV6Iter
 from .snappi import DeviceBmpV6InterfaceIter
+from .snappi import DeviceLdpRouter
+from .snappi import LdpGracefulRestart
+from .snappi import LdpIpv4Interface
+from .snappi import LdpAuthentication
+from .snappi import LdpIpv4InterfaceIter
+from .snappi import LdpIpv4TargetedPeer
+from .snappi import LdpIpv4TargetedPeerIter
+from .snappi import LdpIpv4FecRange
+from .snappi import LdpFecLabel
+from .snappi import LdpFecLabelIncrement
+from .snappi import LdpIpv4FecRangeIter
 from .snappi import DeviceIter
 from .snappi import Flow
 from .snappi import FlowTxRx
@@ -1770,6 +1781,8 @@ from .snappi import StateProtocolOspfv3
 from .snappi import StateProtocolOspfv3Routers
 from .snappi import StateProtocolRocev2
 from .snappi import StateProtocolRocev2Peers
+from .snappi import StateProtocolLdp
+from .snappi import StateProtocolLdpRouters
 from .snappi import StateTraffic
 from .snappi import StateTrafficFlowTransmit
 from .snappi import StateCollectiveCommunications
@@ -1800,6 +1813,8 @@ from .snappi import ActionProtocolIsisInitiateRestart
 from .snappi import ActionProtocolIsisUnplannedRestart
 from .snappi import ActionProtocolIsisPlannedRestart
 from .snappi import ActionProtocolIsisOverloadBit
+from .snappi import ActionProtocolLdp
+from .snappi import ActionProtocolLdpInitiateGracefulRestart
 from .snappi import ActionPort
 from .snappi import ActionPortReboot
 from .snappi import ControlActionResponse
@@ -1863,6 +1878,7 @@ from .snappi import CollectiveCommunicationsMixOfCollectivesOperationIterationMe
 from .snappi import CollectiveCommunicationsMixOfCollectivesPortsMetricsRequest
 from .snappi import CollectiveCommunicationsMixOfCollectivesFlowMetricsRequest
 from .snappi import CollectiveCommunicationsMixOfCollectivesDataChunkMetricsRequest
+from .snappi import LdpMetricsRequest
 from .snappi import MetricsResponse
 from .snappi import MetricsPaginationResponse
 from .snappi import PortMetric
@@ -1964,6 +1980,8 @@ from .snappi import CollectiveCommunicationsMixOfCollectivesFlowMetric
 from .snappi import CollectiveCommunicationsMixOfCollectivesFlowMetricIter
 from .snappi import CollectiveCommunicationsMixOfCollectivesDataChunkMetric
 from .snappi import CollectiveCommunicationsMixOfCollectivesDataChunkMetricIter
+from .snappi import LdpMetric
+from .snappi import LdpMetricIter
 from .snappi import StatesRequest
 from .snappi import Neighborsv4StatesRequest
 from .snappi import Neighborsv6StatesRequest
@@ -1984,6 +2002,7 @@ from .snappi import Ospfv3LsasStateRequest
 from .snappi import IsisIIHsStateRequest
 from .snappi import BmpServersStateRequest
 from .snappi import CollectiveCommunicationsStateRequest
+from .snappi import LdpBindingsStateRequest
 from .snappi import StatesResponse
 from .snappi import Neighborsv4State
 from .snappi import Neighborsv4StateIter
@@ -2213,6 +2232,10 @@ from .snappi import CollectiveCommunicationsStateExecution
 from .snappi import CollectiveCommunicationsStateStopped
 from .snappi import CollectiveCommunicationsStateStoppedSuccess
 from .snappi import CollectiveCommunicationsStateStoppedFailure
+from .snappi import LdpBindingsState
+from .snappi import LdpIpv4BindingState
+from .snappi import LdpIpv4BindingStateIter
+from .snappi import LdpBindingsStateIter
 from .snappi import CaptureRequest
 from .snappi import CaptureRequestPackets
 from .snappi import CaptureRequestCaptureSlice

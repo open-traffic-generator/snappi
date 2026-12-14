@@ -29,6 +29,7 @@ type device struct {
 	ospfv3Holder        DeviceOspfv3Router
 	rocev2Holder        DeviceRocev2Peer
 	bmpHolder           DeviceBmp
+	ldpHolder           DeviceLdpRouter
 }
 
 func NewDevice() Device {
@@ -269,6 +270,7 @@ func (obj *device) setNil() {
 	obj.ospfv3Holder = nil
 	obj.rocev2Holder = nil
 	obj.bmpHolder = nil
+	obj.ldpHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -386,6 +388,14 @@ type Device interface {
 	SetBmp(value DeviceBmp) Device
 	// HasBmp checks if Bmp has been set in Device
 	HasBmp() bool
+	// Ldp returns DeviceLdpRouter, set in Device.
+	// DeviceLdpRouter is an emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of a session uses an address of this device that the implementation picks; it is not configured. The peer needs a route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of a router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that a peer can tell when this router is its next hop for a FEC.
+	Ldp() DeviceLdpRouter
+	// SetLdp assigns DeviceLdpRouter provided by user to Device.
+	// DeviceLdpRouter is an emulated LDP Label Switching Router (LSR) for IPv4 (RFC 5036). It needs at least one entry in ipv4_interfaces (Basic, or link, discovery, RFC 5036 Section 2.4.1) or ipv4_targeted_peers (Extended, or targeted, discovery, RFC 5036 Section 2.4.2). Every session of the router uses the LDP Identifier lsr_id:label_space_id (RFC 5036 Section 2.2.2) and the session parameters set here (label space, label advertisement mode, keepalive and graceful restart). Transport address: the TCP connection of a session uses an address of this device that the implementation picks; it is not configured. The peer needs a route to it; without one, the adjacency comes up and the session does not. RFC 5036 Section 2.5.2 asks for one transport address per label space, so that link and targeted adjacencies to one peer form one session (RFC 5036 Section 2.5.5); for this reason all targeted peers of a router should use the same ipv4_name. The router advertises the IPv4 addresses it runs discovery on in Address messages (RFC 5036 Sections 2.7 and 3.5.5), so that a peer can tell when this router is its next hop for a FEC.
+	SetLdp(value DeviceLdpRouter) Device
+	// HasLdp checks if Ldp has been set in Device
+	HasLdp() bool
 	setNil()
 }
 
@@ -946,6 +956,34 @@ func (obj *device) SetBmp(value DeviceBmp) Device {
 	return obj
 }
 
+// The properties of an LDP router and its children, such as LDP interfaces, targeted peers and FEC ranges. In this model, LDP over IPv4 is supported as per RFC 5036.
+// Ldp returns a DeviceLdpRouter
+func (obj *device) Ldp() DeviceLdpRouter {
+	if obj.obj.Ldp == nil {
+		obj.obj.Ldp = NewDeviceLdpRouter().msg()
+	}
+	if obj.ldpHolder == nil {
+		obj.ldpHolder = &deviceLdpRouter{obj: obj.obj.Ldp}
+	}
+	return obj.ldpHolder
+}
+
+// The properties of an LDP router and its children, such as LDP interfaces, targeted peers and FEC ranges. In this model, LDP over IPv4 is supported as per RFC 5036.
+// Ldp returns a DeviceLdpRouter
+func (obj *device) HasLdp() bool {
+	return obj.obj.Ldp != nil
+}
+
+// The properties of an LDP router and its children, such as LDP interfaces, targeted peers and FEC ranges. In this model, LDP over IPv4 is supported as per RFC 5036.
+// SetLdp sets the DeviceLdpRouter value in the Device object
+func (obj *device) SetLdp(value DeviceLdpRouter) Device {
+
+	obj.ldpHolder = nil
+	obj.obj.Ldp = value.msg()
+
+	return obj
+}
+
 func (obj *device) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -1046,6 +1084,11 @@ func (obj *device) validateObj(vObj *validation, set_default bool) {
 	if obj.obj.Bmp != nil {
 
 		obj.Bmp().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.Ldp != nil {
+
+		obj.Ldp().validateObj(vObj, set_default)
 	}
 
 }
