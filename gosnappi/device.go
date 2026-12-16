@@ -30,6 +30,7 @@ type device struct {
 	rocev2Holder        DeviceRocev2Peer
 	bmpHolder           DeviceBmp
 	ldpHolder           DeviceLdpRouter
+	pimHolder           DevicePimRouter
 }
 
 func NewDevice() Device {
@@ -271,6 +272,7 @@ func (obj *device) setNil() {
 	obj.rocev2Holder = nil
 	obj.bmpHolder = nil
 	obj.ldpHolder = nil
+	obj.pimHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -396,6 +398,14 @@ type Device interface {
 	SetLdp(value DeviceLdpRouter) Device
 	// HasLdp checks if Ldp has been set in Device
 	HasLdp() bool
+	// Pim returns DevicePimRouter, set in Device.
+	// DevicePimRouter is an emulated PIM sparse mode router (RFC 7761) with optional bidirectional PIM (RFC 5015) and bootstrap router / candidate RP mechanism (RFC 5059). The router needs at least one entry in ipv4_interfaces or ipv6_interfaces. Each entry runs PIM Hello adjacencies on the referenced IP interface, and carries the multicast ranges (sources, joins, candidate RPs) that are signalled on it. PIM dense mode (RFC 3973) and PIM-SSM specific configuration are not modeled. (S,G) joins to a source specific range are sent with a join_prune_range of choice source_group.
+	Pim() DevicePimRouter
+	// SetPim assigns DevicePimRouter provided by user to Device.
+	// DevicePimRouter is an emulated PIM sparse mode router (RFC 7761) with optional bidirectional PIM (RFC 5015) and bootstrap router / candidate RP mechanism (RFC 5059). The router needs at least one entry in ipv4_interfaces or ipv6_interfaces. Each entry runs PIM Hello adjacencies on the referenced IP interface, and carries the multicast ranges (sources, joins, candidate RPs) that are signalled on it. PIM dense mode (RFC 3973) and PIM-SSM specific configuration are not modeled. (S,G) joins to a source specific range are sent with a join_prune_range of choice source_group.
+	SetPim(value DevicePimRouter) Device
+	// HasPim checks if Pim has been set in Device
+	HasPim() bool
 	setNil()
 }
 
@@ -984,6 +994,34 @@ func (obj *device) SetLdp(value DeviceLdpRouter) Device {
 	return obj
 }
 
+// The properties of a PIM router and its children, such as PIM interfaces, multicast sources, Join/Prune ranges and candidate RPs. In this model, PIM sparse mode (RFC 7761) and bidirectional PIM (RFC 5015) over IPv4 and IPv6, with the bootstrap router mechanism (RFC 5059), are supported.
+// Pim returns a DevicePimRouter
+func (obj *device) Pim() DevicePimRouter {
+	if obj.obj.Pim == nil {
+		obj.obj.Pim = NewDevicePimRouter().msg()
+	}
+	if obj.pimHolder == nil {
+		obj.pimHolder = &devicePimRouter{obj: obj.obj.Pim}
+	}
+	return obj.pimHolder
+}
+
+// The properties of a PIM router and its children, such as PIM interfaces, multicast sources, Join/Prune ranges and candidate RPs. In this model, PIM sparse mode (RFC 7761) and bidirectional PIM (RFC 5015) over IPv4 and IPv6, with the bootstrap router mechanism (RFC 5059), are supported.
+// Pim returns a DevicePimRouter
+func (obj *device) HasPim() bool {
+	return obj.obj.Pim != nil
+}
+
+// The properties of a PIM router and its children, such as PIM interfaces, multicast sources, Join/Prune ranges and candidate RPs. In this model, PIM sparse mode (RFC 7761) and bidirectional PIM (RFC 5015) over IPv4 and IPv6, with the bootstrap router mechanism (RFC 5059), are supported.
+// SetPim sets the DevicePimRouter value in the Device object
+func (obj *device) SetPim(value DevicePimRouter) Device {
+
+	obj.pimHolder = nil
+	obj.obj.Pim = value.msg()
+
+	return obj
+}
+
 func (obj *device) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -1089,6 +1127,11 @@ func (obj *device) validateObj(vObj *validation, set_default bool) {
 	if obj.obj.Ldp != nil {
 
 		obj.Ldp().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.Pim != nil {
+
+		obj.Pim().validateObj(vObj, set_default)
 	}
 
 }

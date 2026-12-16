@@ -25,6 +25,7 @@ type stateProtocol struct {
 	ospfv3Holder StateProtocolOspfv3
 	rocev2Holder StateProtocolRocev2
 	ldpHolder    StateProtocolLdp
+	pimHolder    StateProtocolPim
 }
 
 func NewStateProtocol() StateProtocol {
@@ -261,6 +262,7 @@ func (obj *stateProtocol) setNil() {
 	obj.ospfv3Holder = nil
 	obj.rocev2Holder = nil
 	obj.ldpHolder = nil
+	obj.pimHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -366,6 +368,14 @@ type StateProtocol interface {
 	SetLdp(value StateProtocolLdp) StateProtocol
 	// HasLdp checks if Ldp has been set in StateProtocol
 	HasLdp() bool
+	// Pim returns StateProtocolPim, set in StateProtocol.
+	// StateProtocolPim is sets state of configured PIM routers and of the ranges of their interfaces.
+	Pim() StateProtocolPim
+	// SetPim assigns StateProtocolPim provided by user to StateProtocol.
+	// StateProtocolPim is sets state of configured PIM routers and of the ranges of their interfaces.
+	SetPim(value StateProtocolPim) StateProtocol
+	// HasPim checks if Pim has been set in StateProtocol
+	HasPim() bool
 	setNil()
 }
 
@@ -381,6 +391,7 @@ var StateProtocolChoice = struct {
 	OSPFV2 StateProtocolChoiceEnum
 	OSPFV3 StateProtocolChoiceEnum
 	LDP    StateProtocolChoiceEnum
+	PIM    StateProtocolChoiceEnum
 }{
 	ALL:    StateProtocolChoiceEnum("all"),
 	ROUTE:  StateProtocolChoiceEnum("route"),
@@ -390,6 +401,7 @@ var StateProtocolChoice = struct {
 	OSPFV2: StateProtocolChoiceEnum("ospfv2"),
 	OSPFV3: StateProtocolChoiceEnum("ospfv3"),
 	LDP:    StateProtocolChoiceEnum("ldp"),
+	PIM:    StateProtocolChoiceEnum("pim"),
 }
 
 func (obj *stateProtocol) Choice() StateProtocolChoiceEnum {
@@ -405,6 +417,8 @@ func (obj *stateProtocol) setChoice(value StateProtocolChoiceEnum) StateProtocol
 	}
 	enumValue := otg.StateProtocol_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.Pim = nil
+	obj.pimHolder = nil
 	obj.obj.Ldp = nil
 	obj.ldpHolder = nil
 	obj.obj.Ospfv3 = nil
@@ -452,6 +466,10 @@ func (obj *stateProtocol) setChoice(value StateProtocolChoiceEnum) StateProtocol
 
 	if value == StateProtocolChoice.LDP {
 		obj.obj.Ldp = NewStateProtocolLdp().msg()
+	}
+
+	if value == StateProtocolChoice.PIM {
+		obj.obj.Pim = NewStateProtocolPim().msg()
 	}
 
 	return obj
@@ -709,6 +727,34 @@ func (obj *stateProtocol) SetLdp(value StateProtocolLdp) StateProtocol {
 	return obj
 }
 
+// description is TBD
+// Pim returns a StateProtocolPim
+func (obj *stateProtocol) Pim() StateProtocolPim {
+	if obj.obj.Pim == nil {
+		obj.setChoice(StateProtocolChoice.PIM)
+	}
+	if obj.pimHolder == nil {
+		obj.pimHolder = &stateProtocolPim{obj: obj.obj.Pim}
+	}
+	return obj.pimHolder
+}
+
+// description is TBD
+// Pim returns a StateProtocolPim
+func (obj *stateProtocol) HasPim() bool {
+	return obj.obj.Pim != nil
+}
+
+// description is TBD
+// SetPim sets the StateProtocolPim value in the StateProtocol object
+func (obj *stateProtocol) SetPim(value StateProtocolPim) StateProtocol {
+	obj.setChoice(StateProtocolChoice.PIM)
+	obj.pimHolder = nil
+	obj.obj.Pim = value.msg()
+
+	return obj
+}
+
 func (obj *stateProtocol) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -764,6 +810,11 @@ func (obj *stateProtocol) validateObj(vObj *validation, set_default bool) {
 		obj.Ldp().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.Pim != nil {
+
+		obj.Pim().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *stateProtocol) setDefault() {
@@ -808,6 +859,11 @@ func (obj *stateProtocol) setDefault() {
 	if obj.obj.Ldp != nil {
 		choices_set += 1
 		choice = StateProtocolChoice.LDP
+	}
+
+	if obj.obj.Pim != nil {
+		choices_set += 1
+		choice = StateProtocolChoice.PIM
 	}
 	if choices_set == 1 && choice != "" {
 		if obj.obj.Choice != nil {

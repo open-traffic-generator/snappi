@@ -32,6 +32,9 @@ type statesRequest struct {
 	bmpServersHolder               BmpServersStateRequest
 	collectiveCommunicationsHolder CollectiveCommunicationsStateRequest
 	ldpBindingsHolder              LdpBindingsStateRequest
+	pimGroupRpsHolder              PimGroupRpsStateRequest
+	pimBsrsHolder                  PimBsrsStateRequest
+	pimBidirRpsHolder              PimBidirRpsStateRequest
 }
 
 func NewStatesRequest() StatesRequest {
@@ -275,6 +278,9 @@ func (obj *statesRequest) setNil() {
 	obj.bmpServersHolder = nil
 	obj.collectiveCommunicationsHolder = nil
 	obj.ldpBindingsHolder = nil
+	obj.pimGroupRpsHolder = nil
+	obj.pimBsrsHolder = nil
+	obj.pimBidirRpsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -436,6 +442,30 @@ type StatesRequest interface {
 	SetLdpBindings(value LdpBindingsStateRequest) StatesRequest
 	// HasLdpBindings checks if LdpBindings has been set in StatesRequest
 	HasLdpBindings() bool
+	// PimGroupRps returns PimGroupRpsStateRequest, set in StatesRequest.
+	// PimGroupRpsStateRequest is the request to retrieve the group to RP mappings learned by PIM interfaces.
+	PimGroupRps() PimGroupRpsStateRequest
+	// SetPimGroupRps assigns PimGroupRpsStateRequest provided by user to StatesRequest.
+	// PimGroupRpsStateRequest is the request to retrieve the group to RP mappings learned by PIM interfaces.
+	SetPimGroupRps(value PimGroupRpsStateRequest) StatesRequest
+	// HasPimGroupRps checks if PimGroupRps has been set in StatesRequest
+	HasPimGroupRps() bool
+	// PimBsrs returns PimBsrsStateRequest, set in StatesRequest.
+	// PimBsrsStateRequest is the request to retrieve the bootstrap router state of PIM interfaces.
+	PimBsrs() PimBsrsStateRequest
+	// SetPimBsrs assigns PimBsrsStateRequest provided by user to StatesRequest.
+	// PimBsrsStateRequest is the request to retrieve the bootstrap router state of PIM interfaces.
+	SetPimBsrs(value PimBsrsStateRequest) StatesRequest
+	// HasPimBsrs checks if PimBsrs has been set in StatesRequest
+	HasPimBsrs() bool
+	// PimBidirRps returns PimBidirRpsStateRequest, set in StatesRequest.
+	// PimBidirRpsStateRequest is the request to retrieve the bidirectional PIM Designated Forwarder state of PIM interfaces.
+	PimBidirRps() PimBidirRpsStateRequest
+	// SetPimBidirRps assigns PimBidirRpsStateRequest provided by user to StatesRequest.
+	// PimBidirRpsStateRequest is the request to retrieve the bidirectional PIM Designated Forwarder state of PIM interfaces.
+	SetPimBidirRps(value PimBidirRpsStateRequest) StatesRequest
+	// HasPimBidirRps checks if PimBidirRps has been set in StatesRequest
+	HasPimBidirRps() bool
 	setNil()
 }
 
@@ -459,6 +489,9 @@ var StatesRequestChoice = struct {
 	BMP_SERVERS               StatesRequestChoiceEnum
 	COLLECTIVE_COMMUNICATIONS StatesRequestChoiceEnum
 	LDP_BINDINGS              StatesRequestChoiceEnum
+	PIM_GROUP_RPS             StatesRequestChoiceEnum
+	PIM_BSRS                  StatesRequestChoiceEnum
+	PIM_BIDIR_RPS             StatesRequestChoiceEnum
 }{
 	IPV4_NEIGHBORS:            StatesRequestChoiceEnum("ipv4_neighbors"),
 	IPV6_NEIGHBORS:            StatesRequestChoiceEnum("ipv6_neighbors"),
@@ -476,6 +509,9 @@ var StatesRequestChoice = struct {
 	BMP_SERVERS:               StatesRequestChoiceEnum("bmp_servers"),
 	COLLECTIVE_COMMUNICATIONS: StatesRequestChoiceEnum("collective_communications"),
 	LDP_BINDINGS:              StatesRequestChoiceEnum("ldp_bindings"),
+	PIM_GROUP_RPS:             StatesRequestChoiceEnum("pim_group_rps"),
+	PIM_BSRS:                  StatesRequestChoiceEnum("pim_bsrs"),
+	PIM_BIDIR_RPS:             StatesRequestChoiceEnum("pim_bidir_rps"),
 }
 
 func (obj *statesRequest) Choice() StatesRequestChoiceEnum {
@@ -497,6 +533,12 @@ func (obj *statesRequest) setChoice(value StatesRequestChoiceEnum) StatesRequest
 	}
 	enumValue := otg.StatesRequest_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.PimBidirRps = nil
+	obj.pimBidirRpsHolder = nil
+	obj.obj.PimBsrs = nil
+	obj.pimBsrsHolder = nil
+	obj.obj.PimGroupRps = nil
+	obj.pimGroupRpsHolder = nil
 	obj.obj.LdpBindings = nil
 	obj.ldpBindingsHolder = nil
 	obj.obj.CollectiveCommunications = nil
@@ -592,6 +634,18 @@ func (obj *statesRequest) setChoice(value StatesRequestChoiceEnum) StatesRequest
 
 	if value == StatesRequestChoice.LDP_BINDINGS {
 		obj.obj.LdpBindings = NewLdpBindingsStateRequest().msg()
+	}
+
+	if value == StatesRequestChoice.PIM_GROUP_RPS {
+		obj.obj.PimGroupRps = NewPimGroupRpsStateRequest().msg()
+	}
+
+	if value == StatesRequestChoice.PIM_BSRS {
+		obj.obj.PimBsrs = NewPimBsrsStateRequest().msg()
+	}
+
+	if value == StatesRequestChoice.PIM_BIDIR_RPS {
+		obj.obj.PimBidirRps = NewPimBidirRpsStateRequest().msg()
 	}
 
 	return obj
@@ -1045,6 +1099,90 @@ func (obj *statesRequest) SetLdpBindings(value LdpBindingsStateRequest) StatesRe
 	return obj
 }
 
+// description is TBD
+// PimGroupRps returns a PimGroupRpsStateRequest
+func (obj *statesRequest) PimGroupRps() PimGroupRpsStateRequest {
+	if obj.obj.PimGroupRps == nil {
+		obj.setChoice(StatesRequestChoice.PIM_GROUP_RPS)
+	}
+	if obj.pimGroupRpsHolder == nil {
+		obj.pimGroupRpsHolder = &pimGroupRpsStateRequest{obj: obj.obj.PimGroupRps}
+	}
+	return obj.pimGroupRpsHolder
+}
+
+// description is TBD
+// PimGroupRps returns a PimGroupRpsStateRequest
+func (obj *statesRequest) HasPimGroupRps() bool {
+	return obj.obj.PimGroupRps != nil
+}
+
+// description is TBD
+// SetPimGroupRps sets the PimGroupRpsStateRequest value in the StatesRequest object
+func (obj *statesRequest) SetPimGroupRps(value PimGroupRpsStateRequest) StatesRequest {
+	obj.setChoice(StatesRequestChoice.PIM_GROUP_RPS)
+	obj.pimGroupRpsHolder = nil
+	obj.obj.PimGroupRps = value.msg()
+
+	return obj
+}
+
+// description is TBD
+// PimBsrs returns a PimBsrsStateRequest
+func (obj *statesRequest) PimBsrs() PimBsrsStateRequest {
+	if obj.obj.PimBsrs == nil {
+		obj.setChoice(StatesRequestChoice.PIM_BSRS)
+	}
+	if obj.pimBsrsHolder == nil {
+		obj.pimBsrsHolder = &pimBsrsStateRequest{obj: obj.obj.PimBsrs}
+	}
+	return obj.pimBsrsHolder
+}
+
+// description is TBD
+// PimBsrs returns a PimBsrsStateRequest
+func (obj *statesRequest) HasPimBsrs() bool {
+	return obj.obj.PimBsrs != nil
+}
+
+// description is TBD
+// SetPimBsrs sets the PimBsrsStateRequest value in the StatesRequest object
+func (obj *statesRequest) SetPimBsrs(value PimBsrsStateRequest) StatesRequest {
+	obj.setChoice(StatesRequestChoice.PIM_BSRS)
+	obj.pimBsrsHolder = nil
+	obj.obj.PimBsrs = value.msg()
+
+	return obj
+}
+
+// description is TBD
+// PimBidirRps returns a PimBidirRpsStateRequest
+func (obj *statesRequest) PimBidirRps() PimBidirRpsStateRequest {
+	if obj.obj.PimBidirRps == nil {
+		obj.setChoice(StatesRequestChoice.PIM_BIDIR_RPS)
+	}
+	if obj.pimBidirRpsHolder == nil {
+		obj.pimBidirRpsHolder = &pimBidirRpsStateRequest{obj: obj.obj.PimBidirRps}
+	}
+	return obj.pimBidirRpsHolder
+}
+
+// description is TBD
+// PimBidirRps returns a PimBidirRpsStateRequest
+func (obj *statesRequest) HasPimBidirRps() bool {
+	return obj.obj.PimBidirRps != nil
+}
+
+// description is TBD
+// SetPimBidirRps sets the PimBidirRpsStateRequest value in the StatesRequest object
+func (obj *statesRequest) SetPimBidirRps(value PimBidirRpsStateRequest) StatesRequest {
+	obj.setChoice(StatesRequestChoice.PIM_BIDIR_RPS)
+	obj.pimBidirRpsHolder = nil
+	obj.obj.PimBidirRps = value.msg()
+
+	return obj
+}
+
 func (obj *statesRequest) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -1128,6 +1266,21 @@ func (obj *statesRequest) validateObj(vObj *validation, set_default bool) {
 	if obj.obj.LdpBindings != nil {
 
 		obj.LdpBindings().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.PimGroupRps != nil {
+
+		obj.PimGroupRps().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.PimBsrs != nil {
+
+		obj.PimBsrs().validateObj(vObj, set_default)
+	}
+
+	if obj.obj.PimBidirRps != nil {
+
+		obj.PimBidirRps().validateObj(vObj, set_default)
 	}
 
 }
@@ -1214,6 +1367,21 @@ func (obj *statesRequest) setDefault() {
 	if obj.obj.LdpBindings != nil {
 		choices_set += 1
 		choice = StatesRequestChoice.LDP_BINDINGS
+	}
+
+	if obj.obj.PimGroupRps != nil {
+		choices_set += 1
+		choice = StatesRequestChoice.PIM_GROUP_RPS
+	}
+
+	if obj.obj.PimBsrs != nil {
+		choices_set += 1
+		choice = StatesRequestChoice.PIM_BSRS
+	}
+
+	if obj.obj.PimBidirRps != nil {
+		choices_set += 1
+		choice = StatesRequestChoice.PIM_BIDIR_RPS
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

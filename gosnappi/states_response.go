@@ -32,6 +32,9 @@ type statesResponse struct {
 	bmpServersHolder               StatesResponseBmpServerStateIter
 	collectiveCommunicationsHolder CollectiveCommunicationsState
 	ldpBindingsHolder              StatesResponseLdpBindingsStateIter
+	pimGroupRpsHolder              StatesResponsePimGroupRpsStateIter
+	pimBsrsHolder                  StatesResponsePimBsrStateIter
+	pimBidirRpsHolder              StatesResponsePimBidirRpsStateIter
 }
 
 func NewStatesResponse() StatesResponse {
@@ -275,6 +278,9 @@ func (obj *statesResponse) setNil() {
 	obj.bmpServersHolder = nil
 	obj.collectiveCommunicationsHolder = nil
 	obj.ldpBindingsHolder = nil
+	obj.pimGroupRpsHolder = nil
+	obj.pimBsrsHolder = nil
+	obj.pimBidirRpsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -346,6 +352,12 @@ type StatesResponse interface {
 	HasCollectiveCommunications() bool
 	// LdpBindings returns StatesResponseLdpBindingsStateIterIter, set in StatesResponse
 	LdpBindings() StatesResponseLdpBindingsStateIter
+	// PimGroupRps returns StatesResponsePimGroupRpsStateIterIter, set in StatesResponse
+	PimGroupRps() StatesResponsePimGroupRpsStateIter
+	// PimBsrs returns StatesResponsePimBsrStateIterIter, set in StatesResponse
+	PimBsrs() StatesResponsePimBsrStateIter
+	// PimBidirRps returns StatesResponsePimBidirRpsStateIterIter, set in StatesResponse
+	PimBidirRps() StatesResponsePimBidirRpsStateIter
 	setNil()
 }
 
@@ -369,6 +381,9 @@ var StatesResponseChoice = struct {
 	BMP_SERVERS               StatesResponseChoiceEnum
 	COLLECTIVE_COMMUNICATIONS StatesResponseChoiceEnum
 	LDP_BINDINGS              StatesResponseChoiceEnum
+	PIM_GROUP_RPS             StatesResponseChoiceEnum
+	PIM_BSRS                  StatesResponseChoiceEnum
+	PIM_BIDIR_RPS             StatesResponseChoiceEnum
 }{
 	IPV4_NEIGHBORS:            StatesResponseChoiceEnum("ipv4_neighbors"),
 	IPV6_NEIGHBORS:            StatesResponseChoiceEnum("ipv6_neighbors"),
@@ -386,6 +401,9 @@ var StatesResponseChoice = struct {
 	BMP_SERVERS:               StatesResponseChoiceEnum("bmp_servers"),
 	COLLECTIVE_COMMUNICATIONS: StatesResponseChoiceEnum("collective_communications"),
 	LDP_BINDINGS:              StatesResponseChoiceEnum("ldp_bindings"),
+	PIM_GROUP_RPS:             StatesResponseChoiceEnum("pim_group_rps"),
+	PIM_BSRS:                  StatesResponseChoiceEnum("pim_bsrs"),
+	PIM_BIDIR_RPS:             StatesResponseChoiceEnum("pim_bidir_rps"),
 }
 
 func (obj *statesResponse) Choice() StatesResponseChoiceEnum {
@@ -407,6 +425,12 @@ func (obj *statesResponse) setChoice(value StatesResponseChoiceEnum) StatesRespo
 	}
 	enumValue := otg.StatesResponse_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.PimBidirRps = nil
+	obj.pimBidirRpsHolder = nil
+	obj.obj.PimBsrs = nil
+	obj.pimBsrsHolder = nil
+	obj.obj.PimGroupRps = nil
+	obj.pimGroupRpsHolder = nil
 	obj.obj.LdpBindings = nil
 	obj.ldpBindingsHolder = nil
 	obj.obj.CollectiveCommunications = nil
@@ -502,6 +526,18 @@ func (obj *statesResponse) setChoice(value StatesResponseChoiceEnum) StatesRespo
 
 	if value == StatesResponseChoice.LDP_BINDINGS {
 		obj.obj.LdpBindings = []*otg.LdpBindingsState{}
+	}
+
+	if value == StatesResponseChoice.PIM_GROUP_RPS {
+		obj.obj.PimGroupRps = []*otg.PimGroupRpsState{}
+	}
+
+	if value == StatesResponseChoice.PIM_BSRS {
+		obj.obj.PimBsrs = []*otg.PimBsrState{}
+	}
+
+	if value == StatesResponseChoice.PIM_BIDIR_RPS {
+		obj.obj.PimBidirRps = []*otg.PimBidirRpsState{}
 	}
 
 	return obj
@@ -1840,6 +1876,267 @@ func (obj *statesResponseLdpBindingsStateIter) appendHolderSlice(item LdpBinding
 	return obj
 }
 
+// description is TBD
+// PimGroupRps returns a []PimGroupRpsState
+func (obj *statesResponse) PimGroupRps() StatesResponsePimGroupRpsStateIter {
+	if len(obj.obj.PimGroupRps) == 0 {
+		obj.setChoice(StatesResponseChoice.PIM_GROUP_RPS)
+	}
+	if obj.pimGroupRpsHolder == nil {
+		obj.pimGroupRpsHolder = newStatesResponsePimGroupRpsStateIter(&obj.obj.PimGroupRps).setMsg(obj)
+	}
+	return obj.pimGroupRpsHolder
+}
+
+type statesResponsePimGroupRpsStateIter struct {
+	obj                   *statesResponse
+	pimGroupRpsStateSlice []PimGroupRpsState
+	fieldPtr              *[]*otg.PimGroupRpsState
+}
+
+func newStatesResponsePimGroupRpsStateIter(ptr *[]*otg.PimGroupRpsState) StatesResponsePimGroupRpsStateIter {
+	return &statesResponsePimGroupRpsStateIter{fieldPtr: ptr}
+}
+
+type StatesResponsePimGroupRpsStateIter interface {
+	setMsg(*statesResponse) StatesResponsePimGroupRpsStateIter
+	Items() []PimGroupRpsState
+	Add() PimGroupRpsState
+	Append(items ...PimGroupRpsState) StatesResponsePimGroupRpsStateIter
+	Set(index int, newObj PimGroupRpsState) StatesResponsePimGroupRpsStateIter
+	Clear() StatesResponsePimGroupRpsStateIter
+	clearHolderSlice() StatesResponsePimGroupRpsStateIter
+	appendHolderSlice(item PimGroupRpsState) StatesResponsePimGroupRpsStateIter
+}
+
+func (obj *statesResponsePimGroupRpsStateIter) setMsg(msg *statesResponse) StatesResponsePimGroupRpsStateIter {
+	obj.clearHolderSlice()
+	for _, val := range *obj.fieldPtr {
+		obj.appendHolderSlice(&pimGroupRpsState{obj: val})
+	}
+	obj.obj = msg
+	return obj
+}
+
+func (obj *statesResponsePimGroupRpsStateIter) Items() []PimGroupRpsState {
+	return obj.pimGroupRpsStateSlice
+}
+
+func (obj *statesResponsePimGroupRpsStateIter) Add() PimGroupRpsState {
+	newObj := &otg.PimGroupRpsState{}
+	*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+	newLibObj := &pimGroupRpsState{obj: newObj}
+	newLibObj.setDefault()
+	obj.pimGroupRpsStateSlice = append(obj.pimGroupRpsStateSlice, newLibObj)
+	return newLibObj
+}
+
+func (obj *statesResponsePimGroupRpsStateIter) Append(items ...PimGroupRpsState) StatesResponsePimGroupRpsStateIter {
+	for _, item := range items {
+		newObj := item.msg()
+		*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+		obj.pimGroupRpsStateSlice = append(obj.pimGroupRpsStateSlice, item)
+	}
+	return obj
+}
+
+func (obj *statesResponsePimGroupRpsStateIter) Set(index int, newObj PimGroupRpsState) StatesResponsePimGroupRpsStateIter {
+	(*obj.fieldPtr)[index] = newObj.msg()
+	obj.pimGroupRpsStateSlice[index] = newObj
+	return obj
+}
+func (obj *statesResponsePimGroupRpsStateIter) Clear() StatesResponsePimGroupRpsStateIter {
+	if len(*obj.fieldPtr) > 0 {
+		*obj.fieldPtr = []*otg.PimGroupRpsState{}
+		obj.pimGroupRpsStateSlice = []PimGroupRpsState{}
+	}
+	return obj
+}
+func (obj *statesResponsePimGroupRpsStateIter) clearHolderSlice() StatesResponsePimGroupRpsStateIter {
+	if len(obj.pimGroupRpsStateSlice) > 0 {
+		obj.pimGroupRpsStateSlice = []PimGroupRpsState{}
+	}
+	return obj
+}
+func (obj *statesResponsePimGroupRpsStateIter) appendHolderSlice(item PimGroupRpsState) StatesResponsePimGroupRpsStateIter {
+	obj.pimGroupRpsStateSlice = append(obj.pimGroupRpsStateSlice, item)
+	return obj
+}
+
+// description is TBD
+// PimBsrs returns a []PimBsrState
+func (obj *statesResponse) PimBsrs() StatesResponsePimBsrStateIter {
+	if len(obj.obj.PimBsrs) == 0 {
+		obj.setChoice(StatesResponseChoice.PIM_BSRS)
+	}
+	if obj.pimBsrsHolder == nil {
+		obj.pimBsrsHolder = newStatesResponsePimBsrStateIter(&obj.obj.PimBsrs).setMsg(obj)
+	}
+	return obj.pimBsrsHolder
+}
+
+type statesResponsePimBsrStateIter struct {
+	obj              *statesResponse
+	pimBsrStateSlice []PimBsrState
+	fieldPtr         *[]*otg.PimBsrState
+}
+
+func newStatesResponsePimBsrStateIter(ptr *[]*otg.PimBsrState) StatesResponsePimBsrStateIter {
+	return &statesResponsePimBsrStateIter{fieldPtr: ptr}
+}
+
+type StatesResponsePimBsrStateIter interface {
+	setMsg(*statesResponse) StatesResponsePimBsrStateIter
+	Items() []PimBsrState
+	Add() PimBsrState
+	Append(items ...PimBsrState) StatesResponsePimBsrStateIter
+	Set(index int, newObj PimBsrState) StatesResponsePimBsrStateIter
+	Clear() StatesResponsePimBsrStateIter
+	clearHolderSlice() StatesResponsePimBsrStateIter
+	appendHolderSlice(item PimBsrState) StatesResponsePimBsrStateIter
+}
+
+func (obj *statesResponsePimBsrStateIter) setMsg(msg *statesResponse) StatesResponsePimBsrStateIter {
+	obj.clearHolderSlice()
+	for _, val := range *obj.fieldPtr {
+		obj.appendHolderSlice(&pimBsrState{obj: val})
+	}
+	obj.obj = msg
+	return obj
+}
+
+func (obj *statesResponsePimBsrStateIter) Items() []PimBsrState {
+	return obj.pimBsrStateSlice
+}
+
+func (obj *statesResponsePimBsrStateIter) Add() PimBsrState {
+	newObj := &otg.PimBsrState{}
+	*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+	newLibObj := &pimBsrState{obj: newObj}
+	newLibObj.setDefault()
+	obj.pimBsrStateSlice = append(obj.pimBsrStateSlice, newLibObj)
+	return newLibObj
+}
+
+func (obj *statesResponsePimBsrStateIter) Append(items ...PimBsrState) StatesResponsePimBsrStateIter {
+	for _, item := range items {
+		newObj := item.msg()
+		*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+		obj.pimBsrStateSlice = append(obj.pimBsrStateSlice, item)
+	}
+	return obj
+}
+
+func (obj *statesResponsePimBsrStateIter) Set(index int, newObj PimBsrState) StatesResponsePimBsrStateIter {
+	(*obj.fieldPtr)[index] = newObj.msg()
+	obj.pimBsrStateSlice[index] = newObj
+	return obj
+}
+func (obj *statesResponsePimBsrStateIter) Clear() StatesResponsePimBsrStateIter {
+	if len(*obj.fieldPtr) > 0 {
+		*obj.fieldPtr = []*otg.PimBsrState{}
+		obj.pimBsrStateSlice = []PimBsrState{}
+	}
+	return obj
+}
+func (obj *statesResponsePimBsrStateIter) clearHolderSlice() StatesResponsePimBsrStateIter {
+	if len(obj.pimBsrStateSlice) > 0 {
+		obj.pimBsrStateSlice = []PimBsrState{}
+	}
+	return obj
+}
+func (obj *statesResponsePimBsrStateIter) appendHolderSlice(item PimBsrState) StatesResponsePimBsrStateIter {
+	obj.pimBsrStateSlice = append(obj.pimBsrStateSlice, item)
+	return obj
+}
+
+// description is TBD
+// PimBidirRps returns a []PimBidirRpsState
+func (obj *statesResponse) PimBidirRps() StatesResponsePimBidirRpsStateIter {
+	if len(obj.obj.PimBidirRps) == 0 {
+		obj.setChoice(StatesResponseChoice.PIM_BIDIR_RPS)
+	}
+	if obj.pimBidirRpsHolder == nil {
+		obj.pimBidirRpsHolder = newStatesResponsePimBidirRpsStateIter(&obj.obj.PimBidirRps).setMsg(obj)
+	}
+	return obj.pimBidirRpsHolder
+}
+
+type statesResponsePimBidirRpsStateIter struct {
+	obj                   *statesResponse
+	pimBidirRpsStateSlice []PimBidirRpsState
+	fieldPtr              *[]*otg.PimBidirRpsState
+}
+
+func newStatesResponsePimBidirRpsStateIter(ptr *[]*otg.PimBidirRpsState) StatesResponsePimBidirRpsStateIter {
+	return &statesResponsePimBidirRpsStateIter{fieldPtr: ptr}
+}
+
+type StatesResponsePimBidirRpsStateIter interface {
+	setMsg(*statesResponse) StatesResponsePimBidirRpsStateIter
+	Items() []PimBidirRpsState
+	Add() PimBidirRpsState
+	Append(items ...PimBidirRpsState) StatesResponsePimBidirRpsStateIter
+	Set(index int, newObj PimBidirRpsState) StatesResponsePimBidirRpsStateIter
+	Clear() StatesResponsePimBidirRpsStateIter
+	clearHolderSlice() StatesResponsePimBidirRpsStateIter
+	appendHolderSlice(item PimBidirRpsState) StatesResponsePimBidirRpsStateIter
+}
+
+func (obj *statesResponsePimBidirRpsStateIter) setMsg(msg *statesResponse) StatesResponsePimBidirRpsStateIter {
+	obj.clearHolderSlice()
+	for _, val := range *obj.fieldPtr {
+		obj.appendHolderSlice(&pimBidirRpsState{obj: val})
+	}
+	obj.obj = msg
+	return obj
+}
+
+func (obj *statesResponsePimBidirRpsStateIter) Items() []PimBidirRpsState {
+	return obj.pimBidirRpsStateSlice
+}
+
+func (obj *statesResponsePimBidirRpsStateIter) Add() PimBidirRpsState {
+	newObj := &otg.PimBidirRpsState{}
+	*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+	newLibObj := &pimBidirRpsState{obj: newObj}
+	newLibObj.setDefault()
+	obj.pimBidirRpsStateSlice = append(obj.pimBidirRpsStateSlice, newLibObj)
+	return newLibObj
+}
+
+func (obj *statesResponsePimBidirRpsStateIter) Append(items ...PimBidirRpsState) StatesResponsePimBidirRpsStateIter {
+	for _, item := range items {
+		newObj := item.msg()
+		*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+		obj.pimBidirRpsStateSlice = append(obj.pimBidirRpsStateSlice, item)
+	}
+	return obj
+}
+
+func (obj *statesResponsePimBidirRpsStateIter) Set(index int, newObj PimBidirRpsState) StatesResponsePimBidirRpsStateIter {
+	(*obj.fieldPtr)[index] = newObj.msg()
+	obj.pimBidirRpsStateSlice[index] = newObj
+	return obj
+}
+func (obj *statesResponsePimBidirRpsStateIter) Clear() StatesResponsePimBidirRpsStateIter {
+	if len(*obj.fieldPtr) > 0 {
+		*obj.fieldPtr = []*otg.PimBidirRpsState{}
+		obj.pimBidirRpsStateSlice = []PimBidirRpsState{}
+	}
+	return obj
+}
+func (obj *statesResponsePimBidirRpsStateIter) clearHolderSlice() StatesResponsePimBidirRpsStateIter {
+	if len(obj.pimBidirRpsStateSlice) > 0 {
+		obj.pimBidirRpsStateSlice = []PimBidirRpsState{}
+	}
+	return obj
+}
+func (obj *statesResponsePimBidirRpsStateIter) appendHolderSlice(item PimBidirRpsState) StatesResponsePimBidirRpsStateIter {
+	obj.pimBidirRpsStateSlice = append(obj.pimBidirRpsStateSlice, item)
+	return obj
+}
+
 func (obj *statesResponse) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -2060,6 +2357,48 @@ func (obj *statesResponse) validateObj(vObj *validation, set_default bool) {
 
 	}
 
+	if len(obj.obj.PimGroupRps) != 0 {
+
+		if set_default {
+			obj.PimGroupRps().clearHolderSlice()
+			for _, item := range obj.obj.PimGroupRps {
+				obj.PimGroupRps().appendHolderSlice(&pimGroupRpsState{obj: item})
+			}
+		}
+		for _, item := range obj.PimGroupRps().Items() {
+			item.validateObj(vObj, set_default)
+		}
+
+	}
+
+	if len(obj.obj.PimBsrs) != 0 {
+
+		if set_default {
+			obj.PimBsrs().clearHolderSlice()
+			for _, item := range obj.obj.PimBsrs {
+				obj.PimBsrs().appendHolderSlice(&pimBsrState{obj: item})
+			}
+		}
+		for _, item := range obj.PimBsrs().Items() {
+			item.validateObj(vObj, set_default)
+		}
+
+	}
+
+	if len(obj.obj.PimBidirRps) != 0 {
+
+		if set_default {
+			obj.PimBidirRps().clearHolderSlice()
+			for _, item := range obj.obj.PimBidirRps {
+				obj.PimBidirRps().appendHolderSlice(&pimBidirRpsState{obj: item})
+			}
+		}
+		for _, item := range obj.PimBidirRps().Items() {
+			item.validateObj(vObj, set_default)
+		}
+
+	}
+
 }
 
 func (obj *statesResponse) setDefault() {
@@ -2144,6 +2483,21 @@ func (obj *statesResponse) setDefault() {
 	if len(obj.obj.LdpBindings) > 0 {
 		choices_set += 1
 		choice = StatesResponseChoice.LDP_BINDINGS
+	}
+
+	if len(obj.obj.PimGroupRps) > 0 {
+		choices_set += 1
+		choice = StatesResponseChoice.PIM_GROUP_RPS
+	}
+
+	if len(obj.obj.PimBsrs) > 0 {
+		choices_set += 1
+		choice = StatesResponseChoice.PIM_BSRS
+	}
+
+	if len(obj.obj.PimBidirRps) > 0 {
+		choices_set += 1
+		choice = StatesResponseChoice.PIM_BIDIR_RPS
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

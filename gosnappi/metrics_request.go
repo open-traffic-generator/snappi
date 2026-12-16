@@ -42,6 +42,7 @@ type metricsRequest struct {
 	bmpServerHolder                BmpServerMetricsRequest
 	collectiveCommunicationsHolder CollectiveCommunicationsMetricsRequest
 	ldpHolder                      LdpMetricsRequest
+	pimHolder                      PimMetricsRequest
 }
 
 func NewMetricsRequest() MetricsRequest {
@@ -295,6 +296,7 @@ func (obj *metricsRequest) setNil() {
 	obj.bmpServerHolder = nil
 	obj.collectiveCommunicationsHolder = nil
 	obj.ldpHolder = nil
+	obj.pimHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -538,6 +540,14 @@ type MetricsRequest interface {
 	SetLdp(value LdpMetricsRequest) MetricsRequest
 	// HasLdp checks if Ldp has been set in MetricsRequest
 	HasLdp() bool
+	// Pim returns PimMetricsRequest, set in MetricsRequest.
+	// PimMetricsRequest is the request to retrieve PIM per interface metrics/statistics.
+	Pim() PimMetricsRequest
+	// SetPim assigns PimMetricsRequest provided by user to MetricsRequest.
+	// PimMetricsRequest is the request to retrieve PIM per interface metrics/statistics.
+	SetPim(value PimMetricsRequest) MetricsRequest
+	// HasPim checks if Pim has been set in MetricsRequest
+	HasPim() bool
 	setNil()
 }
 
@@ -598,6 +608,7 @@ var MetricsRequestChoice = struct {
 	BMP_SERVER                MetricsRequestChoiceEnum
 	COLLECTIVE_COMMUNICATIONS MetricsRequestChoiceEnum
 	LDP                       MetricsRequestChoiceEnum
+	PIM                       MetricsRequestChoiceEnum
 }{
 	PORT:                      MetricsRequestChoiceEnum("port"),
 	FLOW:                      MetricsRequestChoiceEnum("flow"),
@@ -624,6 +635,7 @@ var MetricsRequestChoice = struct {
 	BMP_SERVER:                MetricsRequestChoiceEnum("bmp_server"),
 	COLLECTIVE_COMMUNICATIONS: MetricsRequestChoiceEnum("collective_communications"),
 	LDP:                       MetricsRequestChoiceEnum("ldp"),
+	PIM:                       MetricsRequestChoiceEnum("pim"),
 }
 
 func (obj *metricsRequest) Choice() MetricsRequestChoiceEnum {
@@ -645,6 +657,8 @@ func (obj *metricsRequest) setChoice(value MetricsRequestChoiceEnum) MetricsRequ
 	}
 	enumValue := otg.MetricsRequest_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.Pim = nil
+	obj.pimHolder = nil
 	obj.obj.Ldp = nil
 	obj.ldpHolder = nil
 	obj.obj.CollectiveCommunications = nil
@@ -794,6 +808,10 @@ func (obj *metricsRequest) setChoice(value MetricsRequestChoiceEnum) MetricsRequ
 
 	if value == MetricsRequestChoice.LDP {
 		obj.obj.Ldp = NewLdpMetricsRequest().msg()
+	}
+
+	if value == MetricsRequestChoice.PIM {
+		obj.obj.Pim = NewPimMetricsRequest().msg()
 	}
 
 	return obj
@@ -1499,6 +1517,34 @@ func (obj *metricsRequest) SetLdp(value LdpMetricsRequest) MetricsRequest {
 	return obj
 }
 
+// description is TBD
+// Pim returns a PimMetricsRequest
+func (obj *metricsRequest) Pim() PimMetricsRequest {
+	if obj.obj.Pim == nil {
+		obj.setChoice(MetricsRequestChoice.PIM)
+	}
+	if obj.pimHolder == nil {
+		obj.pimHolder = &pimMetricsRequest{obj: obj.obj.Pim}
+	}
+	return obj.pimHolder
+}
+
+// description is TBD
+// Pim returns a PimMetricsRequest
+func (obj *metricsRequest) HasPim() bool {
+	return obj.obj.Pim != nil
+}
+
+// description is TBD
+// SetPim sets the PimMetricsRequest value in the MetricsRequest object
+func (obj *metricsRequest) SetPim(value PimMetricsRequest) MetricsRequest {
+	obj.setChoice(MetricsRequestChoice.PIM)
+	obj.pimHolder = nil
+	obj.obj.Pim = value.msg()
+
+	return obj
+}
+
 func (obj *metricsRequest) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -1634,6 +1680,11 @@ func (obj *metricsRequest) validateObj(vObj *validation, set_default bool) {
 		obj.Ldp().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.Pim != nil {
+
+		obj.Pim().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *metricsRequest) setDefault() {
@@ -1763,6 +1814,11 @@ func (obj *metricsRequest) setDefault() {
 	if obj.obj.Ldp != nil {
 		choices_set += 1
 		choice = MetricsRequestChoice.LDP
+	}
+
+	if obj.obj.Pim != nil {
+		choices_set += 1
+		choice = MetricsRequestChoice.PIM
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

@@ -21,6 +21,7 @@ type actionProtocol struct {
 	bgpHolder    ActionProtocolBgp
 	isisHolder   ActionProtocolIsis
 	ldpHolder    ActionProtocolLdp
+	pimHolder    ActionProtocolPim
 }
 
 func NewActionProtocol() ActionProtocol {
@@ -253,6 +254,7 @@ func (obj *actionProtocol) setNil() {
 	obj.bgpHolder = nil
 	obj.isisHolder = nil
 	obj.ldpHolder = nil
+	obj.pimHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -324,6 +326,14 @@ type ActionProtocol interface {
 	SetLdp(value ActionProtocolLdp) ActionProtocol
 	// HasLdp checks if Ldp has been set in ActionProtocol
 	HasLdp() bool
+	// Pim returns ActionProtocolPim, set in ActionProtocol.
+	// ActionProtocolPim is actions associated with PIM on configured resources.
+	Pim() ActionProtocolPim
+	// SetPim assigns ActionProtocolPim provided by user to ActionProtocol.
+	// ActionProtocolPim is actions associated with PIM on configured resources.
+	SetPim(value ActionProtocolPim) ActionProtocol
+	// HasPim checks if Pim has been set in ActionProtocol
+	HasPim() bool
 	setNil()
 }
 
@@ -336,12 +346,14 @@ var ActionProtocolChoice = struct {
 	BGP  ActionProtocolChoiceEnum
 	ISIS ActionProtocolChoiceEnum
 	LDP  ActionProtocolChoiceEnum
+	PIM  ActionProtocolChoiceEnum
 }{
 	IPV4: ActionProtocolChoiceEnum("ipv4"),
 	IPV6: ActionProtocolChoiceEnum("ipv6"),
 	BGP:  ActionProtocolChoiceEnum("bgp"),
 	ISIS: ActionProtocolChoiceEnum("isis"),
 	LDP:  ActionProtocolChoiceEnum("ldp"),
+	PIM:  ActionProtocolChoiceEnum("pim"),
 }
 
 func (obj *actionProtocol) Choice() ActionProtocolChoiceEnum {
@@ -357,6 +369,8 @@ func (obj *actionProtocol) setChoice(value ActionProtocolChoiceEnum) ActionProto
 	}
 	enumValue := otg.ActionProtocol_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.Pim = nil
+	obj.pimHolder = nil
 	obj.obj.Ldp = nil
 	obj.ldpHolder = nil
 	obj.obj.Isis = nil
@@ -386,6 +400,10 @@ func (obj *actionProtocol) setChoice(value ActionProtocolChoiceEnum) ActionProto
 
 	if value == ActionProtocolChoice.LDP {
 		obj.obj.Ldp = NewActionProtocolLdp().msg()
+	}
+
+	if value == ActionProtocolChoice.PIM {
+		obj.obj.Pim = NewActionProtocolPim().msg()
 	}
 
 	return obj
@@ -531,6 +549,34 @@ func (obj *actionProtocol) SetLdp(value ActionProtocolLdp) ActionProtocol {
 	return obj
 }
 
+// description is TBD
+// Pim returns a ActionProtocolPim
+func (obj *actionProtocol) Pim() ActionProtocolPim {
+	if obj.obj.Pim == nil {
+		obj.setChoice(ActionProtocolChoice.PIM)
+	}
+	if obj.pimHolder == nil {
+		obj.pimHolder = &actionProtocolPim{obj: obj.obj.Pim}
+	}
+	return obj.pimHolder
+}
+
+// description is TBD
+// Pim returns a ActionProtocolPim
+func (obj *actionProtocol) HasPim() bool {
+	return obj.obj.Pim != nil
+}
+
+// description is TBD
+// SetPim sets the ActionProtocolPim value in the ActionProtocol object
+func (obj *actionProtocol) SetPim(value ActionProtocolPim) ActionProtocol {
+	obj.setChoice(ActionProtocolChoice.PIM)
+	obj.pimHolder = nil
+	obj.obj.Pim = value.msg()
+
+	return obj
+}
+
 func (obj *actionProtocol) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -566,6 +612,11 @@ func (obj *actionProtocol) validateObj(vObj *validation, set_default bool) {
 		obj.Ldp().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.Pim != nil {
+
+		obj.Pim().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *actionProtocol) setDefault() {
@@ -595,6 +646,11 @@ func (obj *actionProtocol) setDefault() {
 	if obj.obj.Ldp != nil {
 		choices_set += 1
 		choice = ActionProtocolChoice.LDP
+	}
+
+	if obj.obj.Pim != nil {
+		choices_set += 1
+		choice = ActionProtocolChoice.PIM
 	}
 	if choices_set == 1 && choice != "" {
 		if obj.obj.Choice != nil {

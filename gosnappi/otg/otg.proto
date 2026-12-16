@@ -2874,6 +2874,12 @@ message Device {
   // The properties of an LDP router and its children, such as LDP interfaces, targeted
   // peers and FEC ranges. In this model, LDP over IPv4 is supported as per RFC 5036.
   DeviceLdpRouter ldp = 15;
+
+  // The properties of a PIM router and its children, such as PIM interfaces, multicast
+  // sources, Join/Prune ranges and candidate RPs. In this model, PIM sparse mode (RFC
+  // 7761) and bidirectional PIM (RFC 5015) over IPv4 and IPv6, with the bootstrap router
+  // mechanism (RFC 5059), are supported.
+  DevicePimRouter pim = 16;
 }
 
 // Common options that apply to all configured protocols and interfaces.
@@ -11605,6 +11611,1161 @@ message LdpFecLabelIncrement {
   optional uint32 start = 1;
 }
 
+// An emulated PIM sparse mode router (RFC 7761) with optional bidirectional PIM (RFC
+// 5015) and bootstrap router / candidate RP mechanism (RFC 5059). The router needs
+// at least one entry in ipv4_interfaces or ipv6_interfaces. Each entry runs PIM Hello
+// adjacencies on the referenced IP interface, and carries the multicast ranges (sources,
+// joins, candidate RPs) that are signalled on it. PIM dense mode (RFC 3973) and PIM-SSM
+// specific configuration are not modeled. (S,G) joins to a source specific range are
+// sent with a join_prune_range of choice source_group.
+message DevicePimRouter {
+
+  // Globally unique name of an object. It also serves as the primary key for arrays of
+  // objects.
+  // required = true
+  optional string name = 1;
+
+  // IPv4 interfaces on which PIM runs (PIM over IPv4).
+  repeated PimIpv4Interface ipv4_interfaces = 2;
+
+  // IPv6 interfaces on which PIM runs (PIM over IPv6). PIM messages are sent from the
+  // link-local address of the interface (RFC 7761 Section 4.3.1).
+  repeated PimIpv6Interface ipv6_interfaces = 3;
+}
+
+// PIM on one IPv4 interface. The router sends PIM Hello messages (IP protocol 103,
+// RFC 7761 Section 4.9; destination 224.0.0.13, Section 4.3.1) and forms a neighbor
+// adjacency with each PIM router found on the link.
+message PimIpv4Interface {
+
+  // Globally unique name of an object. It also serves as the primary key for arrays of
+  // objects.
+  // required = true
+  optional string name = 1;
+
+  // The globally unique name of the IPv4 interface that runs PIM. It must match the name
+  // field of an entry in ipv4_addresses.
+  // 
+  // x-constraint:
+  // - /components/schemas/Device.Ipv4/properties/name
+  // 
+  // required = true
+  optional string ipv4_name = 2;
+
+  // The Hello message parameters. Omit to use the defaults of every field.
+  PimHello hello = 3;
+
+  // The Upstream Neighbor Address placed in Join/Prune messages sent on this interface
+  // (RFC 7761 Section 4.9.5). Omit to use the address of the first PIM neighbor learned
+  // from a Hello on this link.
+  optional string upstream_neighbor = 4;
+
+  // When present, the interface sets the Bidirectional Capable Hello option (option type
+  // 22, RFC 5015 Section 3.7.4) and takes part in the Designated Forwarder election (RFC
+  // 5015 Section 3.5). Omit for PIM sparse mode only.
+  PimIpv4Bidir bidir = 5;
+
+  // When present, the interface takes part in the Bootstrap Router election as a candidate
+  // BSR (RFC 5059 Section 3.1). Omit to forward and learn Bootstrap messages only.
+  PimIpv4Bootstrap bootstrap = 6;
+
+  // Multicast sources behind this router, which it announces to the RP in PIM Register
+  // messages (RFC 7761 Section 4.4.1).
+  repeated PimIpv4SourceRange source_ranges = 7;
+
+  // Multicast group membership that this router signals toward its upstream neighbor
+  // in Join/Prune messages (RFC 7761 Section 4.5).
+  repeated PimIpv4JoinPruneRange join_prune_ranges = 8;
+
+  // Groups for which this router advertises itself as a candidate RP to the elected BSR
+  // in Candidate-RP-Advertisement messages (RFC 5059 Section 3.2).
+  repeated PimIpv4CandidateRpRange candidate_rp_ranges = 9;
+
+  // The DR Priority advertised in the DR Priority Hello option (option type 19, RFC 7761
+  // Section 4.9.2) on this interface. A larger value wins the Designated Router election
+  // on the link (RFC 7761 Section 4.3.2). RFC 7761 Section 4.3.1 defines the default
+  // as 1. An implementation that holds one value per router may require all interfaces
+  // of a router to use the same value, as RFC 9128 Section 2.5 allows for IPv4 and IPv6.
+  // default = 1
+  optional uint32 dr_priority = 10;
+
+  // The interval in seconds between periodic Join/Prune messages sent on this interface,
+  // t_periodic (RFC 7761 Section 4.11), 60 seconds by default. RFC 7761 Section 4.11
+  // uses the timer value of the interface in context. An implementation that holds one
+  // value per router may require all interfaces of a router to use the same value.
+  // default = 60
+  optional uint32 join_prune_interval = 11;
+
+  // The Holdtime in seconds sent in Join/Prune messages on this interface (RFC 7761 Section
+  // 4.9.5), that is how long the receiver keeps the Join state. RFC 7761 Section 4.11
+  // sets it to 3.5 times join_prune_interval, 210 seconds by default. With 65535 (0xffff)
+  // the receiver should hold the state until a canceling Join/Prune arrives or local
+  // policy times it out. RFC 7761 Section 4.9.5 requires the Holdtime to be larger than
+  // the J/P_Override_Interval of the receiving interface. An implementation that holds
+  // one value per router may require all interfaces of a router to use the same value.
+  // default = 210
+  optional uint32 join_prune_hold_time = 12;
+}
+
+// PIM on one IPv6 interface. The router sends PIM Hello messages (IP protocol 103,
+// RFC 7761 Section 4.9; destination ff02::d, Section 4.3.1) from the link-local address
+// and forms a neighbor adjacency with each PIM router found on the link.
+message PimIpv6Interface {
+
+  // Globally unique name of an object. It also serves as the primary key for arrays of
+  // objects.
+  // required = true
+  optional string name = 1;
+
+  // The globally unique name of the IPv6 interface that runs PIM. It must match the name
+  // field of an entry in ipv6_addresses.
+  // 
+  // x-constraint:
+  // - /components/schemas/Device.Ipv6/properties/name
+  // 
+  // required = true
+  optional string ipv6_name = 2;
+
+  // The Hello message parameters. Omit to use the defaults of every field.
+  PimHello hello = 3;
+
+  // The Upstream Neighbor Address placed in Join/Prune messages sent on this interface
+  // (RFC 7761 Section 4.9.5), a link-local address. Omit to use the address of the first
+  // PIM neighbor learned from a Hello on this link.
+  optional string upstream_neighbor = 4;
+
+  // When present, the interface sets the Bidirectional Capable Hello option (option type
+  // 22, RFC 5015 Section 3.7.4) and takes part in the Designated Forwarder election (RFC
+  // 5015 Section 3.5). Omit for PIM sparse mode only.
+  PimIpv6Bidir bidir = 5;
+
+  // When present, the interface takes part in the Bootstrap Router election as a candidate
+  // BSR (RFC 5059 Section 3.1). Omit to forward and learn Bootstrap messages only.
+  PimIpv6Bootstrap bootstrap = 6;
+
+  // Multicast sources behind this router, which it announces to the RP in PIM Register
+  // messages (RFC 7761 Section 4.4.1).
+  repeated PimIpv6SourceRange source_ranges = 7;
+
+  // Multicast group membership that this router signals toward its upstream neighbor
+  // in Join/Prune messages (RFC 7761 Section 4.5).
+  repeated PimIpv6JoinPruneRange join_prune_ranges = 8;
+
+  // Groups for which this router advertises itself as a candidate RP to the elected BSR
+  // in Candidate-RP-Advertisement messages (RFC 5059 Section 3.2).
+  repeated PimIpv6CandidateRpRange candidate_rp_ranges = 9;
+
+  // The DR Priority advertised in the DR Priority Hello option (option type 19, RFC 7761
+  // Section 4.9.2) on this interface. A larger value wins the Designated Router election
+  // on the link (RFC 7761 Section 4.3.2). RFC 7761 Section 4.3.1 defines the default
+  // as 1. An implementation that holds one value per router may require all interfaces
+  // of a router to use the same value, as RFC 9128 Section 2.5 allows for IPv4 and IPv6.
+  // default = 1
+  optional uint32 dr_priority = 10;
+
+  // The interval in seconds between periodic Join/Prune messages sent on this interface,
+  // t_periodic (RFC 7761 Section 4.11), 60 seconds by default. RFC 7761 Section 4.11
+  // uses the timer value of the interface in context. An implementation that holds one
+  // value per router may require all interfaces of a router to use the same value.
+  // default = 60
+  optional uint32 join_prune_interval = 11;
+
+  // The Holdtime in seconds sent in Join/Prune messages on this interface (RFC 7761 Section
+  // 4.9.5), that is how long the receiver keeps the Join state. RFC 7761 Section 4.11
+  // sets it to 3.5 times join_prune_interval, 210 seconds by default. With 65535 (0xffff)
+  // the receiver should hold the state until a canceling Join/Prune arrives or local
+  // policy times it out. RFC 7761 Section 4.9.5 requires the Holdtime to be larger than
+  // the J/P_Override_Interval of the receiving interface. An implementation that holds
+  // one value per router may require all interfaces of a router to use the same value.
+  // default = 210
+  optional uint32 join_prune_hold_time = 12;
+}
+
+// The parameters of the PIM Hello messages sent on an interface (RFC 7761 Sections
+// 4.3.1 and 4.9.2).
+message PimHello {
+
+  // The interval in seconds between Hello messages, Hello_Period (RFC 7761 Section 4.11).
+  // Session impact: OTF.
+  // default = 30
+  optional uint32 interval = 1;
+
+  // The Holdtime option (option type 1, RFC 7761 Section 4.9.2) in seconds: how long
+  // a neighbor keeps this router reachable. RFC 7761 Section 4.11 sets it to 3.5 times
+  // interval, 105 seconds by default. With 65535 (0xffff) the neighbor never times this
+  // router out. With 0 the Hello is a goodbye message, sent by a router whose interface
+  // is about to go down (RFC 7761 Sections 4.3.1 and 4.9.2). Session impact: OTF.
+  // default = 105
+  optional uint32 hold_time = 2;
+
+  // Triggered_Hello_Delay in seconds (RFC 7761 Section 4.11): the first Hello after start,
+  // and the Hello sent in answer to a new or rebooted neighbor, are delayed by a random
+  // time between 0 and this value. Session impact: OTF.
+  // default = 5
+  optional uint32 triggered_delay = 3;
+
+  message GenerationId {
+    enum Enum {
+      unspecified = 0;
+      random = 1;
+      incremental = 2;
+      constant = 3;
+      disabled = 4;
+    }
+  }
+  // How the Generation ID option (option type 20, RFC 7761 Section 4.9.2) is chosen.
+  // The value is fixed while the interface runs and a new one is chosen when PIM starts
+  // or restarts on it, which tells neighbors that this router restarted. random - a random
+  // 32-bit value, as RFC 7761 Section 4.3.1 says. incremental - the value of the previous
+  // start plus one. constant - the same value on every start. disabled - the option is
+  // not sent, a negative test, because RFC 7761 Section 4.3.1 recommends (SHOULD) including
+  // it.
+  // default = GenerationId.Enum.random
+  optional GenerationId.Enum generation_id = 4;
+
+  // When present, the LAN Prune Delay option (option type 2, RFC 7761 Section 4.9.2)
+  // is sent. Omit to leave the option out.
+  PimLanPruneDelay lan_prune_delay = 5;
+}
+
+// The LAN Prune Delay Hello option (option type 2, RFC 7761 Section 4.9.2), which sets
+// the join suppression behaviour of a LAN.
+message PimLanPruneDelay {
+
+  // Propagation_Delay in milliseconds, the expected delay of messages on the link. It
+  // is a 15-bit field (RFC 7761 Section 4.9.2); 500 is the default of RFC 7761 Section
+  // 4.11.
+  // default = 500
+  optional uint32 propagation_delay = 1;
+
+  // Override_Interval in milliseconds, the time over which a router randomizes a Join
+  // sent to override a Prune. It is a 16-bit field (RFC 7761 Section 4.9.2); 2500 is
+  // the default of RFC 7761 Section 4.11.
+  // default = 2500
+  optional uint32 override_interval = 2;
+
+  // The T bit of the option (RFC 7761 Section 4.9.2). When true the bit is set, which
+  // tells the neighbors that this router can disable Join suppression.
+  // default = False
+  optional bool tracking_disabled = 3;
+}
+
+// The Designated Forwarder election timers of bidirectional PIM. The values are from
+// RFC 5015 Section 3.6 and the election is Section 3.5.
+message PimBidirTimers {
+
+  // Offer_Period in milliseconds: the wait between repeated Offer and Winner messages
+  // (RFC 5015 Section 3.6). Default 100.
+  // default = 100
+  optional uint32 offer_period = 1;
+
+  // Backoff_Period in milliseconds: the time the acting DF waits between a better Offer
+  // and sending Pass (RFC 5015 Section 3.6). Default 1000.
+  // default = 1000
+  optional uint32 backoff_period = 2;
+
+  // Election_Robustness: the minimum number of election messages that must be lost for
+  // the election to fail (RFC 5015 Section 3.6). It also sets how many times a message
+  // is repeated, and the offer period before a router declares itself DF is this value
+  // times offer_period. Default 3.
+  // default = 3
+  optional uint32 robustness = 3;
+}
+
+// Bidirectional PIM (RFC 5015) on an IPv4 interface.
+message PimIpv4Bidir {
+
+  // The DF election timers. Omit to use the defaults.
+  PimBidirTimers timers = 1;
+
+  // The metric this router offers in the DF election for a BIDIR RP Address (RFC 5015
+  // Section 3.5). The RPAs themselves come from the ranges of this router, so an entry
+  // is only needed for an RPA whose metric should differ from the implementation's own.
+  // The comparison uses the PIM-SM Assert rules: the lowest metric_preference wins, then
+  // the lowest metric, and if both are equal the highest IP address wins (RFC 7761 Section
+  // 4.6.3).
+  repeated PimIpv4BidirRpMetric rp_metrics = 2;
+}
+
+// Bidirectional PIM (RFC 5015) on an IPv6 interface.
+message PimIpv6Bidir {
+
+  // The DF election timers. Omit to use the defaults.
+  PimBidirTimers timers = 1;
+
+  // The metric this router offers in the DF election for a BIDIR RP Address (RFC 5015
+  // Section 3.5). The RPAs themselves come from the ranges of this router, so an entry
+  // is only needed for an RPA whose metric should differ from the implementation's own.
+  // The comparison uses the PIM-SM Assert rules: the lowest metric_preference wins, then
+  // the lowest metric, and if both are equal the highest IP address wins (RFC 7761 Section
+  // 4.6.3).
+  repeated PimIpv6BidirRpMetric rp_metrics = 2;
+}
+
+// The metric of this router to one BIDIR RP Address (RFC 5015 Section 3.5), used in
+// its DF Offer messages on the interface.
+message PimIpv4BidirRpMetric {
+
+  // The RP Address (RPA) whose DF election this metric applies to. It is a key, not new
+  // configuration: the set of RPAs a router runs a DF election for follows from the RP
+  // addresses already given in the join_prune_ranges and source_ranges of this router,
+  // and this entry sets the metric this router offers for one of them. An implementation
+  // should report an rp_address that matches no RPA of this router, and should use its
+  // own route metric for an RPA that has no entry here.
+  // required = true
+  optional string rp_address = 1;
+
+  // The Sender Metric Preference, the administrative preference of the unicast routing
+  // protocol that supplied the route to the RPA. It is a 32-bit field (RFC 5015 Section
+  // 3.7.1) and the lowest value wins. Note this is not the Assert message's Metric Preference,
+  // which is 31 bits because its top bit is the RPT flag (RFC 7761 Section 4.9.6). RFC
+  // 5015 states no default; the maximum is used so that a configured RP metric loses
+  // to any real route unless it is lowered.
+  // default = 4294967295
+  optional uint32 metric_preference = 2;
+
+  // The Sender Metric, the unicast route metric to the RPA (RFC 5015 Section 3.7.1).
+  // The lowest value wins.
+  // default = 4294967295
+  optional uint32 metric = 3;
+}
+
+// The metric of this router to one BIDIR RP Address (RFC 5015 Section 3.5), used in
+// its DF Offer messages on the interface.
+message PimIpv6BidirRpMetric {
+
+  // The RP Address (RPA) whose DF election this metric applies to. It is a key, not new
+  // configuration: the set of RPAs a router runs a DF election for follows from the RP
+  // addresses already given in the join_prune_ranges and source_ranges of this router,
+  // and this entry sets the metric this router offers for one of them. An implementation
+  // should report an rp_address that matches no RPA of this router, and should use its
+  // own route metric for an RPA that has no entry here.
+  // required = true
+  optional string rp_address = 1;
+
+  // The Sender Metric Preference, the administrative preference of the unicast routing
+  // protocol that supplied the route to the RPA. It is a 32-bit field (RFC 5015 Section
+  // 3.7.1) and the lowest value wins. Note this is not the Assert message's Metric Preference,
+  // which is 31 bits because its top bit is the RPT flag (RFC 7761 Section 4.9.6). RFC
+  // 5015 states no default; the maximum is used so that a configured RP metric loses
+  // to any real route unless it is lowered.
+  // default = 4294967295
+  optional uint32 metric_preference = 2;
+
+  // The Sender Metric, the unicast route metric to the RPA (RFC 5015 Section 3.7.1).
+  // The lowest value wins.
+  // default = 4294967295
+  optional uint32 metric = 3;
+}
+
+// A candidate Bootstrap Router (C-BSR, RFC 5059 Section 3.1) on an IPv4 interface.
+// The BSR is elected by the highest priority and then the highest address, and the
+// BSR sends Bootstrap messages to 224.0.0.13 (RFC 5059 Section 4). The BSR address
+// is the address of the interface.
+message PimIpv4Bootstrap {
+
+  // The BSR Priority sent in Bootstrap messages (RFC 5059 Section 4.1), where the highest
+  // value wins. Note this is the opposite direction to the candidate RP priority, where
+  // the lowest value wins. RFC 5059 Section 4.1 recommends 64 by default.
+  // default = 64
+  optional uint32 priority = 1;
+
+  // The Hash Mask Length sent in Bootstrap messages (RFC 5059 Section 4.1), used to hash
+  // a group to an RP (RFC 7761 Section 4.7.2). RFC 5059 Section 4.1 recommends 30 for
+  // IPv4.
+  // default = 30
+  optional uint32 hash_mask_length = 2;
+
+  // BS_Period in seconds, the interval between Bootstrap messages (RFC 5059 Section 5).
+  // Default 60. RFC 5059 Section 5 also sets BS_Min_Interval, 10 seconds, as the shortest
+  // interval at which Bootstrap messages may be originated; a smaller value here is a
+  // negative test.
+  // default = 60
+  optional uint32 interval = 3;
+
+  // BS_Timeout in seconds: with no Bootstrap message for this time, a candidate BSR takes
+  // the elected BSR as down and starts a new election (RFC 5059 Section 5). RFC 5059
+  // gives 130 seconds, that is 2 times BS_Period plus 10, and requires that it is larger
+  // than interval, even when both are changed from the defaults.
+  // default = 130
+  optional uint32 timeout = 4;
+}
+
+// A candidate Bootstrap Router (C-BSR, RFC 5059 Section 3.1) on an IPv6 interface.
+// The BSR is elected by the highest priority and then the highest address, and the
+// BSR sends Bootstrap messages to ff02::d (RFC 5059 Section 4). The BSR address is
+// a global address of the interface.
+message PimIpv6Bootstrap {
+
+  // The BSR Priority sent in Bootstrap messages (RFC 5059 Section 4.1), where the highest
+  // value wins. Note this is the opposite direction to the candidate RP priority, where
+  // the lowest value wins. RFC 5059 Section 4.1 recommends 64 by default.
+  // default = 64
+  optional uint32 priority = 1;
+
+  // The Hash Mask Length sent in Bootstrap messages (RFC 5059 Section 4.1), used to hash
+  // a group to an RP (RFC 7761 Section 4.7.2). RFC 5059 Section 4.1 recommends 126 for
+  // IPv6.
+  // default = 126
+  optional uint32 hash_mask_length = 2;
+
+  // BS_Period in seconds, the interval between Bootstrap messages (RFC 5059 Section 5).
+  // Default 60. RFC 5059 Section 5 also sets BS_Min_Interval, 10 seconds, as the shortest
+  // interval at which Bootstrap messages may be originated; a smaller value here is a
+  // negative test.
+  // default = 60
+  optional uint32 interval = 3;
+
+  // BS_Timeout in seconds: with no Bootstrap message for this time, a candidate BSR takes
+  // the elected BSR as down and starts a new election (RFC 5059 Section 5). RFC 5059
+  // gives 130 seconds, that is 2 times BS_Period plus 10, and requires that it is larger
+  // than interval, even when both are changed from the defaults.
+  // default = 130
+  optional uint32 timeout = 4;
+}
+
+// A range of IPv4 multicast sources behind this router. The router acts as the Designated
+// Router of the sources: it sends PIM Register messages with the encapsulated data
+// packet, or Null-Register messages, to the RP of each group, and stops sending data
+// when it receives a Register-Stop (RFC 7761 Sections 4.4.1 and 4.4.2). A Null-Register
+// is also sent for each (S,G) during the Register_Probe_Time before the Register-Stop
+// timer ends. Flow endpoint: the range can be named in tx_names of a flow. The name
+// selects the port of the interface that carries the range. Nothing is taken from the
+// range into the packet headers: set the source and destination IP addresses and the
+// Ethernet destination of the flow explicitly. For a multicast group the Ethernet destination
+// is 01:00:5e followed by the low 23 bits of the group (RFC 1112 Section 6.4). The
+// multicast data that this router encapsulates in Register messages is generated by
+// the router itself, it is not a flow.
+message PimIpv4SourceRange {
+
+  // Globally unique name of an object. It also serves as the primary key for arrays of
+  // objects.
+  // required = true
+  optional string name = 1;
+
+  // The address of the Rendezvous Point to which the Register messages are sent (RFC
+  // 7761 Section 4.4.1). It is a unicast address, and the same RP is used for every group
+  // of the range.
+  // required = true
+  optional string rp_address = 2;
+
+  // The first IPv4 multicast group address of the range.
+  // default = 225.0.0.0
+  optional string group_address = 3;
+
+  // The number of groups in the range. Group addresses increment by one from group_address.
+  // default = 1
+  optional uint32 group_count = 4;
+
+  // The first IPv4 source address of the range. It should be a unicast address.
+  // default = 0.0.0.1
+  optional string source_address = 5;
+
+  // The number of sources in the range. Source addresses increment by one from source_address.
+  // default = 1
+  optional uint32 source_count = 6;
+
+  message GroupSourceMapping {
+    enum Enum {
+      unspecified = 0;
+      mesh = 1;
+      one_to_one = 2;
+    }
+  }
+  // How sources are paired with groups. mesh - every source with every group, so source_count
+  // times group_count (S,G) pairs. one_to_one - the n-th source with the n-th group,
+  // so the smaller of source_count and group_count pairs.
+  // default = GroupSourceMapping.Enum.mesh
+  optional GroupSourceMapping.Enum group_source_mapping = 7;
+
+  // When true a Null-Register (RFC 7761 Section 4.9.3) is sent for each (S,G) before
+  // the first Register that carries data. When false the first message for an (S,G) is
+  // a Register with data.
+  // default = False
+  optional bool send_null_register_first = 8;
+
+  // The length in bytes of the UDP payload of the multicast data packet that the router
+  // encapsulates in a Register message.
+  // default = 64
+  optional uint32 register_data_length = 9;
+
+  // The UDP source port of the encapsulated data packet.
+  // default = 3000
+  optional uint32 udp_source_port = 10;
+
+  // The UDP destination port of the encapsulated data packet.
+  // default = 3000
+  optional uint32 udp_destination_port = 11;
+
+  // Register_Suppression_Time in seconds (RFC 7761 Section 4.11): how long the router
+  // stops sending data Registers after a Register-Stop. The Register-Stop timer is set
+  // to a random value between 0.5 and 1.5 times this value, minus register_probe_time
+  // (RFC 7761 Section 4.4.1). Default 60. RFC 7761 Section 4.11 requires register_probe_time
+  // to be less than half this value, otherwise the Register-Stop timer can go negative.
+  // default = 60
+  optional uint32 register_suppression_time = 12;
+
+  // Register_Probe_Time in seconds (RFC 7761 Section 4.11): how long before the Register-Stop
+  // timer ends the router sends a Null-Register to the RP. It must be less than half
+  // register_suppression_time (RFC 7761 Section 4.11). Default 5.
+  // default = 5
+  optional uint32 register_probe_time = 13;
+}
+
+// A range of IPv6 multicast sources behind this router. The router acts as the Designated
+// Router of the sources: it sends PIM Register messages with the encapsulated data
+// packet, or Null-Register messages, to the RP of each group, and stops sending data
+// when it receives a Register-Stop (RFC 7761 Sections 4.4.1 and 4.4.2). A Null-Register
+// is also sent for each (S,G) during the Register_Probe_Time before the Register-Stop
+// timer ends. Flow endpoint: the range can be named in tx_names of a flow. The name
+// selects the port of the interface that carries the range. Nothing is taken from the
+// range into the packet headers: set the source and destination IP addresses and the
+// Ethernet destination of the flow explicitly. For a multicast group the Ethernet destination
+// is 33:33 followed by the low 32 bits of the group (RFC 2464 Section 7). The multicast
+// data that this router encapsulates in Register messages is generated by the router
+// itself, it is not a flow.
+message PimIpv6SourceRange {
+
+  // Globally unique name of an object. It also serves as the primary key for arrays of
+  // objects.
+  // required = true
+  optional string name = 1;
+
+  // The address of the Rendezvous Point to which the Register messages are sent (RFC
+  // 7761 Section 4.4.1). It is a unicast address, and the same RP is used for every group
+  // of the range.
+  // required = true
+  optional string rp_address = 2;
+
+  // The first IPv6 multicast group address of the range.
+  // default = ff15::1
+  optional string group_address = 3;
+
+  // The number of groups in the range. Group addresses increment by one from group_address.
+  // default = 1
+  optional uint32 group_count = 4;
+
+  // The first IPv6 source address of the range. It should be a unicast address.
+  // default = 2001::1
+  optional string source_address = 5;
+
+  // The number of sources in the range. Source addresses increment by one from source_address.
+  // default = 1
+  optional uint32 source_count = 6;
+
+  message GroupSourceMapping {
+    enum Enum {
+      unspecified = 0;
+      mesh = 1;
+      one_to_one = 2;
+    }
+  }
+  // How sources are paired with groups. mesh - every source with every group, so source_count
+  // times group_count (S,G) pairs. one_to_one - the n-th source with the n-th group,
+  // so the smaller of source_count and group_count pairs.
+  // default = GroupSourceMapping.Enum.mesh
+  optional GroupSourceMapping.Enum group_source_mapping = 7;
+
+  // When true a Null-Register (RFC 7761 Section 4.9.3) is sent for each (S,G) before
+  // the first Register that carries data. When false the first message for an (S,G) is
+  // a Register with data.
+  // default = False
+  optional bool send_null_register_first = 8;
+
+  // The length in bytes of the UDP payload of the multicast data packet that the router
+  // encapsulates in a Register message.
+  // default = 64
+  optional uint32 register_data_length = 9;
+
+  // The UDP source port of the encapsulated data packet.
+  // default = 3000
+  optional uint32 udp_source_port = 10;
+
+  // The UDP destination port of the encapsulated data packet.
+  // default = 3000
+  optional uint32 udp_destination_port = 11;
+
+  // Register_Suppression_Time in seconds (RFC 7761 Section 4.11): how long the router
+  // stops sending data Registers after a Register-Stop. The Register-Stop timer is set
+  // to a random value between 0.5 and 1.5 times this value, minus register_probe_time
+  // (RFC 7761 Section 4.4.1). Default 60. RFC 7761 Section 4.11 requires register_probe_time
+  // to be less than half this value, otherwise the Register-Stop timer can go negative.
+  // default = 60
+  optional uint32 register_suppression_time = 12;
+
+  // Register_Probe_Time in seconds (RFC 7761 Section 4.11): how long before the Register-Stop
+  // timer ends the router sends a Null-Register to the RP. It must be less than half
+  // register_suppression_time (RFC 7761 Section 4.11). Default 5.
+  // default = 5
+  optional uint32 register_probe_time = 13;
+}
+
+// A range of IPv4 multicast membership that the router signals upstream in Join/Prune
+// messages (RFC 7761 Section 4.5). It emulates the downstream routers and receivers
+// behind this router. The choice selects the kind of state: a shared tree (*,G) join,
+// a source tree (S,G) join, or a (*,G) join followed by a switchover to the source
+// tree. The joins are sent to the upstream neighbor of the interface when the router
+// starts, and are repeated every join_prune_interval of the interface. A range can
+// be left and joined again at run time, see State.Protocol.Pim. Flow endpoint: the
+// range can be named in rx_names of a flow. The name selects the port of the interface
+// that carries the range, where the flow packets for the joined groups are received.
+// Nothing is taken from the range into the packet headers: set the source and destination
+// IP addresses and the Ethernet destination of the flow explicitly (01:00:5e followed
+// by the low 23 bits of the group, RFC 1112 Section 6.4).
+message PimIpv4JoinPruneRange {
+
+  // Globally unique name of an object. It also serves as the primary key for arrays of
+  // objects.
+  // required = true
+  optional string name = 1;
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      star_g = 1;
+      source_group = 2;
+      star_g_to_source_group = 3;
+    }
+  }
+  // The kind of multicast state signalled by the range. star_g - a (*,G) join to the
+  // RP tree of each group (RFC 7761 Section 4.5.4). source_group - an (S,G) join to the
+  // source tree (RFC 7761 Section 4.5.5). star_g_to_source_group - a (*,G) join, followed
+  // after switch_over_interval by an (S,G) join and a prune of (S,G,rpt) from the RP
+  // tree (RFC 7761 Sections 4.2.1, 4.5.5 and 4.5.6). The (*,*,RP) join is not modeled,
+  // because RFC 7761 removed it.
+  // required = true
+  optional Choice.Enum choice = 2;
+
+  // Description missing in models
+  PimIpv4JoinPruneRangeStarG star_g = 3;
+
+  // Description missing in models
+  PimIpv4JoinPruneRangeSourceGroup source_group = 4;
+
+  // Description missing in models
+  PimIpv4JoinPruneRangeStarGToSourceGroup star_g_to_source_group = 5;
+
+  // When true, several group sets are put in one Join/Prune message as far as the message
+  // size allows (RFC 7761 Section 4.9.5.2). The Num Groups field is 8 bits, so at most
+  // 255 group sets fit in one message. When false each group has its own message.
+  // default = True
+  optional bool pack_groups = 6;
+
+  // When present, the router leaves and joins the range again at the given interval,
+  // to test how the upstream router handles state that comes and goes. Omit for a stable
+  // range.
+  PimJoinPruneRangeFlap flap = 7;
+}
+
+// (*,G) membership for a range of IPv4 groups (RFC 7761 Section 4.5.4). The Join carries
+// the RP address as the source with the WC and RPT flags (RFC 7761 Section 4.9.5.1).
+message PimIpv4JoinPruneRangeStarG {
+
+  // The address of the RP, the root of the shared tree.
+  // required = true
+  optional string rp_address = 1;
+
+  // The first IPv4 multicast group address.
+  // default = 225.0.0.0
+  optional string group_address = 2;
+
+  // The number of groups, incrementing by one from group_address.
+  // default = 1
+  optional uint32 group_count = 3;
+
+  // The prefix length of each group entry, the Mask Len of the Encoded Group Address
+  // (RFC 7761 Section 4.9.1). The default is the full address length, which joins a single
+  // group per entry. A shorter prefix joins a range of groups in one entry, so group_count
+  // then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section
+  // 4.5 defines the processing of a single group only, so a receiver may ignore a shorter
+  // prefix.
+  // default = 32
+  optional uint32 group_prefix_length = 5;
+
+  // When present, an (S,G,rpt) Prune is sent for each source in the list together with
+  // the (*,G) Join, to stop these sources on the shared tree (RFC 7761 Section 4.5.6).
+  // Omit to send none.
+  PimIpv4SourceList rpt_prune_sources = 4;
+}
+
+// (S,G) membership for a range of IPv4 sources and groups (RFC 7761 Section 4.5.5).
+// Joins in the SSM range, 232.0.0.0/8 (RFC 4607), are sent the same way.
+message PimIpv4JoinPruneRangeSourceGroup {
+
+  // The first IPv4 multicast group address.
+  // default = 225.0.0.0
+  optional string group_address = 1;
+
+  // The number of groups, incrementing by one from group_address.
+  // default = 1
+  optional uint32 group_count = 2;
+
+  // The prefix length of each group entry, the Mask Len of the Encoded Group Address
+  // (RFC 7761 Section 4.9.1). The default is the full address length, which joins a single
+  // group per entry. A shorter prefix joins a range of groups in one entry, so group_count
+  // then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section
+  // 4.5 defines the processing of a single group only, so a receiver may ignore a shorter
+  // prefix.
+  // default = 32
+  optional uint32 group_prefix_length = 5;
+
+  // The sources joined.
+  PimIpv4SourceList sources = 3;
+
+  message GroupSourceMapping {
+    enum Enum {
+      unspecified = 0;
+      mesh = 1;
+      one_to_one = 2;
+    }
+  }
+  // How sources are paired with groups. mesh - every source with every group. one_to_one
+  // - the n-th source with the n-th group.
+  // default = GroupSourceMapping.Enum.mesh
+  optional GroupSourceMapping.Enum group_source_mapping = 4;
+}
+
+// (*,G) membership that switches to (S,G) after switch_over_interval, the last-hop
+// switchover to the shortest path tree (RFC 7761 Section 4.2.1).
+message PimIpv4JoinPruneRangeStarGToSourceGroup {
+
+  // The address of the RP, the root of the shared tree.
+  // required = true
+  optional string rp_address = 1;
+
+  // The first IPv4 multicast group address.
+  // default = 225.0.0.0
+  optional string group_address = 2;
+
+  // The number of groups, incrementing by one from group_address.
+  // default = 1
+  optional uint32 group_count = 3;
+
+  // The prefix length of each group entry, the Mask Len of the Encoded Group Address
+  // (RFC 7761 Section 4.9.1). The default is the full address length, which joins a single
+  // group per entry. A shorter prefix joins a range of groups in one entry, so group_count
+  // then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section
+  // 4.5 defines the processing of a single group only, so a receiver may ignore a shorter
+  // prefix.
+  // default = 32
+  optional uint32 group_prefix_length = 7;
+
+  // The sources for which the (S,G) Join is sent at the switchover.
+  PimIpv4SourceList sources = 4;
+
+  message GroupSourceMapping {
+    enum Enum {
+      unspecified = 0;
+      mesh = 1;
+      one_to_one = 2;
+    }
+  }
+  // How sources are paired with groups. mesh - every source with every group. one_to_one
+  // - the n-th source with the n-th group.
+  // default = GroupSourceMapping.Enum.mesh
+  optional GroupSourceMapping.Enum group_source_mapping = 5;
+
+  // The time in seconds between the (*,G) Join and the switch to the source tree.
+  // default = 5
+  optional uint32 switch_over_interval = 6;
+}
+
+// A range of IPv4 source addresses, incrementing by one. In a Join/Prune message the
+// mask length of a source is the full address length, 32 (RFC 7761 Section 4.9.5.1).
+message PimIpv4SourceList {
+
+  // The first source address.
+  // default = 0.0.0.1
+  optional string address = 1;
+
+  // The number of sources.
+  // default = 1
+  optional uint32 count = 2;
+}
+
+// A range of IPv6 multicast membership that the router signals upstream in Join/Prune
+// messages (RFC 7761 Section 4.5). It emulates the downstream routers and receivers
+// behind this router. The choice selects the kind of state: a shared tree (*,G) join,
+// a source tree (S,G) join, or a (*,G) join followed by a switchover to the source
+// tree. The joins are sent to the upstream neighbor of the interface when the router
+// starts, and are repeated every join_prune_interval of the interface. A range can
+// be left and joined again at run time, see State.Protocol.Pim. Flow endpoint: the
+// range can be named in rx_names of a flow. The name selects the port of the interface
+// that carries the range, where the flow packets for the joined groups are received.
+// Nothing is taken from the range into the packet headers: set the source and destination
+// IP addresses and the Ethernet destination of the flow explicitly (33:33 followed
+// by the low 32 bits of the group, RFC 2464 Section 7).
+message PimIpv6JoinPruneRange {
+
+  // Globally unique name of an object. It also serves as the primary key for arrays of
+  // objects.
+  // required = true
+  optional string name = 1;
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      star_g = 1;
+      source_group = 2;
+      star_g_to_source_group = 3;
+    }
+  }
+  // The kind of multicast state signalled by the range. star_g - a (*,G) join to the
+  // RP tree of each group (RFC 7761 Section 4.5.4). source_group - an (S,G) join to the
+  // source tree (RFC 7761 Section 4.5.5). star_g_to_source_group - a (*,G) join, followed
+  // after switch_over_interval by an (S,G) join and a prune of (S,G,rpt) from the RP
+  // tree (RFC 7761 Sections 4.2.1, 4.5.5 and 4.5.6). The (*,*,RP) join is not modeled,
+  // because RFC 7761 removed it.
+  // required = true
+  optional Choice.Enum choice = 2;
+
+  // Description missing in models
+  PimIpv6JoinPruneRangeStarG star_g = 3;
+
+  // Description missing in models
+  PimIpv6JoinPruneRangeSourceGroup source_group = 4;
+
+  // Description missing in models
+  PimIpv6JoinPruneRangeStarGToSourceGroup star_g_to_source_group = 5;
+
+  // When true, several group sets are put in one Join/Prune message as far as the message
+  // size allows (RFC 7761 Section 4.9.5.2). The Num Groups field is 8 bits, so at most
+  // 255 group sets fit in one message. When false each group has its own message.
+  // default = True
+  optional bool pack_groups = 6;
+
+  // When present, the router leaves and joins the range again at the given interval,
+  // to test how the upstream router handles state that comes and goes. Omit for a stable
+  // range.
+  PimJoinPruneRangeFlap flap = 7;
+}
+
+// (*,G) membership for a range of IPv6 groups (RFC 7761 Section 4.5.4). The Join carries
+// the RP address as the source with the WC and RPT flags (RFC 7761 Section 4.9.5.1).
+message PimIpv6JoinPruneRangeStarG {
+
+  // The address of the RP, the root of the shared tree.
+  // required = true
+  optional string rp_address = 1;
+
+  // The first IPv6 multicast group address.
+  // default = ff15::1
+  optional string group_address = 2;
+
+  // The number of groups, incrementing by one from group_address.
+  // default = 1
+  optional uint32 group_count = 3;
+
+  // The prefix length of each group entry, the Mask Len of the Encoded Group Address
+  // (RFC 7761 Section 4.9.1). The default is the full address length, which joins a single
+  // group per entry. A shorter prefix joins a range of groups in one entry, so group_count
+  // then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section
+  // 4.5 defines the processing of a single group only, so a receiver may ignore a shorter
+  // prefix.
+  // default = 128
+  optional uint32 group_prefix_length = 5;
+
+  // When present, an (S,G,rpt) Prune is sent for each source in the list together with
+  // the (*,G) Join, to stop these sources on the shared tree (RFC 7761 Section 4.5.6).
+  // Omit to send none.
+  PimIpv6SourceList rpt_prune_sources = 4;
+}
+
+// (S,G) membership for a range of IPv6 sources and groups (RFC 7761 Section 4.5.5).
+// Joins in the SSM range, ff3x::/32 (RFC 4607), are sent the same way.
+message PimIpv6JoinPruneRangeSourceGroup {
+
+  // The first IPv6 multicast group address.
+  // default = ff15::1
+  optional string group_address = 1;
+
+  // The number of groups, incrementing by one from group_address.
+  // default = 1
+  optional uint32 group_count = 2;
+
+  // The prefix length of each group entry, the Mask Len of the Encoded Group Address
+  // (RFC 7761 Section 4.9.1). The default is the full address length, which joins a single
+  // group per entry. A shorter prefix joins a range of groups in one entry, so group_count
+  // then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section
+  // 4.5 defines the processing of a single group only, so a receiver may ignore a shorter
+  // prefix.
+  // default = 128
+  optional uint32 group_prefix_length = 5;
+
+  // The sources joined.
+  PimIpv6SourceList sources = 3;
+
+  message GroupSourceMapping {
+    enum Enum {
+      unspecified = 0;
+      mesh = 1;
+      one_to_one = 2;
+    }
+  }
+  // How sources are paired with groups. mesh - every source with every group. one_to_one
+  // - the n-th source with the n-th group.
+  // default = GroupSourceMapping.Enum.mesh
+  optional GroupSourceMapping.Enum group_source_mapping = 4;
+}
+
+// (*,G) membership that switches to (S,G) after switch_over_interval, the last-hop
+// switchover to the shortest path tree (RFC 7761 Section 4.2.1).
+message PimIpv6JoinPruneRangeStarGToSourceGroup {
+
+  // The address of the RP, the root of the shared tree.
+  // required = true
+  optional string rp_address = 1;
+
+  // The first IPv6 multicast group address.
+  // default = ff15::1
+  optional string group_address = 2;
+
+  // The number of groups, incrementing by one from group_address.
+  // default = 1
+  optional uint32 group_count = 3;
+
+  // The prefix length of each group entry, the Mask Len of the Encoded Group Address
+  // (RFC 7761 Section 4.9.1). The default is the full address length, which joins a single
+  // group per entry. A shorter prefix joins a range of groups in one entry, so group_count
+  // then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section
+  // 4.5 defines the processing of a single group only, so a receiver may ignore a shorter
+  // prefix.
+  // default = 128
+  optional uint32 group_prefix_length = 7;
+
+  // The sources for which the (S,G) Join is sent at the switchover.
+  PimIpv6SourceList sources = 4;
+
+  message GroupSourceMapping {
+    enum Enum {
+      unspecified = 0;
+      mesh = 1;
+      one_to_one = 2;
+    }
+  }
+  // How sources are paired with groups. mesh - every source with every group. one_to_one
+  // - the n-th source with the n-th group.
+  // default = GroupSourceMapping.Enum.mesh
+  optional GroupSourceMapping.Enum group_source_mapping = 5;
+
+  // The time in seconds between the (*,G) Join and the switch to the source tree.
+  // default = 5
+  optional uint32 switch_over_interval = 6;
+}
+
+// A range of IPv6 source addresses, incrementing by one. In a Join/Prune message the
+// mask length of a source is the full address length, 128 (RFC 7761 Section 4.9.5.1).
+message PimIpv6SourceList {
+
+  // The first source address.
+  // default = 2001::1
+  optional string address = 1;
+
+  // The number of sources.
+  // default = 1
+  optional uint32 count = 2;
+}
+
+// Periodic leave and join of a Join/Prune range.
+message PimJoinPruneRangeFlap {
+
+  // The time in seconds between two flap events. Session impact: OTF.
+  // default = 60
+  optional uint32 interval = 1;
+}
+
+// A range of candidate RPs (C-RPs) for a range of IPv4 groups. The router sends Candidate-RP-Advertisement
+// messages by unicast to the elected BSR, which puts the RPs in the RP-Set of its Bootstrap
+// messages (RFC 5059 Sections 3.2 and 3.3). The interface needs no bootstrap object.
+// The advertisements are sent once the BSR is known. When the range is withdrawn (see
+// State.Protocol.Pim), an advertisement with Holdtime 0 is sent (RFC 5059 Section 3.2).
+message PimIpv4CandidateRpRange {
+
+  // Globally unique name of an object. It also serves as the primary key for arrays of
+  // objects.
+  // required = true
+  optional string name = 1;
+
+  // The first group prefix of the range of groups for which the RPs advertise candidacy.
+  // default = 225.0.0.0
+  optional string group_address = 2;
+
+  // The prefix length of each group prefix, the Mask Len of the Encoded Group Address
+  // (RFC 7761 Section 4.9.1). The default is the full address length, which advertises
+  // candidacy for a single group per prefix; a shorter prefix advertises a range. The
+  // group prefixes of the range increment by one prefix from group_address.
+  // default = 32
+  optional uint32 group_prefix_length = 3;
+
+  // The number of group prefixes in the range.
+  // default = 1
+  optional uint32 group_count = 4;
+
+  // The first candidate RP address. It is a unicast address of this router, or of an
+  // address the router answers for.
+  // default = 0.0.0.1
+  optional string rp_address = 5;
+
+  // The number of candidate RPs simulated, with addresses incrementing by one from rp_address.
+  // default = 1
+  optional uint32 rp_count = 6;
+
+  message RpGroupMapping {
+    enum Enum {
+      unspecified = 0;
+      mesh = 1;
+      one_to_one = 2;
+    }
+  }
+  // How RPs are paired with group prefixes. mesh - every RP advertises every group prefix.
+  // one_to_one - the n-th RP advertises the n-th group prefix only.
+  // default = RpGroupMapping.Enum.mesh
+  optional RpGroupMapping.Enum rp_group_mapping = 7;
+
+  // The RP Priority sent in Candidate-RP-Advertisement messages (RFC 5059 Section 4.2).
+  // A lower value is a higher priority. RFC 5059 Section 3.2 gives 192 as the default.
+  // default = 192
+  optional uint32 priority = 8;
+
+  message PriorityMode {
+    enum Enum {
+      unspecified = 0;
+      fixed = 1;
+      incremental = 2;
+      random = 3;
+    }
+  }
+  // How the priority of the candidate RPs is chosen. fixed - every RP sends priority.
+  // incremental - the priority of each RP is increased by one at every priority_change_interval,
+  // starting from priority. random - each RP takes a random priority at every priority_change_interval.
+  // Changing the priority changes which RP the BSR elects for a group.
+  // default = PriorityMode.Enum.fixed
+  optional PriorityMode.Enum priority_mode = 9;
+
+  // The interval in seconds at which the priority changes. It has an effect only when
+  // priority_mode is not fixed.
+  // default = 60
+  optional uint32 priority_change_interval = 10;
+
+  // C-RP-Adv_Period in seconds, the interval between advertisements (RFC 5059 Section
+  // 5). Default 60.
+  // default = 60
+  optional uint32 advertisement_interval = 11;
+
+  // The Holdtime in seconds sent in advertisements: how long the BSR keeps the RP in
+  // the RP-Set (RFC 5059 Section 4.2), which sets it to 2.5 times advertisement_interval,
+  // 150 seconds by default.
+  // default = 150
+  optional uint32 hold_time = 12;
+
+  // C-RP-Adv_Backoff in seconds (RFC 5059 Section 5): when a new BSR is found, the first
+  // advertisement is delayed by a random time up to this value.
+  // default = 3
+  optional uint32 backoff_interval = 13;
+
+  // The number of times an advertisement is sent to a newly elected BSR, before the periodic
+  // advertisements continue. RFC 5059 Section 3.2 requires one to three and recommends
+  // three.
+  // default = 3
+  optional uint32 triggered_message_count = 14;
+}
+
+// A range of candidate RPs (C-RPs) for a range of IPv6 groups. The router sends Candidate-RP-Advertisement
+// messages by unicast to the elected BSR, which puts the RPs in the RP-Set of its Bootstrap
+// messages (RFC 5059 Sections 3.2 and 3.3). The interface needs no bootstrap object.
+// The advertisements are sent once the BSR is known. When the range is withdrawn (see
+// State.Protocol.Pim), an advertisement with Holdtime 0 is sent (RFC 5059 Section 3.2).
+message PimIpv6CandidateRpRange {
+
+  // Globally unique name of an object. It also serves as the primary key for arrays of
+  // objects.
+  // required = true
+  optional string name = 1;
+
+  // The first group prefix of the range of groups for which the RPs advertise candidacy.
+  // default = ff15::1
+  optional string group_address = 2;
+
+  // The prefix length of each group prefix, the Mask Len of the Encoded Group Address
+  // (RFC 7761 Section 4.9.1). The default is the full address length, which advertises
+  // candidacy for a single group per prefix; a shorter prefix advertises a range. The
+  // group prefixes of the range increment by one prefix from group_address.
+  // default = 128
+  optional uint32 group_prefix_length = 3;
+
+  // The number of group prefixes in the range.
+  // default = 1
+  optional uint32 group_count = 4;
+
+  // The first candidate RP address. It is a unicast address of this router, or of an
+  // address the router answers for.
+  // default = 2001::1
+  optional string rp_address = 5;
+
+  // The number of candidate RPs simulated, with addresses incrementing by one from rp_address.
+  // default = 1
+  optional uint32 rp_count = 6;
+
+  message RpGroupMapping {
+    enum Enum {
+      unspecified = 0;
+      mesh = 1;
+      one_to_one = 2;
+    }
+  }
+  // How RPs are paired with group prefixes. mesh - every RP advertises every group prefix.
+  // one_to_one - the n-th RP advertises the n-th group prefix only.
+  // default = RpGroupMapping.Enum.mesh
+  optional RpGroupMapping.Enum rp_group_mapping = 7;
+
+  // The RP Priority sent in Candidate-RP-Advertisement messages (RFC 5059 Section 4.2).
+  // A lower value is a higher priority. RFC 5059 Section 3.2 gives 192 as the default.
+  // default = 192
+  optional uint32 priority = 8;
+
+  message PriorityMode {
+    enum Enum {
+      unspecified = 0;
+      fixed = 1;
+      incremental = 2;
+      random = 3;
+    }
+  }
+  // How the priority of the candidate RPs is chosen. fixed - every RP sends priority.
+  // incremental - the priority of each RP is increased by one at every priority_change_interval,
+  // starting from priority. random - each RP takes a random priority at every priority_change_interval.
+  // Changing the priority changes which RP the BSR elects for a group.
+  // default = PriorityMode.Enum.fixed
+  optional PriorityMode.Enum priority_mode = 9;
+
+  // The interval in seconds at which the priority changes. It has an effect only when
+  // priority_mode is not fixed.
+  // default = 60
+  optional uint32 priority_change_interval = 10;
+
+  // C-RP-Adv_Period in seconds, the interval between advertisements (RFC 5059 Section
+  // 5). Default 60.
+  // default = 60
+  optional uint32 advertisement_interval = 11;
+
+  // The Holdtime in seconds sent in advertisements: how long the BSR keeps the RP in
+  // the RP-Set (RFC 5059 Section 4.2), which sets it to 2.5 times advertisement_interval,
+  // 150 seconds by default.
+  // default = 150
+  optional uint32 hold_time = 12;
+
+  // C-RP-Adv_Backoff in seconds (RFC 5059 Section 5): when a new BSR is found, the first
+  // advertisement is delayed by a random time up to this value.
+  // default = 3
+  optional uint32 backoff_interval = 13;
+
+  // The number of times an advertisement is sent to a newly elected BSR, before the periodic
+  // advertisements continue. RFC 5059 Section 3.2 requires one to three and recommends
+  // three.
+  // default = 3
+  optional uint32 triggered_message_count = 14;
+}
+
 // A high level data plane traffic flow.
 message Flow {
 
@@ -11803,6 +12964,8 @@ message FlowRouter {
   // - /components/schemas/Ospfv2.V4RouteRange/properties/name
   // - /components/schemas/Ospfv3.V6RouteRange/properties/name
   // - /components/schemas/Ldp.Ipv4FecRange/properties/name
+  // - /components/schemas/Pim.Ipv4SourceRange/properties/name
+  // - /components/schemas/Pim.Ipv6SourceRange/properties/name
   // - /components/schemas/Device.Dhcpv4client/properties/name
   // - /components/schemas/Device.Dhcpv6client/properties/name
   // 
@@ -11824,6 +12987,8 @@ message FlowRouter {
   // - /components/schemas/Ospfv2.V4RouteRange/properties/name
   // - /components/schemas/Ospfv3.V6RouteRange/properties/name
   // - /components/schemas/Ldp.Ipv4FecRange/properties/name
+  // - /components/schemas/Pim.Ipv4JoinPruneRange/properties/name
+  // - /components/schemas/Pim.Ipv6JoinPruneRange/properties/name
   // - /components/schemas/Device.Dhcpv6client/properties/name
   // 
   repeated string rx_names = 3;
@@ -18262,6 +19427,7 @@ message StateProtocol {
       ospfv2 = 6;
       ospfv3 = 7;
       ldp = 8;
+      pim = 9;
     }
   }
   // Description missing in models
@@ -18294,6 +19460,9 @@ message StateProtocol {
 
   // Description missing in models
   StateProtocolLdp ldp = 10;
+
+  // Description missing in models
+  StateProtocolPim pim = 11;
 }
 
 // Execution/runtime control for the AI workload. Set the desired state to request a
@@ -18903,6 +20072,112 @@ message StateProtocolLdpRouters {
   optional State.Enum state = 2;
 }
 
+// Sets state of configured PIM routers and of the ranges of their interfaces.
+message StateProtocolPim {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      routers = 1;
+      join_prune_ranges = 2;
+      candidate_rp_ranges = 3;
+    }
+  }
+  // The PIM objects whose state is set.
+  // required = true
+  optional Choice.Enum choice = 1;
+
+  // Sets the state of PIM routers.
+  StateProtocolPimRouters routers = 2;
+
+  // Joins or leaves Join/Prune ranges.
+  StateProtocolPimJoinPruneRanges join_prune_ranges = 3;
+
+  // Advertises or withdraws candidate RP ranges.
+  StateProtocolPimCandidateRpRanges candidate_rp_ranges = 4;
+}
+
+// Sets state of configured PIM routers.
+message StateProtocolPimRouters {
+
+  // The names of PIM routers for which the state has to be applied. An empty or null
+  // list will control all PIM routers.
+  // 
+  // x-constraint:
+  // - /components/schemas/Device.PimRouter/properties/name
+  // 
+  repeated string router_names = 1;
+
+  message State {
+    enum Enum {
+      unspecified = 0;
+      up = 1;
+      down = 2;
+    }
+  }
+  // The desired state of the PIM router. If the desired state is 'up', the router starts
+  // to send Hello messages on its interfaces and signals its ranges. If the desired state
+  // is 'down', the router stops all PIM messages. Its neighbors then time out its adjacency
+  // after the Hello holdtime, unless it first sends a Hello with Holdtime 0 (RFC 7761
+  // Section 4.3.1).
+  // required = true
+  optional State.Enum state = 2;
+}
+
+// Sets state of Join/Prune ranges.
+message StateProtocolPimJoinPruneRanges {
+
+  // The names of Join/Prune ranges for which the state has to be applied. An empty or
+  // null list will control all Join/Prune ranges.
+  // 
+  // x-constraint:
+  // - /components/schemas/Pim.Ipv4JoinPruneRange/properties/name
+  // - /components/schemas/Pim.Ipv6JoinPruneRange/properties/name
+  // 
+  repeated string range_names = 1;
+
+  message State {
+    enum Enum {
+      unspecified = 0;
+      join = 1;
+      leave = 2;
+    }
+  }
+  // The desired state of the ranges. If the desired state is 'join', the router sends
+  // Join messages for the range and repeats them every join_prune_interval. If the desired
+  // state is 'leave', the router sends Prune messages for the range, and stops the periodic
+  // Joins (RFC 7761 Section 4.5).
+  // required = true
+  optional State.Enum state = 2;
+}
+
+// Sets state of candidate RP ranges.
+message StateProtocolPimCandidateRpRanges {
+
+  // The names of candidate RP ranges for which the state has to be applied. An empty
+  // or null list will control all candidate RP ranges.
+  // 
+  // x-constraint:
+  // - /components/schemas/Pim.Ipv4CandidateRpRange/properties/name
+  // - /components/schemas/Pim.Ipv6CandidateRpRange/properties/name
+  // 
+  repeated string range_names = 1;
+
+  message State {
+    enum Enum {
+      unspecified = 0;
+      advertised = 1;
+      withdrawn = 2;
+    }
+  }
+  // The desired state of the ranges. If the desired state is 'advertised', the router
+  // sends Candidate-RP-Advertisement messages for the range. If the desired state is
+  // 'withdrawn', the router sends one advertisement with Holdtime 0 and then stops (RFC
+  // 5059 Section 3.2).
+  // required = true
+  optional State.Enum state = 2;
+}
+
 // Provides state control of AI Workload executions. AI workloads typically run through
 // a number of states until they reach a terminal state, but can end prematurely if
 // an error is encountered, or if the user requests a stop.
@@ -18988,6 +20263,7 @@ message ActionProtocol {
       bgp = 3;
       isis = 4;
       ldp = 5;
+      pim = 6;
     }
   }
   // Description missing in models
@@ -19008,6 +20284,9 @@ message ActionProtocol {
 
   // Description missing in models
   ActionProtocolLdp ldp = 6;
+
+  // Description missing in models
+  ActionProtocolPim pim = 7;
 }
 
 // Response for actions associated with protocols on configured resources.
@@ -19599,6 +20878,46 @@ message ActionProtocolLdpInitiateGracefulRestart {
   optional uint32 restart_delay = 2;
 }
 
+// Actions associated with PIM on configured resources.
+message ActionProtocolPim {
+
+  message Choice {
+    enum Enum {
+      unspecified = 0;
+      increment_generation_id = 1;
+    }
+  }
+  // The PIM action to perform.
+  // required = true
+  optional Choice.Enum choice = 1;
+
+  // Configuration for incrementing the Generation ID of PIM interfaces.
+  ActionProtocolPimIncrementGenerationId increment_generation_id = 2;
+}
+
+// Simulates a PIM restart on the selected interfaces. Each interface picks a new value
+// for the Generation ID option of its Hello messages and sends a triggered Hello (RFC
+// 7761 Sections 4.3.1 and 4.9.2). A neighbour that sees the Generation ID change treats
+// this router as having restarted: it should remove the state it held for this router,
+// send a triggered Hello back, and re-send its Join/Prune state so that the restarted
+// router can rebuild it. The interface keeps its adjacency and its configuration; only
+// the Generation ID changes. An interface whose hello.generation_id is disabled sends
+// no Generation ID option, and an interface that is not sending Hellos, for example
+// because its router is stopped, cannot send the new value. The action has no effect
+// on either, and the implementation should report that. The action must not be carried
+// out as a stop and start of the router, which would take the adjacency down.
+message ActionProtocolPimIncrementGenerationId {
+
+  // The names of PIM interfaces whose Generation ID is incremented. An empty or null
+  // list will act on all PIM IPv4 and IPv6 interfaces.
+  // 
+  // x-constraint:
+  // - /components/schemas/Pim.Ipv4Interface/properties/name
+  // - /components/schemas/Pim.Ipv6Interface/properties/name
+  // 
+  repeated string interface_names = 1;
+}
+
 // Request to traffic generator for metrics of choice.
 message MetricsRequest {
 
@@ -19633,6 +20952,7 @@ message MetricsRequest {
       bmp_server = 23;
       collective_communications = 24;
       ldp = 25;
+      pim = 26;
     }
   }
   // Description missing in models
@@ -19713,6 +21033,9 @@ message MetricsRequest {
 
   // Description missing in models
   LdpMetricsRequest ldp = 27;
+
+  // Description missing in models
+  PimMetricsRequest pim = 28;
 }
 
 // Response containing chosen traffic generator metrics.
@@ -19749,6 +21072,7 @@ message MetricsResponse {
       bmp_server_metrics = 23;
       collective_communications_metrics = 24;
       ldp_metrics = 25;
+      pim_metrics = 26;
     }
   }
   // Description missing in models
@@ -19829,6 +21153,9 @@ message MetricsResponse {
 
   // Description missing in models
   repeated LdpMetric ldp_metrics = 27;
+
+  // Description missing in models
+  repeated PimMetric pim_metrics = 28;
 }
 
 // Controls which slice of result rows is returned for a metrics request. If omitted,
@@ -24723,6 +26050,201 @@ message LdpMetric {
   optional uint64 ipv4_adjacencies_up = 22;
 }
 
+// The request to retrieve PIM per interface metrics/statistics.
+message PimMetricsRequest {
+
+  // The names of PIM interfaces for which results are requested. An empty list will return
+  // results for all PIM IPv4 and IPv6 interfaces.
+  // 
+  // x-constraint:
+  // - /components/schemas/Pim.Ipv4Interface/properties/name
+  // - /components/schemas/Pim.Ipv6Interface/properties/name
+  // 
+  repeated string interface_names = 1;
+
+  message ColumnNames {
+    enum Enum {
+      unspecified = 0;
+      neighbors_up = 1;
+      neighbors_flap = 2;
+      hellos_sent = 3;
+      hellos_received = 4;
+      registers_sent = 5;
+      registers_received = 6;
+      null_registers_sent = 7;
+      null_registers_received = 8;
+      register_stops_sent = 9;
+      register_stops_received = 10;
+      joins_star_g_sent = 11;
+      joins_star_g_received = 12;
+      prunes_star_g_sent = 13;
+      prunes_star_g_received = 14;
+      joins_source_group_sent = 15;
+      joins_source_group_received = 16;
+      prunes_source_group_sent = 17;
+      prunes_source_group_received = 18;
+      joins_source_group_rpt_sent = 19;
+      joins_source_group_rpt_received = 20;
+      prunes_source_group_rpt_sent = 21;
+      prunes_source_group_rpt_received = 22;
+      bootstrap_messages_sent = 23;
+      bootstrap_messages_received = 24;
+      candidate_rp_advertisements_sent = 25;
+      candidate_rp_advertisements_received = 26;
+      candidate_rp_withdrawals_sent = 27;
+      candidate_rp_withdrawals_received = 28;
+      df_offers_sent = 29;
+      df_offers_received = 30;
+      df_winners_sent = 31;
+      df_winners_received = 32;
+      df_passes_sent = 33;
+      df_passes_received = 34;
+      df_backoffs_sent = 35;
+      df_backoffs_received = 36;
+    }
+  }
+  // The list of column names that the returned result set will contain. If the list is
+  // empty then all columns will be returned. The name of the PIM interface cannot be
+  // excluded.
+  repeated ColumnNames.Enum column_names = 2;
+}
+
+// PIM per interface statistics information. A counter that is not reported by the implementation
+// is absent.
+message PimMetric {
+
+  // The name of a configured PIM interface.
+  optional string name = 1;
+
+  // The number of PIM neighbors of this interface with a live adjacency, that is neighbors
+  // whose Hello was received and whose Holdtime has not expired (RFC 7761 Section 4.3.1).
+  optional uint64 neighbors_up = 2;
+
+  // The number of times a PIM neighbor adjacency of this interface was lost after it
+  // was up.
+  optional uint64 neighbors_flap = 3;
+
+  // The number of Hello messages sent (RFC 7761 Section 4.3.1).
+  optional uint64 hellos_sent = 4;
+
+  // The number of Hello messages received (RFC 7761 Section 4.3.1).
+  optional uint64 hellos_received = 5;
+
+  // The number of Register messages sent (RFC 7761 Section 4.9.3).
+  optional uint64 registers_sent = 6;
+
+  // The number of Register messages received (RFC 7761 Section 4.9.3).
+  optional uint64 registers_received = 7;
+
+  // The number of Null-Register (Register with the Null- Register bit set) messages sent
+  // (RFC 7761 Section 4.9.3).
+  optional uint64 null_registers_sent = 8;
+
+  // The number of Null-Register (Register with the Null- Register bit set) messages received
+  // (RFC 7761 Section 4.9.3).
+  optional uint64 null_registers_received = 9;
+
+  // The number of Register-Stop messages sent (RFC 7761 Section 4.9.4).
+  optional uint64 register_stops_sent = 10;
+
+  // The number of Register-Stop messages received (RFC 7761 Section 4.9.4).
+  optional uint64 register_stops_received = 11;
+
+  // The number of Join(*,G) group entries in Join/Prune messages sent (RFC 7761 Section
+  // 4.9.5).
+  optional uint64 joins_star_g_sent = 12;
+
+  // The number of Join(*,G) group entries in Join/Prune messages received (RFC 7761 Section
+  // 4.9.5).
+  optional uint64 joins_star_g_received = 13;
+
+  // The number of Prune(*,G) group entries in Join/Prune messages sent (RFC 7761 Section
+  // 4.9.5).
+  optional uint64 prunes_star_g_sent = 14;
+
+  // The number of Prune(*,G) group entries in Join/Prune messages received (RFC 7761
+  // Section 4.9.5).
+  optional uint64 prunes_star_g_received = 15;
+
+  // The number of Join(S,G) group entries in Join/Prune messages sent (RFC 7761 Section
+  // 4.9.5).
+  optional uint64 joins_source_group_sent = 16;
+
+  // The number of Join(S,G) group entries in Join/Prune messages received (RFC 7761 Section
+  // 4.9.5).
+  optional uint64 joins_source_group_received = 17;
+
+  // The number of Prune(S,G) group entries in Join/Prune messages sent (RFC 7761 Section
+  // 4.9.5).
+  optional uint64 prunes_source_group_sent = 18;
+
+  // The number of Prune(S,G) group entries in Join/Prune messages received (RFC 7761
+  // Section 4.9.5).
+  optional uint64 prunes_source_group_received = 19;
+
+  // The number of Join(S,G,rpt) group entries in Join/Prune messages sent (RFC 7761 Section
+  // 4.9.5).
+  optional uint64 joins_source_group_rpt_sent = 20;
+
+  // The number of Join(S,G,rpt) group entries in Join/Prune messages received (RFC 7761
+  // Section 4.9.5).
+  optional uint64 joins_source_group_rpt_received = 21;
+
+  // The number of Prune(S,G,rpt) group entries in Join/Prune messages sent (RFC 7761
+  // Section 4.9.5).
+  optional uint64 prunes_source_group_rpt_sent = 22;
+
+  // The number of Prune(S,G,rpt) group entries in Join/Prune messages received (RFC 7761
+  // Section 4.9.5).
+  optional uint64 prunes_source_group_rpt_received = 23;
+
+  // The number of Bootstrap messages sent (RFC 5059 Section 4.1).
+  optional uint64 bootstrap_messages_sent = 24;
+
+  // The number of Bootstrap messages received (RFC 5059 Section 4.1).
+  optional uint64 bootstrap_messages_received = 25;
+
+  // The number of Candidate-RP-Advertisement with a non-zero Holdtime messages sent (RFC
+  // 5059 Section 4.2).
+  optional uint64 candidate_rp_advertisements_sent = 26;
+
+  // The number of Candidate-RP-Advertisement with a non-zero Holdtime messages received
+  // (RFC 5059 Section 4.2).
+  optional uint64 candidate_rp_advertisements_received = 27;
+
+  // The number of Candidate-RP-Advertisement with Holdtime 0 messages sent (RFC 5059
+  // Section 3.2).
+  optional uint64 candidate_rp_withdrawals_sent = 28;
+
+  // The number of Candidate-RP-Advertisement with Holdtime 0 messages received (RFC 5059
+  // Section 3.2).
+  optional uint64 candidate_rp_withdrawals_received = 29;
+
+  // The number of DF Offer messages sent (RFC 5015 Section 3.7.1).
+  optional uint64 df_offers_sent = 30;
+
+  // The number of DF Offer messages received (RFC 5015 Section 3.7.1).
+  optional uint64 df_offers_received = 31;
+
+  // The number of DF Winner messages sent (RFC 5015 Section 3.7.1).
+  optional uint64 df_winners_sent = 32;
+
+  // The number of DF Winner messages received (RFC 5015 Section 3.7.1).
+  optional uint64 df_winners_received = 33;
+
+  // The number of DF Pass messages sent (RFC 5015 Section 3.7.3).
+  optional uint64 df_passes_sent = 34;
+
+  // The number of DF Pass messages received (RFC 5015 Section 3.7.3).
+  optional uint64 df_passes_received = 35;
+
+  // The number of DF Backoff messages sent (RFC 5015 Section 3.7.2).
+  optional uint64 df_backoffs_sent = 36;
+
+  // The number of DF Backoff messages received (RFC 5015 Section 3.7.2).
+  optional uint64 df_backoffs_received = 37;
+}
+
 // Request to traffic generator for states of choice
 message StatesRequest {
 
@@ -24745,6 +26267,9 @@ message StatesRequest {
       bmp_servers = 14;
       collective_communications = 15;
       ldp_bindings = 16;
+      pim_group_rps = 17;
+      pim_bsrs = 18;
+      pim_bidir_rps = 19;
     }
   }
   // Description missing in models
@@ -24798,6 +26323,15 @@ message StatesRequest {
 
   // Description missing in models
   LdpBindingsStateRequest ldp_bindings = 17;
+
+  // Description missing in models
+  PimGroupRpsStateRequest pim_group_rps = 18;
+
+  // Description missing in models
+  PimBsrsStateRequest pim_bsrs = 19;
+
+  // Description missing in models
+  PimBidirRpsStateRequest pim_bidir_rps = 20;
 }
 
 // Response containing chosen traffic generator states
@@ -24822,6 +26356,9 @@ message StatesResponse {
       bmp_servers = 14;
       collective_communications = 15;
       ldp_bindings = 16;
+      pim_group_rps = 17;
+      pim_bsrs = 18;
+      pim_bidir_rps = 19;
     }
   }
   // Description missing in models
@@ -24875,6 +26412,15 @@ message StatesResponse {
 
   // Description missing in models
   repeated LdpBindingsState ldp_bindings = 17;
+
+  // Description missing in models
+  repeated PimGroupRpsState pim_group_rps = 18;
+
+  // Description missing in models
+  repeated PimBsrState pim_bsrs = 19;
+
+  // Description missing in models
+  repeated PimBidirRpsState pim_bidir_rps = 20;
 }
 
 // The request to retrieve IPv4 Neighbor state (ARP cache entries) of a network interface(s).
@@ -28703,6 +30249,152 @@ message LdpIpv4BindingState {
   // The label space identifier of the peer that advertised the binding (RFC 5036 Section
   // 2.2.2).
   optional uint32 peer_label_space_id = 5;
+}
+
+// The request to retrieve the group to RP mappings learned by PIM interfaces.
+message PimGroupRpsStateRequest {
+
+  // The names of PIM interfaces for which results are requested. An empty list will return
+  // results for all PIM IPv4 and IPv6 interfaces.
+  // 
+  // x-constraint:
+  // - /components/schemas/Pim.Ipv4Interface/properties/name
+  // - /components/schemas/Pim.Ipv6Interface/properties/name
+  // 
+  repeated string interface_names = 1;
+}
+
+// The group to RP mappings learned on one PIM interface: from the RP-Set of Bootstrap
+// messages, or, on the elected BSR, from received Candidate-RP-Advertisement messages
+// (RFC 5059 Sections 3.3, 3.6 and 4.1).
+message PimGroupRpsState {
+
+  // The name of the PIM interface.
+  optional string interface_name = 1;
+
+  // The learned mappings, one entry per group and RP.
+  repeated PimGroupRpState group_rps = 2;
+}
+
+// One learned group to RP mapping.
+message PimGroupRpState {
+
+  // The IPv4 or IPv6 group address of the mapping.
+  optional string group_address = 1;
+
+  // The IPv4 or IPv6 address of the RP for the group.
+  optional string rp_address = 2;
+
+  // The RP Priority of the RP for the group (RFC 5059 Section 4.2). A lower value is
+  // a higher priority.
+  optional uint32 priority = 3;
+
+  // The time in seconds left before the mapping expires, from the Holdtime of the RP
+  // (RFC 5059 Section 4.2).
+  optional uint32 expiry_time = 4;
+
+  // True when this RP is the one selected for the group from the RP-Set. RFC 7761 Section
+  // 4.7.1 selects by longest match on the group range, then the highest priority (the
+  // numerically lowest value), and only when several RPs still tie is the hash function
+  // of Section 4.7.2 used to choose between them.
+  optional bool selected = 5;
+}
+
+// The request to retrieve the bootstrap router state of PIM interfaces.
+message PimBsrsStateRequest {
+
+  // The names of PIM interfaces for which results are requested. An empty list will return
+  // results for all PIM IPv4 and IPv6 interfaces.
+  // 
+  // x-constraint:
+  // - /components/schemas/Pim.Ipv4Interface/properties/name
+  // - /components/schemas/Pim.Ipv6Interface/properties/name
+  // 
+  repeated string interface_names = 1;
+}
+
+// The bootstrap router state of one PIM interface (RFC 5059 Section 3.1).
+message PimBsrState {
+
+  // The name of the PIM interface.
+  optional string interface_name = 1;
+
+  message LocalState {
+    enum Enum {
+      unspecified = 0;
+      not_started = 1;
+      candidate = 2;
+      pending = 3;
+      elected = 4;
+    }
+  }
+  // The state of this interface in the BSR election. not_started - the interface has
+  // no bootstrap object, or the election has not started. candidate - a candidate BSR
+  // that is not the elected BSR. pending - a candidate BSR that knows of no preferred
+  // BSR and is waiting out BS_Rand_Override before declaring itself elected (RFC 5059
+  // Sections 3.1.1 and 5). elected - the elected BSR.
+  optional LocalState.Enum local_state = 2;
+
+  // The IPv4 or IPv6 address of the elected BSR. It is absent when no BSR is known.
+  optional string elected_bsr_address = 3;
+
+  // The BSR Priority of the elected BSR (RFC 5059 Section 3.1). It is absent when no
+  // BSR is known.
+  optional uint32 elected_bsr_priority = 4;
+
+  // The time in seconds since the last Bootstrap message was sent, on the elected BSR,
+  // or received (RFC 5059 Sections 3.1.1 and 3.4).
+  optional uint32 last_bootstrap_message_time = 5;
+}
+
+// The request to retrieve the bidirectional PIM Designated Forwarder state of PIM interfaces.
+message PimBidirRpsStateRequest {
+
+  // The names of PIM interfaces for which results are requested. An empty list will return
+  // results for all PIM IPv4 and IPv6 interfaces.
+  // 
+  // x-constraint:
+  // - /components/schemas/Pim.Ipv4Interface/properties/name
+  // - /components/schemas/Pim.Ipv6Interface/properties/name
+  // 
+  repeated string interface_names = 1;
+}
+
+// The Designated Forwarder election result of one PIM interface for each BIDIR RP Address
+// (RFC 5015 Section 3.5).
+message PimBidirRpsState {
+
+  // The name of the PIM interface.
+  optional string interface_name = 1;
+
+  // One entry per RP Address.
+  repeated PimBidirRpState bidir_rps = 2;
+}
+
+// The Designated Forwarder (DF) of the link for one BIDIR RP Address.
+message PimBidirRpState {
+
+  // The IPv4 or IPv6 BIDIR RP Address.
+  optional string rp_address = 1;
+
+  // The address of the router that won the DF election for the RP Address.
+  optional string df_address = 2;
+
+  message DfStatus {
+    enum Enum {
+      unspecified = 0;
+      self = 1;
+      other = 2;
+    }
+  }
+  // self - this interface is the DF. other - another router is the DF.
+  optional DfStatus.Enum df_status = 3;
+
+  // The Sender Metric Preference of the DF winner (RFC 5015 Section 3.7.1).
+  optional uint32 metric_preference = 4;
+
+  // The Sender Metric of the DF winner (RFC 5015 Section 3.7.1).
+  optional uint32 metric = 5;
 }
 
 // The capture result request to the traffic generator.

@@ -42,6 +42,7 @@ type metricsResponse struct {
 	bmpServerMetricsHolder                MetricsResponseBmpServerMetricIter
 	collectiveCommunicationsMetricsHolder CollectiveCommunicationsMetricsResponse
 	ldpMetricsHolder                      MetricsResponseLdpMetricIter
+	pimMetricsHolder                      MetricsResponsePimMetricIter
 }
 
 func NewMetricsResponse() MetricsResponse {
@@ -295,6 +296,7 @@ func (obj *metricsResponse) setNil() {
 	obj.bmpServerMetricsHolder = nil
 	obj.collectiveCommunicationsMetricsHolder = nil
 	obj.ldpMetricsHolder = nil
+	obj.pimMetricsHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -400,6 +402,8 @@ type MetricsResponse interface {
 	HasCollectiveCommunicationsMetrics() bool
 	// LdpMetrics returns MetricsResponseLdpMetricIterIter, set in MetricsResponse
 	LdpMetrics() MetricsResponseLdpMetricIter
+	// PimMetrics returns MetricsResponsePimMetricIterIter, set in MetricsResponse
+	PimMetrics() MetricsResponsePimMetricIter
 	setNil()
 }
 
@@ -460,6 +464,7 @@ var MetricsResponseChoice = struct {
 	BMP_SERVER_METRICS                MetricsResponseChoiceEnum
 	COLLECTIVE_COMMUNICATIONS_METRICS MetricsResponseChoiceEnum
 	LDP_METRICS                       MetricsResponseChoiceEnum
+	PIM_METRICS                       MetricsResponseChoiceEnum
 }{
 	FLOW_METRICS:                      MetricsResponseChoiceEnum("flow_metrics"),
 	PORT_METRICS:                      MetricsResponseChoiceEnum("port_metrics"),
@@ -486,6 +491,7 @@ var MetricsResponseChoice = struct {
 	BMP_SERVER_METRICS:                MetricsResponseChoiceEnum("bmp_server_metrics"),
 	COLLECTIVE_COMMUNICATIONS_METRICS: MetricsResponseChoiceEnum("collective_communications_metrics"),
 	LDP_METRICS:                       MetricsResponseChoiceEnum("ldp_metrics"),
+	PIM_METRICS:                       MetricsResponseChoiceEnum("pim_metrics"),
 }
 
 func (obj *metricsResponse) Choice() MetricsResponseChoiceEnum {
@@ -527,6 +533,8 @@ func (obj *metricsResponse) setChoice(value MetricsResponseChoiceEnum) MetricsRe
 	}
 	enumValue := otg.MetricsResponse_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.PimMetrics = nil
+	obj.pimMetricsHolder = nil
 	obj.obj.LdpMetrics = nil
 	obj.ldpMetricsHolder = nil
 	obj.obj.CollectiveCommunicationsMetrics = nil
@@ -652,6 +660,10 @@ func (obj *metricsResponse) setChoice(value MetricsResponseChoiceEnum) MetricsRe
 
 	if value == MetricsResponseChoice.LDP_METRICS {
 		obj.obj.LdpMetrics = []*otg.LdpMetric{}
+	}
+
+	if value == MetricsResponseChoice.PIM_METRICS {
+		obj.obj.PimMetrics = []*otg.PimMetric{}
 	}
 
 	return obj
@@ -2773,6 +2785,93 @@ func (obj *metricsResponseLdpMetricIter) appendHolderSlice(item LdpMetric) Metri
 	return obj
 }
 
+// description is TBD
+// PimMetrics returns a []PimMetric
+func (obj *metricsResponse) PimMetrics() MetricsResponsePimMetricIter {
+	if len(obj.obj.PimMetrics) == 0 {
+		obj.setChoice(MetricsResponseChoice.PIM_METRICS)
+	}
+	if obj.pimMetricsHolder == nil {
+		obj.pimMetricsHolder = newMetricsResponsePimMetricIter(&obj.obj.PimMetrics).setMsg(obj)
+	}
+	return obj.pimMetricsHolder
+}
+
+type metricsResponsePimMetricIter struct {
+	obj            *metricsResponse
+	pimMetricSlice []PimMetric
+	fieldPtr       *[]*otg.PimMetric
+}
+
+func newMetricsResponsePimMetricIter(ptr *[]*otg.PimMetric) MetricsResponsePimMetricIter {
+	return &metricsResponsePimMetricIter{fieldPtr: ptr}
+}
+
+type MetricsResponsePimMetricIter interface {
+	setMsg(*metricsResponse) MetricsResponsePimMetricIter
+	Items() []PimMetric
+	Add() PimMetric
+	Append(items ...PimMetric) MetricsResponsePimMetricIter
+	Set(index int, newObj PimMetric) MetricsResponsePimMetricIter
+	Clear() MetricsResponsePimMetricIter
+	clearHolderSlice() MetricsResponsePimMetricIter
+	appendHolderSlice(item PimMetric) MetricsResponsePimMetricIter
+}
+
+func (obj *metricsResponsePimMetricIter) setMsg(msg *metricsResponse) MetricsResponsePimMetricIter {
+	obj.clearHolderSlice()
+	for _, val := range *obj.fieldPtr {
+		obj.appendHolderSlice(&pimMetric{obj: val})
+	}
+	obj.obj = msg
+	return obj
+}
+
+func (obj *metricsResponsePimMetricIter) Items() []PimMetric {
+	return obj.pimMetricSlice
+}
+
+func (obj *metricsResponsePimMetricIter) Add() PimMetric {
+	newObj := &otg.PimMetric{}
+	*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+	newLibObj := &pimMetric{obj: newObj}
+	newLibObj.setDefault()
+	obj.pimMetricSlice = append(obj.pimMetricSlice, newLibObj)
+	return newLibObj
+}
+
+func (obj *metricsResponsePimMetricIter) Append(items ...PimMetric) MetricsResponsePimMetricIter {
+	for _, item := range items {
+		newObj := item.msg()
+		*obj.fieldPtr = append(*obj.fieldPtr, newObj)
+		obj.pimMetricSlice = append(obj.pimMetricSlice, item)
+	}
+	return obj
+}
+
+func (obj *metricsResponsePimMetricIter) Set(index int, newObj PimMetric) MetricsResponsePimMetricIter {
+	(*obj.fieldPtr)[index] = newObj.msg()
+	obj.pimMetricSlice[index] = newObj
+	return obj
+}
+func (obj *metricsResponsePimMetricIter) Clear() MetricsResponsePimMetricIter {
+	if len(*obj.fieldPtr) > 0 {
+		*obj.fieldPtr = []*otg.PimMetric{}
+		obj.pimMetricSlice = []PimMetric{}
+	}
+	return obj
+}
+func (obj *metricsResponsePimMetricIter) clearHolderSlice() MetricsResponsePimMetricIter {
+	if len(obj.pimMetricSlice) > 0 {
+		obj.pimMetricSlice = []PimMetric{}
+	}
+	return obj
+}
+func (obj *metricsResponsePimMetricIter) appendHolderSlice(item PimMetric) MetricsResponsePimMetricIter {
+	obj.pimMetricSlice = append(obj.pimMetricSlice, item)
+	return obj
+}
+
 func (obj *metricsResponse) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -3124,6 +3223,20 @@ func (obj *metricsResponse) validateObj(vObj *validation, set_default bool) {
 
 	}
 
+	if len(obj.obj.PimMetrics) != 0 {
+
+		if set_default {
+			obj.PimMetrics().clearHolderSlice()
+			for _, item := range obj.obj.PimMetrics {
+				obj.PimMetrics().appendHolderSlice(&pimMetric{obj: item})
+			}
+		}
+		for _, item := range obj.PimMetrics().Items() {
+			item.validateObj(vObj, set_default)
+		}
+
+	}
+
 }
 
 func (obj *metricsResponse) setDefault() {
@@ -3233,6 +3346,11 @@ func (obj *metricsResponse) setDefault() {
 	if len(obj.obj.LdpMetrics) > 0 {
 		choices_set += 1
 		choice = MetricsResponseChoice.LDP_METRICS
+	}
+
+	if len(obj.obj.PimMetrics) > 0 {
+		choices_set += 1
+		choice = MetricsResponseChoice.PIM_METRICS
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {

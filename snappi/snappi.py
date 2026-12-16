@@ -8875,6 +8875,7 @@ class Device(OpenApiObject):
         "rocev2": {"type": "DeviceRocev2Peer"},
         "bmp": {"type": "DeviceBmp"},
         "ldp": {"type": "DeviceLdpRouter"},
+        "pim": {"type": "DevicePimRouter"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ("name",)  # type: tuple(str)
@@ -9075,6 +9076,17 @@ class Device(OpenApiObject):
         Returns: DeviceLdpRouter
         """
         return self._get_property("ldp", DeviceLdpRouter)
+
+    @property
+    def pim(self):
+        # type: () -> DevicePimRouter
+        """pim getter
+
+        An emulated PIM sparse mode router (RFC 7761) with optional bidirectional PIM (RFC 5015) and bootstrap router candidate RP mechanism (RFC 5059). The router needs at least one entry in ipv4_interfaces or ipv6_interfaces. Each entry runs PIM Hello adjacencies on the referenced IP interface, and carries the multicast ranges (sources, joins, candidate RPs) that are signalled on it. PIM dense mode (RFC 3973) and PIM-SSM specific configuration are not modeled. (S,G) joins to source specific range are sent with join_prune_range of choice source_group.An emulated PIM sparse mode router (RFC 7761) with optional bidirectional PIM (RFC 5015) and bootstrap router candidate RP mechanism (RFC 5059). The router needs at least one entry in ipv4_interfaces or ipv6_interfaces. Each entry runs PIM Hello adjacencies on the referenced IP interface, and carries the multicast ranges (sources, joins, candidate RPs) that are signalled on it. PIM dense mode (RFC 3973) and PIM-SSM specific configuration are not modeled. (S,G) joins to source specific range are sent with join_prune_range of choice source_group.An emulated PIM sparse mode router (RFC 7761) with optional bidirectional PIM (RFC 5015) and bootstrap router candidate RP mechanism (RFC 5059). The router needs at least one entry in ipv4_interfaces or ipv6_interfaces. Each entry runs PIM Hello adjacencies on the referenced IP interface, and carries the multicast ranges (sources, joins, candidate RPs) that are signalled on it. PIM dense mode (RFC 3973) and PIM-SSM specific configuration are not modeled. (S,G) joins to source specific range are sent with join_prune_range of choice source_group.The properties of PIM router and its children, such as PIM interfaces, multicast sources, Join/Prune ranges and candidate RPs. In this model, PIM sparse mode (RFC 7761) and bidirectional PIM (RFC 5015) over IPv4 and IPv6, with the bootstrap router mechanism (RFC 5059), are supported.
+
+        Returns: DevicePimRouter
+        """
+        return self._get_property("pim", DevicePimRouter)
 
 
 class DeviceEthernet(OpenApiObject):
@@ -56653,6 +56665,5916 @@ class LdpIpv4FecRangeIter(OpenApiIter):
         return item
 
 
+class DevicePimRouter(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "ipv4_interfaces": {"type": "PimIpv4InterfaceIter"},
+        "ipv6_interfaces": {"type": "PimIpv6InterfaceIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, name=None):
+        super(DevicePimRouter, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+
+    def set(self, name=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def ipv4_interfaces(self):
+        # type: () -> PimIpv4InterfaceIter
+        """ipv4_interfaces getter
+
+        IPv4 interfaces on which PIM runs (PIM over IPv4).
+
+        Returns: PimIpv4InterfaceIter
+        """
+        return self._get_property(
+            "ipv4_interfaces", PimIpv4InterfaceIter, self._parent, self._choice
+        )
+
+    @property
+    def ipv6_interfaces(self):
+        # type: () -> PimIpv6InterfaceIter
+        """ipv6_interfaces getter
+
+        IPv6 interfaces on which PIM runs (PIM over IPv6). PIM messages are sent from the link-local address of the interface (RFC 7761 Section 4.3.1).
+
+        Returns: PimIpv6InterfaceIter
+        """
+        return self._get_property(
+            "ipv6_interfaces", PimIpv6InterfaceIter, self._parent, self._choice
+        )
+
+
+class PimIpv4Interface(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "ipv4_name": {"type": str},
+        "hello": {"type": "PimHello"},
+        "upstream_neighbor": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "bidir": {"type": "PimIpv4Bidir"},
+        "bootstrap": {"type": "PimIpv4Bootstrap"},
+        "source_ranges": {"type": "PimIpv4SourceRangeIter"},
+        "join_prune_ranges": {"type": "PimIpv4JoinPruneRangeIter"},
+        "candidate_rp_ranges": {"type": "PimIpv4CandidateRpRangeIter"},
+        "dr_priority": {
+            "type": int,
+            "format": "uint32",
+        },
+        "join_prune_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "join_prune_hold_time": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "ipv4_name")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "dr_priority": 1,
+        "join_prune_interval": 60,
+        "join_prune_hold_time": 210,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        ipv4_name=None,
+        upstream_neighbor=None,
+        dr_priority=1,
+        join_prune_interval=60,
+        join_prune_hold_time=210,
+    ):
+        super(PimIpv4Interface, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("ipv4_name", ipv4_name)
+        self._set_property("upstream_neighbor", upstream_neighbor)
+        self._set_property("dr_priority", dr_priority)
+        self._set_property("join_prune_interval", join_prune_interval)
+        self._set_property("join_prune_hold_time", join_prune_hold_time)
+
+    def set(
+        self,
+        name=None,
+        ipv4_name=None,
+        upstream_neighbor=None,
+        dr_priority=None,
+        join_prune_interval=None,
+        join_prune_hold_time=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def ipv4_name(self):
+        # type: () -> str
+        """ipv4_name getter
+
+        The globally unique name of the IPv4 interface that runs PIM. It must match the "name" field of an entry in "ipv4_addresses".. x-constraint:. /components/schemas/Device.Ipv4/properties/name.
+
+        Returns: str
+        """
+        return self._get_property("ipv4_name")
+
+    @ipv4_name.setter
+    def ipv4_name(self, value):
+        """ipv4_name setter
+
+        The globally unique name of the IPv4 interface that runs PIM. It must match the "name" field of an entry in "ipv4_addresses".. x-constraint:. /components/schemas/Device.Ipv4/properties/name.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property ipv4_name as None")
+        self._set_property("ipv4_name", value)
+
+    @property
+    def hello(self):
+        # type: () -> PimHello
+        """hello getter
+
+        The parameters of the PIM Hello messages sent on an interface (RFC 7761 Sections 4.3.1 and 4.9.2).The parameters of the PIM Hello messages sent on an interface (RFC 7761 Sections 4.3.1 and 4.9.2).The parameters of the PIM Hello messages sent on an interface (RFC 7761 Sections 4.3.1 and 4.9.2).The Hello message parameters. Omit to use the defaults of every field.
+
+        Returns: PimHello
+        """
+        return self._get_property("hello", PimHello)
+
+    @property
+    def upstream_neighbor(self):
+        # type: () -> str
+        """upstream_neighbor getter
+
+        The Upstream Neighbor Address placed in Join/Prune messages sent on this interface (RFC 7761 Section 4.9.5). Omit to use the address of the first PIM neighbor learned from Hello on this link.
+
+        Returns: str
+        """
+        return self._get_property("upstream_neighbor")
+
+    @upstream_neighbor.setter
+    def upstream_neighbor(self, value):
+        """upstream_neighbor setter
+
+        The Upstream Neighbor Address placed in Join/Prune messages sent on this interface (RFC 7761 Section 4.9.5). Omit to use the address of the first PIM neighbor learned from Hello on this link.
+
+        value: str
+        """
+        self._set_property("upstream_neighbor", value)
+
+    @property
+    def bidir(self):
+        # type: () -> PimIpv4Bidir
+        """bidir getter
+
+        Bidirectional PIM (RFC 5015) on an IPv4 interface.Bidirectional PIM (RFC 5015) on an IPv4 interface.Bidirectional PIM (RFC 5015) on an IPv4 interface.When present, the interface sets the Bidirectional Capable Hello option (option type 22, RFC 5015 Section 3.7.4) and takes part in the Designated Forwarder election (RFC 5015 Section 3.5). Omit for PIM sparse mode only.
+
+        Returns: PimIpv4Bidir
+        """
+        return self._get_property("bidir", PimIpv4Bidir)
+
+    @property
+    def bootstrap(self):
+        # type: () -> PimIpv4Bootstrap
+        """bootstrap getter
+
+        A candidate Bootstrap Router (C-BSR, RFC 5059 Section 3.1) on an IPv4 interface. The BSR is elected by the highest priority and then the highest address, and the BSR sends Bootstrap messages to 224.0.0.13 (RFC 5059 Section 4). The BSR address is the address of the interface.A candidate Bootstrap Router (C-BSR, RFC 5059 Section 3.1) on an IPv4 interface. The BSR is elected by the highest priority and then the highest address, and the BSR sends Bootstrap messages to 224.0.0.13 (RFC 5059 Section 4). The BSR address is the address of the interface.A candidate Bootstrap Router (C-BSR, RFC 5059 Section 3.1) on an IPv4 interface. The BSR is elected by the highest priority and then the highest address, and the BSR sends Bootstrap messages to 224.0.0.13 (RFC 5059 Section 4). The BSR address is the address of the interface.When present, the interface takes part in the Bootstrap Router election as candidate BSR (RFC 5059 Section 3.1). Omit to forward and learn Bootstrap messages only.
+
+        Returns: PimIpv4Bootstrap
+        """
+        return self._get_property("bootstrap", PimIpv4Bootstrap)
+
+    @property
+    def source_ranges(self):
+        # type: () -> PimIpv4SourceRangeIter
+        """source_ranges getter
+
+        Multicast sources behind this router, which it announces to the RP in PIM Register messages (RFC 7761 Section 4.4.1).
+
+        Returns: PimIpv4SourceRangeIter
+        """
+        return self._get_property(
+            "source_ranges", PimIpv4SourceRangeIter, self._parent, self._choice
+        )
+
+    @property
+    def join_prune_ranges(self):
+        # type: () -> PimIpv4JoinPruneRangeIter
+        """join_prune_ranges getter
+
+        Multicast group membership that this router signals toward its upstream neighbor in Join/Prune messages (RFC 7761 Section 4.5).
+
+        Returns: PimIpv4JoinPruneRangeIter
+        """
+        return self._get_property(
+            "join_prune_ranges", PimIpv4JoinPruneRangeIter, self._parent, self._choice
+        )
+
+    @property
+    def candidate_rp_ranges(self):
+        # type: () -> PimIpv4CandidateRpRangeIter
+        """candidate_rp_ranges getter
+
+        Groups for which this router advertises itself as candidate RP to the elected BSR in Candidate-RP-Advertisement messages (RFC 5059 Section 3.2).
+
+        Returns: PimIpv4CandidateRpRangeIter
+        """
+        return self._get_property(
+            "candidate_rp_ranges",
+            PimIpv4CandidateRpRangeIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def dr_priority(self):
+        # type: () -> int
+        """dr_priority getter
+
+        The DR Priority advertised in the DR Priority Hello option (option type 19, RFC 7761 Section 4.9.2) on this interface. larger value wins the Designated Router election on the link (RFC 7761 Section 4.3.2). RFC 7761 Section 4.3.1 defines the default as 1. An implementation that holds one value per router may require all interfaces of router to use the same value, as RFC 9128 Section 2.5 allows for IPv4 and IPv6.
+
+        Returns: int
+        """
+        return self._get_property("dr_priority")
+
+    @dr_priority.setter
+    def dr_priority(self, value):
+        """dr_priority setter
+
+        The DR Priority advertised in the DR Priority Hello option (option type 19, RFC 7761 Section 4.9.2) on this interface. larger value wins the Designated Router election on the link (RFC 7761 Section 4.3.2). RFC 7761 Section 4.3.1 defines the default as 1. An implementation that holds one value per router may require all interfaces of router to use the same value, as RFC 9128 Section 2.5 allows for IPv4 and IPv6.
+
+        value: int
+        """
+        self._set_property("dr_priority", value)
+
+    @property
+    def join_prune_interval(self):
+        # type: () -> int
+        """join_prune_interval getter
+
+        The interval in seconds between periodic Join/Prune messages sent on this interface, t_periodic (RFC 7761 Section 4.11), 60 seconds by default. RFC 7761 Section 4.11 uses the timer value of the interface in context. An implementation that holds one value per router may require all interfaces of router to use the same value.
+
+        Returns: int
+        """
+        return self._get_property("join_prune_interval")
+
+    @join_prune_interval.setter
+    def join_prune_interval(self, value):
+        """join_prune_interval setter
+
+        The interval in seconds between periodic Join/Prune messages sent on this interface, t_periodic (RFC 7761 Section 4.11), 60 seconds by default. RFC 7761 Section 4.11 uses the timer value of the interface in context. An implementation that holds one value per router may require all interfaces of router to use the same value.
+
+        value: int
+        """
+        self._set_property("join_prune_interval", value)
+
+    @property
+    def join_prune_hold_time(self):
+        # type: () -> int
+        """join_prune_hold_time getter
+
+        The Holdtime in seconds sent in Join/Prune messages on this interface (RFC 7761 Section 4.9.5), that is how long the receiver keeps the Join state. RFC 7761 Section 4.11 sets it to 3.5 times join_prune_interval, 210 seconds by default. With 65535 (0xffff) the receiver should hold the state until canceling Join/Prune arrives or local policy times it out. RFC 7761 Section 4.9.5 requires the Holdtime to be larger than the J/P_Override_Interval of the receiving interface. An implementation that holds one value per router may require all interfaces of router to use the same value.
+
+        Returns: int
+        """
+        return self._get_property("join_prune_hold_time")
+
+    @join_prune_hold_time.setter
+    def join_prune_hold_time(self, value):
+        """join_prune_hold_time setter
+
+        The Holdtime in seconds sent in Join/Prune messages on this interface (RFC 7761 Section 4.9.5), that is how long the receiver keeps the Join state. RFC 7761 Section 4.11 sets it to 3.5 times join_prune_interval, 210 seconds by default. With 65535 (0xffff) the receiver should hold the state until canceling Join/Prune arrives or local policy times it out. RFC 7761 Section 4.9.5 requires the Holdtime to be larger than the J/P_Override_Interval of the receiving interface. An implementation that holds one value per router may require all interfaces of router to use the same value.
+
+        value: int
+        """
+        self._set_property("join_prune_hold_time", value)
+
+
+class PimHello(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "hold_time": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "triggered_delay": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "generation_id": {
+            "type": str,
+            "enum": [
+                "random",
+                "incremental",
+                "constant",
+                "disabled",
+            ],
+        },
+        "lan_prune_delay": {"type": "PimLanPruneDelay"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "interval": 30,
+        "hold_time": 105,
+        "triggered_delay": 5,
+        "generation_id": "random",
+    }  # type: Dict[str, Union(type)]
+
+    RANDOM = "random"  # type: str
+    INCREMENTAL = "incremental"  # type: str
+    CONSTANT = "constant"  # type: str
+    DISABLED = "disabled"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        interval=30,
+        hold_time=105,
+        triggered_delay=5,
+        generation_id="random",
+    ):
+        super(PimHello, self).__init__()
+        self._parent = parent
+        self._set_property("interval", interval)
+        self._set_property("hold_time", hold_time)
+        self._set_property("triggered_delay", triggered_delay)
+        self._set_property("generation_id", generation_id)
+
+    def set(
+        self, interval=None, hold_time=None, triggered_delay=None, generation_id=None
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def interval(self):
+        # type: () -> int
+        """interval getter
+
+        The interval in seconds between Hello messages, Hello_Period (RFC 7761 Section 4.11). Session impact: OTF.
+
+        Returns: int
+        """
+        return self._get_property("interval")
+
+    @interval.setter
+    def interval(self, value):
+        """interval setter
+
+        The interval in seconds between Hello messages, Hello_Period (RFC 7761 Section 4.11). Session impact: OTF.
+
+        value: int
+        """
+        self._set_property("interval", value)
+
+    @property
+    def hold_time(self):
+        # type: () -> int
+        """hold_time getter
+
+        The Holdtime option (option type 1, RFC 7761 Section 4.9.2) in seconds: how long neighbor keeps this router reachable. RFC 7761 Section 4.11 sets it to 3.5 times interval, 105 seconds by default. With 65535 (0xffff) the neighbor never times this router out. With the Hello is goodbye message, sent by router whose interface is about to go down (RFC 7761 Sections 4.3.1 and 4.9.2). Session impact: OTF.
+
+        Returns: int
+        """
+        return self._get_property("hold_time")
+
+    @hold_time.setter
+    def hold_time(self, value):
+        """hold_time setter
+
+        The Holdtime option (option type 1, RFC 7761 Section 4.9.2) in seconds: how long neighbor keeps this router reachable. RFC 7761 Section 4.11 sets it to 3.5 times interval, 105 seconds by default. With 65535 (0xffff) the neighbor never times this router out. With the Hello is goodbye message, sent by router whose interface is about to go down (RFC 7761 Sections 4.3.1 and 4.9.2). Session impact: OTF.
+
+        value: int
+        """
+        self._set_property("hold_time", value)
+
+    @property
+    def triggered_delay(self):
+        # type: () -> int
+        """triggered_delay getter
+
+        Triggered_Hello_Delay in seconds (RFC 7761 Section 4.11): the first Hello after start, and the Hello sent in answer to new or rebooted neighbor, are delayed by random time between and this value. Session impact: OTF.
+
+        Returns: int
+        """
+        return self._get_property("triggered_delay")
+
+    @triggered_delay.setter
+    def triggered_delay(self, value):
+        """triggered_delay setter
+
+        Triggered_Hello_Delay in seconds (RFC 7761 Section 4.11): the first Hello after start, and the Hello sent in answer to new or rebooted neighbor, are delayed by random time between and this value. Session impact: OTF.
+
+        value: int
+        """
+        self._set_property("triggered_delay", value)
+
+    @property
+    def generation_id(self):
+        # type: () -> Union[Literal["constant"], Literal["disabled"], Literal["incremental"], Literal["random"]]
+        """generation_id getter
+
+        How the Generation ID option (option type 20, RFC 7761 Section 4.9.2) is chosen. The value is fixed while the interface runs and new one is chosen when PIM starts or restarts on it, which tells neighbors that this router restarted. random a random 32-bit value, as RFC 7761 Section 4.3.1 says. incremental the value of the previous start plus one. constant the same value on every start. disabled the option is not sent, negative test, because RFC 7761 Section 4.3.1 recommends (SHOULD) including it.
+
+        Returns: Union[Literal["constant"], Literal["disabled"], Literal["incremental"], Literal["random"]]
+        """
+        return self._get_property("generation_id")
+
+    @generation_id.setter
+    def generation_id(self, value):
+        """generation_id setter
+
+        How the Generation ID option (option type 20, RFC 7761 Section 4.9.2) is chosen. The value is fixed while the interface runs and new one is chosen when PIM starts or restarts on it, which tells neighbors that this router restarted. random a random 32-bit value, as RFC 7761 Section 4.3.1 says. incremental the value of the previous start plus one. constant the same value on every start. disabled the option is not sent, negative test, because RFC 7761 Section 4.3.1 recommends (SHOULD) including it.
+
+        value: Union[Literal["constant"], Literal["disabled"], Literal["incremental"], Literal["random"]]
+        """
+        self._set_property("generation_id", value)
+
+    @property
+    def lan_prune_delay(self):
+        # type: () -> PimLanPruneDelay
+        """lan_prune_delay getter
+
+        The LAN Prune Delay Hello option (option type 2, RFC 7761 Section 4.9.2), which sets the join suppression behaviour of LAN.The LAN Prune Delay Hello option (option type 2, RFC 7761 Section 4.9.2), which sets the join suppression behaviour of LAN.The LAN Prune Delay Hello option (option type 2, RFC 7761 Section 4.9.2), which sets the join suppression behaviour of LAN.When present, the LAN Prune Delay option (option type 2, RFC 7761 Section 4.9.2) is sent. Omit to leave the option out.
+
+        Returns: PimLanPruneDelay
+        """
+        return self._get_property("lan_prune_delay", PimLanPruneDelay)
+
+
+class PimLanPruneDelay(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "propagation_delay": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 32767,
+        },
+        "override_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "tracking_disabled": {"type": bool},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "propagation_delay": 500,
+        "override_interval": 2500,
+        "tracking_disabled": False,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        propagation_delay=500,
+        override_interval=2500,
+        tracking_disabled=False,
+    ):
+        super(PimLanPruneDelay, self).__init__()
+        self._parent = parent
+        self._set_property("propagation_delay", propagation_delay)
+        self._set_property("override_interval", override_interval)
+        self._set_property("tracking_disabled", tracking_disabled)
+
+    def set(
+        self, propagation_delay=None, override_interval=None, tracking_disabled=None
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def propagation_delay(self):
+        # type: () -> int
+        """propagation_delay getter
+
+        Propagation_Delay in milliseconds, the expected delay of messages on the link. It is 15-bit field (RFC 7761 Section 4.9.2); 500 is the default of RFC 7761 Section 4.11.
+
+        Returns: int
+        """
+        return self._get_property("propagation_delay")
+
+    @propagation_delay.setter
+    def propagation_delay(self, value):
+        """propagation_delay setter
+
+        Propagation_Delay in milliseconds, the expected delay of messages on the link. It is 15-bit field (RFC 7761 Section 4.9.2); 500 is the default of RFC 7761 Section 4.11.
+
+        value: int
+        """
+        self._set_property("propagation_delay", value)
+
+    @property
+    def override_interval(self):
+        # type: () -> int
+        """override_interval getter
+
+        Override_Interval in milliseconds, the time over which router randomizes Join sent to override Prune. It is 16-bit field (RFC 7761 Section 4.9.2); 2500 is the default of RFC 7761 Section 4.11.
+
+        Returns: int
+        """
+        return self._get_property("override_interval")
+
+    @override_interval.setter
+    def override_interval(self, value):
+        """override_interval setter
+
+        Override_Interval in milliseconds, the time over which router randomizes Join sent to override Prune. It is 16-bit field (RFC 7761 Section 4.9.2); 2500 is the default of RFC 7761 Section 4.11.
+
+        value: int
+        """
+        self._set_property("override_interval", value)
+
+    @property
+    def tracking_disabled(self):
+        # type: () -> bool
+        """tracking_disabled getter
+
+        The bit of the option (RFC 7761 Section 4.9.2). When true the bit is set, which tells the neighbors that this router can disable Join suppression.
+
+        Returns: bool
+        """
+        return self._get_property("tracking_disabled")
+
+    @tracking_disabled.setter
+    def tracking_disabled(self, value):
+        """tracking_disabled setter
+
+        The bit of the option (RFC 7761 Section 4.9.2). When true the bit is set, which tells the neighbors that this router can disable Join suppression.
+
+        value: bool
+        """
+        self._set_property("tracking_disabled", value)
+
+
+class PimIpv4Bidir(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "timers": {"type": "PimBidirTimers"},
+        "rp_metrics": {"type": "PimIpv4BidirRpMetricIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None):
+        super(PimIpv4Bidir, self).__init__()
+        self._parent = parent
+
+    @property
+    def timers(self):
+        # type: () -> PimBidirTimers
+        """timers getter
+
+        The Designated Forwarder election timers of bidirectional PIM. The values are from RFC 5015 Section 3.6 and the election is Section 3.5.The Designated Forwarder election timers of bidirectional PIM. The values are from RFC 5015 Section 3.6 and the election is Section 3.5.The Designated Forwarder election timers of bidirectional PIM. The values are from RFC 5015 Section 3.6 and the election is Section 3.5.The DF election timers. Omit to use the defaults.
+
+        Returns: PimBidirTimers
+        """
+        return self._get_property("timers", PimBidirTimers)
+
+    @property
+    def rp_metrics(self):
+        # type: () -> PimIpv4BidirRpMetricIter
+        """rp_metrics getter
+
+        The metric this router offers in the DF election for BIDIR RP Address (RFC 5015 Section 3.5). The RPAs themselves come from the ranges of this router, so an entry is only needed for an RPA whose metric should differ from the implementation's own. The comparison uses the PIM-SM Assert rules: the lowest metric_preference wins, then the lowest metric, and if both are equal the highest IP address wins (RFC 7761 Section 4.6.3).
+
+        Returns: PimIpv4BidirRpMetricIter
+        """
+        return self._get_property(
+            "rp_metrics", PimIpv4BidirRpMetricIter, self._parent, self._choice
+        )
+
+
+class PimBidirTimers(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "offer_period": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "backoff_period": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "robustness": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 255,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "offer_period": 100,
+        "backoff_period": 1000,
+        "robustness": 3,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self, parent=None, offer_period=100, backoff_period=1000, robustness=3
+    ):
+        super(PimBidirTimers, self).__init__()
+        self._parent = parent
+        self._set_property("offer_period", offer_period)
+        self._set_property("backoff_period", backoff_period)
+        self._set_property("robustness", robustness)
+
+    def set(self, offer_period=None, backoff_period=None, robustness=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def offer_period(self):
+        # type: () -> int
+        """offer_period getter
+
+        Offer_Period in milliseconds: the wait between repeated Offer and Winner messages (RFC 5015 Section 3.6). Default 100.
+
+        Returns: int
+        """
+        return self._get_property("offer_period")
+
+    @offer_period.setter
+    def offer_period(self, value):
+        """offer_period setter
+
+        Offer_Period in milliseconds: the wait between repeated Offer and Winner messages (RFC 5015 Section 3.6). Default 100.
+
+        value: int
+        """
+        self._set_property("offer_period", value)
+
+    @property
+    def backoff_period(self):
+        # type: () -> int
+        """backoff_period getter
+
+        Backoff_Period in milliseconds: the time the acting DF waits between better Offer and sending Pass (RFC 5015 Section 3.6). Default 1000.
+
+        Returns: int
+        """
+        return self._get_property("backoff_period")
+
+    @backoff_period.setter
+    def backoff_period(self, value):
+        """backoff_period setter
+
+        Backoff_Period in milliseconds: the time the acting DF waits between better Offer and sending Pass (RFC 5015 Section 3.6). Default 1000.
+
+        value: int
+        """
+        self._set_property("backoff_period", value)
+
+    @property
+    def robustness(self):
+        # type: () -> int
+        """robustness getter
+
+        Election_Robustness: the minimum number of election messages that must be lost for the election to fail (RFC 5015 Section 3.6). It also sets how many times message is repeated, and the offer period before router declares itself DF is this value times offer_period. Default 3.
+
+        Returns: int
+        """
+        return self._get_property("robustness")
+
+    @robustness.setter
+    def robustness(self, value):
+        """robustness setter
+
+        Election_Robustness: the minimum number of election messages that must be lost for the election to fail (RFC 5015 Section 3.6). It also sets how many times message is repeated, and the offer period before router declares itself DF is this value times offer_period. Default 3.
+
+        value: int
+        """
+        self._set_property("robustness", value)
+
+
+class PimIpv4BidirRpMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "rp_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "metric_preference": {
+            "type": int,
+            "format": "uint32",
+        },
+        "metric": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("rp_address",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "metric_preference": 4294967295,
+        "metric": 4294967295,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        rp_address=None,
+        metric_preference=4294967295,
+        metric=4294967295,
+    ):
+        super(PimIpv4BidirRpMetric, self).__init__()
+        self._parent = parent
+        self._set_property("rp_address", rp_address)
+        self._set_property("metric_preference", metric_preference)
+        self._set_property("metric", metric)
+
+    def set(self, rp_address=None, metric_preference=None, metric=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The RP Address (RPA) whose DF election this metric applies to. It is key, not new configuration: the set of RPAs router runs DF election for follows from the RP addresses already given in the join_prune_ranges and source_ranges of this router, and this entry sets the metric this router offers for one of them. An implementation should report an rp_address that matches no RPA of this router, and should use its own route metric for an RPA that has no entry here.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The RP Address (RPA) whose DF election this metric applies to. It is key, not new configuration: the set of RPAs router runs DF election for follows from the RP addresses already given in the join_prune_ranges and source_ranges of this router, and this entry sets the metric this router offers for one of them. An implementation should report an rp_address that matches no RPA of this router, and should use its own route metric for an RPA that has no entry here.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property rp_address as None")
+        self._set_property("rp_address", value)
+
+    @property
+    def metric_preference(self):
+        # type: () -> int
+        """metric_preference getter
+
+        The Sender Metric Preference, the administrative preference of the unicast routing protocol that supplied the route to the RPA. It is 32-bit field (RFC 5015 Section 3.7.1) and the lowest value wins. Note this is not the Assert message's Metric Preference, which is 31 bits because its top bit is the RPT flag (RFC 7761 Section 4.9.6). RFC 5015 states no default; the maximum is used so that configured RP metric loses to any real route unless it is lowered.
+
+        Returns: int
+        """
+        return self._get_property("metric_preference")
+
+    @metric_preference.setter
+    def metric_preference(self, value):
+        """metric_preference setter
+
+        The Sender Metric Preference, the administrative preference of the unicast routing protocol that supplied the route to the RPA. It is 32-bit field (RFC 5015 Section 3.7.1) and the lowest value wins. Note this is not the Assert message's Metric Preference, which is 31 bits because its top bit is the RPT flag (RFC 7761 Section 4.9.6). RFC 5015 states no default; the maximum is used so that configured RP metric loses to any real route unless it is lowered.
+
+        value: int
+        """
+        self._set_property("metric_preference", value)
+
+    @property
+    def metric(self):
+        # type: () -> int
+        """metric getter
+
+        The Sender Metric, the unicast route metric to the RPA (RFC 5015 Section 3.7.1). The lowest value wins.
+
+        Returns: int
+        """
+        return self._get_property("metric")
+
+    @metric.setter
+    def metric(self, value):
+        """metric setter
+
+        The Sender Metric, the unicast route metric to the RPA (RFC 5015 Section 3.7.1). The lowest value wins.
+
+        value: int
+        """
+        self._set_property("metric", value)
+
+
+class PimIpv4BidirRpMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimIpv4BidirRpMetricIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimIpv4BidirRpMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimIpv4BidirRpMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimIpv4BidirRpMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> PimIpv4BidirRpMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimIpv4BidirRpMetric):
+            raise Exception("Item is not an instance of PimIpv4BidirRpMetric")
+
+    def ipv4bidirrpmetric(
+        self, rp_address=None, metric_preference=4294967295, metric=4294967295
+    ):
+        # type: (str,int,int) -> PimIpv4BidirRpMetricIter
+        """Factory method that creates an instance of the PimIpv4BidirRpMetric class
+
+        The metric of this router to one BIDIR RP Address (RFC 5015 Section 3.5), used in its DF Offer messages on the interface.
+
+        Returns: PimIpv4BidirRpMetricIter
+        """
+        item = PimIpv4BidirRpMetric(
+            parent=self._parent,
+            rp_address=rp_address,
+            metric_preference=metric_preference,
+            metric=metric,
+        )
+        self._add(item)
+        return self
+
+    def add(self, rp_address=None, metric_preference=4294967295, metric=4294967295):
+        # type: (str,int,int) -> PimIpv4BidirRpMetric
+        """Add method that creates and returns an instance of the PimIpv4BidirRpMetric class
+
+        The metric of this router to one BIDIR RP Address (RFC 5015 Section 3.5), used in its DF Offer messages on the interface.
+
+        Returns: PimIpv4BidirRpMetric
+        """
+        item = PimIpv4BidirRpMetric(
+            parent=self._parent,
+            rp_address=rp_address,
+            metric_preference=metric_preference,
+            metric=metric,
+        )
+        self._add(item)
+        return item
+
+
+class PimIpv4Bootstrap(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "priority": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "hash_mask_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 32,
+        },
+        "interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "timeout": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "priority": 64,
+        "hash_mask_length": 30,
+        "interval": 60,
+        "timeout": 130,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self, parent=None, priority=64, hash_mask_length=30, interval=60, timeout=130
+    ):
+        super(PimIpv4Bootstrap, self).__init__()
+        self._parent = parent
+        self._set_property("priority", priority)
+        self._set_property("hash_mask_length", hash_mask_length)
+        self._set_property("interval", interval)
+        self._set_property("timeout", timeout)
+
+    def set(self, priority=None, hash_mask_length=None, interval=None, timeout=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def priority(self):
+        # type: () -> int
+        """priority getter
+
+        The BSR Priority sent in Bootstrap messages (RFC 5059 Section 4.1), where the highest value wins. Note this is the opposite direction to the candidate RP priority, where the lowest value wins. RFC 5059 Section 4.1 recommends 64 by default.
+
+        Returns: int
+        """
+        return self._get_property("priority")
+
+    @priority.setter
+    def priority(self, value):
+        """priority setter
+
+        The BSR Priority sent in Bootstrap messages (RFC 5059 Section 4.1), where the highest value wins. Note this is the opposite direction to the candidate RP priority, where the lowest value wins. RFC 5059 Section 4.1 recommends 64 by default.
+
+        value: int
+        """
+        self._set_property("priority", value)
+
+    @property
+    def hash_mask_length(self):
+        # type: () -> int
+        """hash_mask_length getter
+
+        The Hash Mask Length sent in Bootstrap messages (RFC 5059 Section 4.1), used to hash group to an RP (RFC 7761 Section 4.7.2). RFC 5059 Section 4.1 recommends 30 for IPv4.
+
+        Returns: int
+        """
+        return self._get_property("hash_mask_length")
+
+    @hash_mask_length.setter
+    def hash_mask_length(self, value):
+        """hash_mask_length setter
+
+        The Hash Mask Length sent in Bootstrap messages (RFC 5059 Section 4.1), used to hash group to an RP (RFC 7761 Section 4.7.2). RFC 5059 Section 4.1 recommends 30 for IPv4.
+
+        value: int
+        """
+        self._set_property("hash_mask_length", value)
+
+    @property
+    def interval(self):
+        # type: () -> int
+        """interval getter
+
+        BS_Period in seconds, the interval between Bootstrap messages (RFC 5059 Section 5). Default 60. RFC 5059 Section also sets BS_Min_Interval, 10 seconds, as the shortest interval at which Bootstrap messages may be originated; smaller value here is negative test.
+
+        Returns: int
+        """
+        return self._get_property("interval")
+
+    @interval.setter
+    def interval(self, value):
+        """interval setter
+
+        BS_Period in seconds, the interval between Bootstrap messages (RFC 5059 Section 5). Default 60. RFC 5059 Section also sets BS_Min_Interval, 10 seconds, as the shortest interval at which Bootstrap messages may be originated; smaller value here is negative test.
+
+        value: int
+        """
+        self._set_property("interval", value)
+
+    @property
+    def timeout(self):
+        # type: () -> int
+        """timeout getter
+
+        BS_Timeout in seconds: with no Bootstrap message for this time, candidate BSR takes the elected BSR as down and starts new election (RFC 5059 Section 5). RFC 5059 gives 130 seconds, that is times BS_Period plus 10, and requires that it is larger than interval, even when both are changed from the defaults.
+
+        Returns: int
+        """
+        return self._get_property("timeout")
+
+    @timeout.setter
+    def timeout(self, value):
+        """timeout setter
+
+        BS_Timeout in seconds: with no Bootstrap message for this time, candidate BSR takes the elected BSR as down and starts new election (RFC 5059 Section 5). RFC 5059 gives 130 seconds, that is times BS_Period plus 10, and requires that it is larger than interval, even when both are changed from the defaults.
+
+        value: int
+        """
+        self._set_property("timeout", value)
+
+
+class PimIpv4SourceRange(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "rp_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "group_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "group_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "source_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "source_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "group_source_mapping": {
+            "type": str,
+            "enum": [
+                "mesh",
+                "one_to_one",
+            ],
+        },
+        "send_null_register_first": {"type": bool},
+        "register_data_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 1024,
+        },
+        "udp_source_port": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "udp_destination_port": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "register_suppression_time": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 12,
+            "maximum": 65535,
+        },
+        "register_probe_time": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "rp_address")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "group_address": "225.0.0.0",
+        "group_count": 1,
+        "source_address": "0.0.0.1",
+        "source_count": 1,
+        "group_source_mapping": "mesh",
+        "send_null_register_first": False,
+        "register_data_length": 64,
+        "udp_source_port": 3000,
+        "udp_destination_port": 3000,
+        "register_suppression_time": 60,
+        "register_probe_time": 5,
+    }  # type: Dict[str, Union(type)]
+
+    MESH = "mesh"  # type: str
+    ONE_TO_ONE = "one_to_one"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        rp_address=None,
+        group_address="225.0.0.0",
+        group_count=1,
+        source_address="0.0.0.1",
+        source_count=1,
+        group_source_mapping="mesh",
+        send_null_register_first=False,
+        register_data_length=64,
+        udp_source_port=3000,
+        udp_destination_port=3000,
+        register_suppression_time=60,
+        register_probe_time=5,
+    ):
+        super(PimIpv4SourceRange, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("rp_address", rp_address)
+        self._set_property("group_address", group_address)
+        self._set_property("group_count", group_count)
+        self._set_property("source_address", source_address)
+        self._set_property("source_count", source_count)
+        self._set_property("group_source_mapping", group_source_mapping)
+        self._set_property("send_null_register_first", send_null_register_first)
+        self._set_property("register_data_length", register_data_length)
+        self._set_property("udp_source_port", udp_source_port)
+        self._set_property("udp_destination_port", udp_destination_port)
+        self._set_property("register_suppression_time", register_suppression_time)
+        self._set_property("register_probe_time", register_probe_time)
+
+    def set(
+        self,
+        name=None,
+        rp_address=None,
+        group_address=None,
+        group_count=None,
+        source_address=None,
+        source_count=None,
+        group_source_mapping=None,
+        send_null_register_first=None,
+        register_data_length=None,
+        udp_source_port=None,
+        udp_destination_port=None,
+        register_suppression_time=None,
+        register_probe_time=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The address of the Rendezvous Point to which the Register messages are sent (RFC 7761 Section 4.4.1). It is unicast address, and the same RP is used for every group of the range.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The address of the Rendezvous Point to which the Register messages are sent (RFC 7761 Section 4.4.1). It is unicast address, and the same RP is used for every group of the range.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property rp_address as None")
+        self._set_property("rp_address", value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The first IPv4 multicast group address of the range.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The first IPv4 multicast group address of the range.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def group_count(self):
+        # type: () -> int
+        """group_count getter
+
+        The number of groups in the range. Group addresses increment by one from group_address.
+
+        Returns: int
+        """
+        return self._get_property("group_count")
+
+    @group_count.setter
+    def group_count(self, value):
+        """group_count setter
+
+        The number of groups in the range. Group addresses increment by one from group_address.
+
+        value: int
+        """
+        self._set_property("group_count", value)
+
+    @property
+    def source_address(self):
+        # type: () -> str
+        """source_address getter
+
+        The first IPv4 source address of the range. It should be unicast address.
+
+        Returns: str
+        """
+        return self._get_property("source_address")
+
+    @source_address.setter
+    def source_address(self, value):
+        """source_address setter
+
+        The first IPv4 source address of the range. It should be unicast address.
+
+        value: str
+        """
+        self._set_property("source_address", value)
+
+    @property
+    def source_count(self):
+        # type: () -> int
+        """source_count getter
+
+        The number of sources in the range. Source addresses increment by one from source_address.
+
+        Returns: int
+        """
+        return self._get_property("source_count")
+
+    @source_count.setter
+    def source_count(self, value):
+        """source_count setter
+
+        The number of sources in the range. Source addresses increment by one from source_address.
+
+        value: int
+        """
+        self._set_property("source_count", value)
+
+    @property
+    def group_source_mapping(self):
+        # type: () -> Union[Literal["mesh"], Literal["one_to_one"]]
+        """group_source_mapping getter
+
+        How sources are paired with groups. mesh every source with every group, so source_count times group_count (S,G) pairs. one_to_one the n-th source with the n-th group, so the smaller of source_count and group_count pairs.
+
+        Returns: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        return self._get_property("group_source_mapping")
+
+    @group_source_mapping.setter
+    def group_source_mapping(self, value):
+        """group_source_mapping setter
+
+        How sources are paired with groups. mesh every source with every group, so source_count times group_count (S,G) pairs. one_to_one the n-th source with the n-th group, so the smaller of source_count and group_count pairs.
+
+        value: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        self._set_property("group_source_mapping", value)
+
+    @property
+    def send_null_register_first(self):
+        # type: () -> bool
+        """send_null_register_first getter
+
+        When true Null-Register (RFC 7761 Section 4.9.3) is sent for each (S,G) before the first Register that carries data. When false the first message for an (S,G) is Register with data.
+
+        Returns: bool
+        """
+        return self._get_property("send_null_register_first")
+
+    @send_null_register_first.setter
+    def send_null_register_first(self, value):
+        """send_null_register_first setter
+
+        When true Null-Register (RFC 7761 Section 4.9.3) is sent for each (S,G) before the first Register that carries data. When false the first message for an (S,G) is Register with data.
+
+        value: bool
+        """
+        self._set_property("send_null_register_first", value)
+
+    @property
+    def register_data_length(self):
+        # type: () -> int
+        """register_data_length getter
+
+        The length in bytes of the UDP payload of the multicast data packet that the router encapsulates in Register message.
+
+        Returns: int
+        """
+        return self._get_property("register_data_length")
+
+    @register_data_length.setter
+    def register_data_length(self, value):
+        """register_data_length setter
+
+        The length in bytes of the UDP payload of the multicast data packet that the router encapsulates in Register message.
+
+        value: int
+        """
+        self._set_property("register_data_length", value)
+
+    @property
+    def udp_source_port(self):
+        # type: () -> int
+        """udp_source_port getter
+
+        The UDP source port of the encapsulated data packet.
+
+        Returns: int
+        """
+        return self._get_property("udp_source_port")
+
+    @udp_source_port.setter
+    def udp_source_port(self, value):
+        """udp_source_port setter
+
+        The UDP source port of the encapsulated data packet.
+
+        value: int
+        """
+        self._set_property("udp_source_port", value)
+
+    @property
+    def udp_destination_port(self):
+        # type: () -> int
+        """udp_destination_port getter
+
+        The UDP destination port of the encapsulated data packet.
+
+        Returns: int
+        """
+        return self._get_property("udp_destination_port")
+
+    @udp_destination_port.setter
+    def udp_destination_port(self, value):
+        """udp_destination_port setter
+
+        The UDP destination port of the encapsulated data packet.
+
+        value: int
+        """
+        self._set_property("udp_destination_port", value)
+
+    @property
+    def register_suppression_time(self):
+        # type: () -> int
+        """register_suppression_time getter
+
+        Register_Suppression_Time in seconds (RFC 7761 Section 4.11): how long the router stops sending data Registers after Register-Stop. The Register-Stop timer is set to random value between 0.5 and 1.5 times this value, minus register_probe_time (RFC 7761 Section 4.4.1). Default 60. RFC 7761 Section 4.11 requires register_probe_time to be less than half this value, otherwise the Register-Stop timer can go negative.
+
+        Returns: int
+        """
+        return self._get_property("register_suppression_time")
+
+    @register_suppression_time.setter
+    def register_suppression_time(self, value):
+        """register_suppression_time setter
+
+        Register_Suppression_Time in seconds (RFC 7761 Section 4.11): how long the router stops sending data Registers after Register-Stop. The Register-Stop timer is set to random value between 0.5 and 1.5 times this value, minus register_probe_time (RFC 7761 Section 4.4.1). Default 60. RFC 7761 Section 4.11 requires register_probe_time to be less than half this value, otherwise the Register-Stop timer can go negative.
+
+        value: int
+        """
+        self._set_property("register_suppression_time", value)
+
+    @property
+    def register_probe_time(self):
+        # type: () -> int
+        """register_probe_time getter
+
+        Register_Probe_Time in seconds (RFC 7761 Section 4.11): how long before the Register-Stop timer ends the router sends Null-Register to the RP. It must be less than half register_suppression_time (RFC 7761 Section 4.11). Default 5.
+
+        Returns: int
+        """
+        return self._get_property("register_probe_time")
+
+    @register_probe_time.setter
+    def register_probe_time(self, value):
+        """register_probe_time setter
+
+        Register_Probe_Time in seconds (RFC 7761 Section 4.11): how long before the Register-Stop timer ends the router sends Null-Register to the RP. It must be less than half register_suppression_time (RFC 7761 Section 4.11). Default 5.
+
+        value: int
+        """
+        self._set_property("register_probe_time", value)
+
+
+class PimIpv4SourceRangeIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimIpv4SourceRangeIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimIpv4SourceRange]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimIpv4SourceRangeIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimIpv4SourceRange
+        return self._next()
+
+    def next(self):
+        # type: () -> PimIpv4SourceRange
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimIpv4SourceRange):
+            raise Exception("Item is not an instance of PimIpv4SourceRange")
+
+    def ipv4sourcerange(
+        self,
+        name=None,
+        rp_address=None,
+        group_address="225.0.0.0",
+        group_count=1,
+        source_address="0.0.0.1",
+        source_count=1,
+        group_source_mapping="mesh",
+        send_null_register_first=False,
+        register_data_length=64,
+        udp_source_port=3000,
+        udp_destination_port=3000,
+        register_suppression_time=60,
+        register_probe_time=5,
+    ):
+        # type: (str,str,str,int,str,int,Union[Literal["mesh"], Literal["one_to_one"]],bool,int,int,int,int,int) -> PimIpv4SourceRangeIter
+        """Factory method that creates an instance of the PimIpv4SourceRange class
+
+        A range of IPv4 multicast sources behind this router. The router acts as the Designated Router of the sources: it sends PIM Register messages with the encapsulated data packet, or Null-Register messages, to the RP of each group, and stops sending data when it receives Register-Stop (RFC 7761 Sections 4.4.1 and 4.4.2). Null-Register is also sent for each (S,G) during the Register_Probe_Time before the Register-Stop timer ends. Flow endpoint: the range can be named in tx_names of flow. The name selects the port of the interface that carries the range. Nothing is taken from the range into the packet headers: set the source and destination IP addresses and the Ethernet destination of the flow explicitly. For multicast group the Ethernet destination is 01:00:5e followed by the low 23 bits of the group (RFC 1112 Section 6.4). The multicast data that this router encapsulates in Register messages is generated by the router itself, it is not flow.
+
+        Returns: PimIpv4SourceRangeIter
+        """
+        item = PimIpv4SourceRange(
+            parent=self._parent,
+            name=name,
+            rp_address=rp_address,
+            group_address=group_address,
+            group_count=group_count,
+            source_address=source_address,
+            source_count=source_count,
+            group_source_mapping=group_source_mapping,
+            send_null_register_first=send_null_register_first,
+            register_data_length=register_data_length,
+            udp_source_port=udp_source_port,
+            udp_destination_port=udp_destination_port,
+            register_suppression_time=register_suppression_time,
+            register_probe_time=register_probe_time,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        rp_address=None,
+        group_address="225.0.0.0",
+        group_count=1,
+        source_address="0.0.0.1",
+        source_count=1,
+        group_source_mapping="mesh",
+        send_null_register_first=False,
+        register_data_length=64,
+        udp_source_port=3000,
+        udp_destination_port=3000,
+        register_suppression_time=60,
+        register_probe_time=5,
+    ):
+        # type: (str,str,str,int,str,int,Union[Literal["mesh"], Literal["one_to_one"]],bool,int,int,int,int,int) -> PimIpv4SourceRange
+        """Add method that creates and returns an instance of the PimIpv4SourceRange class
+
+        A range of IPv4 multicast sources behind this router. The router acts as the Designated Router of the sources: it sends PIM Register messages with the encapsulated data packet, or Null-Register messages, to the RP of each group, and stops sending data when it receives Register-Stop (RFC 7761 Sections 4.4.1 and 4.4.2). Null-Register is also sent for each (S,G) during the Register_Probe_Time before the Register-Stop timer ends. Flow endpoint: the range can be named in tx_names of flow. The name selects the port of the interface that carries the range. Nothing is taken from the range into the packet headers: set the source and destination IP addresses and the Ethernet destination of the flow explicitly. For multicast group the Ethernet destination is 01:00:5e followed by the low 23 bits of the group (RFC 1112 Section 6.4). The multicast data that this router encapsulates in Register messages is generated by the router itself, it is not flow.
+
+        Returns: PimIpv4SourceRange
+        """
+        item = PimIpv4SourceRange(
+            parent=self._parent,
+            name=name,
+            rp_address=rp_address,
+            group_address=group_address,
+            group_count=group_count,
+            source_address=source_address,
+            source_count=source_count,
+            group_source_mapping=group_source_mapping,
+            send_null_register_first=send_null_register_first,
+            register_data_length=register_data_length,
+            udp_source_port=udp_source_port,
+            udp_destination_port=udp_destination_port,
+            register_suppression_time=register_suppression_time,
+            register_probe_time=register_probe_time,
+        )
+        self._add(item)
+        return item
+
+
+class PimIpv4JoinPruneRange(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "name": {"type": str},
+        "choice": {
+            "type": str,
+            "enum": [
+                "star_g",
+                "source_group",
+                "star_g_to_source_group",
+            ],
+        },
+        "star_g": {"type": "PimIpv4JoinPruneRangeStarG"},
+        "source_group": {"type": "PimIpv4JoinPruneRangeSourceGroup"},
+        "star_g_to_source_group": {"type": "PimIpv4JoinPruneRangeStarGToSourceGroup"},
+        "pack_groups": {"type": bool},
+        "flap": {"type": "PimJoinPruneRangeFlap"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "choice")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "pack_groups": True,
+    }  # type: Dict[str, Union(type)]
+
+    STAR_G = "star_g"  # type: str
+    SOURCE_GROUP = "source_group"  # type: str
+    STAR_G_TO_SOURCE_GROUP = "star_g_to_source_group"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, name=None, pack_groups=True):
+        super(PimIpv4JoinPruneRange, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("pack_groups", pack_groups)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, name=None, pack_groups=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def star_g(self):
+        # type: () -> PimIpv4JoinPruneRangeStarG
+        """Factory property that returns an instance of the PimIpv4JoinPruneRangeStarG class
+
+        (*,G) membership for range of IPv4 groups (RFC 7761 Section 4.5.4). The Join carries the RP address as the source with the WC and RPT flags (RFC 7761 Section 4.9.5.1).
+
+        Returns: PimIpv4JoinPruneRangeStarG
+        """
+        return self._get_property("star_g", PimIpv4JoinPruneRangeStarG, self, "star_g")
+
+    @property
+    def source_group(self):
+        # type: () -> PimIpv4JoinPruneRangeSourceGroup
+        """Factory property that returns an instance of the PimIpv4JoinPruneRangeSourceGroup class
+
+        (S,G) membership for range of IPv4 sources and groups (RFC 7761 Section 4.5.5). Joins in the SSM range, 232.0.0.0/8 (RFC 4607), are sent the same way.
+
+        Returns: PimIpv4JoinPruneRangeSourceGroup
+        """
+        return self._get_property(
+            "source_group", PimIpv4JoinPruneRangeSourceGroup, self, "source_group"
+        )
+
+    @property
+    def star_g_to_source_group(self):
+        # type: () -> PimIpv4JoinPruneRangeStarGToSourceGroup
+        """Factory property that returns an instance of the PimIpv4JoinPruneRangeStarGToSourceGroup class
+
+        (*,G) membership that switches to (S,G) after switch_over_interval, the last-hop switchover to the shortest path tree (RFC 7761 Section 4.2.1).
+
+        Returns: PimIpv4JoinPruneRangeStarGToSourceGroup
+        """
+        return self._get_property(
+            "star_g_to_source_group",
+            PimIpv4JoinPruneRangeStarGToSourceGroup,
+            self,
+            "star_g_to_source_group",
+        )
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["source_group"], Literal["star_g"], Literal["star_g_to_source_group"]]
+        """choice getter
+
+        The kind of multicast state signalled by the range. star_g a (*,G) join to the RP tree of each group (RFC 7761 Section 4.5.4). source_group an (S,G) join to the source tree (RFC 7761 Section 4.5.5). star_g_to_source_group a (*,G) join, followed after switch_over_interval by an (S,G) join and prune of (S,G,rpt) from the RP tree (RFC 7761 Sections 4.2.1, 4.5.5 and 4.5.6). The (*,*,RP) join is not modeled, because RFC 7761 removed it.
+
+        Returns: Union[Literal["source_group"], Literal["star_g"], Literal["star_g_to_source_group"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The kind of multicast state signalled by the range. star_g a (*,G) join to the RP tree of each group (RFC 7761 Section 4.5.4). source_group an (S,G) join to the source tree (RFC 7761 Section 4.5.5). star_g_to_source_group a (*,G) join, followed after switch_over_interval by an (S,G) join and prune of (S,G,rpt) from the RP tree (RFC 7761 Sections 4.2.1, 4.5.5 and 4.5.6). The (*,*,RP) join is not modeled, because RFC 7761 removed it.
+
+        value: Union[Literal["source_group"], Literal["star_g"], Literal["star_g_to_source_group"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+    @property
+    def pack_groups(self):
+        # type: () -> bool
+        """pack_groups getter
+
+        When true, several group sets are put in one Join/Prune message as far as the message size allows (RFC 7761 Section 4.9.5.2). The Num Groups field is bits, so at most 255 group sets fit in one message. When false each group has its own message.
+
+        Returns: bool
+        """
+        return self._get_property("pack_groups")
+
+    @pack_groups.setter
+    def pack_groups(self, value):
+        """pack_groups setter
+
+        When true, several group sets are put in one Join/Prune message as far as the message size allows (RFC 7761 Section 4.9.5.2). The Num Groups field is bits, so at most 255 group sets fit in one message. When false each group has its own message.
+
+        value: bool
+        """
+        self._set_property("pack_groups", value)
+
+    @property
+    def flap(self):
+        # type: () -> PimJoinPruneRangeFlap
+        """flap getter
+
+        Periodic leave and join of Join/Prune range.Periodic leave and join of Join/Prune range.Periodic leave and join of Join/Prune range.When present, the router leaves and joins the range again at the given interval, to test how the upstream router handles state that comes and goes. Omit for stable range.
+
+        Returns: PimJoinPruneRangeFlap
+        """
+        return self._get_property("flap", PimJoinPruneRangeFlap)
+
+
+class PimIpv4JoinPruneRangeStarG(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "rp_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "group_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "group_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "group_prefix_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 4,
+            "maximum": 32,
+        },
+        "rpt_prune_sources": {"type": "PimIpv4SourceList"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("rp_address",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "group_address": "225.0.0.0",
+        "group_count": 1,
+        "group_prefix_length": 32,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        rp_address=None,
+        group_address="225.0.0.0",
+        group_count=1,
+        group_prefix_length=32,
+    ):
+        super(PimIpv4JoinPruneRangeStarG, self).__init__()
+        self._parent = parent
+        self._set_property("rp_address", rp_address)
+        self._set_property("group_address", group_address)
+        self._set_property("group_count", group_count)
+        self._set_property("group_prefix_length", group_prefix_length)
+
+    def set(
+        self,
+        rp_address=None,
+        group_address=None,
+        group_count=None,
+        group_prefix_length=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The address of the RP, the root of the shared tree.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The address of the RP, the root of the shared tree.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property rp_address as None")
+        self._set_property("rp_address", value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The first IPv4 multicast group address.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The first IPv4 multicast group address.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def group_count(self):
+        # type: () -> int
+        """group_count getter
+
+        The number of groups, incrementing by one from group_address.
+
+        Returns: int
+        """
+        return self._get_property("group_count")
+
+    @group_count.setter
+    def group_count(self, value):
+        """group_count setter
+
+        The number of groups, incrementing by one from group_address.
+
+        value: int
+        """
+        self._set_property("group_count", value)
+
+    @property
+    def group_prefix_length(self):
+        # type: () -> int
+        """group_prefix_length getter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        Returns: int
+        """
+        return self._get_property("group_prefix_length")
+
+    @group_prefix_length.setter
+    def group_prefix_length(self, value):
+        """group_prefix_length setter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        value: int
+        """
+        self._set_property("group_prefix_length", value)
+
+    @property
+    def rpt_prune_sources(self):
+        # type: () -> PimIpv4SourceList
+        """rpt_prune_sources getter
+
+        A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).When present, an (S,G,rpt) Prune is sent for each source in the list together with the (*,G) Join, to stop these sources on the shared tree (RFC 7761 Section 4.5.6). Omit to send none.
+
+        Returns: PimIpv4SourceList
+        """
+        return self._get_property("rpt_prune_sources", PimIpv4SourceList)
+
+
+class PimIpv4SourceList(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "address": "0.0.0.1",
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, address="0.0.0.1", count=1):
+        super(PimIpv4SourceList, self).__init__()
+        self._parent = parent
+        self._set_property("address", address)
+        self._set_property("count", count)
+
+    def set(self, address=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def address(self):
+        # type: () -> str
+        """address getter
+
+        The first source address.
+
+        Returns: str
+        """
+        return self._get_property("address")
+
+    @address.setter
+    def address(self, value):
+        """address setter
+
+        The first source address.
+
+        value: str
+        """
+        self._set_property("address", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        The number of sources.
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        The number of sources.
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PimIpv4JoinPruneRangeSourceGroup(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "group_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "group_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "group_prefix_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 4,
+            "maximum": 32,
+        },
+        "sources": {"type": "PimIpv4SourceList"},
+        "group_source_mapping": {
+            "type": str,
+            "enum": [
+                "mesh",
+                "one_to_one",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "group_address": "225.0.0.0",
+        "group_count": 1,
+        "group_prefix_length": 32,
+        "group_source_mapping": "mesh",
+    }  # type: Dict[str, Union(type)]
+
+    MESH = "mesh"  # type: str
+    ONE_TO_ONE = "one_to_one"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        group_address="225.0.0.0",
+        group_count=1,
+        group_prefix_length=32,
+        group_source_mapping="mesh",
+    ):
+        super(PimIpv4JoinPruneRangeSourceGroup, self).__init__()
+        self._parent = parent
+        self._set_property("group_address", group_address)
+        self._set_property("group_count", group_count)
+        self._set_property("group_prefix_length", group_prefix_length)
+        self._set_property("group_source_mapping", group_source_mapping)
+
+    def set(
+        self,
+        group_address=None,
+        group_count=None,
+        group_prefix_length=None,
+        group_source_mapping=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The first IPv4 multicast group address.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The first IPv4 multicast group address.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def group_count(self):
+        # type: () -> int
+        """group_count getter
+
+        The number of groups, incrementing by one from group_address.
+
+        Returns: int
+        """
+        return self._get_property("group_count")
+
+    @group_count.setter
+    def group_count(self, value):
+        """group_count setter
+
+        The number of groups, incrementing by one from group_address.
+
+        value: int
+        """
+        self._set_property("group_count", value)
+
+    @property
+    def group_prefix_length(self):
+        # type: () -> int
+        """group_prefix_length getter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        Returns: int
+        """
+        return self._get_property("group_prefix_length")
+
+    @group_prefix_length.setter
+    def group_prefix_length(self, value):
+        """group_prefix_length setter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        value: int
+        """
+        self._set_property("group_prefix_length", value)
+
+    @property
+    def sources(self):
+        # type: () -> PimIpv4SourceList
+        """sources getter
+
+        A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).The sources joined.
+
+        Returns: PimIpv4SourceList
+        """
+        return self._get_property("sources", PimIpv4SourceList)
+
+    @property
+    def group_source_mapping(self):
+        # type: () -> Union[Literal["mesh"], Literal["one_to_one"]]
+        """group_source_mapping getter
+
+        How sources are paired with groups. mesh every source with every group. one_to_one the n-th source with the n-th group.
+
+        Returns: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        return self._get_property("group_source_mapping")
+
+    @group_source_mapping.setter
+    def group_source_mapping(self, value):
+        """group_source_mapping setter
+
+        How sources are paired with groups. mesh every source with every group. one_to_one the n-th source with the n-th group.
+
+        value: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        self._set_property("group_source_mapping", value)
+
+
+class PimIpv4JoinPruneRangeStarGToSourceGroup(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "rp_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "group_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "group_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "group_prefix_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 4,
+            "maximum": 32,
+        },
+        "sources": {"type": "PimIpv4SourceList"},
+        "group_source_mapping": {
+            "type": str,
+            "enum": [
+                "mesh",
+                "one_to_one",
+            ],
+        },
+        "switch_over_interval": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("rp_address",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "group_address": "225.0.0.0",
+        "group_count": 1,
+        "group_prefix_length": 32,
+        "group_source_mapping": "mesh",
+        "switch_over_interval": 5,
+    }  # type: Dict[str, Union(type)]
+
+    MESH = "mesh"  # type: str
+    ONE_TO_ONE = "one_to_one"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        rp_address=None,
+        group_address="225.0.0.0",
+        group_count=1,
+        group_prefix_length=32,
+        group_source_mapping="mesh",
+        switch_over_interval=5,
+    ):
+        super(PimIpv4JoinPruneRangeStarGToSourceGroup, self).__init__()
+        self._parent = parent
+        self._set_property("rp_address", rp_address)
+        self._set_property("group_address", group_address)
+        self._set_property("group_count", group_count)
+        self._set_property("group_prefix_length", group_prefix_length)
+        self._set_property("group_source_mapping", group_source_mapping)
+        self._set_property("switch_over_interval", switch_over_interval)
+
+    def set(
+        self,
+        rp_address=None,
+        group_address=None,
+        group_count=None,
+        group_prefix_length=None,
+        group_source_mapping=None,
+        switch_over_interval=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The address of the RP, the root of the shared tree.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The address of the RP, the root of the shared tree.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property rp_address as None")
+        self._set_property("rp_address", value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The first IPv4 multicast group address.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The first IPv4 multicast group address.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def group_count(self):
+        # type: () -> int
+        """group_count getter
+
+        The number of groups, incrementing by one from group_address.
+
+        Returns: int
+        """
+        return self._get_property("group_count")
+
+    @group_count.setter
+    def group_count(self, value):
+        """group_count setter
+
+        The number of groups, incrementing by one from group_address.
+
+        value: int
+        """
+        self._set_property("group_count", value)
+
+    @property
+    def group_prefix_length(self):
+        # type: () -> int
+        """group_prefix_length getter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        Returns: int
+        """
+        return self._get_property("group_prefix_length")
+
+    @group_prefix_length.setter
+    def group_prefix_length(self, value):
+        """group_prefix_length setter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        value: int
+        """
+        self._set_property("group_prefix_length", value)
+
+    @property
+    def sources(self):
+        # type: () -> PimIpv4SourceList
+        """sources getter
+
+        A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).A range of IPv4 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 32 (RFC 7761 Section 4.9.5.1).The sources for which the (S,G) Join is sent at the switchover.
+
+        Returns: PimIpv4SourceList
+        """
+        return self._get_property("sources", PimIpv4SourceList)
+
+    @property
+    def group_source_mapping(self):
+        # type: () -> Union[Literal["mesh"], Literal["one_to_one"]]
+        """group_source_mapping getter
+
+        How sources are paired with groups. mesh every source with every group. one_to_one the n-th source with the n-th group.
+
+        Returns: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        return self._get_property("group_source_mapping")
+
+    @group_source_mapping.setter
+    def group_source_mapping(self, value):
+        """group_source_mapping setter
+
+        How sources are paired with groups. mesh every source with every group. one_to_one the n-th source with the n-th group.
+
+        value: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        self._set_property("group_source_mapping", value)
+
+    @property
+    def switch_over_interval(self):
+        # type: () -> int
+        """switch_over_interval getter
+
+        The time in seconds between the (*,G) Join and the switch to the source tree.
+
+        Returns: int
+        """
+        return self._get_property("switch_over_interval")
+
+    @switch_over_interval.setter
+    def switch_over_interval(self, value):
+        """switch_over_interval setter
+
+        The time in seconds between the (*,G) Join and the switch to the source tree.
+
+        value: int
+        """
+        self._set_property("switch_over_interval", value)
+
+
+class PimJoinPruneRangeFlap(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "interval": 60,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, interval=60):
+        super(PimJoinPruneRangeFlap, self).__init__()
+        self._parent = parent
+        self._set_property("interval", interval)
+
+    def set(self, interval=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def interval(self):
+        # type: () -> int
+        """interval getter
+
+        The time in seconds between two flap events. Session impact: OTF.
+
+        Returns: int
+        """
+        return self._get_property("interval")
+
+    @interval.setter
+    def interval(self, value):
+        """interval setter
+
+        The time in seconds between two flap events. Session impact: OTF.
+
+        value: int
+        """
+        self._set_property("interval", value)
+
+
+class PimIpv4JoinPruneRangeIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimIpv4JoinPruneRangeIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimIpv4JoinPruneRange, PimIpv4JoinPruneRangeSourceGroup, PimIpv4JoinPruneRangeStarG, PimIpv4JoinPruneRangeStarGToSourceGroup]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimIpv4JoinPruneRangeIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimIpv4JoinPruneRange
+        return self._next()
+
+    def next(self):
+        # type: () -> PimIpv4JoinPruneRange
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimIpv4JoinPruneRange):
+            raise Exception("Item is not an instance of PimIpv4JoinPruneRange")
+
+    def ipv4joinprunerange(self, name=None, pack_groups=True):
+        # type: (str,bool) -> PimIpv4JoinPruneRangeIter
+        """Factory method that creates an instance of the PimIpv4JoinPruneRange class
+
+        A range of IPv4 multicast membership that the router signals upstream in Join/Prune messages (RFC 7761 Section 4.5). It emulates the downstream routers and receivers behind this router. The choice selects the kind of state: shared tree (*,G) join, source tree (S,G) join, or (*,G) join followed by switchover to the source tree. The joins are sent to the upstream neighbor of the interface when the router starts, and are repeated every join_prune_interval of the interface. range can be left and joined again at run time, see State.Protocol.Pim. Flow endpoint: the range can be named in rx_names of flow. The name selects the port of the interface that carries the range, where the flow packets for the joined groups are received. Nothing is taken from the range into the packet headers: set the source and destination IP addresses and the Ethernet destination of the flow explicitly (01:00:5e followed by the low 23 bits of the group, RFC 1112 Section 6.4).
+
+        Returns: PimIpv4JoinPruneRangeIter
+        """
+        item = PimIpv4JoinPruneRange(
+            parent=self._parent, choice=self._choice, name=name, pack_groups=pack_groups
+        )
+        self._add(item)
+        return self
+
+    def add(self, name=None, pack_groups=True):
+        # type: (str,bool) -> PimIpv4JoinPruneRange
+        """Add method that creates and returns an instance of the PimIpv4JoinPruneRange class
+
+        A range of IPv4 multicast membership that the router signals upstream in Join/Prune messages (RFC 7761 Section 4.5). It emulates the downstream routers and receivers behind this router. The choice selects the kind of state: shared tree (*,G) join, source tree (S,G) join, or (*,G) join followed by switchover to the source tree. The joins are sent to the upstream neighbor of the interface when the router starts, and are repeated every join_prune_interval of the interface. range can be left and joined again at run time, see State.Protocol.Pim. Flow endpoint: the range can be named in rx_names of flow. The name selects the port of the interface that carries the range, where the flow packets for the joined groups are received. Nothing is taken from the range into the packet headers: set the source and destination IP addresses and the Ethernet destination of the flow explicitly (01:00:5e followed by the low 23 bits of the group, RFC 1112 Section 6.4).
+
+        Returns: PimIpv4JoinPruneRange
+        """
+        item = PimIpv4JoinPruneRange(
+            parent=self._parent, choice=self._choice, name=name, pack_groups=pack_groups
+        )
+        self._add(item)
+        return item
+
+
+class PimIpv4CandidateRpRange(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "group_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "group_prefix_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 4,
+            "maximum": 32,
+        },
+        "group_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "rp_address": {
+            "type": str,
+            "format": "ipv4",
+        },
+        "rp_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "rp_group_mapping": {
+            "type": str,
+            "enum": [
+                "mesh",
+                "one_to_one",
+            ],
+        },
+        "priority": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "priority_mode": {
+            "type": str,
+            "enum": [
+                "fixed",
+                "incremental",
+                "random",
+            ],
+        },
+        "priority_change_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "advertisement_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "hold_time": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "backoff_interval": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "triggered_message_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 3,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "group_address": "225.0.0.0",
+        "group_prefix_length": 32,
+        "group_count": 1,
+        "rp_address": "0.0.0.1",
+        "rp_count": 1,
+        "rp_group_mapping": "mesh",
+        "priority": 192,
+        "priority_mode": "fixed",
+        "priority_change_interval": 60,
+        "advertisement_interval": 60,
+        "hold_time": 150,
+        "backoff_interval": 3,
+        "triggered_message_count": 3,
+    }  # type: Dict[str, Union(type)]
+
+    MESH = "mesh"  # type: str
+    ONE_TO_ONE = "one_to_one"  # type: str
+
+    FIXED = "fixed"  # type: str
+    INCREMENTAL = "incremental"  # type: str
+    RANDOM = "random"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        group_address="225.0.0.0",
+        group_prefix_length=32,
+        group_count=1,
+        rp_address="0.0.0.1",
+        rp_count=1,
+        rp_group_mapping="mesh",
+        priority=192,
+        priority_mode="fixed",
+        priority_change_interval=60,
+        advertisement_interval=60,
+        hold_time=150,
+        backoff_interval=3,
+        triggered_message_count=3,
+    ):
+        super(PimIpv4CandidateRpRange, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("group_address", group_address)
+        self._set_property("group_prefix_length", group_prefix_length)
+        self._set_property("group_count", group_count)
+        self._set_property("rp_address", rp_address)
+        self._set_property("rp_count", rp_count)
+        self._set_property("rp_group_mapping", rp_group_mapping)
+        self._set_property("priority", priority)
+        self._set_property("priority_mode", priority_mode)
+        self._set_property("priority_change_interval", priority_change_interval)
+        self._set_property("advertisement_interval", advertisement_interval)
+        self._set_property("hold_time", hold_time)
+        self._set_property("backoff_interval", backoff_interval)
+        self._set_property("triggered_message_count", triggered_message_count)
+
+    def set(
+        self,
+        name=None,
+        group_address=None,
+        group_prefix_length=None,
+        group_count=None,
+        rp_address=None,
+        rp_count=None,
+        rp_group_mapping=None,
+        priority=None,
+        priority_mode=None,
+        priority_change_interval=None,
+        advertisement_interval=None,
+        hold_time=None,
+        backoff_interval=None,
+        triggered_message_count=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The first group prefix of the range of groups for which the RPs advertise candidacy.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The first group prefix of the range of groups for which the RPs advertise candidacy.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def group_prefix_length(self):
+        # type: () -> int
+        """group_prefix_length getter
+
+        The prefix length of each group prefix, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which advertises candidacy for single group per prefix; shorter prefix advertises range. The group prefixes of the range increment by one prefix from group_address.
+
+        Returns: int
+        """
+        return self._get_property("group_prefix_length")
+
+    @group_prefix_length.setter
+    def group_prefix_length(self, value):
+        """group_prefix_length setter
+
+        The prefix length of each group prefix, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which advertises candidacy for single group per prefix; shorter prefix advertises range. The group prefixes of the range increment by one prefix from group_address.
+
+        value: int
+        """
+        self._set_property("group_prefix_length", value)
+
+    @property
+    def group_count(self):
+        # type: () -> int
+        """group_count getter
+
+        The number of group prefixes in the range.
+
+        Returns: int
+        """
+        return self._get_property("group_count")
+
+    @group_count.setter
+    def group_count(self, value):
+        """group_count setter
+
+        The number of group prefixes in the range.
+
+        value: int
+        """
+        self._set_property("group_count", value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The first candidate RP address. It is unicast address of this router, or of an address the router answers for.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The first candidate RP address. It is unicast address of this router, or of an address the router answers for.
+
+        value: str
+        """
+        self._set_property("rp_address", value)
+
+    @property
+    def rp_count(self):
+        # type: () -> int
+        """rp_count getter
+
+        The number of candidate RPs simulated, with addresses incrementing by one from rp_address.
+
+        Returns: int
+        """
+        return self._get_property("rp_count")
+
+    @rp_count.setter
+    def rp_count(self, value):
+        """rp_count setter
+
+        The number of candidate RPs simulated, with addresses incrementing by one from rp_address.
+
+        value: int
+        """
+        self._set_property("rp_count", value)
+
+    @property
+    def rp_group_mapping(self):
+        # type: () -> Union[Literal["mesh"], Literal["one_to_one"]]
+        """rp_group_mapping getter
+
+        How RPs are paired with group prefixes. mesh every RP advertises every group prefix. one_to_one the n-th RP advertises the n-th group prefix only.
+
+        Returns: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        return self._get_property("rp_group_mapping")
+
+    @rp_group_mapping.setter
+    def rp_group_mapping(self, value):
+        """rp_group_mapping setter
+
+        How RPs are paired with group prefixes. mesh every RP advertises every group prefix. one_to_one the n-th RP advertises the n-th group prefix only.
+
+        value: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        self._set_property("rp_group_mapping", value)
+
+    @property
+    def priority(self):
+        # type: () -> int
+        """priority getter
+
+        The RP Priority sent in Candidate-RP-Advertisement messages (RFC 5059 Section 4.2). lower value is higher priority. RFC 5059 Section 3.2 gives 192 as the default.
+
+        Returns: int
+        """
+        return self._get_property("priority")
+
+    @priority.setter
+    def priority(self, value):
+        """priority setter
+
+        The RP Priority sent in Candidate-RP-Advertisement messages (RFC 5059 Section 4.2). lower value is higher priority. RFC 5059 Section 3.2 gives 192 as the default.
+
+        value: int
+        """
+        self._set_property("priority", value)
+
+    @property
+    def priority_mode(self):
+        # type: () -> Union[Literal["fixed"], Literal["incremental"], Literal["random"]]
+        """priority_mode getter
+
+        How the priority of the candidate RPs is chosen. fixed every RP sends priority. incremental the priority of each RP is increased by one at every priority_change_interval, starting from priority. random each RP takes random priority at every priority_change_interval. Changing the priority changes which RP the BSR elects for group.
+
+        Returns: Union[Literal["fixed"], Literal["incremental"], Literal["random"]]
+        """
+        return self._get_property("priority_mode")
+
+    @priority_mode.setter
+    def priority_mode(self, value):
+        """priority_mode setter
+
+        How the priority of the candidate RPs is chosen. fixed every RP sends priority. incremental the priority of each RP is increased by one at every priority_change_interval, starting from priority. random each RP takes random priority at every priority_change_interval. Changing the priority changes which RP the BSR elects for group.
+
+        value: Union[Literal["fixed"], Literal["incremental"], Literal["random"]]
+        """
+        self._set_property("priority_mode", value)
+
+    @property
+    def priority_change_interval(self):
+        # type: () -> int
+        """priority_change_interval getter
+
+        The interval in seconds at which the priority changes. It has an effect only when priority_mode is not fixed.
+
+        Returns: int
+        """
+        return self._get_property("priority_change_interval")
+
+    @priority_change_interval.setter
+    def priority_change_interval(self, value):
+        """priority_change_interval setter
+
+        The interval in seconds at which the priority changes. It has an effect only when priority_mode is not fixed.
+
+        value: int
+        """
+        self._set_property("priority_change_interval", value)
+
+    @property
+    def advertisement_interval(self):
+        # type: () -> int
+        """advertisement_interval getter
+
+        C-RP-Adv_Period in seconds, the interval between advertisements (RFC 5059 Section 5). Default 60.
+
+        Returns: int
+        """
+        return self._get_property("advertisement_interval")
+
+    @advertisement_interval.setter
+    def advertisement_interval(self, value):
+        """advertisement_interval setter
+
+        C-RP-Adv_Period in seconds, the interval between advertisements (RFC 5059 Section 5). Default 60.
+
+        value: int
+        """
+        self._set_property("advertisement_interval", value)
+
+    @property
+    def hold_time(self):
+        # type: () -> int
+        """hold_time getter
+
+        The Holdtime in seconds sent in advertisements: how long the BSR keeps the RP in the RP-Set (RFC 5059 Section 4.2), which sets it to 2.5 times advertisement_interval, 150 seconds by default.
+
+        Returns: int
+        """
+        return self._get_property("hold_time")
+
+    @hold_time.setter
+    def hold_time(self, value):
+        """hold_time setter
+
+        The Holdtime in seconds sent in advertisements: how long the BSR keeps the RP in the RP-Set (RFC 5059 Section 4.2), which sets it to 2.5 times advertisement_interval, 150 seconds by default.
+
+        value: int
+        """
+        self._set_property("hold_time", value)
+
+    @property
+    def backoff_interval(self):
+        # type: () -> int
+        """backoff_interval getter
+
+        C-RP-Adv_Backoff in seconds (RFC 5059 Section 5): when new BSR is found, the first advertisement is delayed by random time up to this value.
+
+        Returns: int
+        """
+        return self._get_property("backoff_interval")
+
+    @backoff_interval.setter
+    def backoff_interval(self, value):
+        """backoff_interval setter
+
+        C-RP-Adv_Backoff in seconds (RFC 5059 Section 5): when new BSR is found, the first advertisement is delayed by random time up to this value.
+
+        value: int
+        """
+        self._set_property("backoff_interval", value)
+
+    @property
+    def triggered_message_count(self):
+        # type: () -> int
+        """triggered_message_count getter
+
+        The number of times an advertisement is sent to newly elected BSR, before the periodic advertisements continue. RFC 5059 Section 3.2 requires one to three and recommends three.
+
+        Returns: int
+        """
+        return self._get_property("triggered_message_count")
+
+    @triggered_message_count.setter
+    def triggered_message_count(self, value):
+        """triggered_message_count setter
+
+        The number of times an advertisement is sent to newly elected BSR, before the periodic advertisements continue. RFC 5059 Section 3.2 requires one to three and recommends three.
+
+        value: int
+        """
+        self._set_property("triggered_message_count", value)
+
+
+class PimIpv4CandidateRpRangeIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimIpv4CandidateRpRangeIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimIpv4CandidateRpRange]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimIpv4CandidateRpRangeIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimIpv4CandidateRpRange
+        return self._next()
+
+    def next(self):
+        # type: () -> PimIpv4CandidateRpRange
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimIpv4CandidateRpRange):
+            raise Exception("Item is not an instance of PimIpv4CandidateRpRange")
+
+    def ipv4candidaterprange(
+        self,
+        name=None,
+        group_address="225.0.0.0",
+        group_prefix_length=32,
+        group_count=1,
+        rp_address="0.0.0.1",
+        rp_count=1,
+        rp_group_mapping="mesh",
+        priority=192,
+        priority_mode="fixed",
+        priority_change_interval=60,
+        advertisement_interval=60,
+        hold_time=150,
+        backoff_interval=3,
+        triggered_message_count=3,
+    ):
+        # type: (str,str,int,int,str,int,Union[Literal["mesh"], Literal["one_to_one"]],int,Union[Literal["fixed"], Literal["incremental"], Literal["random"]],int,int,int,int,int) -> PimIpv4CandidateRpRangeIter
+        """Factory method that creates an instance of the PimIpv4CandidateRpRange class
+
+        A range of candidate RPs (C-RPs) for range of IPv4 groups. The router sends Candidate-RP-Advertisement messages by unicast to the elected BSR, which puts the RPs in the RP-Set of its Bootstrap messages (RFC 5059 Sections 3.2 and 3.3). The interface needs no bootstrap object. The advertisements are sent once the BSR is known. When the range is withdrawn (see State.Protocol.Pim), an advertisement with Holdtime is sent (RFC 5059 Section 3.2).
+
+        Returns: PimIpv4CandidateRpRangeIter
+        """
+        item = PimIpv4CandidateRpRange(
+            parent=self._parent,
+            name=name,
+            group_address=group_address,
+            group_prefix_length=group_prefix_length,
+            group_count=group_count,
+            rp_address=rp_address,
+            rp_count=rp_count,
+            rp_group_mapping=rp_group_mapping,
+            priority=priority,
+            priority_mode=priority_mode,
+            priority_change_interval=priority_change_interval,
+            advertisement_interval=advertisement_interval,
+            hold_time=hold_time,
+            backoff_interval=backoff_interval,
+            triggered_message_count=triggered_message_count,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        group_address="225.0.0.0",
+        group_prefix_length=32,
+        group_count=1,
+        rp_address="0.0.0.1",
+        rp_count=1,
+        rp_group_mapping="mesh",
+        priority=192,
+        priority_mode="fixed",
+        priority_change_interval=60,
+        advertisement_interval=60,
+        hold_time=150,
+        backoff_interval=3,
+        triggered_message_count=3,
+    ):
+        # type: (str,str,int,int,str,int,Union[Literal["mesh"], Literal["one_to_one"]],int,Union[Literal["fixed"], Literal["incremental"], Literal["random"]],int,int,int,int,int) -> PimIpv4CandidateRpRange
+        """Add method that creates and returns an instance of the PimIpv4CandidateRpRange class
+
+        A range of candidate RPs (C-RPs) for range of IPv4 groups. The router sends Candidate-RP-Advertisement messages by unicast to the elected BSR, which puts the RPs in the RP-Set of its Bootstrap messages (RFC 5059 Sections 3.2 and 3.3). The interface needs no bootstrap object. The advertisements are sent once the BSR is known. When the range is withdrawn (see State.Protocol.Pim), an advertisement with Holdtime is sent (RFC 5059 Section 3.2).
+
+        Returns: PimIpv4CandidateRpRange
+        """
+        item = PimIpv4CandidateRpRange(
+            parent=self._parent,
+            name=name,
+            group_address=group_address,
+            group_prefix_length=group_prefix_length,
+            group_count=group_count,
+            rp_address=rp_address,
+            rp_count=rp_count,
+            rp_group_mapping=rp_group_mapping,
+            priority=priority,
+            priority_mode=priority_mode,
+            priority_change_interval=priority_change_interval,
+            advertisement_interval=advertisement_interval,
+            hold_time=hold_time,
+            backoff_interval=backoff_interval,
+            triggered_message_count=triggered_message_count,
+        )
+        self._add(item)
+        return item
+
+
+class PimIpv4InterfaceIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimIpv4InterfaceIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimIpv4Interface]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimIpv4InterfaceIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimIpv4Interface
+        return self._next()
+
+    def next(self):
+        # type: () -> PimIpv4Interface
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimIpv4Interface):
+            raise Exception("Item is not an instance of PimIpv4Interface")
+
+    def ipv4interface(
+        self,
+        name=None,
+        ipv4_name=None,
+        upstream_neighbor=None,
+        dr_priority=1,
+        join_prune_interval=60,
+        join_prune_hold_time=210,
+    ):
+        # type: (str,str,str,int,int,int) -> PimIpv4InterfaceIter
+        """Factory method that creates an instance of the PimIpv4Interface class
+
+        PIM on one IPv4 interface. The router sends PIM Hello messages (IP protocol 103, RFC 7761 Section 4.9; destination 224.0.0.13, Section 4.3.1) and forms neighbor adjacency with each PIM router found on the link.
+
+        Returns: PimIpv4InterfaceIter
+        """
+        item = PimIpv4Interface(
+            parent=self._parent,
+            name=name,
+            ipv4_name=ipv4_name,
+            upstream_neighbor=upstream_neighbor,
+            dr_priority=dr_priority,
+            join_prune_interval=join_prune_interval,
+            join_prune_hold_time=join_prune_hold_time,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        ipv4_name=None,
+        upstream_neighbor=None,
+        dr_priority=1,
+        join_prune_interval=60,
+        join_prune_hold_time=210,
+    ):
+        # type: (str,str,str,int,int,int) -> PimIpv4Interface
+        """Add method that creates and returns an instance of the PimIpv4Interface class
+
+        PIM on one IPv4 interface. The router sends PIM Hello messages (IP protocol 103, RFC 7761 Section 4.9; destination 224.0.0.13, Section 4.3.1) and forms neighbor adjacency with each PIM router found on the link.
+
+        Returns: PimIpv4Interface
+        """
+        item = PimIpv4Interface(
+            parent=self._parent,
+            name=name,
+            ipv4_name=ipv4_name,
+            upstream_neighbor=upstream_neighbor,
+            dr_priority=dr_priority,
+            join_prune_interval=join_prune_interval,
+            join_prune_hold_time=join_prune_hold_time,
+        )
+        self._add(item)
+        return item
+
+
+class PimIpv6Interface(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "ipv6_name": {"type": str},
+        "hello": {"type": "PimHello"},
+        "upstream_neighbor": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "bidir": {"type": "PimIpv6Bidir"},
+        "bootstrap": {"type": "PimIpv6Bootstrap"},
+        "source_ranges": {"type": "PimIpv6SourceRangeIter"},
+        "join_prune_ranges": {"type": "PimIpv6JoinPruneRangeIter"},
+        "candidate_rp_ranges": {"type": "PimIpv6CandidateRpRangeIter"},
+        "dr_priority": {
+            "type": int,
+            "format": "uint32",
+        },
+        "join_prune_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "join_prune_hold_time": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "ipv6_name")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "dr_priority": 1,
+        "join_prune_interval": 60,
+        "join_prune_hold_time": 210,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        ipv6_name=None,
+        upstream_neighbor=None,
+        dr_priority=1,
+        join_prune_interval=60,
+        join_prune_hold_time=210,
+    ):
+        super(PimIpv6Interface, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("ipv6_name", ipv6_name)
+        self._set_property("upstream_neighbor", upstream_neighbor)
+        self._set_property("dr_priority", dr_priority)
+        self._set_property("join_prune_interval", join_prune_interval)
+        self._set_property("join_prune_hold_time", join_prune_hold_time)
+
+    def set(
+        self,
+        name=None,
+        ipv6_name=None,
+        upstream_neighbor=None,
+        dr_priority=None,
+        join_prune_interval=None,
+        join_prune_hold_time=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def ipv6_name(self):
+        # type: () -> str
+        """ipv6_name getter
+
+        The globally unique name of the IPv6 interface that runs PIM. It must match the "name" field of an entry in "ipv6_addresses".. x-constraint:. /components/schemas/Device.Ipv6/properties/name.
+
+        Returns: str
+        """
+        return self._get_property("ipv6_name")
+
+    @ipv6_name.setter
+    def ipv6_name(self, value):
+        """ipv6_name setter
+
+        The globally unique name of the IPv6 interface that runs PIM. It must match the "name" field of an entry in "ipv6_addresses".. x-constraint:. /components/schemas/Device.Ipv6/properties/name.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property ipv6_name as None")
+        self._set_property("ipv6_name", value)
+
+    @property
+    def hello(self):
+        # type: () -> PimHello
+        """hello getter
+
+        The parameters of the PIM Hello messages sent on an interface (RFC 7761 Sections 4.3.1 and 4.9.2).The parameters of the PIM Hello messages sent on an interface (RFC 7761 Sections 4.3.1 and 4.9.2).The parameters of the PIM Hello messages sent on an interface (RFC 7761 Sections 4.3.1 and 4.9.2).The Hello message parameters. Omit to use the defaults of every field.
+
+        Returns: PimHello
+        """
+        return self._get_property("hello", PimHello)
+
+    @property
+    def upstream_neighbor(self):
+        # type: () -> str
+        """upstream_neighbor getter
+
+        The Upstream Neighbor Address placed in Join/Prune messages sent on this interface (RFC 7761 Section 4.9.5), link-local address. Omit to use the address of the first PIM neighbor learned from Hello on this link.
+
+        Returns: str
+        """
+        return self._get_property("upstream_neighbor")
+
+    @upstream_neighbor.setter
+    def upstream_neighbor(self, value):
+        """upstream_neighbor setter
+
+        The Upstream Neighbor Address placed in Join/Prune messages sent on this interface (RFC 7761 Section 4.9.5), link-local address. Omit to use the address of the first PIM neighbor learned from Hello on this link.
+
+        value: str
+        """
+        self._set_property("upstream_neighbor", value)
+
+    @property
+    def bidir(self):
+        # type: () -> PimIpv6Bidir
+        """bidir getter
+
+        Bidirectional PIM (RFC 5015) on an IPv6 interface.Bidirectional PIM (RFC 5015) on an IPv6 interface.Bidirectional PIM (RFC 5015) on an IPv6 interface.When present, the interface sets the Bidirectional Capable Hello option (option type 22, RFC 5015 Section 3.7.4) and takes part in the Designated Forwarder election (RFC 5015 Section 3.5). Omit for PIM sparse mode only.
+
+        Returns: PimIpv6Bidir
+        """
+        return self._get_property("bidir", PimIpv6Bidir)
+
+    @property
+    def bootstrap(self):
+        # type: () -> PimIpv6Bootstrap
+        """bootstrap getter
+
+        A candidate Bootstrap Router (C-BSR, RFC 5059 Section 3.1) on an IPv6 interface. The BSR is elected by the highest priority and then the highest address, and the BSR sends Bootstrap messages to ff02::d (RFC 5059 Section 4). The BSR address is global address of the interface.A candidate Bootstrap Router (C-BSR, RFC 5059 Section 3.1) on an IPv6 interface. The BSR is elected by the highest priority and then the highest address, and the BSR sends Bootstrap messages to ff02::d (RFC 5059 Section 4). The BSR address is global address of the interface.A candidate Bootstrap Router (C-BSR, RFC 5059 Section 3.1) on an IPv6 interface. The BSR is elected by the highest priority and then the highest address, and the BSR sends Bootstrap messages to ff02::d (RFC 5059 Section 4). The BSR address is global address of the interface.When present, the interface takes part in the Bootstrap Router election as candidate BSR (RFC 5059 Section 3.1). Omit to forward and learn Bootstrap messages only.
+
+        Returns: PimIpv6Bootstrap
+        """
+        return self._get_property("bootstrap", PimIpv6Bootstrap)
+
+    @property
+    def source_ranges(self):
+        # type: () -> PimIpv6SourceRangeIter
+        """source_ranges getter
+
+        Multicast sources behind this router, which it announces to the RP in PIM Register messages (RFC 7761 Section 4.4.1).
+
+        Returns: PimIpv6SourceRangeIter
+        """
+        return self._get_property(
+            "source_ranges", PimIpv6SourceRangeIter, self._parent, self._choice
+        )
+
+    @property
+    def join_prune_ranges(self):
+        # type: () -> PimIpv6JoinPruneRangeIter
+        """join_prune_ranges getter
+
+        Multicast group membership that this router signals toward its upstream neighbor in Join/Prune messages (RFC 7761 Section 4.5).
+
+        Returns: PimIpv6JoinPruneRangeIter
+        """
+        return self._get_property(
+            "join_prune_ranges", PimIpv6JoinPruneRangeIter, self._parent, self._choice
+        )
+
+    @property
+    def candidate_rp_ranges(self):
+        # type: () -> PimIpv6CandidateRpRangeIter
+        """candidate_rp_ranges getter
+
+        Groups for which this router advertises itself as candidate RP to the elected BSR in Candidate-RP-Advertisement messages (RFC 5059 Section 3.2).
+
+        Returns: PimIpv6CandidateRpRangeIter
+        """
+        return self._get_property(
+            "candidate_rp_ranges",
+            PimIpv6CandidateRpRangeIter,
+            self._parent,
+            self._choice,
+        )
+
+    @property
+    def dr_priority(self):
+        # type: () -> int
+        """dr_priority getter
+
+        The DR Priority advertised in the DR Priority Hello option (option type 19, RFC 7761 Section 4.9.2) on this interface. larger value wins the Designated Router election on the link (RFC 7761 Section 4.3.2). RFC 7761 Section 4.3.1 defines the default as 1. An implementation that holds one value per router may require all interfaces of router to use the same value, as RFC 9128 Section 2.5 allows for IPv4 and IPv6.
+
+        Returns: int
+        """
+        return self._get_property("dr_priority")
+
+    @dr_priority.setter
+    def dr_priority(self, value):
+        """dr_priority setter
+
+        The DR Priority advertised in the DR Priority Hello option (option type 19, RFC 7761 Section 4.9.2) on this interface. larger value wins the Designated Router election on the link (RFC 7761 Section 4.3.2). RFC 7761 Section 4.3.1 defines the default as 1. An implementation that holds one value per router may require all interfaces of router to use the same value, as RFC 9128 Section 2.5 allows for IPv4 and IPv6.
+
+        value: int
+        """
+        self._set_property("dr_priority", value)
+
+    @property
+    def join_prune_interval(self):
+        # type: () -> int
+        """join_prune_interval getter
+
+        The interval in seconds between periodic Join/Prune messages sent on this interface, t_periodic (RFC 7761 Section 4.11), 60 seconds by default. RFC 7761 Section 4.11 uses the timer value of the interface in context. An implementation that holds one value per router may require all interfaces of router to use the same value.
+
+        Returns: int
+        """
+        return self._get_property("join_prune_interval")
+
+    @join_prune_interval.setter
+    def join_prune_interval(self, value):
+        """join_prune_interval setter
+
+        The interval in seconds between periodic Join/Prune messages sent on this interface, t_periodic (RFC 7761 Section 4.11), 60 seconds by default. RFC 7761 Section 4.11 uses the timer value of the interface in context. An implementation that holds one value per router may require all interfaces of router to use the same value.
+
+        value: int
+        """
+        self._set_property("join_prune_interval", value)
+
+    @property
+    def join_prune_hold_time(self):
+        # type: () -> int
+        """join_prune_hold_time getter
+
+        The Holdtime in seconds sent in Join/Prune messages on this interface (RFC 7761 Section 4.9.5), that is how long the receiver keeps the Join state. RFC 7761 Section 4.11 sets it to 3.5 times join_prune_interval, 210 seconds by default. With 65535 (0xffff) the receiver should hold the state until canceling Join/Prune arrives or local policy times it out. RFC 7761 Section 4.9.5 requires the Holdtime to be larger than the J/P_Override_Interval of the receiving interface. An implementation that holds one value per router may require all interfaces of router to use the same value.
+
+        Returns: int
+        """
+        return self._get_property("join_prune_hold_time")
+
+    @join_prune_hold_time.setter
+    def join_prune_hold_time(self, value):
+        """join_prune_hold_time setter
+
+        The Holdtime in seconds sent in Join/Prune messages on this interface (RFC 7761 Section 4.9.5), that is how long the receiver keeps the Join state. RFC 7761 Section 4.11 sets it to 3.5 times join_prune_interval, 210 seconds by default. With 65535 (0xffff) the receiver should hold the state until canceling Join/Prune arrives or local policy times it out. RFC 7761 Section 4.9.5 requires the Holdtime to be larger than the J/P_Override_Interval of the receiving interface. An implementation that holds one value per router may require all interfaces of router to use the same value.
+
+        value: int
+        """
+        self._set_property("join_prune_hold_time", value)
+
+
+class PimIpv6Bidir(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "timers": {"type": "PimBidirTimers"},
+        "rp_metrics": {"type": "PimIpv6BidirRpMetricIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None):
+        super(PimIpv6Bidir, self).__init__()
+        self._parent = parent
+
+    @property
+    def timers(self):
+        # type: () -> PimBidirTimers
+        """timers getter
+
+        The Designated Forwarder election timers of bidirectional PIM. The values are from RFC 5015 Section 3.6 and the election is Section 3.5.The Designated Forwarder election timers of bidirectional PIM. The values are from RFC 5015 Section 3.6 and the election is Section 3.5.The Designated Forwarder election timers of bidirectional PIM. The values are from RFC 5015 Section 3.6 and the election is Section 3.5.The DF election timers. Omit to use the defaults.
+
+        Returns: PimBidirTimers
+        """
+        return self._get_property("timers", PimBidirTimers)
+
+    @property
+    def rp_metrics(self):
+        # type: () -> PimIpv6BidirRpMetricIter
+        """rp_metrics getter
+
+        The metric this router offers in the DF election for BIDIR RP Address (RFC 5015 Section 3.5). The RPAs themselves come from the ranges of this router, so an entry is only needed for an RPA whose metric should differ from the implementation's own. The comparison uses the PIM-SM Assert rules: the lowest metric_preference wins, then the lowest metric, and if both are equal the highest IP address wins (RFC 7761 Section 4.6.3).
+
+        Returns: PimIpv6BidirRpMetricIter
+        """
+        return self._get_property(
+            "rp_metrics", PimIpv6BidirRpMetricIter, self._parent, self._choice
+        )
+
+
+class PimIpv6BidirRpMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "rp_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "metric_preference": {
+            "type": int,
+            "format": "uint32",
+        },
+        "metric": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("rp_address",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "metric_preference": 4294967295,
+        "metric": 4294967295,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        rp_address=None,
+        metric_preference=4294967295,
+        metric=4294967295,
+    ):
+        super(PimIpv6BidirRpMetric, self).__init__()
+        self._parent = parent
+        self._set_property("rp_address", rp_address)
+        self._set_property("metric_preference", metric_preference)
+        self._set_property("metric", metric)
+
+    def set(self, rp_address=None, metric_preference=None, metric=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The RP Address (RPA) whose DF election this metric applies to. It is key, not new configuration: the set of RPAs router runs DF election for follows from the RP addresses already given in the join_prune_ranges and source_ranges of this router, and this entry sets the metric this router offers for one of them. An implementation should report an rp_address that matches no RPA of this router, and should use its own route metric for an RPA that has no entry here.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The RP Address (RPA) whose DF election this metric applies to. It is key, not new configuration: the set of RPAs router runs DF election for follows from the RP addresses already given in the join_prune_ranges and source_ranges of this router, and this entry sets the metric this router offers for one of them. An implementation should report an rp_address that matches no RPA of this router, and should use its own route metric for an RPA that has no entry here.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property rp_address as None")
+        self._set_property("rp_address", value)
+
+    @property
+    def metric_preference(self):
+        # type: () -> int
+        """metric_preference getter
+
+        The Sender Metric Preference, the administrative preference of the unicast routing protocol that supplied the route to the RPA. It is 32-bit field (RFC 5015 Section 3.7.1) and the lowest value wins. Note this is not the Assert message's Metric Preference, which is 31 bits because its top bit is the RPT flag (RFC 7761 Section 4.9.6). RFC 5015 states no default; the maximum is used so that configured RP metric loses to any real route unless it is lowered.
+
+        Returns: int
+        """
+        return self._get_property("metric_preference")
+
+    @metric_preference.setter
+    def metric_preference(self, value):
+        """metric_preference setter
+
+        The Sender Metric Preference, the administrative preference of the unicast routing protocol that supplied the route to the RPA. It is 32-bit field (RFC 5015 Section 3.7.1) and the lowest value wins. Note this is not the Assert message's Metric Preference, which is 31 bits because its top bit is the RPT flag (RFC 7761 Section 4.9.6). RFC 5015 states no default; the maximum is used so that configured RP metric loses to any real route unless it is lowered.
+
+        value: int
+        """
+        self._set_property("metric_preference", value)
+
+    @property
+    def metric(self):
+        # type: () -> int
+        """metric getter
+
+        The Sender Metric, the unicast route metric to the RPA (RFC 5015 Section 3.7.1). The lowest value wins.
+
+        Returns: int
+        """
+        return self._get_property("metric")
+
+    @metric.setter
+    def metric(self, value):
+        """metric setter
+
+        The Sender Metric, the unicast route metric to the RPA (RFC 5015 Section 3.7.1). The lowest value wins.
+
+        value: int
+        """
+        self._set_property("metric", value)
+
+
+class PimIpv6BidirRpMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimIpv6BidirRpMetricIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimIpv6BidirRpMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimIpv6BidirRpMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimIpv6BidirRpMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> PimIpv6BidirRpMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimIpv6BidirRpMetric):
+            raise Exception("Item is not an instance of PimIpv6BidirRpMetric")
+
+    def ipv6bidirrpmetric(
+        self, rp_address=None, metric_preference=4294967295, metric=4294967295
+    ):
+        # type: (str,int,int) -> PimIpv6BidirRpMetricIter
+        """Factory method that creates an instance of the PimIpv6BidirRpMetric class
+
+        The metric of this router to one BIDIR RP Address (RFC 5015 Section 3.5), used in its DF Offer messages on the interface.
+
+        Returns: PimIpv6BidirRpMetricIter
+        """
+        item = PimIpv6BidirRpMetric(
+            parent=self._parent,
+            rp_address=rp_address,
+            metric_preference=metric_preference,
+            metric=metric,
+        )
+        self._add(item)
+        return self
+
+    def add(self, rp_address=None, metric_preference=4294967295, metric=4294967295):
+        # type: (str,int,int) -> PimIpv6BidirRpMetric
+        """Add method that creates and returns an instance of the PimIpv6BidirRpMetric class
+
+        The metric of this router to one BIDIR RP Address (RFC 5015 Section 3.5), used in its DF Offer messages on the interface.
+
+        Returns: PimIpv6BidirRpMetric
+        """
+        item = PimIpv6BidirRpMetric(
+            parent=self._parent,
+            rp_address=rp_address,
+            metric_preference=metric_preference,
+            metric=metric,
+        )
+        self._add(item)
+        return item
+
+
+class PimIpv6Bootstrap(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "priority": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "hash_mask_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 128,
+        },
+        "interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "timeout": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "priority": 64,
+        "hash_mask_length": 126,
+        "interval": 60,
+        "timeout": 130,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self, parent=None, priority=64, hash_mask_length=126, interval=60, timeout=130
+    ):
+        super(PimIpv6Bootstrap, self).__init__()
+        self._parent = parent
+        self._set_property("priority", priority)
+        self._set_property("hash_mask_length", hash_mask_length)
+        self._set_property("interval", interval)
+        self._set_property("timeout", timeout)
+
+    def set(self, priority=None, hash_mask_length=None, interval=None, timeout=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def priority(self):
+        # type: () -> int
+        """priority getter
+
+        The BSR Priority sent in Bootstrap messages (RFC 5059 Section 4.1), where the highest value wins. Note this is the opposite direction to the candidate RP priority, where the lowest value wins. RFC 5059 Section 4.1 recommends 64 by default.
+
+        Returns: int
+        """
+        return self._get_property("priority")
+
+    @priority.setter
+    def priority(self, value):
+        """priority setter
+
+        The BSR Priority sent in Bootstrap messages (RFC 5059 Section 4.1), where the highest value wins. Note this is the opposite direction to the candidate RP priority, where the lowest value wins. RFC 5059 Section 4.1 recommends 64 by default.
+
+        value: int
+        """
+        self._set_property("priority", value)
+
+    @property
+    def hash_mask_length(self):
+        # type: () -> int
+        """hash_mask_length getter
+
+        The Hash Mask Length sent in Bootstrap messages (RFC 5059 Section 4.1), used to hash group to an RP (RFC 7761 Section 4.7.2). RFC 5059 Section 4.1 recommends 126 for IPv6.
+
+        Returns: int
+        """
+        return self._get_property("hash_mask_length")
+
+    @hash_mask_length.setter
+    def hash_mask_length(self, value):
+        """hash_mask_length setter
+
+        The Hash Mask Length sent in Bootstrap messages (RFC 5059 Section 4.1), used to hash group to an RP (RFC 7761 Section 4.7.2). RFC 5059 Section 4.1 recommends 126 for IPv6.
+
+        value: int
+        """
+        self._set_property("hash_mask_length", value)
+
+    @property
+    def interval(self):
+        # type: () -> int
+        """interval getter
+
+        BS_Period in seconds, the interval between Bootstrap messages (RFC 5059 Section 5). Default 60. RFC 5059 Section also sets BS_Min_Interval, 10 seconds, as the shortest interval at which Bootstrap messages may be originated; smaller value here is negative test.
+
+        Returns: int
+        """
+        return self._get_property("interval")
+
+    @interval.setter
+    def interval(self, value):
+        """interval setter
+
+        BS_Period in seconds, the interval between Bootstrap messages (RFC 5059 Section 5). Default 60. RFC 5059 Section also sets BS_Min_Interval, 10 seconds, as the shortest interval at which Bootstrap messages may be originated; smaller value here is negative test.
+
+        value: int
+        """
+        self._set_property("interval", value)
+
+    @property
+    def timeout(self):
+        # type: () -> int
+        """timeout getter
+
+        BS_Timeout in seconds: with no Bootstrap message for this time, candidate BSR takes the elected BSR as down and starts new election (RFC 5059 Section 5). RFC 5059 gives 130 seconds, that is times BS_Period plus 10, and requires that it is larger than interval, even when both are changed from the defaults.
+
+        Returns: int
+        """
+        return self._get_property("timeout")
+
+    @timeout.setter
+    def timeout(self, value):
+        """timeout setter
+
+        BS_Timeout in seconds: with no Bootstrap message for this time, candidate BSR takes the elected BSR as down and starts new election (RFC 5059 Section 5). RFC 5059 gives 130 seconds, that is times BS_Period plus 10, and requires that it is larger than interval, even when both are changed from the defaults.
+
+        value: int
+        """
+        self._set_property("timeout", value)
+
+
+class PimIpv6SourceRange(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "rp_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "group_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "group_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "source_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "source_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "group_source_mapping": {
+            "type": str,
+            "enum": [
+                "mesh",
+                "one_to_one",
+            ],
+        },
+        "send_null_register_first": {"type": bool},
+        "register_data_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 1024,
+        },
+        "udp_source_port": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "udp_destination_port": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+        "register_suppression_time": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 12,
+            "maximum": 65535,
+        },
+        "register_probe_time": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "rp_address")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "group_address": "ff15::1",
+        "group_count": 1,
+        "source_address": "2001::1",
+        "source_count": 1,
+        "group_source_mapping": "mesh",
+        "send_null_register_first": False,
+        "register_data_length": 64,
+        "udp_source_port": 3000,
+        "udp_destination_port": 3000,
+        "register_suppression_time": 60,
+        "register_probe_time": 5,
+    }  # type: Dict[str, Union(type)]
+
+    MESH = "mesh"  # type: str
+    ONE_TO_ONE = "one_to_one"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        rp_address=None,
+        group_address="ff15::1",
+        group_count=1,
+        source_address="2001::1",
+        source_count=1,
+        group_source_mapping="mesh",
+        send_null_register_first=False,
+        register_data_length=64,
+        udp_source_port=3000,
+        udp_destination_port=3000,
+        register_suppression_time=60,
+        register_probe_time=5,
+    ):
+        super(PimIpv6SourceRange, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("rp_address", rp_address)
+        self._set_property("group_address", group_address)
+        self._set_property("group_count", group_count)
+        self._set_property("source_address", source_address)
+        self._set_property("source_count", source_count)
+        self._set_property("group_source_mapping", group_source_mapping)
+        self._set_property("send_null_register_first", send_null_register_first)
+        self._set_property("register_data_length", register_data_length)
+        self._set_property("udp_source_port", udp_source_port)
+        self._set_property("udp_destination_port", udp_destination_port)
+        self._set_property("register_suppression_time", register_suppression_time)
+        self._set_property("register_probe_time", register_probe_time)
+
+    def set(
+        self,
+        name=None,
+        rp_address=None,
+        group_address=None,
+        group_count=None,
+        source_address=None,
+        source_count=None,
+        group_source_mapping=None,
+        send_null_register_first=None,
+        register_data_length=None,
+        udp_source_port=None,
+        udp_destination_port=None,
+        register_suppression_time=None,
+        register_probe_time=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The address of the Rendezvous Point to which the Register messages are sent (RFC 7761 Section 4.4.1). It is unicast address, and the same RP is used for every group of the range.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The address of the Rendezvous Point to which the Register messages are sent (RFC 7761 Section 4.4.1). It is unicast address, and the same RP is used for every group of the range.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property rp_address as None")
+        self._set_property("rp_address", value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The first IPv6 multicast group address of the range.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The first IPv6 multicast group address of the range.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def group_count(self):
+        # type: () -> int
+        """group_count getter
+
+        The number of groups in the range. Group addresses increment by one from group_address.
+
+        Returns: int
+        """
+        return self._get_property("group_count")
+
+    @group_count.setter
+    def group_count(self, value):
+        """group_count setter
+
+        The number of groups in the range. Group addresses increment by one from group_address.
+
+        value: int
+        """
+        self._set_property("group_count", value)
+
+    @property
+    def source_address(self):
+        # type: () -> str
+        """source_address getter
+
+        The first IPv6 source address of the range. It should be unicast address.
+
+        Returns: str
+        """
+        return self._get_property("source_address")
+
+    @source_address.setter
+    def source_address(self, value):
+        """source_address setter
+
+        The first IPv6 source address of the range. It should be unicast address.
+
+        value: str
+        """
+        self._set_property("source_address", value)
+
+    @property
+    def source_count(self):
+        # type: () -> int
+        """source_count getter
+
+        The number of sources in the range. Source addresses increment by one from source_address.
+
+        Returns: int
+        """
+        return self._get_property("source_count")
+
+    @source_count.setter
+    def source_count(self, value):
+        """source_count setter
+
+        The number of sources in the range. Source addresses increment by one from source_address.
+
+        value: int
+        """
+        self._set_property("source_count", value)
+
+    @property
+    def group_source_mapping(self):
+        # type: () -> Union[Literal["mesh"], Literal["one_to_one"]]
+        """group_source_mapping getter
+
+        How sources are paired with groups. mesh every source with every group, so source_count times group_count (S,G) pairs. one_to_one the n-th source with the n-th group, so the smaller of source_count and group_count pairs.
+
+        Returns: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        return self._get_property("group_source_mapping")
+
+    @group_source_mapping.setter
+    def group_source_mapping(self, value):
+        """group_source_mapping setter
+
+        How sources are paired with groups. mesh every source with every group, so source_count times group_count (S,G) pairs. one_to_one the n-th source with the n-th group, so the smaller of source_count and group_count pairs.
+
+        value: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        self._set_property("group_source_mapping", value)
+
+    @property
+    def send_null_register_first(self):
+        # type: () -> bool
+        """send_null_register_first getter
+
+        When true Null-Register (RFC 7761 Section 4.9.3) is sent for each (S,G) before the first Register that carries data. When false the first message for an (S,G) is Register with data.
+
+        Returns: bool
+        """
+        return self._get_property("send_null_register_first")
+
+    @send_null_register_first.setter
+    def send_null_register_first(self, value):
+        """send_null_register_first setter
+
+        When true Null-Register (RFC 7761 Section 4.9.3) is sent for each (S,G) before the first Register that carries data. When false the first message for an (S,G) is Register with data.
+
+        value: bool
+        """
+        self._set_property("send_null_register_first", value)
+
+    @property
+    def register_data_length(self):
+        # type: () -> int
+        """register_data_length getter
+
+        The length in bytes of the UDP payload of the multicast data packet that the router encapsulates in Register message.
+
+        Returns: int
+        """
+        return self._get_property("register_data_length")
+
+    @register_data_length.setter
+    def register_data_length(self, value):
+        """register_data_length setter
+
+        The length in bytes of the UDP payload of the multicast data packet that the router encapsulates in Register message.
+
+        value: int
+        """
+        self._set_property("register_data_length", value)
+
+    @property
+    def udp_source_port(self):
+        # type: () -> int
+        """udp_source_port getter
+
+        The UDP source port of the encapsulated data packet.
+
+        Returns: int
+        """
+        return self._get_property("udp_source_port")
+
+    @udp_source_port.setter
+    def udp_source_port(self, value):
+        """udp_source_port setter
+
+        The UDP source port of the encapsulated data packet.
+
+        value: int
+        """
+        self._set_property("udp_source_port", value)
+
+    @property
+    def udp_destination_port(self):
+        # type: () -> int
+        """udp_destination_port getter
+
+        The UDP destination port of the encapsulated data packet.
+
+        Returns: int
+        """
+        return self._get_property("udp_destination_port")
+
+    @udp_destination_port.setter
+    def udp_destination_port(self, value):
+        """udp_destination_port setter
+
+        The UDP destination port of the encapsulated data packet.
+
+        value: int
+        """
+        self._set_property("udp_destination_port", value)
+
+    @property
+    def register_suppression_time(self):
+        # type: () -> int
+        """register_suppression_time getter
+
+        Register_Suppression_Time in seconds (RFC 7761 Section 4.11): how long the router stops sending data Registers after Register-Stop. The Register-Stop timer is set to random value between 0.5 and 1.5 times this value, minus register_probe_time (RFC 7761 Section 4.4.1). Default 60. RFC 7761 Section 4.11 requires register_probe_time to be less than half this value, otherwise the Register-Stop timer can go negative.
+
+        Returns: int
+        """
+        return self._get_property("register_suppression_time")
+
+    @register_suppression_time.setter
+    def register_suppression_time(self, value):
+        """register_suppression_time setter
+
+        Register_Suppression_Time in seconds (RFC 7761 Section 4.11): how long the router stops sending data Registers after Register-Stop. The Register-Stop timer is set to random value between 0.5 and 1.5 times this value, minus register_probe_time (RFC 7761 Section 4.4.1). Default 60. RFC 7761 Section 4.11 requires register_probe_time to be less than half this value, otherwise the Register-Stop timer can go negative.
+
+        value: int
+        """
+        self._set_property("register_suppression_time", value)
+
+    @property
+    def register_probe_time(self):
+        # type: () -> int
+        """register_probe_time getter
+
+        Register_Probe_Time in seconds (RFC 7761 Section 4.11): how long before the Register-Stop timer ends the router sends Null-Register to the RP. It must be less than half register_suppression_time (RFC 7761 Section 4.11). Default 5.
+
+        Returns: int
+        """
+        return self._get_property("register_probe_time")
+
+    @register_probe_time.setter
+    def register_probe_time(self, value):
+        """register_probe_time setter
+
+        Register_Probe_Time in seconds (RFC 7761 Section 4.11): how long before the Register-Stop timer ends the router sends Null-Register to the RP. It must be less than half register_suppression_time (RFC 7761 Section 4.11). Default 5.
+
+        value: int
+        """
+        self._set_property("register_probe_time", value)
+
+
+class PimIpv6SourceRangeIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimIpv6SourceRangeIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimIpv6SourceRange]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimIpv6SourceRangeIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimIpv6SourceRange
+        return self._next()
+
+    def next(self):
+        # type: () -> PimIpv6SourceRange
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimIpv6SourceRange):
+            raise Exception("Item is not an instance of PimIpv6SourceRange")
+
+    def ipv6sourcerange(
+        self,
+        name=None,
+        rp_address=None,
+        group_address="ff15::1",
+        group_count=1,
+        source_address="2001::1",
+        source_count=1,
+        group_source_mapping="mesh",
+        send_null_register_first=False,
+        register_data_length=64,
+        udp_source_port=3000,
+        udp_destination_port=3000,
+        register_suppression_time=60,
+        register_probe_time=5,
+    ):
+        # type: (str,str,str,int,str,int,Union[Literal["mesh"], Literal["one_to_one"]],bool,int,int,int,int,int) -> PimIpv6SourceRangeIter
+        """Factory method that creates an instance of the PimIpv6SourceRange class
+
+        A range of IPv6 multicast sources behind this router. The router acts as the Designated Router of the sources: it sends PIM Register messages with the encapsulated data packet, or Null-Register messages, to the RP of each group, and stops sending data when it receives Register-Stop (RFC 7761 Sections 4.4.1 and 4.4.2). Null-Register is also sent for each (S,G) during the Register_Probe_Time before the Register-Stop timer ends. Flow endpoint: the range can be named in tx_names of flow. The name selects the port of the interface that carries the range. Nothing is taken from the range into the packet headers: set the source and destination IP addresses and the Ethernet destination of the flow explicitly. For multicast group the Ethernet destination is 33:33 followed by the low 32 bits of the group (RFC 2464 Section 7). The multicast data that this router encapsulates in Register messages is generated by the router itself, it is not flow.
+
+        Returns: PimIpv6SourceRangeIter
+        """
+        item = PimIpv6SourceRange(
+            parent=self._parent,
+            name=name,
+            rp_address=rp_address,
+            group_address=group_address,
+            group_count=group_count,
+            source_address=source_address,
+            source_count=source_count,
+            group_source_mapping=group_source_mapping,
+            send_null_register_first=send_null_register_first,
+            register_data_length=register_data_length,
+            udp_source_port=udp_source_port,
+            udp_destination_port=udp_destination_port,
+            register_suppression_time=register_suppression_time,
+            register_probe_time=register_probe_time,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        rp_address=None,
+        group_address="ff15::1",
+        group_count=1,
+        source_address="2001::1",
+        source_count=1,
+        group_source_mapping="mesh",
+        send_null_register_first=False,
+        register_data_length=64,
+        udp_source_port=3000,
+        udp_destination_port=3000,
+        register_suppression_time=60,
+        register_probe_time=5,
+    ):
+        # type: (str,str,str,int,str,int,Union[Literal["mesh"], Literal["one_to_one"]],bool,int,int,int,int,int) -> PimIpv6SourceRange
+        """Add method that creates and returns an instance of the PimIpv6SourceRange class
+
+        A range of IPv6 multicast sources behind this router. The router acts as the Designated Router of the sources: it sends PIM Register messages with the encapsulated data packet, or Null-Register messages, to the RP of each group, and stops sending data when it receives Register-Stop (RFC 7761 Sections 4.4.1 and 4.4.2). Null-Register is also sent for each (S,G) during the Register_Probe_Time before the Register-Stop timer ends. Flow endpoint: the range can be named in tx_names of flow. The name selects the port of the interface that carries the range. Nothing is taken from the range into the packet headers: set the source and destination IP addresses and the Ethernet destination of the flow explicitly. For multicast group the Ethernet destination is 33:33 followed by the low 32 bits of the group (RFC 2464 Section 7). The multicast data that this router encapsulates in Register messages is generated by the router itself, it is not flow.
+
+        Returns: PimIpv6SourceRange
+        """
+        item = PimIpv6SourceRange(
+            parent=self._parent,
+            name=name,
+            rp_address=rp_address,
+            group_address=group_address,
+            group_count=group_count,
+            source_address=source_address,
+            source_count=source_count,
+            group_source_mapping=group_source_mapping,
+            send_null_register_first=send_null_register_first,
+            register_data_length=register_data_length,
+            udp_source_port=udp_source_port,
+            udp_destination_port=udp_destination_port,
+            register_suppression_time=register_suppression_time,
+            register_probe_time=register_probe_time,
+        )
+        self._add(item)
+        return item
+
+
+class PimIpv6JoinPruneRange(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "name": {"type": str},
+        "choice": {
+            "type": str,
+            "enum": [
+                "star_g",
+                "source_group",
+                "star_g_to_source_group",
+            ],
+        },
+        "star_g": {"type": "PimIpv6JoinPruneRangeStarG"},
+        "source_group": {"type": "PimIpv6JoinPruneRangeSourceGroup"},
+        "star_g_to_source_group": {"type": "PimIpv6JoinPruneRangeStarGToSourceGroup"},
+        "pack_groups": {"type": bool},
+        "flap": {"type": "PimJoinPruneRangeFlap"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name", "choice")  # type: tuple(str)
+
+    _DEFAULTS = {
+        "pack_groups": True,
+    }  # type: Dict[str, Union(type)]
+
+    STAR_G = "star_g"  # type: str
+    SOURCE_GROUP = "source_group"  # type: str
+    STAR_G_TO_SOURCE_GROUP = "star_g_to_source_group"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None, name=None, pack_groups=True):
+        super(PimIpv6JoinPruneRange, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("pack_groups", pack_groups)
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    def set(self, name=None, pack_groups=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def star_g(self):
+        # type: () -> PimIpv6JoinPruneRangeStarG
+        """Factory property that returns an instance of the PimIpv6JoinPruneRangeStarG class
+
+        (*,G) membership for range of IPv6 groups (RFC 7761 Section 4.5.4). The Join carries the RP address as the source with the WC and RPT flags (RFC 7761 Section 4.9.5.1).
+
+        Returns: PimIpv6JoinPruneRangeStarG
+        """
+        return self._get_property("star_g", PimIpv6JoinPruneRangeStarG, self, "star_g")
+
+    @property
+    def source_group(self):
+        # type: () -> PimIpv6JoinPruneRangeSourceGroup
+        """Factory property that returns an instance of the PimIpv6JoinPruneRangeSourceGroup class
+
+        (S,G) membership for range of IPv6 sources and groups (RFC 7761 Section 4.5.5). Joins in the SSM range, ff3x::/32 (RFC 4607), are sent the same way.
+
+        Returns: PimIpv6JoinPruneRangeSourceGroup
+        """
+        return self._get_property(
+            "source_group", PimIpv6JoinPruneRangeSourceGroup, self, "source_group"
+        )
+
+    @property
+    def star_g_to_source_group(self):
+        # type: () -> PimIpv6JoinPruneRangeStarGToSourceGroup
+        """Factory property that returns an instance of the PimIpv6JoinPruneRangeStarGToSourceGroup class
+
+        (*,G) membership that switches to (S,G) after switch_over_interval, the last-hop switchover to the shortest path tree (RFC 7761 Section 4.2.1).
+
+        Returns: PimIpv6JoinPruneRangeStarGToSourceGroup
+        """
+        return self._get_property(
+            "star_g_to_source_group",
+            PimIpv6JoinPruneRangeStarGToSourceGroup,
+            self,
+            "star_g_to_source_group",
+        )
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["source_group"], Literal["star_g"], Literal["star_g_to_source_group"]]
+        """choice getter
+
+        The kind of multicast state signalled by the range. star_g a (*,G) join to the RP tree of each group (RFC 7761 Section 4.5.4). source_group an (S,G) join to the source tree (RFC 7761 Section 4.5.5). star_g_to_source_group a (*,G) join, followed after switch_over_interval by an (S,G) join and prune of (S,G,rpt) from the RP tree (RFC 7761 Sections 4.2.1, 4.5.5 and 4.5.6). The (*,*,RP) join is not modeled, because RFC 7761 removed it.
+
+        Returns: Union[Literal["source_group"], Literal["star_g"], Literal["star_g_to_source_group"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The kind of multicast state signalled by the range. star_g a (*,G) join to the RP tree of each group (RFC 7761 Section 4.5.4). source_group an (S,G) join to the source tree (RFC 7761 Section 4.5.5). star_g_to_source_group a (*,G) join, followed after switch_over_interval by an (S,G) join and prune of (S,G,rpt) from the RP tree (RFC 7761 Sections 4.2.1, 4.5.5 and 4.5.6). The (*,*,RP) join is not modeled, because RFC 7761 removed it.
+
+        value: Union[Literal["source_group"], Literal["star_g"], Literal["star_g_to_source_group"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+    @property
+    def pack_groups(self):
+        # type: () -> bool
+        """pack_groups getter
+
+        When true, several group sets are put in one Join/Prune message as far as the message size allows (RFC 7761 Section 4.9.5.2). The Num Groups field is bits, so at most 255 group sets fit in one message. When false each group has its own message.
+
+        Returns: bool
+        """
+        return self._get_property("pack_groups")
+
+    @pack_groups.setter
+    def pack_groups(self, value):
+        """pack_groups setter
+
+        When true, several group sets are put in one Join/Prune message as far as the message size allows (RFC 7761 Section 4.9.5.2). The Num Groups field is bits, so at most 255 group sets fit in one message. When false each group has its own message.
+
+        value: bool
+        """
+        self._set_property("pack_groups", value)
+
+    @property
+    def flap(self):
+        # type: () -> PimJoinPruneRangeFlap
+        """flap getter
+
+        Periodic leave and join of Join/Prune range.Periodic leave and join of Join/Prune range.Periodic leave and join of Join/Prune range.When present, the router leaves and joins the range again at the given interval, to test how the upstream router handles state that comes and goes. Omit for stable range.
+
+        Returns: PimJoinPruneRangeFlap
+        """
+        return self._get_property("flap", PimJoinPruneRangeFlap)
+
+
+class PimIpv6JoinPruneRangeStarG(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "rp_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "group_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "group_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "group_prefix_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 8,
+            "maximum": 128,
+        },
+        "rpt_prune_sources": {"type": "PimIpv6SourceList"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("rp_address",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "group_address": "ff15::1",
+        "group_count": 1,
+        "group_prefix_length": 128,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        rp_address=None,
+        group_address="ff15::1",
+        group_count=1,
+        group_prefix_length=128,
+    ):
+        super(PimIpv6JoinPruneRangeStarG, self).__init__()
+        self._parent = parent
+        self._set_property("rp_address", rp_address)
+        self._set_property("group_address", group_address)
+        self._set_property("group_count", group_count)
+        self._set_property("group_prefix_length", group_prefix_length)
+
+    def set(
+        self,
+        rp_address=None,
+        group_address=None,
+        group_count=None,
+        group_prefix_length=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The address of the RP, the root of the shared tree.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The address of the RP, the root of the shared tree.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property rp_address as None")
+        self._set_property("rp_address", value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The first IPv6 multicast group address.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The first IPv6 multicast group address.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def group_count(self):
+        # type: () -> int
+        """group_count getter
+
+        The number of groups, incrementing by one from group_address.
+
+        Returns: int
+        """
+        return self._get_property("group_count")
+
+    @group_count.setter
+    def group_count(self, value):
+        """group_count setter
+
+        The number of groups, incrementing by one from group_address.
+
+        value: int
+        """
+        self._set_property("group_count", value)
+
+    @property
+    def group_prefix_length(self):
+        # type: () -> int
+        """group_prefix_length getter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        Returns: int
+        """
+        return self._get_property("group_prefix_length")
+
+    @group_prefix_length.setter
+    def group_prefix_length(self, value):
+        """group_prefix_length setter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        value: int
+        """
+        self._set_property("group_prefix_length", value)
+
+    @property
+    def rpt_prune_sources(self):
+        # type: () -> PimIpv6SourceList
+        """rpt_prune_sources getter
+
+        A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).When present, an (S,G,rpt) Prune is sent for each source in the list together with the (*,G) Join, to stop these sources on the shared tree (RFC 7761 Section 4.5.6). Omit to send none.
+
+        Returns: PimIpv6SourceList
+        """
+        return self._get_property("rpt_prune_sources", PimIpv6SourceList)
+
+
+class PimIpv6SourceList(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "address": "2001::1",
+        "count": 1,
+    }  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, address="2001::1", count=1):
+        super(PimIpv6SourceList, self).__init__()
+        self._parent = parent
+        self._set_property("address", address)
+        self._set_property("count", count)
+
+    def set(self, address=None, count=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def address(self):
+        # type: () -> str
+        """address getter
+
+        The first source address.
+
+        Returns: str
+        """
+        return self._get_property("address")
+
+    @address.setter
+    def address(self, value):
+        """address setter
+
+        The first source address.
+
+        value: str
+        """
+        self._set_property("address", value)
+
+    @property
+    def count(self):
+        # type: () -> int
+        """count getter
+
+        The number of sources.
+
+        Returns: int
+        """
+        return self._get_property("count")
+
+    @count.setter
+    def count(self, value):
+        """count setter
+
+        The number of sources.
+
+        value: int
+        """
+        self._set_property("count", value)
+
+
+class PimIpv6JoinPruneRangeSourceGroup(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "group_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "group_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "group_prefix_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 8,
+            "maximum": 128,
+        },
+        "sources": {"type": "PimIpv6SourceList"},
+        "group_source_mapping": {
+            "type": str,
+            "enum": [
+                "mesh",
+                "one_to_one",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {
+        "group_address": "ff15::1",
+        "group_count": 1,
+        "group_prefix_length": 128,
+        "group_source_mapping": "mesh",
+    }  # type: Dict[str, Union(type)]
+
+    MESH = "mesh"  # type: str
+    ONE_TO_ONE = "one_to_one"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        group_address="ff15::1",
+        group_count=1,
+        group_prefix_length=128,
+        group_source_mapping="mesh",
+    ):
+        super(PimIpv6JoinPruneRangeSourceGroup, self).__init__()
+        self._parent = parent
+        self._set_property("group_address", group_address)
+        self._set_property("group_count", group_count)
+        self._set_property("group_prefix_length", group_prefix_length)
+        self._set_property("group_source_mapping", group_source_mapping)
+
+    def set(
+        self,
+        group_address=None,
+        group_count=None,
+        group_prefix_length=None,
+        group_source_mapping=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The first IPv6 multicast group address.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The first IPv6 multicast group address.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def group_count(self):
+        # type: () -> int
+        """group_count getter
+
+        The number of groups, incrementing by one from group_address.
+
+        Returns: int
+        """
+        return self._get_property("group_count")
+
+    @group_count.setter
+    def group_count(self, value):
+        """group_count setter
+
+        The number of groups, incrementing by one from group_address.
+
+        value: int
+        """
+        self._set_property("group_count", value)
+
+    @property
+    def group_prefix_length(self):
+        # type: () -> int
+        """group_prefix_length getter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        Returns: int
+        """
+        return self._get_property("group_prefix_length")
+
+    @group_prefix_length.setter
+    def group_prefix_length(self, value):
+        """group_prefix_length setter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        value: int
+        """
+        self._set_property("group_prefix_length", value)
+
+    @property
+    def sources(self):
+        # type: () -> PimIpv6SourceList
+        """sources getter
+
+        A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).The sources joined.
+
+        Returns: PimIpv6SourceList
+        """
+        return self._get_property("sources", PimIpv6SourceList)
+
+    @property
+    def group_source_mapping(self):
+        # type: () -> Union[Literal["mesh"], Literal["one_to_one"]]
+        """group_source_mapping getter
+
+        How sources are paired with groups. mesh every source with every group. one_to_one the n-th source with the n-th group.
+
+        Returns: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        return self._get_property("group_source_mapping")
+
+    @group_source_mapping.setter
+    def group_source_mapping(self, value):
+        """group_source_mapping setter
+
+        How sources are paired with groups. mesh every source with every group. one_to_one the n-th source with the n-th group.
+
+        value: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        self._set_property("group_source_mapping", value)
+
+
+class PimIpv6JoinPruneRangeStarGToSourceGroup(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "rp_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "group_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "group_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "group_prefix_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 8,
+            "maximum": 128,
+        },
+        "sources": {"type": "PimIpv6SourceList"},
+        "group_source_mapping": {
+            "type": str,
+            "enum": [
+                "mesh",
+                "one_to_one",
+            ],
+        },
+        "switch_over_interval": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 65535,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("rp_address",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "group_address": "ff15::1",
+        "group_count": 1,
+        "group_prefix_length": 128,
+        "group_source_mapping": "mesh",
+        "switch_over_interval": 5,
+    }  # type: Dict[str, Union(type)]
+
+    MESH = "mesh"  # type: str
+    ONE_TO_ONE = "one_to_one"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        rp_address=None,
+        group_address="ff15::1",
+        group_count=1,
+        group_prefix_length=128,
+        group_source_mapping="mesh",
+        switch_over_interval=5,
+    ):
+        super(PimIpv6JoinPruneRangeStarGToSourceGroup, self).__init__()
+        self._parent = parent
+        self._set_property("rp_address", rp_address)
+        self._set_property("group_address", group_address)
+        self._set_property("group_count", group_count)
+        self._set_property("group_prefix_length", group_prefix_length)
+        self._set_property("group_source_mapping", group_source_mapping)
+        self._set_property("switch_over_interval", switch_over_interval)
+
+    def set(
+        self,
+        rp_address=None,
+        group_address=None,
+        group_count=None,
+        group_prefix_length=None,
+        group_source_mapping=None,
+        switch_over_interval=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The address of the RP, the root of the shared tree.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The address of the RP, the root of the shared tree.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property rp_address as None")
+        self._set_property("rp_address", value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The first IPv6 multicast group address.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The first IPv6 multicast group address.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def group_count(self):
+        # type: () -> int
+        """group_count getter
+
+        The number of groups, incrementing by one from group_address.
+
+        Returns: int
+        """
+        return self._get_property("group_count")
+
+    @group_count.setter
+    def group_count(self, value):
+        """group_count setter
+
+        The number of groups, incrementing by one from group_address.
+
+        value: int
+        """
+        self._set_property("group_count", value)
+
+    @property
+    def group_prefix_length(self):
+        # type: () -> int
+        """group_prefix_length getter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        Returns: int
+        """
+        return self._get_property("group_prefix_length")
+
+    @group_prefix_length.setter
+    def group_prefix_length(self, value):
+        """group_prefix_length setter
+
+        The prefix length of each group entry, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which joins single group per entry. shorter prefix joins range of groups in one entry, so group_count then counts prefixes, each stepping by one prefix from group_address. RFC 7761 Section 4.5 defines the processing of single group only, so receiver may ignore shorter prefix.
+
+        value: int
+        """
+        self._set_property("group_prefix_length", value)
+
+    @property
+    def sources(self):
+        # type: () -> PimIpv6SourceList
+        """sources getter
+
+        A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).A range of IPv6 source addresses, incrementing by one. In Join/Prune message the mask length of source is the full address length, 128 (RFC 7761 Section 4.9.5.1).The sources for which the (S,G) Join is sent at the switchover.
+
+        Returns: PimIpv6SourceList
+        """
+        return self._get_property("sources", PimIpv6SourceList)
+
+    @property
+    def group_source_mapping(self):
+        # type: () -> Union[Literal["mesh"], Literal["one_to_one"]]
+        """group_source_mapping getter
+
+        How sources are paired with groups. mesh every source with every group. one_to_one the n-th source with the n-th group.
+
+        Returns: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        return self._get_property("group_source_mapping")
+
+    @group_source_mapping.setter
+    def group_source_mapping(self, value):
+        """group_source_mapping setter
+
+        How sources are paired with groups. mesh every source with every group. one_to_one the n-th source with the n-th group.
+
+        value: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        self._set_property("group_source_mapping", value)
+
+    @property
+    def switch_over_interval(self):
+        # type: () -> int
+        """switch_over_interval getter
+
+        The time in seconds between the (*,G) Join and the switch to the source tree.
+
+        Returns: int
+        """
+        return self._get_property("switch_over_interval")
+
+    @switch_over_interval.setter
+    def switch_over_interval(self, value):
+        """switch_over_interval setter
+
+        The time in seconds between the (*,G) Join and the switch to the source tree.
+
+        value: int
+        """
+        self._set_property("switch_over_interval", value)
+
+
+class PimIpv6JoinPruneRangeIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimIpv6JoinPruneRangeIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimIpv6JoinPruneRange, PimIpv6JoinPruneRangeSourceGroup, PimIpv6JoinPruneRangeStarG, PimIpv6JoinPruneRangeStarGToSourceGroup]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimIpv6JoinPruneRangeIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimIpv6JoinPruneRange
+        return self._next()
+
+    def next(self):
+        # type: () -> PimIpv6JoinPruneRange
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimIpv6JoinPruneRange):
+            raise Exception("Item is not an instance of PimIpv6JoinPruneRange")
+
+    def ipv6joinprunerange(self, name=None, pack_groups=True):
+        # type: (str,bool) -> PimIpv6JoinPruneRangeIter
+        """Factory method that creates an instance of the PimIpv6JoinPruneRange class
+
+        A range of IPv6 multicast membership that the router signals upstream in Join/Prune messages (RFC 7761 Section 4.5). It emulates the downstream routers and receivers behind this router. The choice selects the kind of state: shared tree (*,G) join, source tree (S,G) join, or (*,G) join followed by switchover to the source tree. The joins are sent to the upstream neighbor of the interface when the router starts, and are repeated every join_prune_interval of the interface. range can be left and joined again at run time, see State.Protocol.Pim. Flow endpoint: the range can be named in rx_names of flow. The name selects the port of the interface that carries the range, where the flow packets for the joined groups are received. Nothing is taken from the range into the packet headers: set the source and destination IP addresses and the Ethernet destination of the flow explicitly (33:33 followed by the low 32 bits of the group, RFC 2464 Section 7).
+
+        Returns: PimIpv6JoinPruneRangeIter
+        """
+        item = PimIpv6JoinPruneRange(
+            parent=self._parent, choice=self._choice, name=name, pack_groups=pack_groups
+        )
+        self._add(item)
+        return self
+
+    def add(self, name=None, pack_groups=True):
+        # type: (str,bool) -> PimIpv6JoinPruneRange
+        """Add method that creates and returns an instance of the PimIpv6JoinPruneRange class
+
+        A range of IPv6 multicast membership that the router signals upstream in Join/Prune messages (RFC 7761 Section 4.5). It emulates the downstream routers and receivers behind this router. The choice selects the kind of state: shared tree (*,G) join, source tree (S,G) join, or (*,G) join followed by switchover to the source tree. The joins are sent to the upstream neighbor of the interface when the router starts, and are repeated every join_prune_interval of the interface. range can be left and joined again at run time, see State.Protocol.Pim. Flow endpoint: the range can be named in rx_names of flow. The name selects the port of the interface that carries the range, where the flow packets for the joined groups are received. Nothing is taken from the range into the packet headers: set the source and destination IP addresses and the Ethernet destination of the flow explicitly (33:33 followed by the low 32 bits of the group, RFC 2464 Section 7).
+
+        Returns: PimIpv6JoinPruneRange
+        """
+        item = PimIpv6JoinPruneRange(
+            parent=self._parent, choice=self._choice, name=name, pack_groups=pack_groups
+        )
+        self._add(item)
+        return item
+
+
+class PimIpv6CandidateRpRange(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "group_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "group_prefix_length": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 8,
+            "maximum": 128,
+        },
+        "group_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "rp_address": {
+            "type": str,
+            "format": "ipv6",
+        },
+        "rp_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+        },
+        "rp_group_mapping": {
+            "type": str,
+            "enum": [
+                "mesh",
+                "one_to_one",
+            ],
+        },
+        "priority": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "priority_mode": {
+            "type": str,
+            "enum": [
+                "fixed",
+                "incremental",
+                "random",
+            ],
+        },
+        "priority_change_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "advertisement_interval": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "hold_time": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 65535,
+        },
+        "backoff_interval": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "triggered_message_count": {
+            "type": int,
+            "format": "uint32",
+            "minimum": 1,
+            "maximum": 3,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("name",)  # type: tuple(str)
+
+    _DEFAULTS = {
+        "group_address": "ff15::1",
+        "group_prefix_length": 128,
+        "group_count": 1,
+        "rp_address": "2001::1",
+        "rp_count": 1,
+        "rp_group_mapping": "mesh",
+        "priority": 192,
+        "priority_mode": "fixed",
+        "priority_change_interval": 60,
+        "advertisement_interval": 60,
+        "hold_time": 150,
+        "backoff_interval": 3,
+        "triggered_message_count": 3,
+    }  # type: Dict[str, Union(type)]
+
+    MESH = "mesh"  # type: str
+    ONE_TO_ONE = "one_to_one"  # type: str
+
+    FIXED = "fixed"  # type: str
+    INCREMENTAL = "incremental"  # type: str
+    RANDOM = "random"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        group_address="ff15::1",
+        group_prefix_length=128,
+        group_count=1,
+        rp_address="2001::1",
+        rp_count=1,
+        rp_group_mapping="mesh",
+        priority=192,
+        priority_mode="fixed",
+        priority_change_interval=60,
+        advertisement_interval=60,
+        hold_time=150,
+        backoff_interval=3,
+        triggered_message_count=3,
+    ):
+        super(PimIpv6CandidateRpRange, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("group_address", group_address)
+        self._set_property("group_prefix_length", group_prefix_length)
+        self._set_property("group_count", group_count)
+        self._set_property("rp_address", rp_address)
+        self._set_property("rp_count", rp_count)
+        self._set_property("rp_group_mapping", rp_group_mapping)
+        self._set_property("priority", priority)
+        self._set_property("priority_mode", priority_mode)
+        self._set_property("priority_change_interval", priority_change_interval)
+        self._set_property("advertisement_interval", advertisement_interval)
+        self._set_property("hold_time", hold_time)
+        self._set_property("backoff_interval", backoff_interval)
+        self._set_property("triggered_message_count", triggered_message_count)
+
+    def set(
+        self,
+        name=None,
+        group_address=None,
+        group_prefix_length=None,
+        group_count=None,
+        rp_address=None,
+        rp_count=None,
+        rp_group_mapping=None,
+        priority=None,
+        priority_mode=None,
+        priority_change_interval=None,
+        advertisement_interval=None,
+        hold_time=None,
+        backoff_interval=None,
+        triggered_message_count=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        Globally unique name of an object. It also serves as the primary key for arrays of objects.
+
+        value: str
+        """
+        if value is None:
+            raise TypeError("Cannot set required property name as None")
+        self._set_property("name", value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The first group prefix of the range of groups for which the RPs advertise candidacy.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The first group prefix of the range of groups for which the RPs advertise candidacy.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def group_prefix_length(self):
+        # type: () -> int
+        """group_prefix_length getter
+
+        The prefix length of each group prefix, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which advertises candidacy for single group per prefix; shorter prefix advertises range. The group prefixes of the range increment by one prefix from group_address.
+
+        Returns: int
+        """
+        return self._get_property("group_prefix_length")
+
+    @group_prefix_length.setter
+    def group_prefix_length(self, value):
+        """group_prefix_length setter
+
+        The prefix length of each group prefix, the Mask Len of the Encoded Group Address (RFC 7761 Section 4.9.1). The default is the full address length, which advertises candidacy for single group per prefix; shorter prefix advertises range. The group prefixes of the range increment by one prefix from group_address.
+
+        value: int
+        """
+        self._set_property("group_prefix_length", value)
+
+    @property
+    def group_count(self):
+        # type: () -> int
+        """group_count getter
+
+        The number of group prefixes in the range.
+
+        Returns: int
+        """
+        return self._get_property("group_count")
+
+    @group_count.setter
+    def group_count(self, value):
+        """group_count setter
+
+        The number of group prefixes in the range.
+
+        value: int
+        """
+        self._set_property("group_count", value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The first candidate RP address. It is unicast address of this router, or of an address the router answers for.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The first candidate RP address. It is unicast address of this router, or of an address the router answers for.
+
+        value: str
+        """
+        self._set_property("rp_address", value)
+
+    @property
+    def rp_count(self):
+        # type: () -> int
+        """rp_count getter
+
+        The number of candidate RPs simulated, with addresses incrementing by one from rp_address.
+
+        Returns: int
+        """
+        return self._get_property("rp_count")
+
+    @rp_count.setter
+    def rp_count(self, value):
+        """rp_count setter
+
+        The number of candidate RPs simulated, with addresses incrementing by one from rp_address.
+
+        value: int
+        """
+        self._set_property("rp_count", value)
+
+    @property
+    def rp_group_mapping(self):
+        # type: () -> Union[Literal["mesh"], Literal["one_to_one"]]
+        """rp_group_mapping getter
+
+        How RPs are paired with group prefixes. mesh every RP advertises every group prefix. one_to_one the n-th RP advertises the n-th group prefix only.
+
+        Returns: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        return self._get_property("rp_group_mapping")
+
+    @rp_group_mapping.setter
+    def rp_group_mapping(self, value):
+        """rp_group_mapping setter
+
+        How RPs are paired with group prefixes. mesh every RP advertises every group prefix. one_to_one the n-th RP advertises the n-th group prefix only.
+
+        value: Union[Literal["mesh"], Literal["one_to_one"]]
+        """
+        self._set_property("rp_group_mapping", value)
+
+    @property
+    def priority(self):
+        # type: () -> int
+        """priority getter
+
+        The RP Priority sent in Candidate-RP-Advertisement messages (RFC 5059 Section 4.2). lower value is higher priority. RFC 5059 Section 3.2 gives 192 as the default.
+
+        Returns: int
+        """
+        return self._get_property("priority")
+
+    @priority.setter
+    def priority(self, value):
+        """priority setter
+
+        The RP Priority sent in Candidate-RP-Advertisement messages (RFC 5059 Section 4.2). lower value is higher priority. RFC 5059 Section 3.2 gives 192 as the default.
+
+        value: int
+        """
+        self._set_property("priority", value)
+
+    @property
+    def priority_mode(self):
+        # type: () -> Union[Literal["fixed"], Literal["incremental"], Literal["random"]]
+        """priority_mode getter
+
+        How the priority of the candidate RPs is chosen. fixed every RP sends priority. incremental the priority of each RP is increased by one at every priority_change_interval, starting from priority. random each RP takes random priority at every priority_change_interval. Changing the priority changes which RP the BSR elects for group.
+
+        Returns: Union[Literal["fixed"], Literal["incremental"], Literal["random"]]
+        """
+        return self._get_property("priority_mode")
+
+    @priority_mode.setter
+    def priority_mode(self, value):
+        """priority_mode setter
+
+        How the priority of the candidate RPs is chosen. fixed every RP sends priority. incremental the priority of each RP is increased by one at every priority_change_interval, starting from priority. random each RP takes random priority at every priority_change_interval. Changing the priority changes which RP the BSR elects for group.
+
+        value: Union[Literal["fixed"], Literal["incremental"], Literal["random"]]
+        """
+        self._set_property("priority_mode", value)
+
+    @property
+    def priority_change_interval(self):
+        # type: () -> int
+        """priority_change_interval getter
+
+        The interval in seconds at which the priority changes. It has an effect only when priority_mode is not fixed.
+
+        Returns: int
+        """
+        return self._get_property("priority_change_interval")
+
+    @priority_change_interval.setter
+    def priority_change_interval(self, value):
+        """priority_change_interval setter
+
+        The interval in seconds at which the priority changes. It has an effect only when priority_mode is not fixed.
+
+        value: int
+        """
+        self._set_property("priority_change_interval", value)
+
+    @property
+    def advertisement_interval(self):
+        # type: () -> int
+        """advertisement_interval getter
+
+        C-RP-Adv_Period in seconds, the interval between advertisements (RFC 5059 Section 5). Default 60.
+
+        Returns: int
+        """
+        return self._get_property("advertisement_interval")
+
+    @advertisement_interval.setter
+    def advertisement_interval(self, value):
+        """advertisement_interval setter
+
+        C-RP-Adv_Period in seconds, the interval between advertisements (RFC 5059 Section 5). Default 60.
+
+        value: int
+        """
+        self._set_property("advertisement_interval", value)
+
+    @property
+    def hold_time(self):
+        # type: () -> int
+        """hold_time getter
+
+        The Holdtime in seconds sent in advertisements: how long the BSR keeps the RP in the RP-Set (RFC 5059 Section 4.2), which sets it to 2.5 times advertisement_interval, 150 seconds by default.
+
+        Returns: int
+        """
+        return self._get_property("hold_time")
+
+    @hold_time.setter
+    def hold_time(self, value):
+        """hold_time setter
+
+        The Holdtime in seconds sent in advertisements: how long the BSR keeps the RP in the RP-Set (RFC 5059 Section 4.2), which sets it to 2.5 times advertisement_interval, 150 seconds by default.
+
+        value: int
+        """
+        self._set_property("hold_time", value)
+
+    @property
+    def backoff_interval(self):
+        # type: () -> int
+        """backoff_interval getter
+
+        C-RP-Adv_Backoff in seconds (RFC 5059 Section 5): when new BSR is found, the first advertisement is delayed by random time up to this value.
+
+        Returns: int
+        """
+        return self._get_property("backoff_interval")
+
+    @backoff_interval.setter
+    def backoff_interval(self, value):
+        """backoff_interval setter
+
+        C-RP-Adv_Backoff in seconds (RFC 5059 Section 5): when new BSR is found, the first advertisement is delayed by random time up to this value.
+
+        value: int
+        """
+        self._set_property("backoff_interval", value)
+
+    @property
+    def triggered_message_count(self):
+        # type: () -> int
+        """triggered_message_count getter
+
+        The number of times an advertisement is sent to newly elected BSR, before the periodic advertisements continue. RFC 5059 Section 3.2 requires one to three and recommends three.
+
+        Returns: int
+        """
+        return self._get_property("triggered_message_count")
+
+    @triggered_message_count.setter
+    def triggered_message_count(self, value):
+        """triggered_message_count setter
+
+        The number of times an advertisement is sent to newly elected BSR, before the periodic advertisements continue. RFC 5059 Section 3.2 requires one to three and recommends three.
+
+        value: int
+        """
+        self._set_property("triggered_message_count", value)
+
+
+class PimIpv6CandidateRpRangeIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimIpv6CandidateRpRangeIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimIpv6CandidateRpRange]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimIpv6CandidateRpRangeIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimIpv6CandidateRpRange
+        return self._next()
+
+    def next(self):
+        # type: () -> PimIpv6CandidateRpRange
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimIpv6CandidateRpRange):
+            raise Exception("Item is not an instance of PimIpv6CandidateRpRange")
+
+    def ipv6candidaterprange(
+        self,
+        name=None,
+        group_address="ff15::1",
+        group_prefix_length=128,
+        group_count=1,
+        rp_address="2001::1",
+        rp_count=1,
+        rp_group_mapping="mesh",
+        priority=192,
+        priority_mode="fixed",
+        priority_change_interval=60,
+        advertisement_interval=60,
+        hold_time=150,
+        backoff_interval=3,
+        triggered_message_count=3,
+    ):
+        # type: (str,str,int,int,str,int,Union[Literal["mesh"], Literal["one_to_one"]],int,Union[Literal["fixed"], Literal["incremental"], Literal["random"]],int,int,int,int,int) -> PimIpv6CandidateRpRangeIter
+        """Factory method that creates an instance of the PimIpv6CandidateRpRange class
+
+        A range of candidate RPs (C-RPs) for range of IPv6 groups. The router sends Candidate-RP-Advertisement messages by unicast to the elected BSR, which puts the RPs in the RP-Set of its Bootstrap messages (RFC 5059 Sections 3.2 and 3.3). The interface needs no bootstrap object. The advertisements are sent once the BSR is known. When the range is withdrawn (see State.Protocol.Pim), an advertisement with Holdtime is sent (RFC 5059 Section 3.2).
+
+        Returns: PimIpv6CandidateRpRangeIter
+        """
+        item = PimIpv6CandidateRpRange(
+            parent=self._parent,
+            name=name,
+            group_address=group_address,
+            group_prefix_length=group_prefix_length,
+            group_count=group_count,
+            rp_address=rp_address,
+            rp_count=rp_count,
+            rp_group_mapping=rp_group_mapping,
+            priority=priority,
+            priority_mode=priority_mode,
+            priority_change_interval=priority_change_interval,
+            advertisement_interval=advertisement_interval,
+            hold_time=hold_time,
+            backoff_interval=backoff_interval,
+            triggered_message_count=triggered_message_count,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        group_address="ff15::1",
+        group_prefix_length=128,
+        group_count=1,
+        rp_address="2001::1",
+        rp_count=1,
+        rp_group_mapping="mesh",
+        priority=192,
+        priority_mode="fixed",
+        priority_change_interval=60,
+        advertisement_interval=60,
+        hold_time=150,
+        backoff_interval=3,
+        triggered_message_count=3,
+    ):
+        # type: (str,str,int,int,str,int,Union[Literal["mesh"], Literal["one_to_one"]],int,Union[Literal["fixed"], Literal["incremental"], Literal["random"]],int,int,int,int,int) -> PimIpv6CandidateRpRange
+        """Add method that creates and returns an instance of the PimIpv6CandidateRpRange class
+
+        A range of candidate RPs (C-RPs) for range of IPv6 groups. The router sends Candidate-RP-Advertisement messages by unicast to the elected BSR, which puts the RPs in the RP-Set of its Bootstrap messages (RFC 5059 Sections 3.2 and 3.3). The interface needs no bootstrap object. The advertisements are sent once the BSR is known. When the range is withdrawn (see State.Protocol.Pim), an advertisement with Holdtime is sent (RFC 5059 Section 3.2).
+
+        Returns: PimIpv6CandidateRpRange
+        """
+        item = PimIpv6CandidateRpRange(
+            parent=self._parent,
+            name=name,
+            group_address=group_address,
+            group_prefix_length=group_prefix_length,
+            group_count=group_count,
+            rp_address=rp_address,
+            rp_count=rp_count,
+            rp_group_mapping=rp_group_mapping,
+            priority=priority,
+            priority_mode=priority_mode,
+            priority_change_interval=priority_change_interval,
+            advertisement_interval=advertisement_interval,
+            hold_time=hold_time,
+            backoff_interval=backoff_interval,
+            triggered_message_count=triggered_message_count,
+        )
+        self._add(item)
+        return item
+
+
+class PimIpv6InterfaceIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimIpv6InterfaceIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimIpv6Interface]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimIpv6InterfaceIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimIpv6Interface
+        return self._next()
+
+    def next(self):
+        # type: () -> PimIpv6Interface
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimIpv6Interface):
+            raise Exception("Item is not an instance of PimIpv6Interface")
+
+    def ipv6interface(
+        self,
+        name=None,
+        ipv6_name=None,
+        upstream_neighbor=None,
+        dr_priority=1,
+        join_prune_interval=60,
+        join_prune_hold_time=210,
+    ):
+        # type: (str,str,str,int,int,int) -> PimIpv6InterfaceIter
+        """Factory method that creates an instance of the PimIpv6Interface class
+
+        PIM on one IPv6 interface. The router sends PIM Hello messages (IP protocol 103, RFC 7761 Section 4.9; destination ff02::d, Section 4.3.1) from the link-local address and forms neighbor adjacency with each PIM router found on the link.
+
+        Returns: PimIpv6InterfaceIter
+        """
+        item = PimIpv6Interface(
+            parent=self._parent,
+            name=name,
+            ipv6_name=ipv6_name,
+            upstream_neighbor=upstream_neighbor,
+            dr_priority=dr_priority,
+            join_prune_interval=join_prune_interval,
+            join_prune_hold_time=join_prune_hold_time,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        ipv6_name=None,
+        upstream_neighbor=None,
+        dr_priority=1,
+        join_prune_interval=60,
+        join_prune_hold_time=210,
+    ):
+        # type: (str,str,str,int,int,int) -> PimIpv6Interface
+        """Add method that creates and returns an instance of the PimIpv6Interface class
+
+        PIM on one IPv6 interface. The router sends PIM Hello messages (IP protocol 103, RFC 7761 Section 4.9; destination ff02::d, Section 4.3.1) from the link-local address and forms neighbor adjacency with each PIM router found on the link.
+
+        Returns: PimIpv6Interface
+        """
+        item = PimIpv6Interface(
+            parent=self._parent,
+            name=name,
+            ipv6_name=ipv6_name,
+            upstream_neighbor=upstream_neighbor,
+            dr_priority=dr_priority,
+            join_prune_interval=join_prune_interval,
+            join_prune_hold_time=join_prune_hold_time,
+        )
+        self._add(item)
+        return item
+
+
 class DeviceIter(OpenApiIter):
     __slots__ = ("_parent", "_choice")
 
@@ -57115,7 +63037,7 @@ class FlowRouter(OpenApiObject):
         # type: () -> List[str]
         """tx_names getter
 
-        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PIngressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
+        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PIngressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Pim.Ipv4SourceRange/properties/name. /components/schemas/Pim.Ipv6SourceRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
 
         Returns: List[str]
         """
@@ -57125,7 +63047,7 @@ class FlowRouter(OpenApiObject):
     def tx_names(self, value):
         """tx_names setter
 
-        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PIngressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
+        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PIngressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Pim.Ipv4SourceRange/properties/name. /components/schemas/Pim.Ipv6SourceRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
 
         value: List[str]
         """
@@ -57138,7 +63060,7 @@ class FlowRouter(OpenApiObject):
         # type: () -> List[str]
         """rx_names getter
 
-        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PEgressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
+        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PEgressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Pim.Ipv4JoinPruneRange/properties/name. /components/schemas/Pim.Ipv6JoinPruneRange/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
 
         Returns: List[str]
         """
@@ -57148,7 +63070,7 @@ class FlowRouter(OpenApiObject):
     def rx_names(self, value):
         """rx_names setter
 
-        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PEgressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
+        TBD. x-constraint:. /components/schemas/Device.Ethernet/properties/name. /components/schemas/Device.Ipv4/properties/name. /components/schemas/Device.Ipv6/properties/name. /components/schemas/Bgp.V4RouteRange/properties/name. /components/schemas/Bgp.V6RouteRange/properties/name. /components/schemas/Bgp.CMacIpRange/properties/name. /components/schemas/Rsvp.LspIpv4Interface.P2PEgressIpv4Lsp/properties/name. /components/schemas/Isis.V4RouteRange/properties/name. /components/schemas/Isis.V6RouteRange/properties/name. /components/schemas/Device.Dhcpv4client/properties/name. /components/schemas/Ospfv2.V4RouteRange/properties/name. /components/schemas/Ospfv3.V6RouteRange/properties/name. /components/schemas/Ldp.Ipv4FecRange/properties/name. /components/schemas/Pim.Ipv4JoinPruneRange/properties/name. /components/schemas/Pim.Ipv6JoinPruneRange/properties/name. /components/schemas/Device.Dhcpv6client/properties/name.
 
         value: List[str]
         """
@@ -194927,6 +200849,7 @@ class StateProtocol(OpenApiObject):
                 "ospfv2",
                 "ospfv3",
                 "ldp",
+                "pim",
             ],
         },
         "all": {"type": "StateProtocolAll"},
@@ -194938,6 +200861,7 @@ class StateProtocol(OpenApiObject):
         "ospfv3": {"type": "StateProtocolOspfv3"},
         "rocev2": {"type": "StateProtocolRocev2"},
         "ldp": {"type": "StateProtocolLdp"},
+        "pim": {"type": "StateProtocolPim"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ("choice",)  # type: tuple(str)
@@ -194952,6 +200876,7 @@ class StateProtocol(OpenApiObject):
     OSPFV2 = "ospfv2"  # type: str
     OSPFV3 = "ospfv3"  # type: str
     LDP = "ldp"  # type: str
+    PIM = "pim"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -195056,13 +200981,24 @@ class StateProtocol(OpenApiObject):
         return self._get_property("ldp", StateProtocolLdp, self, "ldp")
 
     @property
+    def pim(self):
+        # type: () -> StateProtocolPim
+        """Factory property that returns an instance of the StateProtocolPim class
+
+        Sets state of configured PIM routers and of the ranges of their interfaces.
+
+        Returns: StateProtocolPim
+        """
+        return self._get_property("pim", StateProtocolPim, self, "pim")
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ldp"], Literal["ospfv2"], Literal["ospfv3"], Literal["route"]]
+        # type: () -> Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ldp"], Literal["ospfv2"], Literal["ospfv3"], Literal["pim"], Literal["route"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ldp"], Literal["ospfv2"], Literal["ospfv3"], Literal["route"]]
+        Returns: Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ldp"], Literal["ospfv2"], Literal["ospfv3"], Literal["pim"], Literal["route"]]
         """
         return self._get_property("choice")
 
@@ -195072,7 +201008,7 @@ class StateProtocol(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ldp"], Literal["ospfv2"], Literal["ospfv3"], Literal["route"]]
+        value: Union[Literal["all"], Literal["bgp"], Literal["isis"], Literal["lacp"], Literal["ldp"], Literal["ospfv2"], Literal["ospfv3"], Literal["pim"], Literal["route"]]
         """
         if value is None:
             raise TypeError("Cannot set required property choice as None")
@@ -196572,6 +202508,358 @@ class StateProtocolLdpRouters(OpenApiObject):
         self._set_property("state", value)
 
 
+class StateProtocolPim(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "routers",
+                "join_prune_ranges",
+                "candidate_rp_ranges",
+            ],
+        },
+        "routers": {"type": "StateProtocolPimRouters"},
+        "join_prune_ranges": {"type": "StateProtocolPimJoinPruneRanges"},
+        "candidate_rp_ranges": {"type": "StateProtocolPimCandidateRpRanges"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    ROUTERS = "routers"  # type: str
+    JOIN_PRUNE_RANGES = "join_prune_ranges"  # type: str
+    CANDIDATE_RP_RANGES = "candidate_rp_ranges"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(StateProtocolPim, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def routers(self):
+        # type: () -> StateProtocolPimRouters
+        """Factory property that returns an instance of the StateProtocolPimRouters class
+
+        Sets state of configured PIM routers.
+
+        Returns: StateProtocolPimRouters
+        """
+        return self._get_property("routers", StateProtocolPimRouters, self, "routers")
+
+    @property
+    def join_prune_ranges(self):
+        # type: () -> StateProtocolPimJoinPruneRanges
+        """Factory property that returns an instance of the StateProtocolPimJoinPruneRanges class
+
+        Sets state of Join/Prune ranges.
+
+        Returns: StateProtocolPimJoinPruneRanges
+        """
+        return self._get_property(
+            "join_prune_ranges",
+            StateProtocolPimJoinPruneRanges,
+            self,
+            "join_prune_ranges",
+        )
+
+    @property
+    def candidate_rp_ranges(self):
+        # type: () -> StateProtocolPimCandidateRpRanges
+        """Factory property that returns an instance of the StateProtocolPimCandidateRpRanges class
+
+        Sets state of candidate RP ranges.
+
+        Returns: StateProtocolPimCandidateRpRanges
+        """
+        return self._get_property(
+            "candidate_rp_ranges",
+            StateProtocolPimCandidateRpRanges,
+            self,
+            "candidate_rp_ranges",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["candidate_rp_ranges"], Literal["join_prune_ranges"], Literal["routers"]]
+        """choice getter
+
+        The PIM objects whose state is set.
+
+        Returns: Union[Literal["candidate_rp_ranges"], Literal["join_prune_ranges"], Literal["routers"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The PIM objects whose state is set.
+
+        value: Union[Literal["candidate_rp_ranges"], Literal["join_prune_ranges"], Literal["routers"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class StateProtocolPimRouters(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "router_names": {
+            "type": list,
+            "itemtype": str,
+        },
+        "state": {
+            "type": str,
+            "enum": [
+                "down",
+                "up",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("state",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    DOWN = "down"  # type: str
+    UP = "up"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, router_names=None, state=None):
+        super(StateProtocolPimRouters, self).__init__()
+        self._parent = parent
+        self._set_property("router_names", router_names)
+        self._set_property("state", state)
+
+    def set(self, router_names=None, state=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def router_names(self):
+        # type: () -> List[str]
+        """router_names getter
+
+        The names of PIM routers for which the state has to be applied. An empty or null list will control all PIM routers.. x-constraint:. /components/schemas/Device.PimRouter/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("router_names")
+
+    @router_names.setter
+    def router_names(self, value):
+        """router_names setter
+
+        The names of PIM routers for which the state has to be applied. An empty or null list will control all PIM routers.. x-constraint:. /components/schemas/Device.PimRouter/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("router_names", value)
+
+    @property
+    def state(self):
+        # type: () -> Union[Literal["down"], Literal["up"]]
+        """state getter
+
+        The desired state of the PIM router. If the desired state is 'up', the router starts to send Hello messages on its interfaces and signals its ranges. If the desired state is 'down', the router stops all PIM messages. Its neighbors then time out its adjacency after the Hello holdtime, unless it first sends Hello with Holdtime (RFC 7761 Section 4.3.1).
+
+        Returns: Union[Literal["down"], Literal["up"]]
+        """
+        return self._get_property("state")
+
+    @state.setter
+    def state(self, value):
+        """state setter
+
+        The desired state of the PIM router. If the desired state is 'up', the router starts to send Hello messages on its interfaces and signals its ranges. If the desired state is 'down', the router stops all PIM messages. Its neighbors then time out its adjacency after the Hello holdtime, unless it first sends Hello with Holdtime (RFC 7761 Section 4.3.1).
+
+        value: Union[Literal["down"], Literal["up"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property state as None")
+        self._set_property("state", value)
+
+
+class StateProtocolPimJoinPruneRanges(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "range_names": {
+            "type": list,
+            "itemtype": str,
+        },
+        "state": {
+            "type": str,
+            "enum": [
+                "join",
+                "leave",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("state",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    JOIN = "join"  # type: str
+    LEAVE = "leave"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, range_names=None, state=None):
+        super(StateProtocolPimJoinPruneRanges, self).__init__()
+        self._parent = parent
+        self._set_property("range_names", range_names)
+        self._set_property("state", state)
+
+    def set(self, range_names=None, state=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def range_names(self):
+        # type: () -> List[str]
+        """range_names getter
+
+        The names of Join/Prune ranges for which the state has to be applied. An empty or null list will control all Join/Prune ranges.. x-constraint:. /components/schemas/Pim.Ipv4JoinPruneRange/properties/name. /components/schemas/Pim.Ipv6JoinPruneRange/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("range_names")
+
+    @range_names.setter
+    def range_names(self, value):
+        """range_names setter
+
+        The names of Join/Prune ranges for which the state has to be applied. An empty or null list will control all Join/Prune ranges.. x-constraint:. /components/schemas/Pim.Ipv4JoinPruneRange/properties/name. /components/schemas/Pim.Ipv6JoinPruneRange/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("range_names", value)
+
+    @property
+    def state(self):
+        # type: () -> Union[Literal["join"], Literal["leave"]]
+        """state getter
+
+        The desired state of the ranges. If the desired state is 'join', the router sends Join messages for the range and repeats them every join_prune_interval. If the desired state is 'leave', the router sends Prune messages for the range, and stops the periodic Joins (RFC 7761 Section 4.5).
+
+        Returns: Union[Literal["join"], Literal["leave"]]
+        """
+        return self._get_property("state")
+
+    @state.setter
+    def state(self, value):
+        """state setter
+
+        The desired state of the ranges. If the desired state is 'join', the router sends Join messages for the range and repeats them every join_prune_interval. If the desired state is 'leave', the router sends Prune messages for the range, and stops the periodic Joins (RFC 7761 Section 4.5).
+
+        value: Union[Literal["join"], Literal["leave"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property state as None")
+        self._set_property("state", value)
+
+
+class StateProtocolPimCandidateRpRanges(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "range_names": {
+            "type": list,
+            "itemtype": str,
+        },
+        "state": {
+            "type": str,
+            "enum": [
+                "advertised",
+                "withdrawn",
+            ],
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("state",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    ADVERTISED = "advertised"  # type: str
+    WITHDRAWN = "withdrawn"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, range_names=None, state=None):
+        super(StateProtocolPimCandidateRpRanges, self).__init__()
+        self._parent = parent
+        self._set_property("range_names", range_names)
+        self._set_property("state", state)
+
+    def set(self, range_names=None, state=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def range_names(self):
+        # type: () -> List[str]
+        """range_names getter
+
+        The names of candidate RP ranges for which the state has to be applied. An empty or null list will control all candidate RP ranges.. x-constraint:. /components/schemas/Pim.Ipv4CandidateRpRange/properties/name. /components/schemas/Pim.Ipv6CandidateRpRange/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("range_names")
+
+    @range_names.setter
+    def range_names(self, value):
+        """range_names setter
+
+        The names of candidate RP ranges for which the state has to be applied. An empty or null list will control all candidate RP ranges.. x-constraint:. /components/schemas/Pim.Ipv4CandidateRpRange/properties/name. /components/schemas/Pim.Ipv6CandidateRpRange/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("range_names", value)
+
+    @property
+    def state(self):
+        # type: () -> Union[Literal["advertised"], Literal["withdrawn"]]
+        """state getter
+
+        The desired state of the ranges. If the desired state is 'advertised', the router sends Candidate-RP-Advertisement messages for the range. If the desired state is 'withdrawn', the router sends one advertisement with Holdtime and then stops (RFC 5059 Section 3.2).
+
+        Returns: Union[Literal["advertised"], Literal["withdrawn"]]
+        """
+        return self._get_property("state")
+
+    @state.setter
+    def state(self, value):
+        """state setter
+
+        The desired state of the ranges. If the desired state is 'advertised', the router sends Candidate-RP-Advertisement messages for the range. If the desired state is 'withdrawn', the router sends one advertisement with Holdtime and then stops (RFC 5059 Section 3.2).
+
+        value: Union[Literal["advertised"], Literal["withdrawn"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property state as None")
+        self._set_property("state", value)
+
+
 class StateTraffic(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -196948,6 +203236,7 @@ class ActionProtocol(OpenApiObject):
                 "bgp",
                 "isis",
                 "ldp",
+                "pim",
             ],
         },
         "ipv4": {"type": "ActionProtocolIpv4"},
@@ -196955,6 +203244,7 @@ class ActionProtocol(OpenApiObject):
         "bgp": {"type": "ActionProtocolBgp"},
         "isis": {"type": "ActionProtocolIsis"},
         "ldp": {"type": "ActionProtocolLdp"},
+        "pim": {"type": "ActionProtocolPim"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ("choice",)  # type: tuple(str)
@@ -196966,6 +203256,7 @@ class ActionProtocol(OpenApiObject):
     BGP = "bgp"  # type: str
     ISIS = "isis"  # type: str
     LDP = "ldp"  # type: str
+    PIM = "pim"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -197037,13 +203328,24 @@ class ActionProtocol(OpenApiObject):
         return self._get_property("ldp", ActionProtocolLdp, self, "ldp")
 
     @property
+    def pim(self):
+        # type: () -> ActionProtocolPim
+        """Factory property that returns an instance of the ActionProtocolPim class
+
+        Actions associated with PIM on configured resources.
+
+        Returns: ActionProtocolPim
+        """
+        return self._get_property("pim", ActionProtocolPim, self, "pim")
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"], Literal["ldp"]]
+        # type: () -> Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"], Literal["ldp"], Literal["pim"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"], Literal["ldp"]]
+        Returns: Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"], Literal["ldp"], Literal["pim"]]
         """
         return self._get_property("choice")
 
@@ -197053,7 +203355,7 @@ class ActionProtocol(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"], Literal["ldp"]]
+        value: Union[Literal["bgp"], Literal["ipv4"], Literal["ipv6"], Literal["isis"], Literal["ldp"], Literal["pim"]]
         """
         if value is None:
             raise TypeError("Cannot set required property choice as None")
@@ -199125,6 +205427,127 @@ class ActionProtocolLdpInitiateGracefulRestart(OpenApiObject):
         self._set_property("restart_delay", value)
 
 
+class ActionProtocolPim(OpenApiObject):
+    __slots__ = ("_parent", "_choice")
+
+    _TYPES = {
+        "choice": {
+            "type": str,
+            "enum": [
+                "increment_generation_id",
+            ],
+        },
+        "increment_generation_id": {"type": "ActionProtocolPimIncrementGenerationId"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ("choice",)  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    INCREMENT_GENERATION_ID = "increment_generation_id"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, choice=None):
+        super(ActionProtocolPim, self).__init__()
+        self._parent = parent
+        if (
+            "choice" in self._DEFAULTS
+            and choice is None
+            and self._DEFAULTS["choice"] in self._TYPES
+        ):
+            getattr(self, self._DEFAULTS["choice"])
+        else:
+            self._set_property("choice", choice)
+
+    @property
+    def increment_generation_id(self):
+        # type: () -> ActionProtocolPimIncrementGenerationId
+        """Factory property that returns an instance of the ActionProtocolPimIncrementGenerationId class
+
+        Simulates PIM restart on the selected interfaces. Each interface picks new value for the Generation ID option of its Hello messages and sends triggered Hello (RFC 7761 Sections 4.3.1 and 4.9.2). neighbour that sees the Generation ID change treats this router as having restarted: it should remove the state it held for this router, send triggered Hello back, and re-send its Join/Prune state so that the restarted router can rebuild it. The interface keeps its adjacency and its configuration; only the Generation ID changes. An interface whose hello.generation_id is disabled sends no Generation ID option, and an interface that is not sending Hellos, for example because its router is stopped, cannot send the new value. The action has no effect on either, and the implementation should report that. The action must not be carried out as stop and start of the router, which would take the adjacency down.
+
+        Returns: ActionProtocolPimIncrementGenerationId
+        """
+        return self._get_property(
+            "increment_generation_id",
+            ActionProtocolPimIncrementGenerationId,
+            self,
+            "increment_generation_id",
+        )
+
+    @property
+    def choice(self):
+        # type: () -> Union[Literal["increment_generation_id"]]
+        """choice getter
+
+        The PIM action to perform.
+
+        Returns: Union[Literal["increment_generation_id"]]
+        """
+        return self._get_property("choice")
+
+    @choice.setter
+    def choice(self, value):
+        """choice setter
+
+        The PIM action to perform.
+
+        value: Union[Literal["increment_generation_id"]]
+        """
+        if value is None:
+            raise TypeError("Cannot set required property choice as None")
+        self._set_property("choice", value)
+
+
+class ActionProtocolPimIncrementGenerationId(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "interface_names": {
+            "type": list,
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, interface_names=None):
+        super(ActionProtocolPimIncrementGenerationId, self).__init__()
+        self._parent = parent
+        self._set_property("interface_names", interface_names)
+
+    def set(self, interface_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def interface_names(self):
+        # type: () -> List[str]
+        """interface_names getter
+
+        The names of PIM interfaces whose Generation ID is incremented. An empty or null list will act on all PIM IPv4 and IPv6 interfaces.. x-constraint:. /components/schemas/Pim.Ipv4Interface/properties/name. /components/schemas/Pim.Ipv6Interface/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("interface_names")
+
+    @interface_names.setter
+    def interface_names(self, value):
+        """interface_names setter
+
+        The names of PIM interfaces whose Generation ID is incremented. An empty or null list will act on all PIM IPv4 and IPv6 interfaces.. x-constraint:. /components/schemas/Pim.Ipv4Interface/properties/name. /components/schemas/Pim.Ipv6Interface/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("interface_names", value)
+
+
 class ActionPort(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -200028,6 +206451,7 @@ class MetricsRequest(OpenApiObject):
                 "bmp_server",
                 "collective_communications",
                 "ldp",
+                "pim",
             ],
         },
         "port": {"type": "PortMetricsRequest"},
@@ -200055,6 +206479,7 @@ class MetricsRequest(OpenApiObject):
         "bmp_server": {"type": "BmpServerMetricsRequest"},
         "collective_communications": {"type": "CollectiveCommunicationsMetricsRequest"},
         "ldp": {"type": "LdpMetricsRequest"},
+        "pim": {"type": "PimMetricsRequest"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -200088,6 +206513,7 @@ class MetricsRequest(OpenApiObject):
     BMP_SERVER = "bmp_server"  # type: str
     COLLECTIVE_COMMUNICATIONS = "collective_communications"  # type: str
     LDP = "ldp"  # type: str
+    PIM = "pim"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -200407,6 +206833,17 @@ class MetricsRequest(OpenApiObject):
         return self._get_property("ldp", LdpMetricsRequest, self, "ldp")
 
     @property
+    def pim(self):
+        # type: () -> PimMetricsRequest
+        """Factory property that returns an instance of the PimMetricsRequest class
+
+        The request to retrieve PIM per interface metrics/statistics.
+
+        Returns: PimMetricsRequest
+        """
+        return self._get_property("pim", PimMetricsRequest, self, "pim")
+
+    @property
     def pagination(self):
         # type: () -> MetricsPagination
         """pagination getter
@@ -200419,12 +206856,12 @@ class MetricsRequest(OpenApiObject):
 
     @property
     def choice(self):
-        # type: () -> Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["ldp"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
+        # type: () -> Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["ldp"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["pim"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["ldp"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
+        Returns: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["ldp"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["pim"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
         """
         return self._get_property("choice")
 
@@ -200434,7 +206871,7 @@ class MetricsRequest(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["ldp"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
+        value: Union[Literal["bgpv4"], Literal["bgpv6"], Literal["bmp_server"], Literal["collective_communications"], Literal["convergence"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking"], Literal["flow"], Literal["isis"], Literal["lacp"], Literal["lag"], Literal["ldp"], Literal["lldp"], Literal["macsec"], Literal["mka"], Literal["ospfv2"], Literal["ospfv3"], Literal["pim"], Literal["port"], Literal["rocev2_flow"], Literal["rocev2_ipv4"], Literal["rocev2_ipv6"], Literal["rsvp"]]
         """
         self._set_property("choice", value)
 
@@ -205646,6 +212083,157 @@ class LdpMetricsRequest(OpenApiObject):
         self._set_property("column_names", value)
 
 
+class PimMetricsRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "interface_names": {
+            "type": list,
+            "itemtype": str,
+        },
+        "column_names": {
+            "type": list,
+            "enum": [
+                "bootstrap_messages_received",
+                "bootstrap_messages_sent",
+                "candidate_rp_advertisements_received",
+                "candidate_rp_advertisements_sent",
+                "candidate_rp_withdrawals_received",
+                "candidate_rp_withdrawals_sent",
+                "df_backoffs_received",
+                "df_backoffs_sent",
+                "df_offers_received",
+                "df_offers_sent",
+                "df_passes_received",
+                "df_passes_sent",
+                "df_winners_received",
+                "df_winners_sent",
+                "hellos_received",
+                "hellos_sent",
+                "joins_source_group_received",
+                "joins_source_group_rpt_received",
+                "joins_source_group_rpt_sent",
+                "joins_source_group_sent",
+                "joins_star_g_received",
+                "joins_star_g_sent",
+                "neighbors_flap",
+                "neighbors_up",
+                "null_registers_received",
+                "null_registers_sent",
+                "prunes_source_group_received",
+                "prunes_source_group_rpt_received",
+                "prunes_source_group_rpt_sent",
+                "prunes_source_group_sent",
+                "prunes_star_g_received",
+                "prunes_star_g_sent",
+                "register_stops_received",
+                "register_stops_sent",
+                "registers_received",
+                "registers_sent",
+            ],
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    BOOTSTRAP_MESSAGES_RECEIVED = "bootstrap_messages_received"  # type: str
+    BOOTSTRAP_MESSAGES_SENT = "bootstrap_messages_sent"  # type: str
+    CANDIDATE_RP_ADVERTISEMENTS_RECEIVED = (
+        "candidate_rp_advertisements_received"
+    )  # type: str
+    CANDIDATE_RP_ADVERTISEMENTS_SENT = "candidate_rp_advertisements_sent"  # type: str
+    CANDIDATE_RP_WITHDRAWALS_RECEIVED = "candidate_rp_withdrawals_received"  # type: str
+    CANDIDATE_RP_WITHDRAWALS_SENT = "candidate_rp_withdrawals_sent"  # type: str
+    DF_BACKOFFS_RECEIVED = "df_backoffs_received"  # type: str
+    DF_BACKOFFS_SENT = "df_backoffs_sent"  # type: str
+    DF_OFFERS_RECEIVED = "df_offers_received"  # type: str
+    DF_OFFERS_SENT = "df_offers_sent"  # type: str
+    DF_PASSES_RECEIVED = "df_passes_received"  # type: str
+    DF_PASSES_SENT = "df_passes_sent"  # type: str
+    DF_WINNERS_RECEIVED = "df_winners_received"  # type: str
+    DF_WINNERS_SENT = "df_winners_sent"  # type: str
+    HELLOS_RECEIVED = "hellos_received"  # type: str
+    HELLOS_SENT = "hellos_sent"  # type: str
+    JOINS_SOURCE_GROUP_RECEIVED = "joins_source_group_received"  # type: str
+    JOINS_SOURCE_GROUP_RPT_RECEIVED = "joins_source_group_rpt_received"  # type: str
+    JOINS_SOURCE_GROUP_RPT_SENT = "joins_source_group_rpt_sent"  # type: str
+    JOINS_SOURCE_GROUP_SENT = "joins_source_group_sent"  # type: str
+    JOINS_STAR_G_RECEIVED = "joins_star_g_received"  # type: str
+    JOINS_STAR_G_SENT = "joins_star_g_sent"  # type: str
+    NEIGHBORS_FLAP = "neighbors_flap"  # type: str
+    NEIGHBORS_UP = "neighbors_up"  # type: str
+    NULL_REGISTERS_RECEIVED = "null_registers_received"  # type: str
+    NULL_REGISTERS_SENT = "null_registers_sent"  # type: str
+    PRUNES_SOURCE_GROUP_RECEIVED = "prunes_source_group_received"  # type: str
+    PRUNES_SOURCE_GROUP_RPT_RECEIVED = "prunes_source_group_rpt_received"  # type: str
+    PRUNES_SOURCE_GROUP_RPT_SENT = "prunes_source_group_rpt_sent"  # type: str
+    PRUNES_SOURCE_GROUP_SENT = "prunes_source_group_sent"  # type: str
+    PRUNES_STAR_G_RECEIVED = "prunes_star_g_received"  # type: str
+    PRUNES_STAR_G_SENT = "prunes_star_g_sent"  # type: str
+    REGISTER_STOPS_RECEIVED = "register_stops_received"  # type: str
+    REGISTER_STOPS_SENT = "register_stops_sent"  # type: str
+    REGISTERS_RECEIVED = "registers_received"  # type: str
+    REGISTERS_SENT = "registers_sent"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, interface_names=None, column_names=None):
+        super(PimMetricsRequest, self).__init__()
+        self._parent = parent
+        self._set_property("interface_names", interface_names)
+        self._set_property("column_names", column_names)
+
+    def set(self, interface_names=None, column_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def interface_names(self):
+        # type: () -> List[str]
+        """interface_names getter
+
+        The names of PIM interfaces for which results are requested. An empty list will return results for all PIM IPv4 and IPv6 interfaces.. x-constraint:. /components/schemas/Pim.Ipv4Interface/properties/name. /components/schemas/Pim.Ipv6Interface/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("interface_names")
+
+    @interface_names.setter
+    def interface_names(self, value):
+        """interface_names setter
+
+        The names of PIM interfaces for which results are requested. An empty list will return results for all PIM IPv4 and IPv6 interfaces.. x-constraint:. /components/schemas/Pim.Ipv4Interface/properties/name. /components/schemas/Pim.Ipv6Interface/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("interface_names", value)
+
+    @property
+    def column_names(self):
+        # type: () -> List[Union[Literal["bootstrap_messages_received"], Literal["bootstrap_messages_sent"], Literal["candidate_rp_advertisements_received"], Literal["candidate_rp_advertisements_sent"], Literal["candidate_rp_withdrawals_received"], Literal["candidate_rp_withdrawals_sent"], Literal["df_backoffs_received"], Literal["df_backoffs_sent"], Literal["df_offers_received"], Literal["df_offers_sent"], Literal["df_passes_received"], Literal["df_passes_sent"], Literal["df_winners_received"], Literal["df_winners_sent"], Literal["hellos_received"], Literal["hellos_sent"], Literal["joins_source_group_received"], Literal["joins_source_group_rpt_received"], Literal["joins_source_group_rpt_sent"], Literal["joins_source_group_sent"], Literal["joins_star_g_received"], Literal["joins_star_g_sent"], Literal["neighbors_flap"], Literal["neighbors_up"], Literal["null_registers_received"], Literal["null_registers_sent"], Literal["prunes_source_group_received"], Literal["prunes_source_group_rpt_received"], Literal["prunes_source_group_rpt_sent"], Literal["prunes_source_group_sent"], Literal["prunes_star_g_received"], Literal["prunes_star_g_sent"], Literal["register_stops_received"], Literal["register_stops_sent"], Literal["registers_received"], Literal["registers_sent"]]]
+        """column_names getter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned. The name of the PIM interface cannot be excluded.
+
+        Returns: List[Union[Literal["bootstrap_messages_received"], Literal["bootstrap_messages_sent"], Literal["candidate_rp_advertisements_received"], Literal["candidate_rp_advertisements_sent"], Literal["candidate_rp_withdrawals_received"], Literal["candidate_rp_withdrawals_sent"], Literal["df_backoffs_received"], Literal["df_backoffs_sent"], Literal["df_offers_received"], Literal["df_offers_sent"], Literal["df_passes_received"], Literal["df_passes_sent"], Literal["df_winners_received"], Literal["df_winners_sent"], Literal["hellos_received"], Literal["hellos_sent"], Literal["joins_source_group_received"], Literal["joins_source_group_rpt_received"], Literal["joins_source_group_rpt_sent"], Literal["joins_source_group_sent"], Literal["joins_star_g_received"], Literal["joins_star_g_sent"], Literal["neighbors_flap"], Literal["neighbors_up"], Literal["null_registers_received"], Literal["null_registers_sent"], Literal["prunes_source_group_received"], Literal["prunes_source_group_rpt_received"], Literal["prunes_source_group_rpt_sent"], Literal["prunes_source_group_sent"], Literal["prunes_star_g_received"], Literal["prunes_star_g_sent"], Literal["register_stops_received"], Literal["register_stops_sent"], Literal["registers_received"], Literal["registers_sent"]]]
+        """
+        return self._get_property("column_names")
+
+    @column_names.setter
+    def column_names(self, value):
+        """column_names setter
+
+        The list of column names that the returned result set will contain. If the list is empty then all columns will be returned. The name of the PIM interface cannot be excluded.
+
+        value: List[Union[Literal["bootstrap_messages_received"], Literal["bootstrap_messages_sent"], Literal["candidate_rp_advertisements_received"], Literal["candidate_rp_advertisements_sent"], Literal["candidate_rp_withdrawals_received"], Literal["candidate_rp_withdrawals_sent"], Literal["df_backoffs_received"], Literal["df_backoffs_sent"], Literal["df_offers_received"], Literal["df_offers_sent"], Literal["df_passes_received"], Literal["df_passes_sent"], Literal["df_winners_received"], Literal["df_winners_sent"], Literal["hellos_received"], Literal["hellos_sent"], Literal["joins_source_group_received"], Literal["joins_source_group_rpt_received"], Literal["joins_source_group_rpt_sent"], Literal["joins_source_group_sent"], Literal["joins_star_g_received"], Literal["joins_star_g_sent"], Literal["neighbors_flap"], Literal["neighbors_up"], Literal["null_registers_received"], Literal["null_registers_sent"], Literal["prunes_source_group_received"], Literal["prunes_source_group_rpt_received"], Literal["prunes_source_group_rpt_sent"], Literal["prunes_source_group_sent"], Literal["prunes_star_g_received"], Literal["prunes_star_g_sent"], Literal["register_stops_received"], Literal["register_stops_sent"], Literal["registers_received"], Literal["registers_sent"]]]
+        """
+        self._set_property("column_names", value)
+
+
 class MetricsResponse(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -205679,6 +212267,7 @@ class MetricsResponse(OpenApiObject):
                 "bmp_server_metrics",
                 "collective_communications_metrics",
                 "ldp_metrics",
+                "pim_metrics",
             ],
         },
         "port_metrics": {"type": "PortMetricIter"},
@@ -205708,6 +212297,7 @@ class MetricsResponse(OpenApiObject):
             "type": "CollectiveCommunicationsMetricsResponse"
         },
         "ldp_metrics": {"type": "LdpMetricIter"},
+        "pim_metrics": {"type": "PimMetricIter"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -205741,6 +212331,7 @@ class MetricsResponse(OpenApiObject):
     BMP_SERVER_METRICS = "bmp_server_metrics"  # type: str
     COLLECTIVE_COMMUNICATIONS_METRICS = "collective_communications_metrics"  # type: str
     LDP_METRICS = "ldp_metrics"  # type: str
+    PIM_METRICS = "pim_metrics"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -205785,12 +212376,12 @@ class MetricsResponse(OpenApiObject):
 
     @property
     def choice(self):
-        # type: () -> Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["ldp_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
+        # type: () -> Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["ldp_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["pim_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["ldp_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
+        Returns: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["ldp_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["pim_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
         """
         return self._get_property("choice")
 
@@ -205800,7 +212391,7 @@ class MetricsResponse(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["ldp_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
+        value: Union[Literal["bgpv4_metrics"], Literal["bgpv6_metrics"], Literal["bmp_server_metrics"], Literal["collective_communications_metrics"], Literal["convergence_metrics"], Literal["dhcpv4_client"], Literal["dhcpv4_server"], Literal["dhcpv6_client"], Literal["dhcpv6_server"], Literal["egress_only_tracking_metrics"], Literal["flow_metrics"], Literal["isis_metrics"], Literal["lacp_metrics"], Literal["lag_metrics"], Literal["ldp_metrics"], Literal["lldp_metrics"], Literal["macsec_metrics"], Literal["mka_metrics"], Literal["ospfv2_metrics"], Literal["ospfv3_metrics"], Literal["pim_metrics"], Literal["port_metrics"], Literal["rocev2_flow_per_qp_metrics"], Literal["rocev2_ipv4_per_peer_metrics"], Literal["rocev2_ipv6_per_peer_metrics"], Literal["rsvp_metrics"]]
         """
         self._set_property("choice", value)
 
@@ -206126,6 +212717,19 @@ class MetricsResponse(OpenApiObject):
         """
         return self._get_property(
             "ldp_metrics", LdpMetricIter, self._parent, self._choice
+        )
+
+    @property
+    def pim_metrics(self):
+        # type: () -> PimMetricIter
+        """pim_metrics getter
+
+        TBD
+
+        Returns: PimMetricIter
+        """
+        return self._get_property(
+            "pim_metrics", PimMetricIter, self._parent, self._choice
         )
 
 
@@ -235780,6 +242384,1289 @@ class LdpMetricIter(OpenApiIter):
         return item
 
 
+class PimMetric(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "name": {"type": str},
+        "neighbors_up": {
+            "type": int,
+            "format": "uint64",
+        },
+        "neighbors_flap": {
+            "type": int,
+            "format": "uint64",
+        },
+        "hellos_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "hellos_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "registers_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "registers_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "null_registers_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "null_registers_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "register_stops_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "register_stops_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "joins_star_g_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "joins_star_g_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "prunes_star_g_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "prunes_star_g_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "joins_source_group_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "joins_source_group_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "prunes_source_group_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "prunes_source_group_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "joins_source_group_rpt_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "joins_source_group_rpt_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "prunes_source_group_rpt_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "prunes_source_group_rpt_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "bootstrap_messages_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "bootstrap_messages_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "candidate_rp_advertisements_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "candidate_rp_advertisements_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "candidate_rp_withdrawals_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "candidate_rp_withdrawals_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "df_offers_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "df_offers_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "df_winners_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "df_winners_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "df_passes_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "df_passes_received": {
+            "type": int,
+            "format": "uint64",
+        },
+        "df_backoffs_sent": {
+            "type": int,
+            "format": "uint64",
+        },
+        "df_backoffs_received": {
+            "type": int,
+            "format": "uint64",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        name=None,
+        neighbors_up=None,
+        neighbors_flap=None,
+        hellos_sent=None,
+        hellos_received=None,
+        registers_sent=None,
+        registers_received=None,
+        null_registers_sent=None,
+        null_registers_received=None,
+        register_stops_sent=None,
+        register_stops_received=None,
+        joins_star_g_sent=None,
+        joins_star_g_received=None,
+        prunes_star_g_sent=None,
+        prunes_star_g_received=None,
+        joins_source_group_sent=None,
+        joins_source_group_received=None,
+        prunes_source_group_sent=None,
+        prunes_source_group_received=None,
+        joins_source_group_rpt_sent=None,
+        joins_source_group_rpt_received=None,
+        prunes_source_group_rpt_sent=None,
+        prunes_source_group_rpt_received=None,
+        bootstrap_messages_sent=None,
+        bootstrap_messages_received=None,
+        candidate_rp_advertisements_sent=None,
+        candidate_rp_advertisements_received=None,
+        candidate_rp_withdrawals_sent=None,
+        candidate_rp_withdrawals_received=None,
+        df_offers_sent=None,
+        df_offers_received=None,
+        df_winners_sent=None,
+        df_winners_received=None,
+        df_passes_sent=None,
+        df_passes_received=None,
+        df_backoffs_sent=None,
+        df_backoffs_received=None,
+    ):
+        super(PimMetric, self).__init__()
+        self._parent = parent
+        self._set_property("name", name)
+        self._set_property("neighbors_up", neighbors_up)
+        self._set_property("neighbors_flap", neighbors_flap)
+        self._set_property("hellos_sent", hellos_sent)
+        self._set_property("hellos_received", hellos_received)
+        self._set_property("registers_sent", registers_sent)
+        self._set_property("registers_received", registers_received)
+        self._set_property("null_registers_sent", null_registers_sent)
+        self._set_property("null_registers_received", null_registers_received)
+        self._set_property("register_stops_sent", register_stops_sent)
+        self._set_property("register_stops_received", register_stops_received)
+        self._set_property("joins_star_g_sent", joins_star_g_sent)
+        self._set_property("joins_star_g_received", joins_star_g_received)
+        self._set_property("prunes_star_g_sent", prunes_star_g_sent)
+        self._set_property("prunes_star_g_received", prunes_star_g_received)
+        self._set_property("joins_source_group_sent", joins_source_group_sent)
+        self._set_property("joins_source_group_received", joins_source_group_received)
+        self._set_property("prunes_source_group_sent", prunes_source_group_sent)
+        self._set_property("prunes_source_group_received", prunes_source_group_received)
+        self._set_property("joins_source_group_rpt_sent", joins_source_group_rpt_sent)
+        self._set_property(
+            "joins_source_group_rpt_received", joins_source_group_rpt_received
+        )
+        self._set_property("prunes_source_group_rpt_sent", prunes_source_group_rpt_sent)
+        self._set_property(
+            "prunes_source_group_rpt_received", prunes_source_group_rpt_received
+        )
+        self._set_property("bootstrap_messages_sent", bootstrap_messages_sent)
+        self._set_property("bootstrap_messages_received", bootstrap_messages_received)
+        self._set_property(
+            "candidate_rp_advertisements_sent", candidate_rp_advertisements_sent
+        )
+        self._set_property(
+            "candidate_rp_advertisements_received", candidate_rp_advertisements_received
+        )
+        self._set_property(
+            "candidate_rp_withdrawals_sent", candidate_rp_withdrawals_sent
+        )
+        self._set_property(
+            "candidate_rp_withdrawals_received", candidate_rp_withdrawals_received
+        )
+        self._set_property("df_offers_sent", df_offers_sent)
+        self._set_property("df_offers_received", df_offers_received)
+        self._set_property("df_winners_sent", df_winners_sent)
+        self._set_property("df_winners_received", df_winners_received)
+        self._set_property("df_passes_sent", df_passes_sent)
+        self._set_property("df_passes_received", df_passes_received)
+        self._set_property("df_backoffs_sent", df_backoffs_sent)
+        self._set_property("df_backoffs_received", df_backoffs_received)
+
+    def set(
+        self,
+        name=None,
+        neighbors_up=None,
+        neighbors_flap=None,
+        hellos_sent=None,
+        hellos_received=None,
+        registers_sent=None,
+        registers_received=None,
+        null_registers_sent=None,
+        null_registers_received=None,
+        register_stops_sent=None,
+        register_stops_received=None,
+        joins_star_g_sent=None,
+        joins_star_g_received=None,
+        prunes_star_g_sent=None,
+        prunes_star_g_received=None,
+        joins_source_group_sent=None,
+        joins_source_group_received=None,
+        prunes_source_group_sent=None,
+        prunes_source_group_received=None,
+        joins_source_group_rpt_sent=None,
+        joins_source_group_rpt_received=None,
+        prunes_source_group_rpt_sent=None,
+        prunes_source_group_rpt_received=None,
+        bootstrap_messages_sent=None,
+        bootstrap_messages_received=None,
+        candidate_rp_advertisements_sent=None,
+        candidate_rp_advertisements_received=None,
+        candidate_rp_withdrawals_sent=None,
+        candidate_rp_withdrawals_received=None,
+        df_offers_sent=None,
+        df_offers_received=None,
+        df_winners_sent=None,
+        df_winners_received=None,
+        df_passes_sent=None,
+        df_passes_received=None,
+        df_backoffs_sent=None,
+        df_backoffs_received=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def name(self):
+        # type: () -> str
+        """name getter
+
+        The name of configured PIM interface.
+
+        Returns: str
+        """
+        return self._get_property("name")
+
+    @name.setter
+    def name(self, value):
+        """name setter
+
+        The name of configured PIM interface.
+
+        value: str
+        """
+        self._set_property("name", value)
+
+    @property
+    def neighbors_up(self):
+        # type: () -> int
+        """neighbors_up getter
+
+        The number of PIM neighbors of this interface with live adjacency, that is neighbors whose Hello was received and whose Holdtime has not expired (RFC 7761 Section 4.3.1).
+
+        Returns: int
+        """
+        return self._get_property("neighbors_up")
+
+    @neighbors_up.setter
+    def neighbors_up(self, value):
+        """neighbors_up setter
+
+        The number of PIM neighbors of this interface with live adjacency, that is neighbors whose Hello was received and whose Holdtime has not expired (RFC 7761 Section 4.3.1).
+
+        value: int
+        """
+        self._set_property("neighbors_up", value)
+
+    @property
+    def neighbors_flap(self):
+        # type: () -> int
+        """neighbors_flap getter
+
+        The number of times PIM neighbor adjacency of this interface was lost after it was up.
+
+        Returns: int
+        """
+        return self._get_property("neighbors_flap")
+
+    @neighbors_flap.setter
+    def neighbors_flap(self, value):
+        """neighbors_flap setter
+
+        The number of times PIM neighbor adjacency of this interface was lost after it was up.
+
+        value: int
+        """
+        self._set_property("neighbors_flap", value)
+
+    @property
+    def hellos_sent(self):
+        # type: () -> int
+        """hellos_sent getter
+
+        The number of Hello messages sent (RFC 7761 Section 4.3.1).
+
+        Returns: int
+        """
+        return self._get_property("hellos_sent")
+
+    @hellos_sent.setter
+    def hellos_sent(self, value):
+        """hellos_sent setter
+
+        The number of Hello messages sent (RFC 7761 Section 4.3.1).
+
+        value: int
+        """
+        self._set_property("hellos_sent", value)
+
+    @property
+    def hellos_received(self):
+        # type: () -> int
+        """hellos_received getter
+
+        The number of Hello messages received (RFC 7761 Section 4.3.1).
+
+        Returns: int
+        """
+        return self._get_property("hellos_received")
+
+    @hellos_received.setter
+    def hellos_received(self, value):
+        """hellos_received setter
+
+        The number of Hello messages received (RFC 7761 Section 4.3.1).
+
+        value: int
+        """
+        self._set_property("hellos_received", value)
+
+    @property
+    def registers_sent(self):
+        # type: () -> int
+        """registers_sent getter
+
+        The number of Register messages sent (RFC 7761 Section 4.9.3).
+
+        Returns: int
+        """
+        return self._get_property("registers_sent")
+
+    @registers_sent.setter
+    def registers_sent(self, value):
+        """registers_sent setter
+
+        The number of Register messages sent (RFC 7761 Section 4.9.3).
+
+        value: int
+        """
+        self._set_property("registers_sent", value)
+
+    @property
+    def registers_received(self):
+        # type: () -> int
+        """registers_received getter
+
+        The number of Register messages received (RFC 7761 Section 4.9.3).
+
+        Returns: int
+        """
+        return self._get_property("registers_received")
+
+    @registers_received.setter
+    def registers_received(self, value):
+        """registers_received setter
+
+        The number of Register messages received (RFC 7761 Section 4.9.3).
+
+        value: int
+        """
+        self._set_property("registers_received", value)
+
+    @property
+    def null_registers_sent(self):
+        # type: () -> int
+        """null_registers_sent getter
+
+        The number of Null-Register (Register with the Null- Register bit set) messages sent (RFC 7761 Section 4.9.3).
+
+        Returns: int
+        """
+        return self._get_property("null_registers_sent")
+
+    @null_registers_sent.setter
+    def null_registers_sent(self, value):
+        """null_registers_sent setter
+
+        The number of Null-Register (Register with the Null- Register bit set) messages sent (RFC 7761 Section 4.9.3).
+
+        value: int
+        """
+        self._set_property("null_registers_sent", value)
+
+    @property
+    def null_registers_received(self):
+        # type: () -> int
+        """null_registers_received getter
+
+        The number of Null-Register (Register with the Null- Register bit set) messages received (RFC 7761 Section 4.9.3).
+
+        Returns: int
+        """
+        return self._get_property("null_registers_received")
+
+    @null_registers_received.setter
+    def null_registers_received(self, value):
+        """null_registers_received setter
+
+        The number of Null-Register (Register with the Null- Register bit set) messages received (RFC 7761 Section 4.9.3).
+
+        value: int
+        """
+        self._set_property("null_registers_received", value)
+
+    @property
+    def register_stops_sent(self):
+        # type: () -> int
+        """register_stops_sent getter
+
+        The number of Register-Stop messages sent (RFC 7761 Section 4.9.4).
+
+        Returns: int
+        """
+        return self._get_property("register_stops_sent")
+
+    @register_stops_sent.setter
+    def register_stops_sent(self, value):
+        """register_stops_sent setter
+
+        The number of Register-Stop messages sent (RFC 7761 Section 4.9.4).
+
+        value: int
+        """
+        self._set_property("register_stops_sent", value)
+
+    @property
+    def register_stops_received(self):
+        # type: () -> int
+        """register_stops_received getter
+
+        The number of Register-Stop messages received (RFC 7761 Section 4.9.4).
+
+        Returns: int
+        """
+        return self._get_property("register_stops_received")
+
+    @register_stops_received.setter
+    def register_stops_received(self, value):
+        """register_stops_received setter
+
+        The number of Register-Stop messages received (RFC 7761 Section 4.9.4).
+
+        value: int
+        """
+        self._set_property("register_stops_received", value)
+
+    @property
+    def joins_star_g_sent(self):
+        # type: () -> int
+        """joins_star_g_sent getter
+
+        The number of Join(*,G) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("joins_star_g_sent")
+
+    @joins_star_g_sent.setter
+    def joins_star_g_sent(self, value):
+        """joins_star_g_sent setter
+
+        The number of Join(*,G) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("joins_star_g_sent", value)
+
+    @property
+    def joins_star_g_received(self):
+        # type: () -> int
+        """joins_star_g_received getter
+
+        The number of Join(*,G) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("joins_star_g_received")
+
+    @joins_star_g_received.setter
+    def joins_star_g_received(self, value):
+        """joins_star_g_received setter
+
+        The number of Join(*,G) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("joins_star_g_received", value)
+
+    @property
+    def prunes_star_g_sent(self):
+        # type: () -> int
+        """prunes_star_g_sent getter
+
+        The number of Prune(*,G) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("prunes_star_g_sent")
+
+    @prunes_star_g_sent.setter
+    def prunes_star_g_sent(self, value):
+        """prunes_star_g_sent setter
+
+        The number of Prune(*,G) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("prunes_star_g_sent", value)
+
+    @property
+    def prunes_star_g_received(self):
+        # type: () -> int
+        """prunes_star_g_received getter
+
+        The number of Prune(*,G) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("prunes_star_g_received")
+
+    @prunes_star_g_received.setter
+    def prunes_star_g_received(self, value):
+        """prunes_star_g_received setter
+
+        The number of Prune(*,G) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("prunes_star_g_received", value)
+
+    @property
+    def joins_source_group_sent(self):
+        # type: () -> int
+        """joins_source_group_sent getter
+
+        The number of Join(S,G) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("joins_source_group_sent")
+
+    @joins_source_group_sent.setter
+    def joins_source_group_sent(self, value):
+        """joins_source_group_sent setter
+
+        The number of Join(S,G) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("joins_source_group_sent", value)
+
+    @property
+    def joins_source_group_received(self):
+        # type: () -> int
+        """joins_source_group_received getter
+
+        The number of Join(S,G) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("joins_source_group_received")
+
+    @joins_source_group_received.setter
+    def joins_source_group_received(self, value):
+        """joins_source_group_received setter
+
+        The number of Join(S,G) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("joins_source_group_received", value)
+
+    @property
+    def prunes_source_group_sent(self):
+        # type: () -> int
+        """prunes_source_group_sent getter
+
+        The number of Prune(S,G) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("prunes_source_group_sent")
+
+    @prunes_source_group_sent.setter
+    def prunes_source_group_sent(self, value):
+        """prunes_source_group_sent setter
+
+        The number of Prune(S,G) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("prunes_source_group_sent", value)
+
+    @property
+    def prunes_source_group_received(self):
+        # type: () -> int
+        """prunes_source_group_received getter
+
+        The number of Prune(S,G) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("prunes_source_group_received")
+
+    @prunes_source_group_received.setter
+    def prunes_source_group_received(self, value):
+        """prunes_source_group_received setter
+
+        The number of Prune(S,G) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("prunes_source_group_received", value)
+
+    @property
+    def joins_source_group_rpt_sent(self):
+        # type: () -> int
+        """joins_source_group_rpt_sent getter
+
+        The number of Join(S,G,rpt) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("joins_source_group_rpt_sent")
+
+    @joins_source_group_rpt_sent.setter
+    def joins_source_group_rpt_sent(self, value):
+        """joins_source_group_rpt_sent setter
+
+        The number of Join(S,G,rpt) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("joins_source_group_rpt_sent", value)
+
+    @property
+    def joins_source_group_rpt_received(self):
+        # type: () -> int
+        """joins_source_group_rpt_received getter
+
+        The number of Join(S,G,rpt) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("joins_source_group_rpt_received")
+
+    @joins_source_group_rpt_received.setter
+    def joins_source_group_rpt_received(self, value):
+        """joins_source_group_rpt_received setter
+
+        The number of Join(S,G,rpt) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("joins_source_group_rpt_received", value)
+
+    @property
+    def prunes_source_group_rpt_sent(self):
+        # type: () -> int
+        """prunes_source_group_rpt_sent getter
+
+        The number of Prune(S,G,rpt) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("prunes_source_group_rpt_sent")
+
+    @prunes_source_group_rpt_sent.setter
+    def prunes_source_group_rpt_sent(self, value):
+        """prunes_source_group_rpt_sent setter
+
+        The number of Prune(S,G,rpt) group entries in Join/Prune messages sent (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("prunes_source_group_rpt_sent", value)
+
+    @property
+    def prunes_source_group_rpt_received(self):
+        # type: () -> int
+        """prunes_source_group_rpt_received getter
+
+        The number of Prune(S,G,rpt) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        Returns: int
+        """
+        return self._get_property("prunes_source_group_rpt_received")
+
+    @prunes_source_group_rpt_received.setter
+    def prunes_source_group_rpt_received(self, value):
+        """prunes_source_group_rpt_received setter
+
+        The number of Prune(S,G,rpt) group entries in Join/Prune messages received (RFC 7761 Section 4.9.5).
+
+        value: int
+        """
+        self._set_property("prunes_source_group_rpt_received", value)
+
+    @property
+    def bootstrap_messages_sent(self):
+        # type: () -> int
+        """bootstrap_messages_sent getter
+
+        The number of Bootstrap messages sent (RFC 5059 Section 4.1).
+
+        Returns: int
+        """
+        return self._get_property("bootstrap_messages_sent")
+
+    @bootstrap_messages_sent.setter
+    def bootstrap_messages_sent(self, value):
+        """bootstrap_messages_sent setter
+
+        The number of Bootstrap messages sent (RFC 5059 Section 4.1).
+
+        value: int
+        """
+        self._set_property("bootstrap_messages_sent", value)
+
+    @property
+    def bootstrap_messages_received(self):
+        # type: () -> int
+        """bootstrap_messages_received getter
+
+        The number of Bootstrap messages received (RFC 5059 Section 4.1).
+
+        Returns: int
+        """
+        return self._get_property("bootstrap_messages_received")
+
+    @bootstrap_messages_received.setter
+    def bootstrap_messages_received(self, value):
+        """bootstrap_messages_received setter
+
+        The number of Bootstrap messages received (RFC 5059 Section 4.1).
+
+        value: int
+        """
+        self._set_property("bootstrap_messages_received", value)
+
+    @property
+    def candidate_rp_advertisements_sent(self):
+        # type: () -> int
+        """candidate_rp_advertisements_sent getter
+
+        The number of Candidate-RP-Advertisement with non-zero Holdtime messages sent (RFC 5059 Section 4.2).
+
+        Returns: int
+        """
+        return self._get_property("candidate_rp_advertisements_sent")
+
+    @candidate_rp_advertisements_sent.setter
+    def candidate_rp_advertisements_sent(self, value):
+        """candidate_rp_advertisements_sent setter
+
+        The number of Candidate-RP-Advertisement with non-zero Holdtime messages sent (RFC 5059 Section 4.2).
+
+        value: int
+        """
+        self._set_property("candidate_rp_advertisements_sent", value)
+
+    @property
+    def candidate_rp_advertisements_received(self):
+        # type: () -> int
+        """candidate_rp_advertisements_received getter
+
+        The number of Candidate-RP-Advertisement with non-zero Holdtime messages received (RFC 5059 Section 4.2).
+
+        Returns: int
+        """
+        return self._get_property("candidate_rp_advertisements_received")
+
+    @candidate_rp_advertisements_received.setter
+    def candidate_rp_advertisements_received(self, value):
+        """candidate_rp_advertisements_received setter
+
+        The number of Candidate-RP-Advertisement with non-zero Holdtime messages received (RFC 5059 Section 4.2).
+
+        value: int
+        """
+        self._set_property("candidate_rp_advertisements_received", value)
+
+    @property
+    def candidate_rp_withdrawals_sent(self):
+        # type: () -> int
+        """candidate_rp_withdrawals_sent getter
+
+        The number of Candidate-RP-Advertisement with Holdtime messages sent (RFC 5059 Section 3.2).
+
+        Returns: int
+        """
+        return self._get_property("candidate_rp_withdrawals_sent")
+
+    @candidate_rp_withdrawals_sent.setter
+    def candidate_rp_withdrawals_sent(self, value):
+        """candidate_rp_withdrawals_sent setter
+
+        The number of Candidate-RP-Advertisement with Holdtime messages sent (RFC 5059 Section 3.2).
+
+        value: int
+        """
+        self._set_property("candidate_rp_withdrawals_sent", value)
+
+    @property
+    def candidate_rp_withdrawals_received(self):
+        # type: () -> int
+        """candidate_rp_withdrawals_received getter
+
+        The number of Candidate-RP-Advertisement with Holdtime messages received (RFC 5059 Section 3.2).
+
+        Returns: int
+        """
+        return self._get_property("candidate_rp_withdrawals_received")
+
+    @candidate_rp_withdrawals_received.setter
+    def candidate_rp_withdrawals_received(self, value):
+        """candidate_rp_withdrawals_received setter
+
+        The number of Candidate-RP-Advertisement with Holdtime messages received (RFC 5059 Section 3.2).
+
+        value: int
+        """
+        self._set_property("candidate_rp_withdrawals_received", value)
+
+    @property
+    def df_offers_sent(self):
+        # type: () -> int
+        """df_offers_sent getter
+
+        The number of DF Offer messages sent (RFC 5015 Section 3.7.1).
+
+        Returns: int
+        """
+        return self._get_property("df_offers_sent")
+
+    @df_offers_sent.setter
+    def df_offers_sent(self, value):
+        """df_offers_sent setter
+
+        The number of DF Offer messages sent (RFC 5015 Section 3.7.1).
+
+        value: int
+        """
+        self._set_property("df_offers_sent", value)
+
+    @property
+    def df_offers_received(self):
+        # type: () -> int
+        """df_offers_received getter
+
+        The number of DF Offer messages received (RFC 5015 Section 3.7.1).
+
+        Returns: int
+        """
+        return self._get_property("df_offers_received")
+
+    @df_offers_received.setter
+    def df_offers_received(self, value):
+        """df_offers_received setter
+
+        The number of DF Offer messages received (RFC 5015 Section 3.7.1).
+
+        value: int
+        """
+        self._set_property("df_offers_received", value)
+
+    @property
+    def df_winners_sent(self):
+        # type: () -> int
+        """df_winners_sent getter
+
+        The number of DF Winner messages sent (RFC 5015 Section 3.7.1).
+
+        Returns: int
+        """
+        return self._get_property("df_winners_sent")
+
+    @df_winners_sent.setter
+    def df_winners_sent(self, value):
+        """df_winners_sent setter
+
+        The number of DF Winner messages sent (RFC 5015 Section 3.7.1).
+
+        value: int
+        """
+        self._set_property("df_winners_sent", value)
+
+    @property
+    def df_winners_received(self):
+        # type: () -> int
+        """df_winners_received getter
+
+        The number of DF Winner messages received (RFC 5015 Section 3.7.1).
+
+        Returns: int
+        """
+        return self._get_property("df_winners_received")
+
+    @df_winners_received.setter
+    def df_winners_received(self, value):
+        """df_winners_received setter
+
+        The number of DF Winner messages received (RFC 5015 Section 3.7.1).
+
+        value: int
+        """
+        self._set_property("df_winners_received", value)
+
+    @property
+    def df_passes_sent(self):
+        # type: () -> int
+        """df_passes_sent getter
+
+        The number of DF Pass messages sent (RFC 5015 Section 3.7.3).
+
+        Returns: int
+        """
+        return self._get_property("df_passes_sent")
+
+    @df_passes_sent.setter
+    def df_passes_sent(self, value):
+        """df_passes_sent setter
+
+        The number of DF Pass messages sent (RFC 5015 Section 3.7.3).
+
+        value: int
+        """
+        self._set_property("df_passes_sent", value)
+
+    @property
+    def df_passes_received(self):
+        # type: () -> int
+        """df_passes_received getter
+
+        The number of DF Pass messages received (RFC 5015 Section 3.7.3).
+
+        Returns: int
+        """
+        return self._get_property("df_passes_received")
+
+    @df_passes_received.setter
+    def df_passes_received(self, value):
+        """df_passes_received setter
+
+        The number of DF Pass messages received (RFC 5015 Section 3.7.3).
+
+        value: int
+        """
+        self._set_property("df_passes_received", value)
+
+    @property
+    def df_backoffs_sent(self):
+        # type: () -> int
+        """df_backoffs_sent getter
+
+        The number of DF Backoff messages sent (RFC 5015 Section 3.7.2).
+
+        Returns: int
+        """
+        return self._get_property("df_backoffs_sent")
+
+    @df_backoffs_sent.setter
+    def df_backoffs_sent(self, value):
+        """df_backoffs_sent setter
+
+        The number of DF Backoff messages sent (RFC 5015 Section 3.7.2).
+
+        value: int
+        """
+        self._set_property("df_backoffs_sent", value)
+
+    @property
+    def df_backoffs_received(self):
+        # type: () -> int
+        """df_backoffs_received getter
+
+        The number of DF Backoff messages received (RFC 5015 Section 3.7.2).
+
+        Returns: int
+        """
+        return self._get_property("df_backoffs_received")
+
+    @df_backoffs_received.setter
+    def df_backoffs_received(self, value):
+        """df_backoffs_received setter
+
+        The number of DF Backoff messages received (RFC 5015 Section 3.7.2).
+
+        value: int
+        """
+        self._set_property("df_backoffs_received", value)
+
+
+class PimMetricIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimMetricIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimMetric]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimMetricIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimMetric
+        return self._next()
+
+    def next(self):
+        # type: () -> PimMetric
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimMetric):
+            raise Exception("Item is not an instance of PimMetric")
+
+    def metric(
+        self,
+        name=None,
+        neighbors_up=None,
+        neighbors_flap=None,
+        hellos_sent=None,
+        hellos_received=None,
+        registers_sent=None,
+        registers_received=None,
+        null_registers_sent=None,
+        null_registers_received=None,
+        register_stops_sent=None,
+        register_stops_received=None,
+        joins_star_g_sent=None,
+        joins_star_g_received=None,
+        prunes_star_g_sent=None,
+        prunes_star_g_received=None,
+        joins_source_group_sent=None,
+        joins_source_group_received=None,
+        prunes_source_group_sent=None,
+        prunes_source_group_received=None,
+        joins_source_group_rpt_sent=None,
+        joins_source_group_rpt_received=None,
+        prunes_source_group_rpt_sent=None,
+        prunes_source_group_rpt_received=None,
+        bootstrap_messages_sent=None,
+        bootstrap_messages_received=None,
+        candidate_rp_advertisements_sent=None,
+        candidate_rp_advertisements_received=None,
+        candidate_rp_withdrawals_sent=None,
+        candidate_rp_withdrawals_received=None,
+        df_offers_sent=None,
+        df_offers_received=None,
+        df_winners_sent=None,
+        df_winners_received=None,
+        df_passes_sent=None,
+        df_passes_received=None,
+        df_backoffs_sent=None,
+        df_backoffs_received=None,
+    ):
+        # type: (str,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> PimMetricIter
+        """Factory method that creates an instance of the PimMetric class
+
+        PIM per interface statistics information. counter that is not reported by the implementation is absent.
+
+        Returns: PimMetricIter
+        """
+        item = PimMetric(
+            parent=self._parent,
+            name=name,
+            neighbors_up=neighbors_up,
+            neighbors_flap=neighbors_flap,
+            hellos_sent=hellos_sent,
+            hellos_received=hellos_received,
+            registers_sent=registers_sent,
+            registers_received=registers_received,
+            null_registers_sent=null_registers_sent,
+            null_registers_received=null_registers_received,
+            register_stops_sent=register_stops_sent,
+            register_stops_received=register_stops_received,
+            joins_star_g_sent=joins_star_g_sent,
+            joins_star_g_received=joins_star_g_received,
+            prunes_star_g_sent=prunes_star_g_sent,
+            prunes_star_g_received=prunes_star_g_received,
+            joins_source_group_sent=joins_source_group_sent,
+            joins_source_group_received=joins_source_group_received,
+            prunes_source_group_sent=prunes_source_group_sent,
+            prunes_source_group_received=prunes_source_group_received,
+            joins_source_group_rpt_sent=joins_source_group_rpt_sent,
+            joins_source_group_rpt_received=joins_source_group_rpt_received,
+            prunes_source_group_rpt_sent=prunes_source_group_rpt_sent,
+            prunes_source_group_rpt_received=prunes_source_group_rpt_received,
+            bootstrap_messages_sent=bootstrap_messages_sent,
+            bootstrap_messages_received=bootstrap_messages_received,
+            candidate_rp_advertisements_sent=candidate_rp_advertisements_sent,
+            candidate_rp_advertisements_received=candidate_rp_advertisements_received,
+            candidate_rp_withdrawals_sent=candidate_rp_withdrawals_sent,
+            candidate_rp_withdrawals_received=candidate_rp_withdrawals_received,
+            df_offers_sent=df_offers_sent,
+            df_offers_received=df_offers_received,
+            df_winners_sent=df_winners_sent,
+            df_winners_received=df_winners_received,
+            df_passes_sent=df_passes_sent,
+            df_passes_received=df_passes_received,
+            df_backoffs_sent=df_backoffs_sent,
+            df_backoffs_received=df_backoffs_received,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        name=None,
+        neighbors_up=None,
+        neighbors_flap=None,
+        hellos_sent=None,
+        hellos_received=None,
+        registers_sent=None,
+        registers_received=None,
+        null_registers_sent=None,
+        null_registers_received=None,
+        register_stops_sent=None,
+        register_stops_received=None,
+        joins_star_g_sent=None,
+        joins_star_g_received=None,
+        prunes_star_g_sent=None,
+        prunes_star_g_received=None,
+        joins_source_group_sent=None,
+        joins_source_group_received=None,
+        prunes_source_group_sent=None,
+        prunes_source_group_received=None,
+        joins_source_group_rpt_sent=None,
+        joins_source_group_rpt_received=None,
+        prunes_source_group_rpt_sent=None,
+        prunes_source_group_rpt_received=None,
+        bootstrap_messages_sent=None,
+        bootstrap_messages_received=None,
+        candidate_rp_advertisements_sent=None,
+        candidate_rp_advertisements_received=None,
+        candidate_rp_withdrawals_sent=None,
+        candidate_rp_withdrawals_received=None,
+        df_offers_sent=None,
+        df_offers_received=None,
+        df_winners_sent=None,
+        df_winners_received=None,
+        df_passes_sent=None,
+        df_passes_received=None,
+        df_backoffs_sent=None,
+        df_backoffs_received=None,
+    ):
+        # type: (str,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) -> PimMetric
+        """Add method that creates and returns an instance of the PimMetric class
+
+        PIM per interface statistics information. counter that is not reported by the implementation is absent.
+
+        Returns: PimMetric
+        """
+        item = PimMetric(
+            parent=self._parent,
+            name=name,
+            neighbors_up=neighbors_up,
+            neighbors_flap=neighbors_flap,
+            hellos_sent=hellos_sent,
+            hellos_received=hellos_received,
+            registers_sent=registers_sent,
+            registers_received=registers_received,
+            null_registers_sent=null_registers_sent,
+            null_registers_received=null_registers_received,
+            register_stops_sent=register_stops_sent,
+            register_stops_received=register_stops_received,
+            joins_star_g_sent=joins_star_g_sent,
+            joins_star_g_received=joins_star_g_received,
+            prunes_star_g_sent=prunes_star_g_sent,
+            prunes_star_g_received=prunes_star_g_received,
+            joins_source_group_sent=joins_source_group_sent,
+            joins_source_group_received=joins_source_group_received,
+            prunes_source_group_sent=prunes_source_group_sent,
+            prunes_source_group_received=prunes_source_group_received,
+            joins_source_group_rpt_sent=joins_source_group_rpt_sent,
+            joins_source_group_rpt_received=joins_source_group_rpt_received,
+            prunes_source_group_rpt_sent=prunes_source_group_rpt_sent,
+            prunes_source_group_rpt_received=prunes_source_group_rpt_received,
+            bootstrap_messages_sent=bootstrap_messages_sent,
+            bootstrap_messages_received=bootstrap_messages_received,
+            candidate_rp_advertisements_sent=candidate_rp_advertisements_sent,
+            candidate_rp_advertisements_received=candidate_rp_advertisements_received,
+            candidate_rp_withdrawals_sent=candidate_rp_withdrawals_sent,
+            candidate_rp_withdrawals_received=candidate_rp_withdrawals_received,
+            df_offers_sent=df_offers_sent,
+            df_offers_received=df_offers_received,
+            df_winners_sent=df_winners_sent,
+            df_winners_received=df_winners_received,
+            df_passes_sent=df_passes_sent,
+            df_passes_received=df_passes_received,
+            df_backoffs_sent=df_backoffs_sent,
+            df_backoffs_received=df_backoffs_received,
+        )
+        self._add(item)
+        return item
+
+
 class StatesRequest(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -235803,6 +243690,9 @@ class StatesRequest(OpenApiObject):
                 "bmp_servers",
                 "collective_communications",
                 "ldp_bindings",
+                "pim_group_rps",
+                "pim_bsrs",
+                "pim_bidir_rps",
             ],
         },
         "ipv4_neighbors": {"type": "Neighborsv4StatesRequest"},
@@ -235821,6 +243711,9 @@ class StatesRequest(OpenApiObject):
         "bmp_servers": {"type": "BmpServersStateRequest"},
         "collective_communications": {"type": "CollectiveCommunicationsStateRequest"},
         "ldp_bindings": {"type": "LdpBindingsStateRequest"},
+        "pim_group_rps": {"type": "PimGroupRpsStateRequest"},
+        "pim_bsrs": {"type": "PimBsrsStateRequest"},
+        "pim_bidir_rps": {"type": "PimBidirRpsStateRequest"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -235845,6 +243738,9 @@ class StatesRequest(OpenApiObject):
     BMP_SERVERS = "bmp_servers"  # type: str
     COLLECTIVE_COMMUNICATIONS = "collective_communications"  # type: str
     LDP_BINDINGS = "ldp_bindings"  # type: str
+    PIM_GROUP_RPS = "pim_group_rps"  # type: str
+    PIM_BSRS = "pim_bsrs"  # type: str
+    PIM_BIDIR_RPS = "pim_bidir_rps"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -236068,13 +243964,50 @@ class StatesRequest(OpenApiObject):
         )
 
     @property
+    def pim_group_rps(self):
+        # type: () -> PimGroupRpsStateRequest
+        """Factory property that returns an instance of the PimGroupRpsStateRequest class
+
+        The request to retrieve the group to RP mappings learned by PIM interfaces.
+
+        Returns: PimGroupRpsStateRequest
+        """
+        return self._get_property(
+            "pim_group_rps", PimGroupRpsStateRequest, self, "pim_group_rps"
+        )
+
+    @property
+    def pim_bsrs(self):
+        # type: () -> PimBsrsStateRequest
+        """Factory property that returns an instance of the PimBsrsStateRequest class
+
+        The request to retrieve the bootstrap router state of PIM interfaces.
+
+        Returns: PimBsrsStateRequest
+        """
+        return self._get_property("pim_bsrs", PimBsrsStateRequest, self, "pim_bsrs")
+
+    @property
+    def pim_bidir_rps(self):
+        # type: () -> PimBidirRpsStateRequest
+        """Factory property that returns an instance of the PimBidirRpsStateRequest class
+
+        The request to retrieve the bidirectional PIM Designated Forwarder state of PIM interfaces.
+
+        Returns: PimBidirRpsStateRequest
+        """
+        return self._get_property(
+            "pim_bidir_rps", PimBidirRpsStateRequest, self, "pim_bidir_rps"
+        )
+
+    @property
     def choice(self):
-        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["pim_bidir_rps"], Literal["pim_bsrs"], Literal["pim_group_rps"], Literal["rsvp_lsps"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["pim_bidir_rps"], Literal["pim_bsrs"], Literal["pim_group_rps"], Literal["rsvp_lsps"]]
         """
         return self._get_property("choice")
 
@@ -236084,7 +244017,7 @@ class StatesRequest(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["pim_bidir_rps"], Literal["pim_bsrs"], Literal["pim_group_rps"], Literal["rsvp_lsps"]]
         """
         self._set_property("choice", value)
 
@@ -237376,6 +245309,150 @@ class LdpBindingsStateRequest(OpenApiObject):
         self._set_property("ldp_router_names", value)
 
 
+class PimGroupRpsStateRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "interface_names": {
+            "type": list,
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, interface_names=None):
+        super(PimGroupRpsStateRequest, self).__init__()
+        self._parent = parent
+        self._set_property("interface_names", interface_names)
+
+    def set(self, interface_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def interface_names(self):
+        # type: () -> List[str]
+        """interface_names getter
+
+        The names of PIM interfaces for which results are requested. An empty list will return results for all PIM IPv4 and IPv6 interfaces.. x-constraint:. /components/schemas/Pim.Ipv4Interface/properties/name. /components/schemas/Pim.Ipv6Interface/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("interface_names")
+
+    @interface_names.setter
+    def interface_names(self, value):
+        """interface_names setter
+
+        The names of PIM interfaces for which results are requested. An empty list will return results for all PIM IPv4 and IPv6 interfaces.. x-constraint:. /components/schemas/Pim.Ipv4Interface/properties/name. /components/schemas/Pim.Ipv6Interface/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("interface_names", value)
+
+
+class PimBsrsStateRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "interface_names": {
+            "type": list,
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, interface_names=None):
+        super(PimBsrsStateRequest, self).__init__()
+        self._parent = parent
+        self._set_property("interface_names", interface_names)
+
+    def set(self, interface_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def interface_names(self):
+        # type: () -> List[str]
+        """interface_names getter
+
+        The names of PIM interfaces for which results are requested. An empty list will return results for all PIM IPv4 and IPv6 interfaces.. x-constraint:. /components/schemas/Pim.Ipv4Interface/properties/name. /components/schemas/Pim.Ipv6Interface/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("interface_names")
+
+    @interface_names.setter
+    def interface_names(self, value):
+        """interface_names setter
+
+        The names of PIM interfaces for which results are requested. An empty list will return results for all PIM IPv4 and IPv6 interfaces.. x-constraint:. /components/schemas/Pim.Ipv4Interface/properties/name. /components/schemas/Pim.Ipv6Interface/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("interface_names", value)
+
+
+class PimBidirRpsStateRequest(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "interface_names": {
+            "type": list,
+            "itemtype": str,
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, interface_names=None):
+        super(PimBidirRpsStateRequest, self).__init__()
+        self._parent = parent
+        self._set_property("interface_names", interface_names)
+
+    def set(self, interface_names=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def interface_names(self):
+        # type: () -> List[str]
+        """interface_names getter
+
+        The names of PIM interfaces for which results are requested. An empty list will return results for all PIM IPv4 and IPv6 interfaces.. x-constraint:. /components/schemas/Pim.Ipv4Interface/properties/name. /components/schemas/Pim.Ipv6Interface/properties/name.
+
+        Returns: List[str]
+        """
+        return self._get_property("interface_names")
+
+    @interface_names.setter
+    def interface_names(self, value):
+        """interface_names setter
+
+        The names of PIM interfaces for which results are requested. An empty list will return results for all PIM IPv4 and IPv6 interfaces.. x-constraint:. /components/schemas/Pim.Ipv4Interface/properties/name. /components/schemas/Pim.Ipv6Interface/properties/name.
+
+        value: List[str]
+        """
+        self._set_property("interface_names", value)
+
+
 class StatesResponse(OpenApiObject):
     __slots__ = ("_parent", "_choice")
 
@@ -237399,6 +245476,9 @@ class StatesResponse(OpenApiObject):
                 "bmp_servers",
                 "collective_communications",
                 "ldp_bindings",
+                "pim_group_rps",
+                "pim_bsrs",
+                "pim_bidir_rps",
             ],
         },
         "ipv4_neighbors": {"type": "Neighborsv4StateIter"},
@@ -237417,6 +245497,9 @@ class StatesResponse(OpenApiObject):
         "bmp_servers": {"type": "BmpServerStateIter"},
         "collective_communications": {"type": "CollectiveCommunicationsState"},
         "ldp_bindings": {"type": "LdpBindingsStateIter"},
+        "pim_group_rps": {"type": "PimGroupRpsStateIter"},
+        "pim_bsrs": {"type": "PimBsrStateIter"},
+        "pim_bidir_rps": {"type": "PimBidirRpsStateIter"},
     }  # type: Dict[str, str]
 
     _REQUIRED = ()  # type: tuple(str)
@@ -237441,6 +245524,9 @@ class StatesResponse(OpenApiObject):
     BMP_SERVERS = "bmp_servers"  # type: str
     COLLECTIVE_COMMUNICATIONS = "collective_communications"  # type: str
     LDP_BINDINGS = "ldp_bindings"  # type: str
+    PIM_GROUP_RPS = "pim_group_rps"  # type: str
+    PIM_BSRS = "pim_bsrs"  # type: str
+    PIM_BIDIR_RPS = "pim_bidir_rps"  # type: str
 
     _STATUS = {}  # type: Dict[str, Union(type)]
 
@@ -237474,12 +245560,12 @@ class StatesResponse(OpenApiObject):
 
     @property
     def choice(self):
-        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        # type: () -> Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["pim_bidir_rps"], Literal["pim_bsrs"], Literal["pim_group_rps"], Literal["rsvp_lsps"]]
         """choice getter
 
         TBD
 
-        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        Returns: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["pim_bidir_rps"], Literal["pim_bsrs"], Literal["pim_group_rps"], Literal["rsvp_lsps"]]
         """
         return self._get_property("choice")
 
@@ -237489,7 +245575,7 @@ class StatesResponse(OpenApiObject):
 
         TBD
 
-        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["rsvp_lsps"]]
+        value: Union[Literal["bgp_prefixes"], Literal["bmp_servers"], Literal["collective_communications"], Literal["dhcpv4_interfaces"], Literal["dhcpv4_leases"], Literal["dhcpv6_interfaces"], Literal["dhcpv6_leases"], Literal["ipv4_neighbors"], Literal["ipv6_neighbors"], Literal["isis_adjacencies"], Literal["isis_lsps"], Literal["ldp_bindings"], Literal["lldp_neighbors"], Literal["ospfv2_lsas"], Literal["ospfv3_lsas"], Literal["pim_bidir_rps"], Literal["pim_bsrs"], Literal["pim_group_rps"], Literal["rsvp_lsps"]]
         """
         self._set_property("choice", value)
 
@@ -237686,6 +245772,45 @@ class StatesResponse(OpenApiObject):
         """
         return self._get_property(
             "ldp_bindings", LdpBindingsStateIter, self._parent, self._choice
+        )
+
+    @property
+    def pim_group_rps(self):
+        # type: () -> PimGroupRpsStateIter
+        """pim_group_rps getter
+
+        TBD
+
+        Returns: PimGroupRpsStateIter
+        """
+        return self._get_property(
+            "pim_group_rps", PimGroupRpsStateIter, self._parent, self._choice
+        )
+
+    @property
+    def pim_bsrs(self):
+        # type: () -> PimBsrStateIter
+        """pim_bsrs getter
+
+        TBD
+
+        Returns: PimBsrStateIter
+        """
+        return self._get_property(
+            "pim_bsrs", PimBsrStateIter, self._parent, self._choice
+        )
+
+    @property
+    def pim_bidir_rps(self):
+        # type: () -> PimBidirRpsStateIter
+        """pim_bidir_rps getter
+
+        TBD
+
+        Returns: PimBidirRpsStateIter
+        """
+        return self._get_property(
+            "pim_bidir_rps", PimBidirRpsStateIter, self._parent, self._choice
         )
 
 
@@ -260790,6 +268915,981 @@ class LdpBindingsStateIter(OpenApiIter):
         Returns: LdpBindingsState
         """
         item = LdpBindingsState(parent=self._parent, ldp_router_name=ldp_router_name)
+        self._add(item)
+        return item
+
+
+class PimGroupRpsState(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "interface_name": {"type": str},
+        "group_rps": {"type": "PimGroupRpStateIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, interface_name=None):
+        super(PimGroupRpsState, self).__init__()
+        self._parent = parent
+        self._set_property("interface_name", interface_name)
+
+    def set(self, interface_name=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def interface_name(self):
+        # type: () -> str
+        """interface_name getter
+
+        The name of the PIM interface.
+
+        Returns: str
+        """
+        return self._get_property("interface_name")
+
+    @interface_name.setter
+    def interface_name(self, value):
+        """interface_name setter
+
+        The name of the PIM interface.
+
+        value: str
+        """
+        self._set_property("interface_name", value)
+
+    @property
+    def group_rps(self):
+        # type: () -> PimGroupRpStateIter
+        """group_rps getter
+
+        The learned mappings, one entry per group and RP.
+
+        Returns: PimGroupRpStateIter
+        """
+        return self._get_property(
+            "group_rps", PimGroupRpStateIter, self._parent, self._choice
+        )
+
+
+class PimGroupRpState(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "group_address": {"type": str},
+        "rp_address": {"type": str},
+        "priority": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "expiry_time": {
+            "type": int,
+            "format": "uint32",
+        },
+        "selected": {"type": bool},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        group_address=None,
+        rp_address=None,
+        priority=None,
+        expiry_time=None,
+        selected=None,
+    ):
+        super(PimGroupRpState, self).__init__()
+        self._parent = parent
+        self._set_property("group_address", group_address)
+        self._set_property("rp_address", rp_address)
+        self._set_property("priority", priority)
+        self._set_property("expiry_time", expiry_time)
+        self._set_property("selected", selected)
+
+    def set(
+        self,
+        group_address=None,
+        rp_address=None,
+        priority=None,
+        expiry_time=None,
+        selected=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def group_address(self):
+        # type: () -> str
+        """group_address getter
+
+        The IPv4 or IPv6 group address of the mapping.
+
+        Returns: str
+        """
+        return self._get_property("group_address")
+
+    @group_address.setter
+    def group_address(self, value):
+        """group_address setter
+
+        The IPv4 or IPv6 group address of the mapping.
+
+        value: str
+        """
+        self._set_property("group_address", value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The IPv4 or IPv6 address of the RP for the group.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The IPv4 or IPv6 address of the RP for the group.
+
+        value: str
+        """
+        self._set_property("rp_address", value)
+
+    @property
+    def priority(self):
+        # type: () -> int
+        """priority getter
+
+        The RP Priority of the RP for the group (RFC 5059 Section 4.2). lower value is higher priority.
+
+        Returns: int
+        """
+        return self._get_property("priority")
+
+    @priority.setter
+    def priority(self, value):
+        """priority setter
+
+        The RP Priority of the RP for the group (RFC 5059 Section 4.2). lower value is higher priority.
+
+        value: int
+        """
+        self._set_property("priority", value)
+
+    @property
+    def expiry_time(self):
+        # type: () -> int
+        """expiry_time getter
+
+        The time in seconds left before the mapping expires, from the Holdtime of the RP (RFC 5059 Section 4.2).
+
+        Returns: int
+        """
+        return self._get_property("expiry_time")
+
+    @expiry_time.setter
+    def expiry_time(self, value):
+        """expiry_time setter
+
+        The time in seconds left before the mapping expires, from the Holdtime of the RP (RFC 5059 Section 4.2).
+
+        value: int
+        """
+        self._set_property("expiry_time", value)
+
+    @property
+    def selected(self):
+        # type: () -> bool
+        """selected getter
+
+        True when this RP is the one selected for the group from the RP-Set. RFC 7761 Section 4.7.1 selects by longest match on the group range, then the highest priority (the numerically lowest value), and only when several RPs still tie is the hash function of Section 4.7.2 used to choose between them.
+
+        Returns: bool
+        """
+        return self._get_property("selected")
+
+    @selected.setter
+    def selected(self, value):
+        """selected setter
+
+        True when this RP is the one selected for the group from the RP-Set. RFC 7761 Section 4.7.1 selects by longest match on the group range, then the highest priority (the numerically lowest value), and only when several RPs still tie is the hash function of Section 4.7.2 used to choose between them.
+
+        value: bool
+        """
+        self._set_property("selected", value)
+
+
+class PimGroupRpStateIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimGroupRpStateIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimGroupRpState]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimGroupRpStateIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimGroupRpState
+        return self._next()
+
+    def next(self):
+        # type: () -> PimGroupRpState
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimGroupRpState):
+            raise Exception("Item is not an instance of PimGroupRpState")
+
+    def state(
+        self,
+        group_address=None,
+        rp_address=None,
+        priority=None,
+        expiry_time=None,
+        selected=None,
+    ):
+        # type: (str,str,int,int,bool) -> PimGroupRpStateIter
+        """Factory method that creates an instance of the PimGroupRpState class
+
+        One learned group to RP mapping.
+
+        Returns: PimGroupRpStateIter
+        """
+        item = PimGroupRpState(
+            parent=self._parent,
+            group_address=group_address,
+            rp_address=rp_address,
+            priority=priority,
+            expiry_time=expiry_time,
+            selected=selected,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        group_address=None,
+        rp_address=None,
+        priority=None,
+        expiry_time=None,
+        selected=None,
+    ):
+        # type: (str,str,int,int,bool) -> PimGroupRpState
+        """Add method that creates and returns an instance of the PimGroupRpState class
+
+        One learned group to RP mapping.
+
+        Returns: PimGroupRpState
+        """
+        item = PimGroupRpState(
+            parent=self._parent,
+            group_address=group_address,
+            rp_address=rp_address,
+            priority=priority,
+            expiry_time=expiry_time,
+            selected=selected,
+        )
+        self._add(item)
+        return item
+
+
+class PimGroupRpsStateIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimGroupRpsStateIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimGroupRpsState]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimGroupRpsStateIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimGroupRpsState
+        return self._next()
+
+    def next(self):
+        # type: () -> PimGroupRpsState
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimGroupRpsState):
+            raise Exception("Item is not an instance of PimGroupRpsState")
+
+    def state(self, interface_name=None):
+        # type: (str) -> PimGroupRpsStateIter
+        """Factory method that creates an instance of the PimGroupRpsState class
+
+        The group to RP mappings learned on one PIM interface: from the RP-Set of Bootstrap messages, or, on the elected BSR, from received Candidate-RP-Advertisement messages (RFC 5059 Sections 3.3, 3.6 and 4.1).
+
+        Returns: PimGroupRpsStateIter
+        """
+        item = PimGroupRpsState(parent=self._parent, interface_name=interface_name)
+        self._add(item)
+        return self
+
+    def add(self, interface_name=None):
+        # type: (str) -> PimGroupRpsState
+        """Add method that creates and returns an instance of the PimGroupRpsState class
+
+        The group to RP mappings learned on one PIM interface: from the RP-Set of Bootstrap messages, or, on the elected BSR, from received Candidate-RP-Advertisement messages (RFC 5059 Sections 3.3, 3.6 and 4.1).
+
+        Returns: PimGroupRpsState
+        """
+        item = PimGroupRpsState(parent=self._parent, interface_name=interface_name)
+        self._add(item)
+        return item
+
+
+class PimBsrState(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "interface_name": {"type": str},
+        "local_state": {
+            "type": str,
+            "enum": [
+                "not_started",
+                "candidate",
+                "pending",
+                "elected",
+            ],
+        },
+        "elected_bsr_address": {"type": str},
+        "elected_bsr_priority": {
+            "type": int,
+            "format": "uint32",
+            "maximum": 255,
+        },
+        "last_bootstrap_message_time": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    NOT_STARTED = "not_started"  # type: str
+    CANDIDATE = "candidate"  # type: str
+    PENDING = "pending"  # type: str
+    ELECTED = "elected"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        interface_name=None,
+        local_state=None,
+        elected_bsr_address=None,
+        elected_bsr_priority=None,
+        last_bootstrap_message_time=None,
+    ):
+        super(PimBsrState, self).__init__()
+        self._parent = parent
+        self._set_property("interface_name", interface_name)
+        self._set_property("local_state", local_state)
+        self._set_property("elected_bsr_address", elected_bsr_address)
+        self._set_property("elected_bsr_priority", elected_bsr_priority)
+        self._set_property("last_bootstrap_message_time", last_bootstrap_message_time)
+
+    def set(
+        self,
+        interface_name=None,
+        local_state=None,
+        elected_bsr_address=None,
+        elected_bsr_priority=None,
+        last_bootstrap_message_time=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def interface_name(self):
+        # type: () -> str
+        """interface_name getter
+
+        The name of the PIM interface.
+
+        Returns: str
+        """
+        return self._get_property("interface_name")
+
+    @interface_name.setter
+    def interface_name(self, value):
+        """interface_name setter
+
+        The name of the PIM interface.
+
+        value: str
+        """
+        self._set_property("interface_name", value)
+
+    @property
+    def local_state(self):
+        # type: () -> Union[Literal["candidate"], Literal["elected"], Literal["not_started"], Literal["pending"]]
+        """local_state getter
+
+        The state of this interface in the BSR election. not_started the interface has no bootstrap object, or the election has not started. candidate a candidate BSR that is not the elected BSR. pending a candidate BSR that knows of no preferred BSR and is waiting out BS_Rand_Override before declaring itself elected (RFC 5059 Sections 3.1.1 and 5). elected the elected BSR.
+
+        Returns: Union[Literal["candidate"], Literal["elected"], Literal["not_started"], Literal["pending"]]
+        """
+        return self._get_property("local_state")
+
+    @local_state.setter
+    def local_state(self, value):
+        """local_state setter
+
+        The state of this interface in the BSR election. not_started the interface has no bootstrap object, or the election has not started. candidate a candidate BSR that is not the elected BSR. pending a candidate BSR that knows of no preferred BSR and is waiting out BS_Rand_Override before declaring itself elected (RFC 5059 Sections 3.1.1 and 5). elected the elected BSR.
+
+        value: Union[Literal["candidate"], Literal["elected"], Literal["not_started"], Literal["pending"]]
+        """
+        self._set_property("local_state", value)
+
+    @property
+    def elected_bsr_address(self):
+        # type: () -> str
+        """elected_bsr_address getter
+
+        The IPv4 or IPv6 address of the elected BSR. It is absent when no BSR is known.
+
+        Returns: str
+        """
+        return self._get_property("elected_bsr_address")
+
+    @elected_bsr_address.setter
+    def elected_bsr_address(self, value):
+        """elected_bsr_address setter
+
+        The IPv4 or IPv6 address of the elected BSR. It is absent when no BSR is known.
+
+        value: str
+        """
+        self._set_property("elected_bsr_address", value)
+
+    @property
+    def elected_bsr_priority(self):
+        # type: () -> int
+        """elected_bsr_priority getter
+
+        The BSR Priority of the elected BSR (RFC 5059 Section 3.1). It is absent when no BSR is known.
+
+        Returns: int
+        """
+        return self._get_property("elected_bsr_priority")
+
+    @elected_bsr_priority.setter
+    def elected_bsr_priority(self, value):
+        """elected_bsr_priority setter
+
+        The BSR Priority of the elected BSR (RFC 5059 Section 3.1). It is absent when no BSR is known.
+
+        value: int
+        """
+        self._set_property("elected_bsr_priority", value)
+
+    @property
+    def last_bootstrap_message_time(self):
+        # type: () -> int
+        """last_bootstrap_message_time getter
+
+        The time in seconds since the last Bootstrap message was sent, on the elected BSR, or received (RFC 5059 Sections 3.1.1 and 3.4).
+
+        Returns: int
+        """
+        return self._get_property("last_bootstrap_message_time")
+
+    @last_bootstrap_message_time.setter
+    def last_bootstrap_message_time(self, value):
+        """last_bootstrap_message_time setter
+
+        The time in seconds since the last Bootstrap message was sent, on the elected BSR, or received (RFC 5059 Sections 3.1.1 and 3.4).
+
+        value: int
+        """
+        self._set_property("last_bootstrap_message_time", value)
+
+
+class PimBsrStateIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimBsrStateIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimBsrState]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimBsrStateIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimBsrState
+        return self._next()
+
+    def next(self):
+        # type: () -> PimBsrState
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimBsrState):
+            raise Exception("Item is not an instance of PimBsrState")
+
+    def state(
+        self,
+        interface_name=None,
+        local_state=None,
+        elected_bsr_address=None,
+        elected_bsr_priority=None,
+        last_bootstrap_message_time=None,
+    ):
+        # type: (str,Union[Literal["candidate"], Literal["elected"], Literal["not_started"], Literal["pending"]],str,int,int) -> PimBsrStateIter
+        """Factory method that creates an instance of the PimBsrState class
+
+        The bootstrap router state of one PIM interface (RFC 5059 Section 3.1).
+
+        Returns: PimBsrStateIter
+        """
+        item = PimBsrState(
+            parent=self._parent,
+            interface_name=interface_name,
+            local_state=local_state,
+            elected_bsr_address=elected_bsr_address,
+            elected_bsr_priority=elected_bsr_priority,
+            last_bootstrap_message_time=last_bootstrap_message_time,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        interface_name=None,
+        local_state=None,
+        elected_bsr_address=None,
+        elected_bsr_priority=None,
+        last_bootstrap_message_time=None,
+    ):
+        # type: (str,Union[Literal["candidate"], Literal["elected"], Literal["not_started"], Literal["pending"]],str,int,int) -> PimBsrState
+        """Add method that creates and returns an instance of the PimBsrState class
+
+        The bootstrap router state of one PIM interface (RFC 5059 Section 3.1).
+
+        Returns: PimBsrState
+        """
+        item = PimBsrState(
+            parent=self._parent,
+            interface_name=interface_name,
+            local_state=local_state,
+            elected_bsr_address=elected_bsr_address,
+            elected_bsr_priority=elected_bsr_priority,
+            last_bootstrap_message_time=last_bootstrap_message_time,
+        )
+        self._add(item)
+        return item
+
+
+class PimBidirRpsState(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "interface_name": {"type": str},
+        "bidir_rps": {"type": "PimBidirRpStateIter"},
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(self, parent=None, interface_name=None):
+        super(PimBidirRpsState, self).__init__()
+        self._parent = parent
+        self._set_property("interface_name", interface_name)
+
+    def set(self, interface_name=None):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def interface_name(self):
+        # type: () -> str
+        """interface_name getter
+
+        The name of the PIM interface.
+
+        Returns: str
+        """
+        return self._get_property("interface_name")
+
+    @interface_name.setter
+    def interface_name(self, value):
+        """interface_name setter
+
+        The name of the PIM interface.
+
+        value: str
+        """
+        self._set_property("interface_name", value)
+
+    @property
+    def bidir_rps(self):
+        # type: () -> PimBidirRpStateIter
+        """bidir_rps getter
+
+        One entry per RP Address.
+
+        Returns: PimBidirRpStateIter
+        """
+        return self._get_property(
+            "bidir_rps", PimBidirRpStateIter, self._parent, self._choice
+        )
+
+
+class PimBidirRpState(OpenApiObject):
+    __slots__ = "_parent"
+
+    _TYPES = {
+        "rp_address": {"type": str},
+        "df_address": {"type": str},
+        "df_status": {
+            "type": str,
+            "enum": [
+                "self",
+                "other",
+            ],
+        },
+        "metric_preference": {
+            "type": int,
+            "format": "uint32",
+        },
+        "metric": {
+            "type": int,
+            "format": "uint32",
+        },
+    }  # type: Dict[str, str]
+
+    _REQUIRED = ()  # type: tuple(str)
+
+    _DEFAULTS = {}  # type: Dict[str, Union(type)]
+
+    SELF = "self"  # type: str
+    OTHER = "other"  # type: str
+
+    _STATUS = {}  # type: Dict[str, Union(type)]
+
+    def __init__(
+        self,
+        parent=None,
+        rp_address=None,
+        df_address=None,
+        df_status=None,
+        metric_preference=None,
+        metric=None,
+    ):
+        super(PimBidirRpState, self).__init__()
+        self._parent = parent
+        self._set_property("rp_address", rp_address)
+        self._set_property("df_address", df_address)
+        self._set_property("df_status", df_status)
+        self._set_property("metric_preference", metric_preference)
+        self._set_property("metric", metric)
+
+    def set(
+        self,
+        rp_address=None,
+        df_address=None,
+        df_status=None,
+        metric_preference=None,
+        metric=None,
+    ):
+        for property_name, property_value in locals().items():
+            if property_name != "self" and property_value is not None:
+                self._set_property(property_name, property_value)
+
+    @property
+    def rp_address(self):
+        # type: () -> str
+        """rp_address getter
+
+        The IPv4 or IPv6 BIDIR RP Address.
+
+        Returns: str
+        """
+        return self._get_property("rp_address")
+
+    @rp_address.setter
+    def rp_address(self, value):
+        """rp_address setter
+
+        The IPv4 or IPv6 BIDIR RP Address.
+
+        value: str
+        """
+        self._set_property("rp_address", value)
+
+    @property
+    def df_address(self):
+        # type: () -> str
+        """df_address getter
+
+        The address of the router that won the DF election for the RP Address.
+
+        Returns: str
+        """
+        return self._get_property("df_address")
+
+    @df_address.setter
+    def df_address(self, value):
+        """df_address setter
+
+        The address of the router that won the DF election for the RP Address.
+
+        value: str
+        """
+        self._set_property("df_address", value)
+
+    @property
+    def df_status(self):
+        # type: () -> Union[Literal["other"], Literal["self"]]
+        """df_status getter
+
+        self this interface is the DF. other another router is the DF.
+
+        Returns: Union[Literal["other"], Literal["self"]]
+        """
+        return self._get_property("df_status")
+
+    @df_status.setter
+    def df_status(self, value):
+        """df_status setter
+
+        self this interface is the DF. other another router is the DF.
+
+        value: Union[Literal["other"], Literal["self"]]
+        """
+        self._set_property("df_status", value)
+
+    @property
+    def metric_preference(self):
+        # type: () -> int
+        """metric_preference getter
+
+        The Sender Metric Preference of the DF winner (RFC 5015 Section 3.7.1).
+
+        Returns: int
+        """
+        return self._get_property("metric_preference")
+
+    @metric_preference.setter
+    def metric_preference(self, value):
+        """metric_preference setter
+
+        The Sender Metric Preference of the DF winner (RFC 5015 Section 3.7.1).
+
+        value: int
+        """
+        self._set_property("metric_preference", value)
+
+    @property
+    def metric(self):
+        # type: () -> int
+        """metric getter
+
+        The Sender Metric of the DF winner (RFC 5015 Section 3.7.1).
+
+        Returns: int
+        """
+        return self._get_property("metric")
+
+    @metric.setter
+    def metric(self, value):
+        """metric setter
+
+        The Sender Metric of the DF winner (RFC 5015 Section 3.7.1).
+
+        value: int
+        """
+        self._set_property("metric", value)
+
+
+class PimBidirRpStateIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimBidirRpStateIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimBidirRpState]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimBidirRpStateIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimBidirRpState
+        return self._next()
+
+    def next(self):
+        # type: () -> PimBidirRpState
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimBidirRpState):
+            raise Exception("Item is not an instance of PimBidirRpState")
+
+    def state(
+        self,
+        rp_address=None,
+        df_address=None,
+        df_status=None,
+        metric_preference=None,
+        metric=None,
+    ):
+        # type: (str,str,Union[Literal["other"], Literal["self"]],int,int) -> PimBidirRpStateIter
+        """Factory method that creates an instance of the PimBidirRpState class
+
+        The Designated Forwarder (DF) of the link for one BIDIR RP Address.
+
+        Returns: PimBidirRpStateIter
+        """
+        item = PimBidirRpState(
+            parent=self._parent,
+            rp_address=rp_address,
+            df_address=df_address,
+            df_status=df_status,
+            metric_preference=metric_preference,
+            metric=metric,
+        )
+        self._add(item)
+        return self
+
+    def add(
+        self,
+        rp_address=None,
+        df_address=None,
+        df_status=None,
+        metric_preference=None,
+        metric=None,
+    ):
+        # type: (str,str,Union[Literal["other"], Literal["self"]],int,int) -> PimBidirRpState
+        """Add method that creates and returns an instance of the PimBidirRpState class
+
+        The Designated Forwarder (DF) of the link for one BIDIR RP Address.
+
+        Returns: PimBidirRpState
+        """
+        item = PimBidirRpState(
+            parent=self._parent,
+            rp_address=rp_address,
+            df_address=df_address,
+            df_status=df_status,
+            metric_preference=metric_preference,
+            metric=metric,
+        )
+        self._add(item)
+        return item
+
+
+class PimBidirRpsStateIter(OpenApiIter):
+    __slots__ = ("_parent", "_choice")
+
+    _GETITEM_RETURNS_CHOICE_OBJECT = False
+
+    def __init__(self, parent=None, choice=None):
+        super(PimBidirRpsStateIter, self).__init__()
+        self._parent = parent
+        self._choice = choice
+
+    def __getitem__(self, key):
+        # type: (str) -> Union[PimBidirRpsState]
+        return self._getitem(key)
+
+    def __iter__(self):
+        # type: () -> PimBidirRpsStateIter
+        return self._iter()
+
+    def __next__(self):
+        # type: () -> PimBidirRpsState
+        return self._next()
+
+    def next(self):
+        # type: () -> PimBidirRpsState
+        return self._next()
+
+    def _instanceOf(self, item):
+        if not isinstance(item, PimBidirRpsState):
+            raise Exception("Item is not an instance of PimBidirRpsState")
+
+    def state(self, interface_name=None):
+        # type: (str) -> PimBidirRpsStateIter
+        """Factory method that creates an instance of the PimBidirRpsState class
+
+        The Designated Forwarder election result of one PIM interface for each BIDIR RP Address (RFC 5015 Section 3.5).
+
+        Returns: PimBidirRpsStateIter
+        """
+        item = PimBidirRpsState(parent=self._parent, interface_name=interface_name)
+        self._add(item)
+        return self
+
+    def add(self, interface_name=None):
+        # type: (str) -> PimBidirRpsState
+        """Add method that creates and returns an instance of the PimBidirRpsState class
+
+        The Designated Forwarder election result of one PIM interface for each BIDIR RP Address (RFC 5015 Section 3.5).
+
+        Returns: PimBidirRpsState
+        """
+        item = PimBidirRpsState(parent=self._parent, interface_name=interface_name)
         self._add(item)
         return item
 
