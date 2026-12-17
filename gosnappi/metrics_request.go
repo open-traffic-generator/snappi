@@ -42,6 +42,7 @@ type metricsRequest struct {
 	bmpServerHolder                BmpServerMetricsRequest
 	collectiveCommunicationsHolder CollectiveCommunicationsMetricsRequest
 	ldpHolder                      LdpMetricsRequest
+	ultraEthernetHolder            UltraEthernetMetricsRequest
 }
 
 func NewMetricsRequest() MetricsRequest {
@@ -295,6 +296,7 @@ func (obj *metricsRequest) setNil() {
 	obj.bmpServerHolder = nil
 	obj.collectiveCommunicationsHolder = nil
 	obj.ldpHolder = nil
+	obj.ultraEthernetHolder = nil
 	obj.validationErrors = nil
 	obj.warnings = nil
 	obj.constraints = make(map[string]map[string]Constraints)
@@ -538,6 +540,14 @@ type MetricsRequest interface {
 	SetLdp(value LdpMetricsRequest) MetricsRequest
 	// HasLdp checks if Ldp has been set in MetricsRequest
 	HasLdp() bool
+	// UltraEthernet returns UltraEthernetMetricsRequest, set in MetricsRequest.
+	// UltraEthernetMetricsRequest is the request to retrieve Ultra Ethernet (UE) per port metrics/statistics. A choice selects which statistics set to retrieve: the port level LLR and PHY/CtlOS counters (llr_cbfc), the CBFC sender per virtual channel state (sender_vc), the CBFC receiver per virtual channel state (receiver_vc), or the run state of each impairment (impairment). sender_vc and receiver_vc return one row per virtual channel, identified by port_name and vc_id, with the port level values repeated on each row of the port; a port has at most 32 virtual channels. When pagination is used, the rows of one port can span more than one page.
+	UltraEthernet() UltraEthernetMetricsRequest
+	// SetUltraEthernet assigns UltraEthernetMetricsRequest provided by user to MetricsRequest.
+	// UltraEthernetMetricsRequest is the request to retrieve Ultra Ethernet (UE) per port metrics/statistics. A choice selects which statistics set to retrieve: the port level LLR and PHY/CtlOS counters (llr_cbfc), the CBFC sender per virtual channel state (sender_vc), the CBFC receiver per virtual channel state (receiver_vc), or the run state of each impairment (impairment). sender_vc and receiver_vc return one row per virtual channel, identified by port_name and vc_id, with the port level values repeated on each row of the port; a port has at most 32 virtual channels. When pagination is used, the rows of one port can span more than one page.
+	SetUltraEthernet(value UltraEthernetMetricsRequest) MetricsRequest
+	// HasUltraEthernet checks if UltraEthernet has been set in MetricsRequest
+	HasUltraEthernet() bool
 	setNil()
 }
 
@@ -598,6 +608,7 @@ var MetricsRequestChoice = struct {
 	BMP_SERVER                MetricsRequestChoiceEnum
 	COLLECTIVE_COMMUNICATIONS MetricsRequestChoiceEnum
 	LDP                       MetricsRequestChoiceEnum
+	ULTRA_ETHERNET            MetricsRequestChoiceEnum
 }{
 	PORT:                      MetricsRequestChoiceEnum("port"),
 	FLOW:                      MetricsRequestChoiceEnum("flow"),
@@ -624,6 +635,7 @@ var MetricsRequestChoice = struct {
 	BMP_SERVER:                MetricsRequestChoiceEnum("bmp_server"),
 	COLLECTIVE_COMMUNICATIONS: MetricsRequestChoiceEnum("collective_communications"),
 	LDP:                       MetricsRequestChoiceEnum("ldp"),
+	ULTRA_ETHERNET:            MetricsRequestChoiceEnum("ultra_ethernet"),
 }
 
 func (obj *metricsRequest) Choice() MetricsRequestChoiceEnum {
@@ -645,6 +657,8 @@ func (obj *metricsRequest) setChoice(value MetricsRequestChoiceEnum) MetricsRequ
 	}
 	enumValue := otg.MetricsRequest_Choice_Enum(intValue)
 	obj.obj.Choice = &enumValue
+	obj.obj.UltraEthernet = nil
+	obj.ultraEthernetHolder = nil
 	obj.obj.Ldp = nil
 	obj.ldpHolder = nil
 	obj.obj.CollectiveCommunications = nil
@@ -794,6 +808,10 @@ func (obj *metricsRequest) setChoice(value MetricsRequestChoiceEnum) MetricsRequ
 
 	if value == MetricsRequestChoice.LDP {
 		obj.obj.Ldp = NewLdpMetricsRequest().msg()
+	}
+
+	if value == MetricsRequestChoice.ULTRA_ETHERNET {
+		obj.obj.UltraEthernet = NewUltraEthernetMetricsRequest().msg()
 	}
 
 	return obj
@@ -1499,6 +1517,34 @@ func (obj *metricsRequest) SetLdp(value LdpMetricsRequest) MetricsRequest {
 	return obj
 }
 
+// description is TBD
+// UltraEthernet returns a UltraEthernetMetricsRequest
+func (obj *metricsRequest) UltraEthernet() UltraEthernetMetricsRequest {
+	if obj.obj.UltraEthernet == nil {
+		obj.setChoice(MetricsRequestChoice.ULTRA_ETHERNET)
+	}
+	if obj.ultraEthernetHolder == nil {
+		obj.ultraEthernetHolder = &ultraEthernetMetricsRequest{obj: obj.obj.UltraEthernet}
+	}
+	return obj.ultraEthernetHolder
+}
+
+// description is TBD
+// UltraEthernet returns a UltraEthernetMetricsRequest
+func (obj *metricsRequest) HasUltraEthernet() bool {
+	return obj.obj.UltraEthernet != nil
+}
+
+// description is TBD
+// SetUltraEthernet sets the UltraEthernetMetricsRequest value in the MetricsRequest object
+func (obj *metricsRequest) SetUltraEthernet(value UltraEthernetMetricsRequest) MetricsRequest {
+	obj.setChoice(MetricsRequestChoice.ULTRA_ETHERNET)
+	obj.ultraEthernetHolder = nil
+	obj.obj.UltraEthernet = value.msg()
+
+	return obj
+}
+
 func (obj *metricsRequest) validateObj(vObj *validation, set_default bool) {
 	if set_default {
 		obj.setDefault()
@@ -1634,6 +1680,11 @@ func (obj *metricsRequest) validateObj(vObj *validation, set_default bool) {
 		obj.Ldp().validateObj(vObj, set_default)
 	}
 
+	if obj.obj.UltraEthernet != nil {
+
+		obj.UltraEthernet().validateObj(vObj, set_default)
+	}
+
 }
 
 func (obj *metricsRequest) setDefault() {
@@ -1763,6 +1814,11 @@ func (obj *metricsRequest) setDefault() {
 	if obj.obj.Ldp != nil {
 		choices_set += 1
 		choice = MetricsRequestChoice.LDP
+	}
+
+	if obj.obj.UltraEthernet != nil {
+		choices_set += 1
+		choice = MetricsRequestChoice.ULTRA_ETHERNET
 	}
 	if choices_set == 0 {
 		if obj.obj.Choice == nil {
